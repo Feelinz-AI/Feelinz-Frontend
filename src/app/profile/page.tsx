@@ -76,7 +76,10 @@ function Profile() {
 							<label htmlFor="profileImage" className="">
 								<AvatarWrapper
 									src={profileImage || user.avatar}
-									containerClassName="relative size-28 md:size-[140px] border-4 border-background"
+									containerClassName={cn(
+										"relative size-28 md:size-[140px] ",
+										profileImage && "border-4 border-background"
+									)}
 								/>
 
 								<input

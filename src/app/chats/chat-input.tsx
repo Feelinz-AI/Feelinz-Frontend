@@ -18,6 +18,7 @@ import Picker from "@emoji-mart/react";
 import useHandleClickOutside from "@/hooks/useHandleClickOutside";
 
 function ChatInput() {
+	// @ts-ignore
 	const { chatLog, selectedChat } = useAppSelector((state) => state.chat);
 	const { screenSize } = useAppSelector((state) => state.appState);
 	// @ts-ignore

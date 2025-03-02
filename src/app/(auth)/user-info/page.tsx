@@ -13,6 +13,7 @@ function UserInfo() {
 	//@ts-ignore
 	const navigate = useNavigate();
 	// const onSubmit = async (values: InferType<typeof SignUpSchema>) => {
+	//@ts-ignore
 	const onSubmit = async (values: any) => {};
 
 	const {

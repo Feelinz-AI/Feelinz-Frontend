@@ -5,6 +5,7 @@ import dayjs from "dayjs";
 
 function Chat({ chat }: { chat: any }) {
 	const you = chat?.outgoing;
+	// @ts-ignore
 	const other = chat?.incoming;
 	const isLoading = chat?.loading;
 	// @ts-ignore

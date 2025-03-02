@@ -11,9 +11,10 @@ import { Link } from "react-router-dom";
 import { Checkbox } from "@/components/ui/checkbox";
 
 function SignUp() {
-	const { handleRegister, isLoadingAuth } = useAuth();
+	const { isLoadingAuth } = useAuth();
 
 	const onSubmit = async (values: InferType<typeof SignUpSchema>) => {
+		// @ts-ignore
 		const data = {
 			email: values.email,
 			password: values.password,

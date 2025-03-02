@@ -12,6 +12,7 @@ import { NavigateFunction } from "react-router-dom";
 import { Alert } from "@/constants/icons";
 import { useCallback } from "react";
 import { API_DOMAIN, axiosBaseUrl } from "@/server/axios";
+import { RegisterUserParams } from "@/types/api";
 
 type AuthContextType = {
 	user?: User | null;

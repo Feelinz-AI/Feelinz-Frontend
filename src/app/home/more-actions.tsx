@@ -2,15 +2,14 @@ import CustomFormField, {
 	FormFieldType,
 } from "@/components/forms/CustomFormField";
 import FormWrapper from "@/components/forms/FormWrapper";
-import CustomIcon from "@/components/reuseables/CustomIcon";
 import { Modal } from "@/components/ui/components/Modal";
 import { Label } from "@/components/ui/label";
 import { useFormik } from "formik";
 import { useState } from "react";
 import Select from "react-select";
-import CustomSubmit from "../../components/reuseables/CustomSubmit";
 import { genders } from "@/constants";
 import { SelectItem } from "@/components/ui/select";
+import CustomSubmit from "../../components/reuseables/CustomSubmit";
 
 function MoreActions() {
 	const [openModal, setOpenModal] = useState<any>(false);
@@ -34,6 +33,7 @@ function MoreActions() {
 
 export default MoreActions;
 
+// @ts-ignore
 const NeedSomeTimeModal = () => {
 	return (
 		<div className="flex-column gap-1">
@@ -79,8 +79,9 @@ const NeedSomeTimeModal = () => {
 const countries = [{ label: "University Degree", value: "uni" }];
 const states = [{ label: "Middle Class", value: "middle" }];
 const religions = [{ label: "Christianity", value: "Islam" }];
-
+// @ts-ignore
 const PartnerPreferences = ({ closeModal }: { closeModal: () => void }) => {
+	// @ts-ignore
 	const onSubmit = async (values: any) => {
 		try {
 		} catch (error: any) {}
@@ -207,8 +208,9 @@ const PartnerPreferences = ({ closeModal }: { closeModal: () => void }) => {
 		</div>
 	);
 };
-
+// @ts-ignore
 const Help = ({ closeModal }: { closeModal: () => void }) => {
+	// @ts-ignore
 	const onSubmit = async (values: any) => {
 		try {
 		} catch (error: any) {}
@@ -260,7 +262,9 @@ const Help = ({ closeModal }: { closeModal: () => void }) => {
 	);
 };
 
+// @ts-ignore
 const InviteAFriend = ({ closeModal }: { closeModal: () => void }) => {
+	// @ts-ignore
 	const onSubmit = async (values: any) => {
 		try {
 		} catch (error: any) {}

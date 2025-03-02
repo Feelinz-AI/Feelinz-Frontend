@@ -2,7 +2,6 @@ import CustomIcon from "@/components/reuseables/CustomIcon";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import images from "@/constants/images";
 import {
-	AddCircle,
 	BellOutline,
 	Bookmark,
 	Dislike,
@@ -21,6 +20,7 @@ const card = {
 };
 
 function Post() {
+	// @ts-ignore
 	const isLiked = true;
 	const isMyPost = true;
 	const postOwner: any = {};

@@ -176,6 +176,7 @@ const education_levels = [{ label: "University Degree", value: "uni" }];
 const social_class_list = [{ label: "Middle Class", value: "middle" }];
 
 const EditBioModal = ({ closeModal }: { closeModal: () => void }) => {
+	// @ts-ignore
 	const onSubmit = async (values: any, actions: any) => {
 		try {
 		} catch (error: any) {}

@@ -1,5 +1,6 @@
 import { AxiosResponse } from "axios";
 import { handleApiError } from "@/lib/utils";
+import { RegisterUserParams } from "@/types/api";
 import axiosInstance, { axiosBaseUrl } from "../axios";
 
 const login = async (params: {
