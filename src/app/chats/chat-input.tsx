@@ -1,6 +1,6 @@
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { useAppDispatch, useAppSelector } from "@/types/index.d";
+import { useAppDispatch, useAppSelector } from "@/types";
 import { AttachFile, Emoji, Remove, Send } from "@/constants/icons";
 import {
 	ChangeEvent,
@@ -87,8 +87,8 @@ function ChatInput() {
 		const chat = {
 			type: "msg",
 			message: msg,
-			incoming: "true",
-			...(preview.length > 0 && { attachments: preview }),
+			outgoing: "true",
+			...(preview.length > 0 && { images: preview }),
 			timestamp: Date.now(),
 		};
 
@@ -209,8 +209,22 @@ function ChatInput() {
 					)}
 				</>
 
+				<div title="Attach Files">
+					<input
+						type="file"
+						id="file"
+						className="hidden"
+						multiple
+						onChange={handleFileChange}
+					/>
+
+					<label htmlFor="file">
+						<CustomIcon icon={AttachFile} className="size-5 sm:size-6" />
+					</label>
+				</div>
+
 				<form className="row-flex w-full gap-4" onSubmit={handleSubmit}>
-					<div className="row-flex w-full flex-1 gap-3 bg-chat-background rounded-md pt-2 px-3">
+					<div className="w-full flex-1 bg-chat-background rounded-md pt-2 px-3">
 						<Textarea
 							typeof="text"
 							ref={textareaRef}
@@ -220,20 +234,6 @@ function ChatInput() {
 							placeholder="Message..."
 							className="remove-scrollbar p-0 flex-1 resize-none !whitespace-pre-wrap shadow-none border-none"
 						/>
-
-						<div title="Attach Files">
-							<input
-								type="file"
-								id="file"
-								className="hidden"
-								multiple
-								onChange={handleFileChange}
-							/>
-
-							<label htmlFor="file">
-								<CustomIcon icon={AttachFile} />
-							</label>
-						</div>
 					</div>
 
 					<button

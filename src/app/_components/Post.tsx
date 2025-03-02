@@ -22,7 +22,7 @@ const card = {
 function Post() {
 	// @ts-ignore
 	const isLiked = true;
-	const isMyPost = true;
+	const isMyPost = false;
 	const postOwner: any = {};
 
 	return (
@@ -41,9 +41,9 @@ function Post() {
 					)}
 				</Link>
 
-				<div className="row-flex gap-3">
-					{!isMyPost && <CustomIcon icon={BellOutline} iconSize={"md"} />}
-					<CustomIcon icon={Ellipsis} iconSize={"md"} />
+				<div className="row-flex gap-2 md:gap-3">
+					{!isMyPost && <CustomIcon icon={BellOutline} />}
+					<CustomIcon icon={Ellipsis} />
 				</div>
 			</div>
 
@@ -55,8 +55,12 @@ function Post() {
 				</Link>
 			</p>
 
-			<div className="w-full h-[420px]">
-				<img src={card.image} alt="" className="size-full object-cover" />
+			<div className="w-full h-[340px] md:h-[420px]">
+				<img
+					src={card.image}
+					alt=""
+					className="size-full object-cover object-center"
+				/>
 			</div>
 
 			<div className="row-flex-btwn gap-5 px-2 my-0.5">

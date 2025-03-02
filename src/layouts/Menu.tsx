@@ -5,8 +5,8 @@ import { animateFn, linksAni, revealMenu, slideinVariant } from "@/lib/animate";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { setOpenMenu } from "@/redux/features/appSlice";
-import { useAppDispatch, useAppSelector } from "@/types/index.d";
-import { SidebarLinksProp } from "../types/index.d";
+import { useAppDispatch, useAppSelector } from "@/types";
+import { SidebarLinksProp } from "../types";
 
 function Menu() {
 	const dispatch = useAppDispatch();

@@ -52,7 +52,7 @@ const AppRouter = () => {
 							<Route path="/explore" element={<Explore />} />
 							<Route path="/explore/:id" element={<PostDetails />} />
 							<Route path="/profile" element={<Profile />} />
-							<Route path="/chats" element={<ChatPage />} />
+							<Route path="/chat" element={<ChatPage />} />
 							<Route path="/notifications" element={<Notifications />} />
 							<Route
 								path="/profile/compatibility-quiz"

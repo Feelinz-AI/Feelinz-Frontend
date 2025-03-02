@@ -7,7 +7,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { authApi } from "@/server/actions/auth";
-import { User } from "@/types/index.d";
+import { User } from "@/types";
 import { NavigateFunction } from "react-router-dom";
 import { Alert } from "@/constants/icons";
 import { useCallback } from "react";

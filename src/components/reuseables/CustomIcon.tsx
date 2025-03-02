@@ -7,7 +7,7 @@ const iconBgVariants = cva("", {
 		iconBgVariant: {
 			default: "",
 			"show-bg":
-				"grid size-9 cursor-pointer place-items-center rounded-full leading-none shadow",
+				"grid size-8 sm:size-9 cursor-pointer place-items-center rounded-full leading-none shadow",
 			loader:
 				"grid size-7 pointer-events-none place-items-center rounded-full leading-none bg-background",
 		},
@@ -29,7 +29,6 @@ const iconVariants = cva("object-contain icon", {
 		iconColor: {
 			default: "",
 			white: "text-white",
-			// loader: "text-[#282828]",
 			loader: "text-white",
 		},
 		iconSize: {

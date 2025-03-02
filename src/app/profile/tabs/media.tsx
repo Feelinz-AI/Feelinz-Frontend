@@ -156,7 +156,7 @@ function Media({ setProfileImage }: Props) {
 							setActiveImage(null);
 							setCurrentIndex(0);
 						}}
-						modalStyles="h-[480px] xl:h-[700px] md:w-[480px] !p-[calc(2rem_*_-1)] overflow-hidden"
+						modalStyles="h-[480px] xl:h-[700px] md:w-[480px] !p-[calc(2rem_*_-1)] dialog-container overflow-hidden"
 						showCloseIcon
 					>
 						<>
@@ -203,10 +203,10 @@ function Media({ setProfileImage }: Props) {
 				<Modal
 					openModal={showCropperModal}
 					setOpenModal={() => setShowCropperModal(false)}
-					modalStyles="max-h-[460px] !px-[calc(2rem_*_-1)] overflow-hidden"
+					modalStyles="max-h-[460px] !px-[calc(2rem_*_-1)] dialog-container overflow-hidden"
 					showCloseIcon
 				>
-					<div className=" pt-6">
+					<div className="pt-9">
 						<Cropper
 							stencilProps={{ aspectRatio: 1 }}
 							className="h-[350px]"
@@ -220,7 +220,7 @@ function Media({ setProfileImage }: Props) {
 							<CustomSubmit
 								handleClose={() => setShowCropperModal(false)}
 								handleSubmit={cropAndUpdateImage}
-								containerStyles="w-max ml-auto mt-0"
+								containerStyles="w-max ml-auto mt-0 !grid grid-cols-[1fr_1fr]"
 								loading={isUpdating}
 							/>
 						</div>

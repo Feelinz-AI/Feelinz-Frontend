@@ -24,7 +24,7 @@ const user = {
 function Profile() {
 	const isError = false;
 	const isLoading = false;
-	const isMyProfile = false;
+	const isMyProfile = true;
 	const { state } = useLocation();
 	const { currentTab } = state || { currentTab: isMyProfile ? "bio" : "media" };
 	const [profileImage, setProfileImage] = useState("");
@@ -41,7 +41,7 @@ function Profile() {
 			) : (
 				<>
 					{/* BANNER */}
-					<div className="relative h-[45vh] max-h-[320px] flex overflow-hidden">
+					<div className="relative h-[38vh] max-h-[200px] md:h-[45vh] md:max-h-[320px] flex overflow-hidden">
 						<div
 							className="flex w-full flex-grow bg-background-100 bg-cover bg-no-repeat bg-center bg-origin-content"
 							style={{ backgroundImage: `url('${user.banner}')` }}
@@ -71,7 +71,7 @@ function Profile() {
 					</div>
 
 					{/* CONTENT */}
-					<div className="relative ml-3.5 md:ml-5 mr-3 md:mr-5">
+					<div className="relative mx-3 md:ml-5 md:mr-5">
 						<div className="row-flex-btwn gap-6 relative -mt-14">
 							<label htmlFor="profileImage" className="">
 								<AvatarWrapper

@@ -80,7 +80,7 @@ function Home() {
 						}
 						containerStyles="z-[999]"
 						renderItem={({ label, icon: Icon }) => (
-							<li className="popover-item row-flex-start gap-2.5">
+							<li className="popover-item row-flex-start gap-3.5">
 								{Icon && <Icon className={cn("size-5")} />}
 								<p>{label}</p>
 							</li>
@@ -88,8 +88,8 @@ function Home() {
 					/>
 				</div>
 
-				<div className="w-full h-[70vh] grid place-items-center">
-					<div className="flex-column items-center gap-6">
+				<div className="w-full h-[67vh] md:h-[70vh] grid place-items-center">
+					<div className="flex-column items-center gap-6 max-sm:px-1.5">
 						<p>New Session opens in</p>
 
 						<h1 className="my-6 text-center">10 h : 21 m : 45 s</h1>
@@ -105,7 +105,7 @@ function Home() {
 				</div>
 
 				<div className="size-full grid place-items-center">
-					<div className="flex-column items-center gap-6 max-sm:px-2">
+					<div className="flex-column items-center gap-6 max-sm:px-1.5">
 						<p>Your Top Matches Are Here!</p>
 
 						<h3 className="text-center font-semibold max-w-[30ch]">
@@ -118,7 +118,7 @@ function Home() {
 							00 h : 00 m : 00 s
 						</h1>
 
-						<p className="leading-5 max-w-[50ch] text-center">
+						<p className="leading-5 max-w-[50ch] text-center px-1">
 							We've selected 5 profiles just for you. Choose one to learn more
 							and make a connection!
 						</p>
@@ -136,8 +136,8 @@ function Home() {
 				<ul className="flex-column gap-6">
 					{Array.from({ length: 3 }).map((_, index) => (
 						<li key={index} className="rounded-xl border bg-card shadow-card">
-							<div className="grid grid-cols-[1fr,_max-content] items-center gap-4 py-2.5 pl-3 pr-3.5 border-b border-input">
-								<h3 className="max-sm:text-[0.9rem] max-sm:leading-45">
+							<div className="grid grid-cols-[1fr,_max-content] items-center gap-4 py-2.5 px-3 md:px-3.5 border-b border-input">
+								<h3 className="max-sm:text-[0.9rem] max-sm:leading-[18px]">
 									{card.about}
 								</h3>
 								<div
@@ -156,10 +156,10 @@ function Home() {
 							<img
 								src={card.images[activeImage?.activeImageIndex || 0]}
 								alt={`Image ${index + 1}`}
-								className="w-full h-[380px] md:h-[450px] object-center object-cover rounded-none overflow-hidden user-select-none"
+								className="w-full h-[340px] md:h-[450px] object-center object-cover rounded-none overflow-hidden user-select-none"
 							/>
 
-							<div className="row-flex-btwn gap-4 py-3 px-3">
+							<div className="row-flex-btwn gap-4 py-2.5 px-3">
 								<CustomIcon icon={FeaturedIcon} className="" iconSize={"md"} />
 								<CustomIcon icon={Star} className="" iconSize={"sm"} />
 

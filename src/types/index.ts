@@ -44,7 +44,7 @@ export type NavLinkProps = {
 	menu?: boolean;
 };
 
-interface CropperDimensionProps {
+export interface CropperDimensionProps {
 	width: number | null;
 	height: number | null;
 	top: number | null;

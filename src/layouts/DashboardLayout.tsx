@@ -1,5 +1,7 @@
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import { Suspense, useEffect, useRef, useState } from "react";
+import { useAppSelector } from "@/types";
+
 import Footer from "./Footer";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 import Sidebar from "./Sidebar";
@@ -7,9 +9,8 @@ import Header from "./Header";
 
 export default function DashboardLayout() {
 	const scrollRef = useRef<HTMLDivElement>(null);
-	const { pathname } = useLocation();
-	const isChatPage = pathname.includes("/chats");
 
+	const { isChatPage } = useAppSelector((state) => state.appState);
 	const [isVisible, setIsVisible] = useState(true);
 	const [lastScrollY, setLastScrollY] = useState(0);
 

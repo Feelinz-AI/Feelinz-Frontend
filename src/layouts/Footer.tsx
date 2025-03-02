@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { useAppDispatch } from "@/types/index.d";
+import { useAppDispatch } from "@/types";
 import { useLocation, useNavigate } from "react-router-dom";
 import { footerTabs } from "@/constants";
 import { setSelectedTab } from "@/redux/features/appSlice";

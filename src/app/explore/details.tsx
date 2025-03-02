@@ -47,7 +47,7 @@ function PostDetails() {
 							style={{ backgroundImage: `url('${post.banner}')` }}
 						/>
 
-						<div className="absolute top-5 inset-x-5 row-flex-btwn gap-4">
+						<div className="absolute top-3 inset-x-2.5 sm:top-5 sm:inset-x-4 row-flex-btwn gap-4">
 							<BackArrow>
 								<CustomIcon
 									icon={ArrowBack}
@@ -61,6 +61,7 @@ function PostDetails() {
 								icon={BookmarkOutline}
 								iconBgVariant={"show-bg"}
 								containerClassName="bg-background opacity-60"
+								className="hover:opacity-100"
 							/>
 						</div>
 
@@ -76,7 +77,7 @@ function PostDetails() {
 						<div className="grid grid-cols-[max-content_1fr_max-content] items-center gap-3.5 py-3 px-4 border-b border-border">
 							<AvatarWrapper />
 							<h3 className="flex-1">All the Single Ladies</h3>
-							<CustomIcon icon={BellFill} iconSize={"md"} />
+							<CustomIcon icon={BellFill} className="size-7 md:size-8" />
 						</div>
 
 						<div className="flex-column gap-6 mt-4 max-lg:px-3">

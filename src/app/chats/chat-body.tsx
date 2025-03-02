@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useAppSelector, useAppDispatch } from "@/types/index.d";
+import { useAppSelector, useAppDispatch } from "@/types";
 
 import { useAuth } from "@/context/AuthContext";
 import { ChatProps } from "@/types/api";

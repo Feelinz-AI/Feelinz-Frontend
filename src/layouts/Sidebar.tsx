@@ -2,7 +2,7 @@ import { morePopoverList, sidebarLinks } from "@/constants";
 import { animateFn, linksAni } from "@/lib/animate";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { SidebarLinksProp } from "@/types/index.d";
+import { SidebarLinksProp } from "@/types";
 import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
 import { useState } from "react";
 import { LogOut } from "@/constants/icons";

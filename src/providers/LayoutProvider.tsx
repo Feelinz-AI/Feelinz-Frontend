@@ -1,12 +1,27 @@
-import { useAppDispatch } from "@/types/index.d";
+import { useAppDispatch } from "@/types/";
 import { Suspense, useEffect } from "react";
-import { setNetwork, setScreenSize } from "@/redux/features/appSlice";
-import { Outlet } from "react-router-dom";
+import {
+	setIsChatPage,
+	setNetwork,
+	setScreenSize,
+	setSelectedTab,
+} from "@/redux/features/appSlice";
+import { Outlet, useLocation } from "react-router-dom";
 import { Toaster } from "sonner";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 
 function LayoutProvider() {
 	const dispatch = useAppDispatch();
+	const { pathname } = useLocation();
+	const path = pathname.split("/")[1];
+	const isChatPage = pathname === "/chat" || pathname === "/chat/";
+
+	console.log("TEST", isChatPage);
+
+	useEffect(() => {
+		dispatch(setIsChatPage(isChatPage));
+		dispatch(setSelectedTab(path === "" ? "Home" : path));
+	}, [pathname, isChatPage, path]);
 
 	useEffect(() => {
 		const updateNetwork = () => {

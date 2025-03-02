@@ -1,15 +1,17 @@
 import { Link } from "react-router-dom";
-import { useAppSelector } from "@/types/index.d";
-import { Logo, LogoIcon, NotificationIcon } from "@/constants/icons";
+import { useAppSelector } from "@/types";
+import { ArrowBack, Logo, LogoIcon, NotificationIcon } from "@/constants/icons";
 import { useEffect, useRef } from "react";
 import CustomIcon from "@/components/reuseables/CustomIcon";
+import BackArrow from "@/components/reuseables/BackArrow";
 
 interface HeaderProps {
 	headerTitle?: string;
+	customHeaderComponent?: React.ReactNode;
 }
 
 function Header({ headerTitle }: HeaderProps) {
-	const { selectedTab } = useAppSelector((state) => state.appState);
+	const { selectedTab, isChatPage } = useAppSelector((state) => state.appState);
 	const headerRef = useRef<HTMLDivElement | null>(null);
 
 	useEffect(() => {
@@ -35,24 +37,31 @@ function Header({ headerTitle }: HeaderProps) {
 			style={{ height: "var(--header-height)" }}
 		>
 			<div className="h-full row-flex-btwn gap-6 py-2.5 px-3 sm:py-3 sm:px-4 mx-auto md:w-[90%]">
-				<Link to="/" className="block sm:hidden">
-					<CustomIcon icon={LogoIcon} />
-				</Link>
+				{isChatPage ? (
+					<div className="block sm:hidden ml-0.5">
+						<BackArrow>
+							<CustomIcon icon={ArrowBack} className="size-5" />
+						</BackArrow>
+					</div>
+				) : (
+					<Link to="/" className="block sm:hidden ml-0.5">
+						<CustomIcon icon={LogoIcon} />
+					</Link>
+				)}
 
 				<Link to="/" className="sm:block hidden">
 					<Logo className="w-16" />
 				</Link>
 
 				<h3 className="font-medium block text-center capitalize sm:hidden">
-					{headerTitle
-						? headerTitle
-						: selectedTab === "home"
-						? "Home"
-						: selectedTab}
+					{headerTitle ? headerTitle : selectedTab}
 				</h3>
 
 				<Link to="/notifications" className="">
-					<CustomIcon icon={NotificationIcon} />
+					<CustomIcon
+						icon={NotificationIcon}
+						className="text-foreground stroke-variant"
+					/>
 				</Link>
 			</div>
 		</header>

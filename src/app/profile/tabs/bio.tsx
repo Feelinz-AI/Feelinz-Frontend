@@ -8,7 +8,7 @@ import { Modal } from "@/components/ui/components/Modal";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useFormik } from "formik";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 
 function Bio() {
 	const [openModal, setOpenModal] = useState<
@@ -64,7 +64,7 @@ function Bio() {
 	return (
 		<>
 			<div className="flex-column gap-10">
-				<ul className="min-[500px]:grid-cols-[repeat(auto-fit,_minmax(320px,_1fr))] grid-cols-1 grid gap-x-4 gap-y-4">
+				<ul className="min-[500px]:grid-cols-[repeat(auto-fit,_minmax(280px,_1fr))] grid-cols-1 grid gap-x-4 gap-y-4">
 					<li className="w-full pt-3.5 pb-4 px-3 flex-column gap-6 rounded-md border border-border max-w-[350px] mx-auto">
 						<div className="row-flex-btwn gap-4">
 							<p className="font-medium text-base">Profile</p>
@@ -73,11 +73,11 @@ function Bio() {
 							</p>
 						</div>
 
-						<ul className="flex-column gap-3.5">
-							<li className="flex-column gap-1">
+						<div className="flex-column gap-3.5">
+							<div className="flex-column gap-4">
 								{profile.map((item, idx) => {
 									return (
-										<Fragment key={idx}>
+										<div key={idx} className="flex-column gap-1">
 											<Label className="ml-px text-xs tracking-tight">
 												{item.label}
 											</Label>
@@ -88,11 +88,11 @@ function Bio() {
 												readOnly
 												className={""}
 											/>
-										</Fragment>
+										</div>
 									);
 								})}
-							</li>
-						</ul>
+							</div>
+						</div>
 					</li>
 
 					<li className="w-full pt-3.5 pb-4 px-3 flex-column gap-6 rounded-md border border-border max-w-[350px] mx-auto">
@@ -103,11 +103,11 @@ function Bio() {
 							</p>
 						</div>
 
-						<ul className="flex-column gap-3.5">
-							<li className="flex-column gap-1">
+						<div className="flex-column gap-3.5">
+							<div className="flex-column gap-4">
 								{bio.map((item, idx) => {
 									return (
-										<Fragment key={idx}>
+										<div key={idx} className="flex-column gap-1">
 											<Label className="ml-px text-xs tracking-tight">
 												{item.label}
 											</Label>
@@ -118,11 +118,11 @@ function Bio() {
 												readOnly
 												className={""}
 											/>
-										</Fragment>
+										</div>
 									);
 								})}
-							</li>
-						</ul>
+							</div>
+						</div>
 					</li>
 				</ul>
 
