@@ -1,0 +1,59 @@
+import { cn } from "@/lib/utils";
+import { useAppDispatch } from "@/types/index.d";
+import { useLocation, useNavigate } from "react-router-dom";
+import { footerTabs } from "@/constants";
+import { setSelectedTab } from "@/redux/features/appSlice";
+
+const Footer = ({ isVisible }: { isVisible: boolean }) => {
+	const navigate = useNavigate();
+	const dispatch = useAppDispatch();
+
+	const { pathname } = useLocation();
+	const selectedTab = pathname.split("/")[1];
+
+	return (
+		<footer
+			className={cn(
+				"bg-background md:hidden w-full z-[200] fixed inset-0 top-auto drop-shadow-[0_1px_4px_rgb(0_0_0_/_0.08)] border-t border-border",
+				"transition-transform duration-300",
+				!isVisible && "max-sm:translate-y-full"
+			)}
+		>
+			<div className="flex flex-row justify-around gap-4 px-4 max-h-[60px] min-h-14 pb-1">
+				{footerTabs.map(({ icon: Icon, href, value }, index) => {
+					const isHomeTab = pathname === "/" && value === "home";
+					const isActive = isHomeTab || selectedTab.includes(value);
+					const isNewChat = value === "chat";
+
+					return (
+						<div
+							className={cn(
+								"relative row-flex",
+								isActive ? "text-foreground" : "cursor-pointer"
+							)}
+							onClick={() => {
+								dispatch(setSelectedTab(value));
+								navigate(href);
+							}}
+							key={index}
+						>
+							{Icon && (
+								<Icon
+									className={cn(
+										"size-6 text-grey mx-auto",
+										isActive && "text-foreground stroke-variant"
+									)}
+								/>
+							)}
+							{isNewChat && (
+								<div className="absolute top-[15px] right-0 size-2 rounded-full clip-circle bg-accent" />
+							)}
+						</div>
+					);
+				})}
+			</div>
+		</footer>
+	);
+};
+
+export default Footer;

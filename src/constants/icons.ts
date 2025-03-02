@@ -1,0 +1,90 @@
+import { HiOutlineMenuAlt4 as MenuIcon } from "react-icons/hi";
+import {
+	IoClose as Close,
+	IoEyeOffOutline as EyeOff,
+	IoEyeOutline as Eye,
+	IoAlertCircleOutline as Alert,
+	IoSend as Send,
+} from "react-icons/io5";
+import { IoIosArrowBack as ArrowBack } from "react-icons/io";
+import { FcCancel as Cancel } from "react-icons/fc";
+import { SlBell as Bell } from "react-icons/sl";
+import { CiSearch as SearchIcon } from "react-icons/ci";
+import { HiOutlineEnvelope as Envelope } from "react-icons/hi2";
+import { GoLock as Lock } from "react-icons/go";
+import { FiUser as UserIcon } from "react-icons/fi";
+import {
+	PiChatTeardropDots as ChatIcon,
+	PiImage as AttachFile,
+} from "react-icons/pi";
+import { MdCancel as Remove } from "react-icons/md";
+
+import {
+	BiDotsVerticalRounded as DotsVertical,
+	BiLogOut as LogOut,
+} from "react-icons/bi";
+import { MdEdit as EditIcon } from "react-icons/md";
+import { IoHeartOutline as LikedIcon } from "react-icons/io5";
+import { BsEmojiSmile as Emoji } from "react-icons/bs";
+import { FcGoogle as Google } from "react-icons/fc";
+
+export { default as Logo } from "@/assets/svgs/logo-black.svg?react";
+export { default as SuccessIcon } from "@/assets/svgs/success-icon.svg?react";
+export { default as ErrorIcon } from "@/assets/svgs/error-icon.svg?react";
+export { default as RemoveCircle } from "@/assets/svgs/remove-circle.svg?react";
+export { default as Plus } from "@/assets/svgs/add-circle.svg?react";
+export { default as CalendarIcon } from "@/assets/svgs/calendar.svg?react";
+export { default as FeaturedIcon } from "@/assets/svgs/featured-icon.svg?react";
+export { default as NotificationIcon } from "@/assets/svgs/notification.svg?react";
+export { default as Home } from "@/assets/svgs/home.svg?react";
+export { default as AddCircle } from "@/assets/svgs/add-circle.svg?react";
+export { default as Ellipsis } from "@/assets/svgs/ellipsis.svg?react";
+export { default as Heart } from "@/assets/svgs/heart.svg?react";
+export { default as Dislike } from "@/assets/svgs/dislike.svg?react";
+export { default as Bookmark } from "@/assets/svgs/bookmark.svg?react";
+export { default as PlusIcon } from "@/assets/svgs/add-icon.svg?react";
+export { default as CloudUpload } from "@/assets/svgs/cloud-upload.svg?react";
+export { default as BellFill } from "@/assets/svgs/bell-fill.svg?react";
+export { default as BellOutline } from "@/assets/svgs/bell-outline.svg?react";
+export { default as Star } from "@/assets/svgs/star.svg?react";
+export { default as LogoIcon } from "@/assets/svgs/app-icon.svg?react";
+export { default as AlertTriangle } from "@/assets/svgs/alert-triangle.svg?react";
+
+export { default as FriendsIcon } from "@/assets/svgs/friends.svg?react";
+export { default as Filter } from "@/assets/svgs/filter.svg?react";
+export { default as Pause } from "@/assets/svgs/pause.svg?react";
+export { default as HelpCircle } from "@/assets/svgs/help-circle.svg?react";
+export { default as BookmarkOutline } from "@/assets/svgs/bookmark-outline.svg?react";
+export { default as DarkMode } from "@/assets/svgs/dark-mode.svg?react";
+export { default as Settings } from "@/assets/svgs/settings.svg?react";
+export { default as PersonAdd } from "@/assets/svgs/person-add.svg?react";
+
+export { default as ChannelNotification } from "@/assets/svgs/channel-notification.svg?react";
+export { default as ExpiredChat } from "@/assets/svgs/expired-chat.svg?react";
+export { default as AcceptLove } from "@/assets/svgs/accept-love.svg?react";
+export { default as VerifiedIcon } from "@/assets/svgs/verified-logo.svg?react";
+
+export {
+	MenuIcon,
+	Close,
+	Cancel,
+	ArrowBack,
+	SearchIcon,
+	Alert,
+	Envelope,
+	Eye,
+	Bell,
+	EyeOff,
+	Lock,
+	DotsVertical,
+	LikedIcon,
+	ChatIcon, //Sidebar
+	UserIcon,
+	AttachFile,
+	Remove,
+	Google,
+	Send,
+	LogOut,
+	EditIcon,
+	Emoji,
+};

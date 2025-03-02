@@ -1,0 +1,182 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Kumbh+Sans:wght@100..900&display=swap");
+
+@font-face {
+	font-family: "Inter";
+	src: url("/fonts/Inter-Regular.ttf");
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+	:root {
+		--background: #fff;
+		--background-100: #e7e7e7;
+
+		--foreground: #121212;
+		--foreground-100: #414141;
+		--foreground-variant: #344054;
+
+		--secondary: #121212;
+		--secondary-foreground: #fff;
+
+		--accent: #ffc851;
+		--accent-foreground: #ffc851;
+
+		--border: #ececec;
+		--border-100: #b6b6b6;
+		--border-variant: #121212;
+
+		--grey: #b6b6b6;
+		--grey-100: #ececec;
+
+		--input: #e7e7e7;
+		--input-100: #d0d5dd;
+		--input-200: #606060;
+		--ring: #121212;
+
+		--muted: #b6b6b6; /* #e1e6ed */
+		--muted-foreground: #667085;
+
+		--chat-background: #f1f5f9;
+		--chat-bg-background: #ebebeb;
+		--icon-bg: #f1f1f1;
+		--icon-color: #414141;
+
+		--skeleton: #e0e0e0;
+
+		--radius: 0.5rem;
+		--scroll-thumb: #969696;
+		--scroll-track: #ccc;
+
+		--white: #fff;
+		--black: #000;
+
+		--card: 0 0% 100%;
+		--card-foreground: 240 10% 3.9%;
+
+		--popover: #fff;
+		--popover-foreground: #121212;
+
+		--header-height: 50px;
+	}
+	.dark {
+		--background: 240 10% 3.9%;
+		--foreground: 0 0% 98%;
+		--card: 240 10% 3.9%;
+		--card-foreground: 0 0% 98%;
+		--popover: 240 10% 3.9%;
+		--popover-foreground: 0 0% 98%;
+		--primary: 0 0% 98%;
+		--primary-foreground: 240 5.9% 10%;
+		--secondary: 240 3.7% 15.9%;
+		--secondary-foreground: 0 0% 98%;
+		--muted: 240 3.7% 15.9%;
+		--muted-foreground: 240 5% 64.9%;
+		--accent: 240 3.7% 15.9%;
+		--accent-foreground: 0 0% 98%;
+		--destructive: 0 62.8% 30.6%;
+		--destructive-foreground: 0 0% 98%;
+		--border: 240 3.7% 15.9%;
+		--input: 240 3.7% 15.9%;
+		--ring: 240 4.9% 83.9%;
+		--chart-1: 220 70% 50%;
+		--chart-2: 160 60% 45%;
+		--chart-3: 30 80% 55%;
+		--chart-4: 280 65% 60%;
+		--chart-5: 340 75% 55%;
+	}
+}
+
+@layer base {
+	body {
+		@apply bg-background text-foreground text-shadow-sm;
+	}
+	h1 {
+		@apply text-primaryFont font-extrabold;
+	}
+	h2 {
+		@apply text-secondaryFont font-medium md:text-2xl;
+	}
+	h3 {
+		@apply text-[1.05rem] sm:text-lg;
+	}
+}
+
+@layer utilities {
+	.row-flex {
+		@apply flex flex-row flex-nowrap items-center justify-center align-middle;
+	}
+	.row-flex-start {
+		@apply row-flex !justify-start;
+	}
+	.row-flex-btwn {
+		@apply flex flex-row flex-nowrap items-center justify-between align-middle;
+	}
+	.flex-column {
+		@apply flex flex-col;
+	}
+
+	/* GRADIENTS */
+	.bg-gradient-hero {
+		background: rgb(231, 191, 2);
+		background: radial-gradient(
+			circle,
+			rgb(246, 223, 106) 35%,
+			rgb(231, 191, 2) 100%
+		);
+	}
+
+	/* TOAST STYLES */
+	.success-text {
+		@apply font-semibold text-green-500;
+	}
+	.error-text {
+		@apply font-semibold text-red-500;
+	}
+	.error {
+		@apply !border !border-red-500 bg-red-100 font-semibold text-red-500;
+	}
+	.link {
+		@apply font-medium text-accent-foreground cursor-pointer w-max;
+	}
+
+	/* UTILITIES STYLES */
+	.blend-image {
+		@apply relative overflow-hidden before:absolute after:absolute after:inset-0 after:rounded-lg after:bg-secondary after:mix-blend-soft-light;
+	}
+	.badge {
+		@apply row-flex leading-[0.9rem] line-clamp-1 w-max cursor-pointer gap-1 rounded-lg border border-border px-2 py-1.5 text-xs tracking-tight font-medium capitalize transition focus:outline-none focus:ring-1 focus:ring-ring focus:ring-offset-1;
+	}
+	.card {
+		@apply row-flex-btwn mt-3 rounded-md border border-border shadow-sm;
+	}
+	.loader-container {
+		@apply w-full h-[250px] grid place-items-center relative;
+	}
+
+	/* CUSTOM BUTTONS */
+	.select-field {
+		@apply h-10 w-full rounded-md border border-border px-2.5 py-0 shadow-sm placeholder:text-grey-100 disabled:opacity-50 !important;
+	}
+
+	/* RESETS */
+	.i-reset {
+		@apply overflow-hidden text-ellipsis whitespace-nowrap rounded-none border-none bg-transparent outline-none placeholder:text-foreground-100 focus:outline-none focus:ring-0 focus:ring-offset-0 focus-visible:border-none focus-visible:outline-none focus-visible:ring-transparent focus-visible:ring-offset-0 !important;
+	}
+
+	/* SKELETON LOADER */
+	.skeleton-loader {
+		@apply bg-background-skeleton rounded-sm w-[100px] h-5 animate-pulse;
+	}
+
+	/* SHADCN */
+	.popover-item {
+		@apply py-3 border-b border-grey-100 text-base tracking-tighter last:border-none px-1 cursor-pointer;
+	}
+
+	.page-container {
+		@apply max-w-2xl mx-auto pt-9 pb-12 px-4;
+	}
+}

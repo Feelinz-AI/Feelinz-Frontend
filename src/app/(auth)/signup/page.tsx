@@ -1,0 +1,150 @@
+import CustomFormField, {
+	FormFieldType,
+} from "@/components/forms/CustomFormField";
+import CustomButton from "@/components/reuseables/CustomButton";
+import { cn } from "@/lib/utils";
+import { SignUpSchema } from "@/schema/validation";
+import { useFormik } from "formik";
+import { InferType } from "yup";
+import { useAuth } from "@/context/AuthContext";
+import { Link } from "react-router-dom";
+import { Checkbox } from "@/components/ui/checkbox";
+
+function SignUp() {
+	const { handleRegister, isLoadingAuth } = useAuth();
+
+	const onSubmit = async (values: InferType<typeof SignUpSchema>) => {
+		const data = {
+			email: values.email,
+			password: values.password,
+		};
+
+		// await handleRegister(data);
+	};
+
+	const {
+		values,
+		errors,
+		touched,
+		isSubmitting,
+		handleBlur,
+		handleChange,
+		handleSubmit,
+		setFieldValue,
+	} = useFormik({
+		initialValues: {
+			email: "",
+			password: "",
+			confirm_password: "",
+			hasAgreedToTerms: false,
+		},
+		validationSchema: SignUpSchema,
+		onSubmit,
+	});
+
+	return (
+		<>
+			<div className="flex-column items-center gap-0.5">
+				<h2 className="text-2xl md:text-3xl text-center">Create an account</h2>
+				<p className="tracking-tighter text-foreground-100 font-light">
+					Enter your details to sign up
+				</p>
+			</div>
+
+			<div className="pt-3 w-full">
+				<form onSubmit={handleSubmit} className="flex-column flex-1 gap-8">
+					<div>
+						<div className="flex-column gap-4">
+							<CustomFormField
+								fieldType={FormFieldType.INPUT}
+								name="email"
+								label="Email address"
+								field={{
+									value: values.email,
+									type: "email",
+								}}
+								onChange={handleChange}
+								onBlur={handleBlur}
+								errors={errors}
+								touched={touched}
+							/>
+
+							<CustomFormField
+								fieldType={FormFieldType.INPUT}
+								name="password"
+								label="Password"
+								field={{
+									value: values.password,
+									type: "password",
+								}}
+								onChange={handleChange}
+								onBlur={handleBlur}
+								errors={errors}
+								touched={touched}
+								tag="auth"
+							/>
+
+							<CustomFormField
+								fieldType={FormFieldType.INPUT}
+								name="confirm_password"
+								label="Confirm Password"
+								field={{
+									value: values.confirm_password,
+									type: "password",
+								}}
+								onChange={handleChange}
+								onBlur={handleBlur}
+								errors={errors}
+								touched={touched}
+								tag="auth"
+							/>
+						</div>
+
+						<div className="mt-3.5 row-flex-btwn gap-4 ml-px text-xs">
+							<div className="flex items-center gap-2">
+								<Checkbox
+									id="hasAgreedToTerms"
+									name="hasAgreedToTerms"
+									checked={values.hasAgreedToTerms}
+									onCheckedChange={() =>
+										setFieldValue("hasAgreedToTerms", values.hasAgreedToTerms)
+									}
+								/>
+								<label htmlFor="rememberMe" className="leading-4">
+									Remember me
+								</label>
+							</div>
+
+							<p className="tracking-wide text-end leading-4">
+								Forgot Password?{" "}
+								<Link to="/recover-password" className="font-semibold">
+									Recover
+								</Link>
+							</p>
+						</div>
+					</div>
+
+					<CustomButton
+						type="submit"
+						title={isSubmitting ? "Signing up..." : "Sign up"}
+						className={cn("!mt-auto !w-full")}
+						disabled={isLoadingAuth}
+						isLoading={isLoadingAuth}
+					/>
+				</form>
+
+				<p className="text-xs text-center mt-3 tracking-tight">
+					Already have an account yet?{" "}
+					<Link
+						to="/signin"
+						className="font-semibold hover:underline transition"
+					>
+						Sign in
+					</Link>
+				</p>
+			</div>
+		</>
+	);
+}
+
+export default SignUp;
