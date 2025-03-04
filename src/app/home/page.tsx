@@ -149,10 +149,6 @@ function Home() {
 				</ul>
 			</div>
 
-			<div className="w-full flex-column gap-12 page-container">
-				<PartnerPreferences closeModal={() => null} />
-			</div>
-
 			<>
 				{openProfileModal && (
 					<Modal

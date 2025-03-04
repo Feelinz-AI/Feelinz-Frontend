@@ -38,7 +38,7 @@ export function Modal({
 			<AlertDialogContent
 				style={{ zIndex: 999 }}
 				className={cn(
-					"block remove-scrollbar mx-auto max-h-[500px] md:max-h-[580px] min-h-[200px] max-w-lg overflow-x-clip overflow-y-auto rounded-xl py-5 px-4 md:p-5 shadow-lg max-sm:w-[90%] sm:min-w-[400px]",
+					"block remove-scrollbar mx-auto max-h-[570px] md:max-h-[590px] min-h-[200px] max-w-lg overflow-x-clip overflow-y-auto rounded-xl py-5 px-4 md:p-5 shadow-lg max-sm:w-[90%] sm:min-w-[400px]",
 					modalStyles
 				)}
 			>

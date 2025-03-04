@@ -14,12 +14,12 @@ import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
 import { useNavigate } from "react-router-dom";
 import { BtnLoader } from "@/components/fallback/FallbackLoader";
 import { showToast } from "@/lib/utils";
+import { Label } from "@/components/ui/label";
 import Select from "react-select";
 import useHandleClickOutside from "@/hooks/useHandleClickOutside";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import usePopoverActions from "@/hooks/usePopoverActions";
 import InfoModal from "./info-modal";
-import { Label } from "@/components/ui/label";
 
 const popoverList = [
 	{
@@ -147,7 +147,7 @@ const TakeBreakModal = ({
 	closeModal: () => void;
 	setOpenModal: any;
 }) => {
-	const [duration, setDuration] = useState(0);
+	const [duration, setDuration] = useState<number | null>(null);
 	return (
 		<div className="flex-column gap-1">
 			<h3 className="text-base font-semibold">Need Some Time Away?</h3>
