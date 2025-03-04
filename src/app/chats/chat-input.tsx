@@ -174,7 +174,7 @@ function ChatInput() {
 		>
 			<Preview preview={preview} handleRemoveFile={handleRemoveFile} />
 
-			<div className="row-flex relative w-full gap-2.5 sm:gap-4">
+			<div className="flex items-end relative w-full gap-2.5 sm:gap-4">
 				<>
 					<CustomIcon
 						icon={Emoji}
@@ -209,7 +209,7 @@ function ChatInput() {
 					)}
 				</>
 
-				<div title="Attach Files">
+				<div title="Attach Files" className="mb-0.5">
 					<input
 						type="file"
 						id="file"
@@ -224,7 +224,7 @@ function ChatInput() {
 				</div>
 
 				<form className="row-flex w-full gap-4" onSubmit={handleSubmit}>
-					<div className="w-full flex-1 bg-chat-background rounded-md pt-2 px-3">
+					<div className="w-full flex-1 bg-chat-background rounded-md py-2 px-3 ">
 						<Textarea
 							typeof="text"
 							ref={textareaRef}
@@ -232,7 +232,7 @@ function ChatInput() {
 							onChange={handleInputChange}
 							onKeyDown={handleKeyDown}
 							placeholder="Message..."
-							className="remove-scrollbar p-0 flex-1 resize-none !whitespace-pre-wrap shadow-none border-none"
+							className="remove-scrollbar min-h-[30px] md:min-h-[60px] p-0 flex-1 resize-none !whitespace-pre-wrap shadow-none border-none"
 						/>
 					</div>
 
@@ -240,7 +240,7 @@ function ChatInput() {
 						type="submit"
 						title="Send"
 						// disabled={!selectedChat}
-						className="disabled:cursor-not-allowed"
+						className="disabled:cursor-not-allowed self-end mb-1"
 					>
 						<CustomIcon icon={Send} />
 					</button>
