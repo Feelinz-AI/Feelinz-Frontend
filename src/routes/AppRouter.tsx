@@ -18,9 +18,11 @@ import DashboardLayout from "../layouts/DashboardLayout";
 import Explore from "@/app/explore/page";
 import PostDetails from "@/app/explore/details";
 import Profile from "@/app/profile/page";
-import CompatibilityQuiz from "@/app/profile/compatibility-quiz";
 import ChatPage from "@/app/chats/page";
 import Notifications from "@/app/notifications/page";
+import Friends from "@/app/friends/page";
+import Bookmarks from "@/app/bookmarks/page";
+import Settings from "@/app/_components/settings";
 
 const AppRouter = () => {
 	return (
@@ -54,10 +56,9 @@ const AppRouter = () => {
 							<Route path="/profile" element={<Profile />} />
 							<Route path="/chat" element={<ChatPage />} />
 							<Route path="/notifications" element={<Notifications />} />
-							<Route
-								path="/profile/compatibility-quiz"
-								element={<CompatibilityQuiz />}
-							/>
+							<Route path="/friends" element={<Friends />} />
+							<Route path="/bookmarks" element={<Bookmarks />} />
+							<Route path="/settings" element={<Settings />} />
 						</Route>
 					</Route>
 				</Routes>

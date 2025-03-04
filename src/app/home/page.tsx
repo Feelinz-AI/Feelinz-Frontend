@@ -1,60 +1,35 @@
-import CustomButton from "@/components/reuseables/CustomButton";
-import CustomIcon from "@/components/reuseables/CustomIcon";
 import { Modal } from "@/components/ui/components/Modal";
-import {
-	DotsVertical,
-	FeaturedIcon,
-	Filter,
-	FriendsIcon,
-	Pause,
-	Star,
-} from "@/constants/icons";
-import images from "@/constants/images";
+import { FeaturedIcon, Star } from "@/constants/icons";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
-import CustomSubmit from "../../components/reuseables/CustomSubmit";
-import useHandleClickOutside from "@/hooks/useHandleClickOutside";
+import images from "@/constants/images";
+import CustomSubmit from "@/components/reuseables/CustomSubmit";
+import MoreActions, {
+	PartnerPreferences,
+} from "../_components/dropdown-actions";
+import CustomButton from "@/components/reuseables/CustomButton";
+import CustomIcon from "@/components/reuseables/CustomIcon";
+import DropdownActions from "../_components/dropdown-actions";
 
 const card = {
 	about: "Back-end Engineer in Lagos",
 	username: "",
 	images: [images.profile_pic_1, images.media_1, images.media_2],
 };
-
-const popoverList = [
-	{
-		label: "Take a break",
-		icon: Pause,
-	},
-	{
-		label: "Preference",
-		icon: Filter,
-	},
-	{
-		label: "Friends",
-		icon: FriendsIcon,
-	},
-];
-
 function Home() {
 	const [activeImage, setActiveImage] = useState({
 		activeItem: 0,
 		activeImageIndex: 0,
 	});
-	const [openModal, setOpenModal] = useState<{
+	const [openProfileModal, setOpenProfileModal] = useState<{
 		open: boolean;
 		profile: any;
 	}>({
 		open: false,
 		profile: null,
 	});
-	const [openPopover, setOpenPopover] = useState(false);
-	const { contentRef, triggerRef } = useHandleClickOutside({
-		open: openPopover,
-		setOpen: setOpenPopover,
-	});
+
 	const hasTopMatches = false;
 
 	useEffect(() => {
@@ -66,28 +41,7 @@ function Home() {
 	return (
 		<>
 			<>
-				<div className="px-3 py-4 md:pt-6 md:px-5">
-					<PopoverComponent
-						ref={triggerRef}
-						contentRef={contentRef}
-						list={popoverList}
-						trigger={
-							<DotsVertical
-								title={"More"}
-								className="w-fit h-6 cursor-pointer"
-								onClick={() => setOpenPopover(!openPopover)}
-							/>
-						}
-						containerStyles="z-[999]"
-						renderItem={({ label, icon: Icon }) => (
-							<li className="popover-item row-flex-start gap-3.5">
-								{Icon && <Icon className={cn("size-5")} />}
-								<p>{label}</p>
-							</li>
-						)}
-					/>
-				</div>
-
+				<DropdownActions />
 				<div className="w-full h-[67vh] md:h-[70vh] grid place-items-center">
 					<div className="flex-column items-center gap-6 max-sm:px-1.5">
 						<p>New Session opens in</p>
@@ -133,8 +87,9 @@ function Home() {
 			<div className="w-full flex-column gap-12 page-container">
 				<h1 className="text-center">49 s</h1>
 
+				{/* TOP-5 PICKS */}
 				<ul className="flex-column gap-6">
-					{Array.from({ length: 3 }).map((_, index) => (
+					{Array.from({ length: 3 }).map((pick, index) => (
 						<li key={index} className="rounded-xl border bg-card shadow-card">
 							<div className="grid grid-cols-[1fr,_max-content] items-center gap-4 py-2.5 px-3 md:px-3.5 border-b border-input">
 								<h3 className="max-sm:text-[0.9rem] max-sm:leading-[18px]">
@@ -143,9 +98,9 @@ function Home() {
 								<div
 									className="badge md:text-[0.9rem] !font-medium"
 									onClick={() =>
-										setOpenModal({
+										setOpenProfileModal({
 											open: true,
-											profile: _,
+											profile: pick,
 										})
 									}
 								>
@@ -196,12 +151,16 @@ function Home() {
 				</ul>
 			</div>
 
+			<div className="w-full flex-column gap-12 page-container">
+				<PartnerPreferences closeModal={() => null} />
+			</div>
+
 			<>
-				{openModal && (
+				{openProfileModal && (
 					<Modal
-						openModal={openModal.open}
+						openModal={openProfileModal.open}
 						setOpenModal={() =>
-							setOpenModal({
+							setOpenProfileModal({
 								open: false,
 								profile: null,
 							})
@@ -222,7 +181,7 @@ function Home() {
 							<CustomSubmit
 								handleSubmit={() => null}
 								handleClose={() =>
-									setOpenModal({
+									setOpenProfileModal({
 										open: false,
 										profile: null,
 									})

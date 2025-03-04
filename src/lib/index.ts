@@ -1,3 +1,5 @@
+import Hashids from "hashids";
+
 export const truncateText = (str: string, length: number = 131): string => {
 	return str.length > length ? `${str.substring(0, length - 2)}...` : str;
 };
@@ -26,3 +28,22 @@ export function replaceSpaceWithUnderscore(text: string) {
 			.replace(/^-+|-+$/g, "")
 	);
 }
+
+const SECRET_SALT = import.meta.env.VITE_HASH_SECRET_SALT || "feelingz";
+const hashids = new Hashids(SECRET_SALT, 8); // Minimum length of hash
+// Encode offering ID
+export const encodeId = (id: number) => {
+	try {
+		return hashids.encode(id);
+	} catch {
+		return "";
+	}
+};
+
+// Decode offering ID
+export const decodeId = (hashedId: string) => {
+	try {
+		const decoded = hashids.decode(hashedId);
+		return decoded.length ? decoded[0] : null; // Return null if invalid
+	} catch {}
+};

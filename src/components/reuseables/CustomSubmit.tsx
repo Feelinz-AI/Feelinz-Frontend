@@ -39,7 +39,7 @@ function CustomSubmit({
 				type="button"
 				variant="outline"
 				onClick={handleClose}
-				className="flex-1 max-[500px]:order-2 w-full"
+				className="flex-1 max-[500px]:order-2 w-full text-foreground-100"
 			/>
 		</div>
 	);

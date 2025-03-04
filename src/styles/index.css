@@ -22,6 +22,7 @@
 		--secondary-foreground: #fff;
 
 		--accent: #ffc851;
+		--accent-100: #ffc8514e;
 		--accent-foreground: #ffc851;
 
 		--border: #ececec;
@@ -157,8 +158,11 @@
 	}
 
 	/* CUSTOM BUTTONS */
-	.select-field {
+	.select-trigger {
 		@apply h-10 w-full rounded-md border border-border px-2.5 py-0 shadow-sm placeholder:text-grey-100 disabled:opacity-50 !important;
+	}
+	.labelStyles {
+		@apply ml-px tracking-tight pb-2;
 	}
 
 	/* RESETS */

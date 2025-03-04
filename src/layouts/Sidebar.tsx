@@ -1,15 +1,13 @@
-import { morePopoverList, sidebarLinks } from "@/constants";
+import { sidebarLinks } from "@/constants";
 import { animateFn, linksAni } from "@/lib/animate";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { SidebarLinksProp } from "@/types";
-import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
-import { useState } from "react";
 import { LogOut } from "@/constants/icons";
 import { replaceSpaceWithUnderscore } from "@/lib";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import CustomIcon from "@/components/reuseables/CustomIcon";
-import useHandleClickOutside from "@/hooks/useHandleClickOutside";
+import MoreActions from "@/app/_components/more-actions";
 
 const authUser: any = {
 	username: "John Omoseni",
@@ -67,56 +65,10 @@ function NavLinks({ href, label, icon: Icon, idx, tag }: NavLinkProps) {
 		pathname === href ||
 		(pathname.includes(tag!) && pathname.startsWith(`${href}/`));
 	const isSelectDropdown = tag === "more";
-	const [openPopover, setOpenPopover] = useState(false);
-	const { contentRef, triggerRef } = useHandleClickOutside({
-		open: openPopover,
-		setOpen: setOpenPopover,
-	});
-
 	const isNewChat = tag === "chat";
 
 	return isSelectDropdown ? (
-		<PopoverComponent
-			ref={triggerRef}
-			contentRef={contentRef}
-			trigger={
-				<div
-					id={"more-dropdown"}
-					title={tag}
-					{...animateFn(linksAni, idx)}
-					className={cn(
-						"row-flex-start group gap-3 transition-all group text-grey cursor-pointer",
-						openPopover && "text-foreground"
-					)}
-					onClick={() => setOpenPopover(!openPopover)}
-				>
-					<Icon
-						className={cn(
-							"size-6",
-							openPopover ? "stroke-variant" : "stroke-grey"
-						)}
-					/>
-
-					<p className="">{label}</p>
-				</div>
-			}
-			list={morePopoverList}
-			containerStyles="side-bar"
-			renderItem={({ label, icon: Icon }) => (
-				<li className="popover-item row-flex-start gap-3.5">
-					{Icon && (
-						<Icon
-							className={cn(
-								"size-5 stroke-grey",
-								isActive && "text-foreground stroke-variant"
-							)}
-						/>
-					)}
-
-					<p className="">{label}</p>
-				</li>
-			)}
-		/>
+		<MoreActions isActive={isActive} />
 	) : (
 		<Link
 			to={href!}

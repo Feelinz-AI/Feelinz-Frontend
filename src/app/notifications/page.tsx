@@ -13,11 +13,13 @@ const item = {
 
 function Notifications() {
 	return (
-		<section className="flex-column gap-8 md:gap-16 page-container">
-			<div className="grid grid-cols-[max-content,_1fr] gap-5 items-center">
+		<section className="flex-column gap-8 md:gap-12 page-container">
+			<div className="hidden sm:grid grid-cols-[max-content,_1fr] gap-5 items-center">
 				<BackArrow />
 
-				<h2 className="text-center max-sm:ml-[-1.5rem]">Notifications</h2>
+				<h2 className="text-center md:text-2xl max-sm:ml-[-1.5rem]">
+					Notifications
+				</h2>
 			</div>
 
 			{/* Question */}

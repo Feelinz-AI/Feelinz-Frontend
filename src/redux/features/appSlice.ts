@@ -4,7 +4,7 @@ type StateProp = {
 	openMenu: boolean;
 	screenSize: number;
 	isNetwork: boolean;
-	isChatPage: boolean;
+	isHeaderVariant: boolean;
 	selectedTab: string;
 };
 
@@ -12,7 +12,7 @@ const initialAppState: StateProp = {
 	openMenu: false,
 	screenSize: 0,
 	isNetwork: true,
-	isChatPage: false,
+	isHeaderVariant: false,
 	selectedTab: "explore",
 };
 
@@ -32,8 +32,8 @@ const appSlice = createSlice({
 		setSelectedTab: (state, { payload }) => {
 			state.selectedTab = payload;
 		},
-		setIsChatPage: (state, { payload }) => {
-			state.isChatPage = payload;
+		setIsHeaderVariant: (state, { payload }) => {
+			state.isHeaderVariant = payload;
 		},
 	},
 });
@@ -44,5 +44,5 @@ export const {
 	setOpenMenu,
 	setNetwork,
 	setSelectedTab,
-	setIsChatPage,
+	setIsHeaderVariant,
 } = appSlice.actions;

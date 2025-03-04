@@ -7,9 +7,9 @@ const iconBgVariants = cva("", {
 		iconBgVariant: {
 			default: "",
 			"show-bg":
-				"grid size-8 sm:size-9 cursor-pointer place-items-center rounded-full leading-none shadow",
+				"grid size-8 md:size-9 cursor-pointer place-items-center rounded-full leading-none shadow",
 			loader:
-				"grid size-7 pointer-events-none place-items-center rounded-full leading-none bg-background",
+				"grid size-6 pointer-events-none place-items-center rounded-full leading-none bg-background",
 		},
 		iconBgColor: {
 			default: "bg-background",

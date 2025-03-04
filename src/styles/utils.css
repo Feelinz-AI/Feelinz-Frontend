@@ -95,6 +95,36 @@
 }
 /*  */
 
+/* Remove scrollbar */
+/* Universal selector to hide scrollbar */
+.remove-scrollbar {
+	scrollbar-width: none; /* Firefox */
+	-ms-overflow-style: none; /* IE and Edge */
+}
+
+.remove-scrollbar::-webkit-scrollbar {
+	width: 0px;
+	height: 0px;
+	display: none; /* Safari and Chrome */
+}
+
+.remove-scrollbar::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+.remove-scrollbar::-webkit-scrollbar-thumb {
+	background: transparent;
+	border-radius: 0px;
+}
+
+/* SCROLLBAR */
+.scrollbar-thin {
+	scrollbar-color: initial initial;
+	scrollbar-color: var(--scrollbar-thumb, initial)
+		var(--scrollbar-track, initial);
+	scrollbar-width: thin;
+}
+
 /* POPOVER CONTENT */
 [data-radix-popper-content-wrapper]:has(.popover) {
 	left: 1rem !important;
@@ -142,4 +172,56 @@
 
 .dialog-container {
 	padding: calc(2rem * -1) !important;
+}
+
+/* MUI OVERRIDES */
+/* SELECT */
+.css-13cymwt-control {
+	height: 2.5rem !important;
+	border-radius: calc(var(--radius) - 2px) !important;
+	border-color: var(--input) !important;
+}
+.css-1jqq78o-placeholder {
+	color: var(--foreground-100) !important;
+}
+.css-1u9des2-indicatorSeparator {
+	background-color: transparent !important;
+}
+.css-1xc3v61-indicatorContainer svg {
+	color: var(--foreground-100) !important;
+}
+
+/* SLIDER */
+.css-13vpke-MuiSlider-root {
+	border-radius: 999px !important;
+	color: var(--accent) !important;
+}
+
+.css-1xcmt9q-MuiSlider-thumb {
+	/*MuiSlider-thumb*/
+	background-color: var(--accent) !important;
+}
+.css-1xcmt9q-MuiSlider-thumb::before,
+.css-1xcmt9q-MuiSlider-thumb::after {
+	box-shadow: none !important;
+}
+.css-xvk2i-MuiSlider-track {
+	/*MuiSlider-track*/
+	border-color: var(--accent) !important;
+	background-color: var(--accent) !important;
+}
+
+.css-r64h58-MuiSlider-rail {
+	background-color: var(--input-200) !important;
+	height: 2px !important;
+}
+.css-1asissc-MuiSlider-valueLabel {
+	background-color: var(--input) !important;
+	color: var(--foreground) !important;
+}
+
+.css-1xcmt9q-MuiSlider-thumb:hover,
+.css-1xcmt9q-MuiSlider-thumb.Mui-focusVisible,
+.css-1xcmt9q-MuiSlider-thumb.Mui-active {
+	box-shadow: 0px 0px 0px 8px #ffc8517d !important;
 }

@@ -42,7 +42,11 @@ function Chat({ chat }: { chat: any }) {
 									key={idx}
 									className="my-2 rounded-sm max-h-[180px] overflow-hidden"
 								>
-									<img src={img} alt="" />
+									<img
+										src={img}
+										alt=""
+										className="object-cover object-center"
+									/>
 								</div>
 							))}
 					</>

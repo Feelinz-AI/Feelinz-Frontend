@@ -1,7 +1,7 @@
 import { useAppDispatch } from "@/types/";
 import { Suspense, useEffect } from "react";
 import {
-	setIsChatPage,
+	setIsHeaderVariant,
 	setNetwork,
 	setScreenSize,
 	setSelectedTab,
@@ -14,14 +14,18 @@ function LayoutProvider() {
 	const dispatch = useAppDispatch();
 	const { pathname } = useLocation();
 	const path = pathname.split("/")[1];
-	const isChatPage = pathname === "/chat" || pathname === "/chat/";
-
-	console.log("TEST", isChatPage);
+	const isHeaderVariant = [
+		"/chat",
+		"/friends",
+		"/notifications",
+		"/bookmarks",
+		"settings",
+	].includes(pathname);
 
 	useEffect(() => {
-		dispatch(setIsChatPage(isChatPage));
+		dispatch(setIsHeaderVariant(isHeaderVariant));
 		dispatch(setSelectedTab(path === "" ? "Home" : path));
-	}, [pathname, isChatPage, path]);
+	}, [pathname, isHeaderVariant, path]);
 
 	useEffect(() => {
 		const updateNetwork = () => {

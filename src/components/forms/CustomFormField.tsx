@@ -113,7 +113,7 @@ const RenderInput = ({ props }: { props: CustomProps }) => {
 					<SelectTrigger className={cn("!border-none", containerStyles)}>
 						<SelectValue
 							placeholder={
-								<span className="text-foreground-100">
+								<span className="text-foreground-100 text-sm">
 									{placeholder || "Select"}
 								</span>
 							}

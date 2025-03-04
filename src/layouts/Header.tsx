@@ -11,7 +11,9 @@ interface HeaderProps {
 }
 
 function Header({ headerTitle }: HeaderProps) {
-	const { selectedTab, isChatPage } = useAppSelector((state) => state.appState);
+	const { selectedTab, isHeaderVariant } = useAppSelector(
+		(state) => state.appState
+	);
 	const headerRef = useRef<HTMLDivElement | null>(null);
 
 	useEffect(() => {
@@ -37,7 +39,7 @@ function Header({ headerTitle }: HeaderProps) {
 			style={{ height: "var(--header-height)" }}
 		>
 			<div className="h-full row-flex-btwn gap-6 py-2.5 px-3 sm:py-3 sm:px-4 mx-auto md:w-[90%]">
-				{isChatPage ? (
+				{isHeaderVariant ? (
 					<div className="block sm:hidden ml-0.5">
 						<BackArrow>
 							<CustomIcon icon={ArrowBack} className="size-5" />

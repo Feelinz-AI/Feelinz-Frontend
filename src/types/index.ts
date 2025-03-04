@@ -3,11 +3,9 @@ import type { AppDispatch, RootState } from "@/redux/store";
 
 export type Status =
 	| "Success"
-	| "Approved"
 	| "Verified"
 	| "Not Verified"
 	| "Active"
-	| "Deactivated"
 	| "Declined"
 	| "Published"
 	| "Unpublished";

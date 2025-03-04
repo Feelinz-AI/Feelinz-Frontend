@@ -37,7 +37,7 @@ const SelectComponent = ({
 			value={value}
 			defaultValue={defaultValue?.value}
 		>
-			<SelectTrigger className={cn("shad-select-trigger", triggerStyles)}>
+			<SelectTrigger className={cn("", triggerStyles)}>
 				{trigger ? (
 					trigger
 				) : (

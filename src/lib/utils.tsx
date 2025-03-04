@@ -1,32 +1,50 @@
-import { Alert } from "@/constants/icons";
+import { AlertTriangle, CheckCircle, Info, XCircle } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
-import Hashids from "hashids";
 
 export function cn(...inputs: ClassValue[]) {
 	return twMerge(clsx(inputs));
 }
 
-export function toastError(message: string, desc?: string) {
-	return toast.error(
-		<div className="row-flex-start gap-2">
-			<Alert className="size-5 text-red-500 self-start" />
-			<div className="flex-column gap-0.5">
-				<h3>{message}</h3>
-				<p className="">{desc}</p>
-			</div>
-		</div>
-	);
-}
+type ToastType = "success" | "info" | "error";
 
-export function toastSuccess(message: string, desc?: string) {
-	return toast.success(
+const getIcon = (type: ToastType) => {
+	switch (type) {
+		case "success":
+			return CheckCircle;
+		case "info":
+			return Info;
+		case "error":
+			return XCircle;
+		default:
+			return AlertTriangle;
+	}
+};
+
+const getColor = (type: ToastType) => {
+	switch (type) {
+		case "success":
+			return "text-green-500";
+		case "info":
+			return "text-blue-500";
+		case "error":
+			return "text-red-500";
+		default:
+			return "text-gray-500";
+	}
+};
+
+export function showToast(message: string, type: ToastType, desc?: string) {
+	const Icon = getIcon(type);
+	const color = getColor(type);
+
+	toast[type](
 		<div className="row-flex-start gap-2">
-			<Alert className="size-5 text-green-500 self-start" />
-			<div className="flex-column gap-0.5">
-				<h3 className="">{message}</h3>
-				<p className="">{desc}</p>
+			<Icon className={`size-5 lg:size-6 ${color}`} />
+			<div className="flex-column gap-1">
+				<p className="font-medium leading-0 text-base">{message}</p>
+				{desc && <p className="text-sm text-gray-500">{desc}</p>}
 			</div>
 		</div>
 	);
@@ -45,23 +63,4 @@ export const handleApiError = (error: any, message?: string) => {
 		console.error("Error message:", error.message);
 	}
 	throw error;
-};
-
-const SECRET_SALT = import.meta.env.VITE_HASH_SECRET_SALT || "feelingz";
-const hashids = new Hashids(SECRET_SALT, 8); // Minimum length of hash
-// Encode offering ID
-export const encodeId = (id: number) => {
-	try {
-		return hashids.encode(id);
-	} catch {
-		return "";
-	}
-};
-
-// Decode offering ID
-export const decodeId = (hashedId: string) => {
-	try {
-		const decoded = hashids.decode(hashedId);
-		return decoded.length ? decoded[0] : null; // Return null if invalid
-	} catch {}
 };

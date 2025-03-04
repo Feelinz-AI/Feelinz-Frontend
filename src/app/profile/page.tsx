@@ -4,7 +4,7 @@ import { useLocation } from "react-router-dom";
 import { ChatIcon, EditIcon, VerifiedIcon } from "@/constants/icons";
 import { ProfileHeaderSkeleton } from "@/components/fallback/SkeletonLoader";
 
-import images from "../../constants/images";
+import images from "@/constants/images";
 import Bio from "./tabs/bio";
 import Media from "./tabs/media";
 import Reactions from "./tabs/reactions";

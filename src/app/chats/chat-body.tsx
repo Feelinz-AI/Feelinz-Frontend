@@ -8,6 +8,7 @@ import { Lock } from "@/constants/icons";
 import { Link } from "react-router-dom";
 import Chat from "./chat";
 import CustomIcon from "@/components/reuseables/CustomIcon";
+import echo from "@/lib/pusher";
 
 function ChatBody({ chats }: { chats: any }) {
 	const { chatLog, selectedChat } = useAppSelector((state) => state.chat);
@@ -15,6 +16,28 @@ function ChatBody({ chats }: { chats: any }) {
 
 	const dispatch = useAppDispatch();
 	const elemRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		if (!selectedChat) return;
+
+		const channel = echo.private(`chat.${selectedChat.id}`);
+
+		channel.listen("MessageSent", (event: any) => {
+			const newMessage = {
+				type: "msg",
+				message: event.message,
+				images: event?.images ? event?.images?.map((i: any) => i?.url) : null,
+				incoming: event?.user_id !== user?.userId,
+				outgoing: event?.user_id === user?.userId,
+				timestamp: event?.updated_at,
+			};
+			dispatch(setChatLog((prev: any) => [...prev, newMessage]));
+		});
+
+		return () => {
+			channel.stopListening("MessageSent");
+		};
+	}, [selectedChat]);
 
 	useEffect(() => {
 		if (chats && chats.length > 0) {
