@@ -11,7 +11,7 @@ import {
 } from "@/constants/icons";
 import { truncateText } from "@/lib";
 import { Link } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Modal } from "@/components/ui/components/Modal";
 import InfoModal from "./info-modal";
 
@@ -29,23 +29,16 @@ function Post() {
 	const isMyPost = false;
 	const postOwner: any = {};
 	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
-	const [openModal, setOpenModal] = useState<{
-		type: "confirm" | null;
-		post: any;
-	}>({
+	const [openModal, setOpenModal] = useState<{ type: "confirm" | null }>({
 		type: null,
-		post: null,
 	});
-
-	useEffect(() => {
-		if (isBookmarked === null) return;
-		if (isBookmarked === false) {
-			setOpenModal({ type: "confirm", post: {} });
-
-			// Reset `isBookmarked` after modal interaction
-			setTimeout(() => setIsBookmarked(null), 500);
+	const handleBookmarkToggle = () => {
+		if (isBookmarked) {
+			setOpenModal({ type: "confirm" });
+		} else {
+			setIsBookmarked(true);
 		}
-	}, [isBookmarked]);
+	};
 
 	return (
 		<>
@@ -65,14 +58,14 @@ function Post() {
 					</Link>
 
 					<div className="row-flex gap-2 md:gap-3">
-						{!isMyPost ? (
+						{!isMyPost && (
 							<button
-								className="[&>*]:transition-all duration-300"
-								onClick={() => setIsBookmarked((prev) => !prev)}
+								className="transition-all duration-300"
+								onClick={handleBookmarkToggle}
 							>
 								<CustomIcon icon={isBookmarked ? BellFill : BellOutline} />
 							</button>
-						) : null}
+						)}
 						<CustomIcon icon={Ellipsis} />
 					</div>
 				</div>
@@ -123,10 +116,13 @@ function Post() {
 				<Modal openModal>
 					<InfoModal
 						description="Are you sure you want to remove this post from your list of bookmarks?"
-						action={() => null}
+						action={() => {
+							setIsBookmarked(false);
+							setOpenModal({ type: null });
+						}}
 						actionText="Yes, Remove"
 						cancelText="No"
-						closeModal={() => setOpenModal({ type: null, post: null })}
+						closeModal={() => setOpenModal({ type: null })}
 					/>
 				</Modal>
 			)}

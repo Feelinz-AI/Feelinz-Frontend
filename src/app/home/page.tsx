@@ -5,9 +5,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import images from "@/constants/images";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
-import MoreActions, {
-	PartnerPreferences,
-} from "../_components/dropdown-actions";
+import { PartnerPreferences } from "../_components/dropdown-actions";
 import CustomButton from "@/components/reuseables/CustomButton";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import DropdownActions from "../_components/dropdown-actions";
