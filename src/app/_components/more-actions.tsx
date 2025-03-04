@@ -4,7 +4,7 @@ import CustomFormField, {
 import FormWrapper from "@/components/forms/FormWrapper";
 import { Modal } from "@/components/ui/components/Modal";
 import { useFormik } from "formik";
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import { genders, morePopoverList } from "@/constants";
 import { SelectItem } from "@/components/ui/select";
 import { MenuIcon } from "@/constants/icons";
@@ -16,7 +16,13 @@ import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import usePopoverActions from "@/hooks/usePopoverActions";
 import InfoModal from "./info-modal";
 
-function MoreActions({ isActive }: { isActive: boolean }) {
+function MoreActions({
+	triggerComp,
+	isActive,
+}: {
+	triggerComp?: ReactNode;
+	isActive?: boolean;
+}) {
 	const navigate = useNavigate();
 	const [openModal, setOpenModal] = useState<
 		"help" | "invite" | "confirm" | false
@@ -47,27 +53,31 @@ function MoreActions({ isActive }: { isActive: boolean }) {
 				ref={triggerRef}
 				contentRef={contentRef}
 				trigger={
-					<div
-						id={"more-dropdown"}
-						title="More"
-						className={cn(
-							"row-flex-start group gap-3 transition-all group text-grey cursor-pointer",
-							openPopover && "text-foreground"
-						)}
-						onClick={() => setOpenPopover(!openPopover)}
-					>
-						<MenuIcon
+					triggerComp ? (
+						triggerComp
+					) : (
+						<div
+							id={"more-dropdown"}
+							title="More"
 							className={cn(
-								"size-6",
-								openPopover ? "stroke-variant" : "stroke-grey"
+								"row-flex-start group gap-3 transition-all group text-grey cursor-pointer",
+								openPopover && "text-foreground"
 							)}
-						/>
+							onClick={() => setOpenPopover(!openPopover)}
+						>
+							<MenuIcon
+								className={cn(
+									"size-6",
+									openPopover ? "stroke-variant" : "stroke-grey"
+								)}
+							/>
 
-						<p className="">More</p>
-					</div>
+							<p className="">More</p>
+						</div>
+					)
 				}
 				list={morePopoverList}
-				containerStyles="side-bar"
+				containerStyles="md:side-bar"
 				renderItem={(item, index) => {
 					const { label, icon: Icon } = item;
 

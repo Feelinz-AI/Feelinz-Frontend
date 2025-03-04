@@ -4,6 +4,7 @@ import { ArrowBack, Logo, LogoIcon, NotificationIcon } from "@/constants/icons";
 import { useEffect, useRef } from "react";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import BackArrow from "@/components/reuseables/BackArrow";
+import MoreActions from "@/app/_components/more-actions";
 
 interface HeaderProps {
 	headerTitle?: string;
@@ -46,9 +47,9 @@ function Header({ headerTitle }: HeaderProps) {
 						</BackArrow>
 					</div>
 				) : (
-					<Link to="/" className="block sm:hidden ml-0.5">
-						<CustomIcon icon={LogoIcon} />
-					</Link>
+					<div className="block sm:hidden ml-0.5">
+						<MoreActions triggerComp={<CustomIcon icon={LogoIcon} />} />
+					</div>
 				)}
 
 				<Link to="/" className="sm:block hidden">

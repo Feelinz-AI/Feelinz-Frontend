@@ -29,7 +29,7 @@ html {
 body {
 	width: 100%;
 	height: 100svh;
-	font-size: 0.9rem;
+	font-size: 0.84rem;
 	overflow: hidden auto;
 	position: relative;
 }
@@ -100,4 +100,10 @@ input:-internal-autofill-selected {
 ::-webkit-scrollbar-thumb {
 	background: var(--scroll-thumb);
 	border-radius: 999px;
+}
+
+@media (min-width: 7680px) {
+	body {
+		font-size: 0.9rem;
+	}
 }

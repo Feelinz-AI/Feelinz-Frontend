@@ -168,7 +168,11 @@ const NotificationsUpdate = () => {
 				Delete Account
 			</p>
 
-			<CustomButton title="Log out" className="w-max" variant={"outline"} />
+			<CustomButton
+				title="Log out"
+				className="w-max mb-4"
+				variant={"outline"}
+			/>
 		</div>
 	);
 };
