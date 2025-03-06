@@ -1,7 +1,7 @@
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useAppDispatch, useAppSelector } from "@/types";
-import { AttachFile, Emoji, Remove, Send } from "@/constants/icons";
+import { AttachFile, Emoji, Send } from "@/constants/icons";
 import {
 	ChangeEvent,
 	FormEvent,
@@ -11,20 +11,18 @@ import {
 	useState,
 } from "react";
 import { setChatLog } from "@/redux/features/chatSlice";
-import CustomIcon from "@/components/reuseables/CustomIcon";
 import { wait } from "@/lib";
 import data from "@emoji-mart/data";
+import CustomIcon from "@/components/reuseables/CustomIcon";
 import Picker from "@emoji-mart/react";
 import useHandleClickOutside from "@/hooks/useHandleClickOutside";
+import PreviewMedia from "./previews";
 
 function ChatInput() {
 	// @ts-ignore
 	const { chatLog, selectedChat } = useAppSelector((state) => state.chat);
 	const { screenSize } = useAppSelector((state) => state.appState);
-	// @ts-ignore
 	const [files, setFiles] = useState<File[]>([]);
-	const [preview, setPreview] = useState<string[]>([]);
-
 	const [text, setText] = useState("");
 	const [showEmoji, setShowEmoji] = useState(false);
 
@@ -42,9 +40,8 @@ function ChatInput() {
 		}
 	}, [text]);
 
-	const handleRemoveFile = (fileUrl: string) => {
-		const index = preview.findIndex((url) => url === fileUrl);
-		setPreview((prevFiles) => prevFiles.filter((_, i) => i !== index));
+	const handleRemoveFile = (file: File) => {
+		const index = files.findIndex((f) => f.name === file.name);
 		setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
 	};
 
@@ -63,7 +60,6 @@ function ChatInput() {
 		});
 
 		if (validFiles.length > 0) {
-			setPreview((prevFiles) => [...prevFiles, ...previewFiles]);
 			setFiles((prevFiles) => [...prevFiles, ...validFiles]);
 		}
 	};
@@ -81,14 +77,14 @@ function ChatInput() {
 		e: FormEvent<HTMLFormElement> | KeyboardEvent<HTMLTextAreaElement>
 	) => {
 		e.preventDefault();
-		if (!text) return;
+		if (!text && files.length === 0) return;
 
 		const msg = text.trim();
 		const chat = {
 			type: "msg",
 			message: msg,
 			outgoing: "true",
-			...(preview.length > 0 && { images: preview }),
+			...(files.length > 0 && { attachments: files }),
 			timestamp: Date.now(),
 		};
 
@@ -97,7 +93,6 @@ function ChatInput() {
 		dispatch(setChatLog(newChatLog));
 
 		setText("");
-		setPreview([]);
 		setFiles([]);
 
 		// make http call
@@ -172,7 +167,7 @@ function ChatInput() {
 				"chat-footer flex-column gap-3 mt-auto w-full py-2.5 md:pb-3.5 px-3 md:pl-4 md:pr-5 border-t border-border"
 			)}
 		>
-			<Preview preview={preview} handleRemoveFile={handleRemoveFile} />
+			<PreviewMedia preview={files} handleRemove={handleRemoveFile} />
 
 			<div className="flex items-end relative w-full gap-2.5 sm:gap-4">
 				<>
@@ -250,41 +245,3 @@ function ChatInput() {
 	);
 }
 export default ChatInput;
-
-const Preview = ({
-	preview,
-	handleRemoveFile,
-}: {
-	preview: string[];
-	handleRemoveFile: any;
-}) => {
-	return (
-		<>
-			{preview.length > 0 && (
-				<div className="overflow-y-hidden overflow-x-auto remove-scrollbar">
-					<div className="grid grid-flow-col [grid-auto-columns:_minmax(44px,_80px)] w-full gap-x-3">
-						{preview.map((fileUrl, index) => (
-							<div
-								key={index}
-								className="relative w-full h-16 user-select-none"
-							>
-								<img
-									src={fileUrl}
-									alt={`Uploaded preview ${index + 1}`}
-									className="w-full h-full object-cover rounded-md"
-								/>
-								<button
-									type="button"
-									onClick={() => handleRemoveFile(fileUrl)}
-									className="absolute top-1 right-1.5 bg-background rounded-full"
-								>
-									<Remove className="text-secondary size-4" />
-								</button>
-							</div>
-						))}
-					</div>
-				</div>
-			)}
-		</>
-	);
-};

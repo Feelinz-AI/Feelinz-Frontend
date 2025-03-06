@@ -13,14 +13,14 @@ export function DatePicker({ onChange }: { onChange: (date: Date) => void }) {
 
 	return (
 		<Popover>
-			<PopoverTrigger asChild className="shad-popover-trigger">
+			<PopoverTrigger asChild className="select-trigger">
 				<div className="row-flex-btwn w-full gap-4">
 					{date ? (
 						format(date, "PPP")
 					) : (
 						<span className="mt-0.5 text-placeholder">DD/MM/YYYY</span>
 					)}
-					<CalendarIcon className="mr-2 size-5 text-placeholder" />
+					<CalendarIcon className="mr-0.5 size-5 text-placeholder" />
 				</div>
 			</PopoverTrigger>
 			<PopoverContent className="w-auto p-0">

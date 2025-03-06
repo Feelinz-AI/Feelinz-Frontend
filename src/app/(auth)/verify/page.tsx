@@ -83,10 +83,10 @@ function VerifyOTP() {
 
 	return (
 		<>
-			<div className="flex-column items-center gap-0.5">
-				<h3 className="text-2xl  text-center">Enter OTP</h3>
+			<div className="flex-column items-center gap-0.5 mt-6 ">
+				<h3 className="text-2xl font-semibold text-center">Enter OTP</h3>
 				<p className="tracking-tighter text-foreground-100 font-light">
-					We have sent a OTP to your{" "}
+					We have sent an OTP to your{" "}
 					{user?.email ? (
 						<span className="text-foreground-variant inline-block font-medium"></span>
 					) : (
@@ -98,7 +98,7 @@ function VerifyOTP() {
 			<div className="py-3">
 				<div className="flex-column gap-3">
 					<InputOTP
-						maxLength={6}
+						maxLength={4}
 						value={otpValue}
 						onChange={(value) => setOtpValue(value)}
 					>
@@ -120,12 +120,7 @@ function VerifyOTP() {
 							<InputOTPSeparator />
 							<InputOTPSlot
 								className={cn(error && "border-red-400 border-2 ring-0")}
-								index={4}
-							/>
-							<InputOTPSeparator />
-							<InputOTPSlot
-								className={cn(error && "border-red-400 border-2 ring-0")}
-								index={5}
+								index={3}
 							/>
 						</InputOTPGroup>
 					</InputOTP>
@@ -138,7 +133,7 @@ function VerifyOTP() {
 				</div>
 			</div>
 
-			<div className="flex-column gap-2 w-full">
+			<div className="flex-column gap-2 w-11/12">
 				<CustomButton
 					type="submit"
 					title={isLoadingAuth ? "Verifing..." : "Verify"}

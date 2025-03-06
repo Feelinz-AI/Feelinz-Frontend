@@ -1,17 +1,18 @@
-import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
+import { ChangeEvent, useEffect, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLocation } from "react-router-dom";
-import { ChatIcon, EditIcon, VerifiedIcon } from "@/constants/icons";
+import { EditIcon, VerifiedIcon } from "@/constants/icons";
 import { ProfileHeaderSkeleton } from "@/components/fallback/SkeletonLoader";
 
 import images from "@/constants/images";
 import Bio from "./tabs/bio";
 import Media from "./tabs/media";
 import Reactions from "./tabs/reactions";
-import CustomButton from "@/components/reuseables/CustomButton";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
-import { cn } from "@/lib/utils";
+import useCropperImage from "@/hooks/useCropperImage";
+import "react-advanced-cropper/dist/style.css";
 
 const user = {
 	banner: images.profile,
@@ -27,7 +28,43 @@ function Profile() {
 	const isMyProfile = true;
 	const { state } = useLocation();
 	const { currentTab } = state || { currentTab: isMyProfile ? "bio" : "media" };
-	const [profileImage, setProfileImage] = useState("");
+
+	const [file, setFile] = useState<File | null>(null);
+	const [showCropperModal, setShowCropperModal] = useState(false);
+	const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+	const [profileImage, setProfileImage] = useState<string | null>(user.avatar);
+	const [bannerImage, setBannerImage] = useState<string | null>(user.banner);
+	const [targetImage, setTargetImage] = useState<
+		"coverImage" | "bannerImage" | null
+	>(null);
+	const { element: cropperModal } = useCropperImage({
+		file,
+		uploadedImage,
+		setFinalImage:
+			targetImage === "coverImage" ? setProfileImage : setBannerImage,
+		showCropperModal,
+		setShowCropperModal,
+	});
+
+	const handleFileChange = (
+		event: ChangeEvent<HTMLInputElement>,
+		target: "coverImage" | "bannerImage" | null
+	) => {
+		const selectedFile = event.target.files?.[0];
+
+		if (selectedFile) {
+			const validTypes = ["image/png", "image/jpeg", "image/jpg", "video/mp4"];
+			if (!validTypes.includes(selectedFile.type)) {
+				alert(`Invalid file type. Allowed: PNG, JPG, JPEG, MP4.`);
+				return;
+			}
+
+			setFile(selectedFile);
+			setTargetImage(target);
+			setUploadedImage(URL.createObjectURL(selectedFile));
+			setShowCropperModal(true);
+		}
+	};
 
 	useEffect(() => {
 		if (isError) {
@@ -44,7 +81,7 @@ function Profile() {
 					<div className="relative h-[38vh] max-h-[200px] md:h-[45vh] md:max-h-[320px] flex overflow-hidden">
 						<div
 							className="flex w-full flex-grow bg-background-100 bg-cover bg-no-repeat bg-center bg-origin-content"
-							style={{ backgroundImage: `url('${user.banner}')` }}
+							style={{ backgroundImage: `url('${bannerImage}')` }}
 						/>
 
 						{isMyProfile && (
@@ -56,7 +93,8 @@ function Profile() {
 									icon={EditIcon}
 									iconBgVariant={"show-bg"}
 									iconColor={"white"}
-									containerClassName="bg-transparent"
+									containerClassName="bg-black/60"
+									className="size-5"
 								/>
 
 								<input
@@ -64,7 +102,7 @@ function Profile() {
 									id="coverImage"
 									hidden
 									accept="image/*"
-									// onChange={(e) => handleImgChange(e, "coverImg")}
+									onChange={(e) => handleFileChange(e, "bannerImage")}
 								/>
 							</label>
 						)}
@@ -72,14 +110,11 @@ function Profile() {
 
 					{/* CONTENT */}
 					<div className="relative mx-3 md:ml-5 md:mr-5">
-						<div className="row-flex-btwn gap-6 relative -mt-14">
+						<div className="relative -mt-14">
 							<label htmlFor="profileImage" className="">
 								<AvatarWrapper
-									src={profileImage || user.avatar}
-									containerClassName={cn(
-										"relative size-28 md:size-[140px] ",
-										profileImage && "border-4 border-background"
-									)}
+									src={profileImage!}
+									containerClassName="relative size-28 md:size-[140px]"
 								/>
 
 								<input
@@ -87,17 +122,9 @@ function Profile() {
 									id="profileImage"
 									hidden
 									accept="image/*"
-									// onChange={(e) => handleImgChange(e, "coverImg")}
+									onChange={(e) => handleFileChange(e, "coverImage")}
 								/>
 							</label>
-
-							{isMyProfile && (
-								<CustomButton
-									title="Edit"
-									className="rounded-full !min-w-[100px] md:-mt-[28px] font-light"
-									icon={ChatIcon}
-								/>
-							)}
 						</div>
 
 						<div className="row-flex-start w-max gap-1 mt-4 max-md:ml-1">
@@ -131,7 +158,7 @@ function Profile() {
 							{/* MEDIA */}
 							<TabsContent value="media">
 								<div className="flex-column gap-4 mt-7 md:mt-12">
-									<Media setProfileImage={setProfileImage} />
+									<Media />
 								</div>
 							</TabsContent>
 
@@ -143,6 +170,8 @@ function Profile() {
 							</TabsContent>
 						</Tabs>
 					</div>
+
+					{cropperModal}
 				</>
 			)}
 		</>

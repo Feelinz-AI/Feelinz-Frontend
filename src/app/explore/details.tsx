@@ -3,13 +3,25 @@ import BackArrow from "@/components/reuseables/BackArrow";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import images from "@/constants/images";
-import { ArrowBack, BellFill, BookmarkOutline } from "@/constants/icons";
-import { useEffect } from "react";
+import {
+	ArrowBack,
+	BellFill,
+	BookmarkFill,
+	BookmarkOutline,
+} from "@/constants/icons";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import useBookmarkToggle from "@/hooks/useBookmarkToggle";
+import { cn } from "@/lib/utils";
 
 function PostDetails() {
 	const isError = false;
 	const isLoading = false;
+	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
+	const { handleBookmarkToggle, element } = useBookmarkToggle({
+		isBookmarked,
+		setIsBookmarked,
+	});
 
 	useEffect(() => {
 		if (isError) {
@@ -52,16 +64,20 @@ function PostDetails() {
 								<CustomIcon
 									icon={ArrowBack}
 									iconBgVariant={"show-bg"}
-									containerClassName="bg-background opacity-60"
+									containerClassName="bg-white/30"
 									className="hover:opacity-100"
 								/>
 							</BackArrow>
 
 							<CustomIcon
-								icon={BookmarkOutline}
+								icon={isBookmarked ? BookmarkFill : BookmarkOutline}
 								iconBgVariant={"show-bg"}
-								containerClassName="bg-background opacity-60"
-								className="hover:opacity-100"
+								containerClassName={cn(
+									"transition duration-300",
+									isBookmarked ? "bg-black/30" : "bg-white/30"
+								)}
+								className={cn(isBookmarked ? "fill-accent" : "stroke-accent")}
+								action={handleBookmarkToggle}
 							/>
 						</div>
 
@@ -77,7 +93,7 @@ function PostDetails() {
 						<div className="grid grid-cols-[max-content_1fr_max-content] items-center gap-3.5 py-3 px-4 border-b border-border">
 							<AvatarWrapper />
 							<h3 className="flex-1">All the Single Ladies</h3>
-							<CustomIcon icon={BellFill} className="size-7 md:size-8" />
+							<CustomIcon icon={BellFill} className="size-6 md:size-7" />
 						</div>
 
 						<div className="flex-column gap-6 mt-4 max-lg:px-3">
@@ -85,9 +101,9 @@ function PostDetails() {
 								{content[0]?.introduction &&
 									content[0]?.introduction.split("\n").map((line, index) =>
 										line.trim() !== "" ? (
-											<p key={index} className="">
+											<span key={index} className="">
 												{line}
-											</p>
+											</span>
 										) : (
 											<br key={index} />
 										)
@@ -108,7 +124,7 @@ function PostDetails() {
 														.split("\n")
 														.map((line, index) =>
 															line.trim() !== "" ? (
-																<p key={index}>{line}</p>
+																<span key={index}>{line}</span>
 															) : (
 																<br key={index} />
 															)
@@ -122,6 +138,8 @@ function PostDetails() {
 					</div>
 				</>
 			)}
+
+			{element}
 		</>
 	);
 }

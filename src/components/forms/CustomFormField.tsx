@@ -176,9 +176,10 @@ const CustomFormField = (props: CustomProps) => {
 		touched,
 		containerStyles,
 		errorStyles,
+		fieldType,
 	} = props;
 
-	const result = label ? (
+	const result = (
 		<>
 			{label && (
 				<Label className={cn("ml-px tracking-tight pb-1", labelStyles)}>
@@ -186,19 +187,19 @@ const CustomFormField = (props: CustomProps) => {
 				</Label>
 			)}
 
-			<div
-				className={cn(
-					"row-flex-start relative w-full gap-0.5 overflow-hidden rounded-md border border-input bg-background shadow-sm",
-					containerStyles,
-					errors?.[name] && touched?.[name] && "border-red-400"
-				)}
-			>
+			{fieldType !== FormFieldType.SKELETON ? (
+				<div
+					className={cn(
+						"row-flex-start relative w-full gap-0.5 overflow-hidden rounded-md border border-input bg-background shadow-sm",
+						containerStyles,
+						errors?.[name] && touched?.[name] && "border-red-400"
+					)}
+				>
+					<RenderInput props={props} />
+				</div>
+			) : (
 				<RenderInput props={props} />
-			</div>
-		</>
-	) : (
-		<>
-			<RenderInput props={props} />
+			)}
 		</>
 	);
 

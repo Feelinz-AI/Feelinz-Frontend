@@ -53,12 +53,15 @@ const AppRouter = () => {
 							<Route index element={<Home />} />
 							<Route path="/explore" element={<Explore />} />
 							<Route path="/explore/:id" element={<PostDetails />} />
-							<Route path="/profile" element={<Profile />} />
 							<Route path="/chat" element={<ChatPage />} />
 							<Route path="/notifications" element={<Notifications />} />
 							<Route path="/friends" element={<Friends />} />
 							<Route path="/bookmarks" element={<Bookmarks />} />
 							<Route path="/settings" element={<Settings />} />
+							<Route path="/profile">
+								<Route index element={<Profile />} />
+								<Route path="*" element={<Profile />} />
+							</Route>
 						</Route>
 					</Route>
 				</Routes>

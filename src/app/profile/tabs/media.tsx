@@ -1,17 +1,11 @@
-import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import CustomIcon from "@/components/reuseables/CustomIcon";
-import useChangeUserImage from "@/hooks/useChangeUserImage";
 import images from "@/constants/images";
 import { Modal } from "@/components/ui/components/Modal";
 import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
 import { Input } from "@/components/ui/input";
 import { DotsVertical, PlusIcon } from "@/constants/icons";
 import { ChangeEvent, useCallback, useState } from "react";
-import { convertFileToUrl } from "@/lib";
-import { CropperDimensionProps } from "@/types";
-import { Cropper } from "react-advanced-cropper";
 import { BiChevronDown, BiChevronUp } from "react-icons/bi";
-import "react-advanced-cropper/dist/style.css";
 
 const popoverList = ["Make profile picture", "Edit Image", "Delete"];
 
@@ -27,18 +21,18 @@ const imagesList = [
 
 type Props = {
 	profileImage?: string;
-	setProfileImage: React.Dispatch<React.SetStateAction<string>>;
 };
 
-function Media({ setProfileImage }: Props) {
+function Media({}: Props) {
 	const [openModal, setOpenModal] = useState(false);
 	const [activeImage, setActiveImage] = useState<string | null>("");
 	const [_, setCurrentIndex] = useState(0);
+	// @ts-ignore
 	const [file, setFile] = useState<File | null>(null);
-	const [showCropperModal, setShowCropperModal] = useState(false);
-	const [cropper, setCropper] = useState<CropperDimensionProps | null>(null);
-	const [isUpdating, setIsUpdating] = useState(false);
+	// @ts-ignore
 	const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+	// @ts-ignore
+	const [showCropperModal, setShowCropperModal] = useState(false);
 
 	const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
 		const selectedFile = event.target.files?.[0];
@@ -53,23 +47,6 @@ function Media({ setProfileImage }: Props) {
 			setFile(selectedFile);
 			setUploadedImage(URL.createObjectURL(selectedFile));
 			setShowCropperModal(true);
-		}
-	};
-
-	const cropAndUpdateImage = async () => {
-		if (!file || !cropper) return alert("You have no file");
-		setIsUpdating(true);
-
-		try {
-			const finalFile = await useChangeUserImage(file, cropper);
-			const image_url = convertFileToUrl(finalFile);
-
-			setProfileImage(image_url);
-			setShowCropperModal(false);
-		} catch (error) {
-			console.log(error);
-		} finally {
-			setIsUpdating(false);
 		}
 	};
 
@@ -197,35 +174,6 @@ function Media({ setProfileImage }: Props) {
 						</>
 					</Modal>
 				</>
-			)}
-
-			{showCropperModal && (
-				<Modal
-					openModal={showCropperModal}
-					setOpenModal={() => setShowCropperModal(false)}
-					modalStyles="max-h-[460px] !px-[calc(2rem_*_-1)] dialog-container overflow-hidden"
-					showCloseIcon
-				>
-					<div className="pt-9">
-						<Cropper
-							stencilProps={{ aspectRatio: 1 }}
-							className="h-[350px]"
-							onChange={(cropperInstance) =>
-								setCropper(cropperInstance.getCoordinates())
-							}
-							src={uploadedImage}
-						/>
-
-						<div className="border-t border-border w-full py-3 px-3">
-							<CustomSubmit
-								handleClose={() => setShowCropperModal(false)}
-								handleSubmit={cropAndUpdateImage}
-								containerStyles="w-max ml-auto mt-0 !grid grid-cols-[1fr_1fr]"
-								loading={isUpdating}
-							/>
-						</div>
-					</div>
-				</Modal>
 			)}
 		</>
 	);

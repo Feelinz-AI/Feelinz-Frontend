@@ -1,10 +1,8 @@
-import CustomIcon from "@/components/reuseables/CustomIcon";
-import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import images from "@/constants/images";
 import {
 	BellFill,
 	BellOutline,
-	Bookmark,
+	BookmarkOutline,
 	Dislike,
 	Ellipsis,
 	Heart,
@@ -12,8 +10,12 @@ import {
 import { truncateText } from "@/lib";
 import { Link } from "react-router-dom";
 import { useState } from "react";
-import { Modal } from "@/components/ui/components/Modal";
-import InfoModal from "./info-modal";
+import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
+import { ShareIcon } from "@/constants/icons";
+import useHandleClickOutside from "@/hooks/useHandleClickOutside";
+import CustomIcon from "@/components/reuseables/CustomIcon";
+import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
+import useBookmarkToggle from "@/hooks/useBookmarkToggle";
 
 const card = {
 	title: "All The Single Ladies",
@@ -23,22 +25,32 @@ const card = {
 	created_at: "30 Aug 2024",
 };
 
+const popoverList = [
+	{
+		label: "Share",
+		icon: ShareIcon,
+	},
+];
+
 function Post() {
 	// @ts-ignore
 	const isLiked = true;
 	const isMyPost = false;
-	const postOwner: any = {};
-	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
-	const [openModal, setOpenModal] = useState<{ type: "confirm" | null }>({
-		type: null,
-	});
-	const handleBookmarkToggle = () => {
-		if (isBookmarked) {
-			setOpenModal({ type: "confirm" });
-		} else {
-			setIsBookmarked(true);
-		}
+	const postOwner: any = {
+		id: 3,
+		username: "Lucy",
+		channelName: "",
 	};
+	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
+	const { handleBookmarkToggle, element } = useBookmarkToggle({
+		isBookmarked,
+		setIsBookmarked,
+	});
+	const [openPopover, setOpenPopover] = useState(false);
+	const { contentRef, triggerRef } = useHandleClickOutside({
+		open: openPopover,
+		setOpen: setOpenPopover,
+	});
 
 	return (
 		<>
@@ -50,9 +62,9 @@ function Post() {
 
 					<Link to={`/profile/${postOwner.username}`} className="flex-column">
 						<h3 className="leading-5">{card.title}</h3>
-						{postOwner.username && (
-							<span className="text-xs italic text-foreground-100 -mt-1">
-								@{postOwner.username}
+						{postOwner.channelName && (
+							<span className="text-sm tracking-wide italic text-foreground-100 ">
+								@{postOwner.channelName}
 							</span>
 						)}
 					</Link>
@@ -66,14 +78,31 @@ function Post() {
 								<CustomIcon icon={isBookmarked ? BellFill : BellOutline} />
 							</button>
 						)}
-						<CustomIcon icon={Ellipsis} />
+
+						<PopoverComponent
+							ref={triggerRef}
+							contentRef={contentRef}
+							containerStyles="w-32"
+							list={popoverList}
+							trigger={<CustomIcon icon={Ellipsis} />}
+							renderItem={(item) => {
+								const { label, icon: Icon } = item;
+
+								return (
+									<li className="popover-item row-flex-start gap-3.5">
+										{Icon && <Icon className="size-5" />}
+										<p className="flex-1">{label}</p>
+									</li>
+								);
+							}}
+						/>
 					</div>
 				</div>
 
 				<p className="inline-block pr-1 my-1">
 					{card.body ? truncateText(card.body) : ""}
 
-					<Link to={"3"} className="link ml-1">
+					<Link to={`/explore/${postOwner.id}`} className="link ml-1">
 						Read More
 					</Link>
 				</p>
@@ -101,7 +130,7 @@ function Post() {
 							iconSize={"sm"}
 						/>
 						<CustomIcon
-							icon={Bookmark}
+							icon={BookmarkOutline}
 							iconBgVariant={"show-bg"}
 							iconBgColor={"grey"}
 							iconSize={"sm"}
@@ -112,20 +141,7 @@ function Post() {
 				</div>
 			</li>
 
-			{openModal.type === "confirm" && (
-				<Modal openModal>
-					<InfoModal
-						description="Are you sure you want to remove this post from your list of bookmarks?"
-						action={() => {
-							setIsBookmarked(false);
-							setOpenModal({ type: null });
-						}}
-						actionText="Yes, Remove"
-						cancelText="No"
-						closeModal={() => setOpenModal({ type: null })}
-					/>
-				</Modal>
-			)}
+			{element}
 		</>
 	);
 }

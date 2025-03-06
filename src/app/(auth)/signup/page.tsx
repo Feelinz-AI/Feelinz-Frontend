@@ -111,14 +111,24 @@ function SignUp() {
 										setFieldValue("hasAgreedToTerms", values.hasAgreedToTerms)
 									}
 								/>
-								<label htmlFor="rememberMe" className="leading-4">
-									Remember me
+								<label htmlFor="hasAgreedToTerms" className="leading-4">
+									I agree with{" "}
+									<Link to="/terms" className="font-semibold hover:underline">
+										Terms
+									</Link>{" "}
+									and{" "}
+									<Link to="/policy" className="font-semibold hover:underline">
+										Privacy Policy
+									</Link>
 								</label>
 							</div>
 
 							<p className="tracking-wide text-end leading-4">
 								Forgot Password?{" "}
-								<Link to="/recover-password" className="font-semibold">
+								<Link
+									to="/recover-password"
+									className="font-semibold hover:underline"
+								>
 									Recover
 								</Link>
 							</p>

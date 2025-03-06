@@ -77,7 +77,7 @@ function MoreActions({
 					)
 				}
 				list={morePopoverList}
-				containerStyles="md:side-bar"
+				containerStyles="side-bar"
 				renderItem={(item, index) => {
 					const { label, icon: Icon } = item;
 

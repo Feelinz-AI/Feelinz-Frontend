@@ -1,4 +1,7 @@
-import { HiOutlineMenuAlt4 as MenuIcon } from "react-icons/hi";
+import {
+	HiOutlineMenuAlt4 as MenuIcon,
+	HiDocumentText as DocumentIcon,
+} from "react-icons/hi";
 import {
 	IoClose as Close,
 	IoEyeOffOutline as EyeOff,
@@ -24,9 +27,14 @@ import {
 	BiLogOut as LogOut,
 } from "react-icons/bi";
 import { MdEdit as EditIcon } from "react-icons/md";
-import { IoHeartOutline as LikedIcon } from "react-icons/io5";
+import {
+	IoHeartOutline as LikedIcon,
+	IoBookmark as BookmarkFill,
+} from "react-icons/io5";
 import { BsEmojiSmile as Emoji } from "react-icons/bs";
 import { FcGoogle as Google } from "react-icons/fc";
+import { File as FileIcon } from "lucide-react";
+import { FiShare2 as ShareIcon } from "react-icons/fi";
 
 export { default as Logo } from "@/assets/svgs/logo-black.svg?react";
 export { default as SuccessIcon } from "@/assets/svgs/success-icon.svg?react";
@@ -41,7 +49,6 @@ export { default as AddCircle } from "@/assets/svgs/add-circle.svg?react";
 export { default as Ellipsis } from "@/assets/svgs/ellipsis.svg?react";
 export { default as Heart } from "@/assets/svgs/heart.svg?react";
 export { default as Dislike } from "@/assets/svgs/dislike.svg?react";
-export { default as Bookmark } from "@/assets/svgs/bookmark.svg?react";
 export { default as PlusIcon } from "@/assets/svgs/add-icon.svg?react";
 export { default as CloudUpload } from "@/assets/svgs/cloud-upload.svg?react";
 export { default as BellFill } from "@/assets/svgs/bell-fill.svg?react";
@@ -87,4 +94,8 @@ export {
 	LogOut,
 	EditIcon,
 	Emoji,
+	BookmarkFill,
+	FileIcon,
+	ShareIcon,
+	DocumentIcon,
 };

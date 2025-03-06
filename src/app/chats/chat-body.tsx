@@ -26,7 +26,9 @@ function ChatBody({ chats }: { chats: any }) {
 			const newMessage = {
 				type: "msg",
 				message: event.message,
-				images: event?.images ? event?.images?.map((i: any) => i?.url) : null,
+				attachments: event?.attachments
+					? event?.attachments?.map((i: any) => i?.url)
+					: null,
 				incoming: event?.user_id !== user?.userId,
 				outgoing: event?.user_id === user?.userId,
 				timestamp: event?.updated_at,
@@ -46,7 +48,7 @@ function ChatBody({ chats }: { chats: any }) {
 					type: "msg",
 					chat_id: chat?.chat_id,
 					message: chat?.message,
-					images: chat?.attachments
+					attachments: chat?.attachments
 						? chat?.attachments?.map((i: any) => i?.url)
 						: null,
 					incoming: chat?.user_id !== user?.userId,
@@ -58,7 +60,7 @@ function ChatBody({ chats }: { chats: any }) {
 						new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
 				);
 
-			dispatch(setChatLog(chatArray));
+			// dispatch(setChatLog(chatArray));
 		}
 	}, [chats, user?.userId]);
 

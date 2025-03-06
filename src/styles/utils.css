@@ -82,6 +82,10 @@
 .stroke-variant * {
 	stroke: var(--foreground);
 }
+
+.stroke-accent * {
+	stroke: var(--accent);
+}
 /*  */
 
 /* SHADOWS */
@@ -134,18 +138,11 @@
 }
 
 [data-radix-popper-content-wrapper]:has(.side-bar) {
-	left: 3.5rem !important;
-	top: -1rem !important;
 	filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.01)) !important;
 	box-shadow: 1px 1px 100px 10vh rgba(0, 0, 0, 0.01) !important;
 }
 
 @media (min-width: 1110px) {
-	[data-radix-popper-content-wrapper]:has(.popover) {
-		left: -4.5rem !important;
-		top: -1.1rem !important;
-	}
-
 	[data-radix-popper-content-wrapper]:has(.side-bar) {
 		left: 3.5rem !important;
 		top: -1rem !important;

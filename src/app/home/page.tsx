@@ -8,32 +8,11 @@ import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import CustomButton from "@/components/reuseables/CustomButton";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import DropdownActions from "../_components/dropdown-actions";
+import useTimer from "@/hooks/useTimer";
 
-const card = {
-	about: "Back-end Engineer in Lagos",
-	username: "",
-	images: [images.profile_pic_1, images.media_1, images.media_2],
-};
 function Home() {
-	const [activeImage, setActiveImage] = useState({
-		activeItem: 0,
-		activeImageIndex: 0,
-	});
-	const [openProfileModal, setOpenProfileModal] = useState<{
-		open: boolean;
-		profile: any;
-	}>({
-		open: false,
-		profile: null,
-	});
-
 	const hasTopMatches = false;
-
-	useEffect(() => {
-		if (Array.isArray(card?.images) && card?.images?.length >= 3) {
-			setActiveImage({ activeItem: 0, activeImageIndex: 1 });
-		}
-	}, [card?.images]);
+	const { formatTime } = useTimer();
 
 	return (
 		<>
@@ -43,7 +22,7 @@ function Home() {
 					<div className="flex-column items-center gap-6 max-sm:px-1.5">
 						<p>New Session opens in</p>
 
-						<h1 className="my-6 text-center">10 h : 21 m : 45 s</h1>
+						<h1 className="my-6 text-center">{formatTime()}</h1>
 
 						<p className="max-w-[50ch] text-center">
 							In the meantime, get prepared here
@@ -81,6 +60,40 @@ function Home() {
 				</div>
 			</>
 
+			<Picks />
+		</>
+	);
+}
+
+export default Home;
+
+const card = {
+	about: "Back-end Engineer in Lagos",
+	username: "",
+	images: [images.profile_pic_1, images.media_1, images.media_2],
+};
+
+const Picks = () => {
+	const [activeImage, setActiveImage] = useState({
+		activeItem: 0,
+		activeImageIndex: 0,
+	});
+	const [openProfileModal, setOpenProfileModal] = useState<{
+		open: boolean;
+		profile: any;
+	}>({
+		open: false,
+		profile: null,
+	});
+
+	useEffect(() => {
+		if (Array.isArray(card?.images) && card?.images?.length >= 3) {
+			setActiveImage({ activeItem: 0, activeImageIndex: 1 });
+		}
+	}, [card?.images]);
+
+	return (
+		<>
 			<div className="w-full flex-column gap-12 page-container">
 				<h1 className="text-center">49 s</h1>
 
@@ -186,6 +199,4 @@ function Home() {
 			</>
 		</>
 	);
-}
-
-export default Home;
+};

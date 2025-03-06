@@ -1,4 +1,3 @@
-import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import CustomFormField, {
 	FormFieldType,
 } from "@/components/forms/CustomFormField";
@@ -10,56 +9,54 @@ import { Label } from "@/components/ui/label";
 import { useFormik } from "formik";
 import { useState } from "react";
 
+const profile = [
+	{
+		label: "First name",
+		value: "Blessing",
+	},
+	{
+		label: "Gender",
+		value: "Female",
+	},
+	{
+		label: "Age",
+		value: "23",
+	},
+	{
+		label: "Height",
+		value: "Average",
+	},
+	{
+		label: "Size",
+		value: "Average",
+	},
+];
+
+const bio = [
+	{
+		label: "Country of residence",
+		value: "Nigeria",
+	},
+	{
+		label: "State/Province of residence",
+		value: "Lagos",
+	},
+	{
+		label: "City of residence",
+		value: "Ikeja",
+	},
+	{
+		label: "Occupation",
+		value: "Product Designer",
+	},
+	{
+		label: "Highest level of education",
+		value: "Masters Degree",
+	},
+];
+
 function Bio() {
-	const [openModal, setOpenModal] = useState<
-		"edit-bio" | "compatibility-test" | false
-	>(false);
-
-	const profile = [
-		{
-			label: "First name",
-			value: "Blessing",
-		},
-		{
-			label: "Gender",
-			value: "Female",
-		},
-		{
-			label: "Age",
-			value: "23",
-		},
-		{
-			label: "Height",
-			value: "Average",
-		},
-		{
-			label: "Size",
-			value: "Average",
-		},
-	];
-
-	const bio = [
-		{
-			label: "Country of residence",
-			value: "Nigeria",
-		},
-		{
-			label: "State/Province of residence",
-			value: "Lagos",
-		},
-		{
-			label: "City of residence",
-			value: "Ikeja",
-		},
-		{
-			label: "Occupation",
-			value: "Product Designer",
-		},
-		{
-			label: "Highest level of education",
-			value: "Masters Degree",
-		},
-	];
+	const [openModal, setOpenModal] = useState<"edit-bio" | false>(false);
 
 	return (
 		<>
@@ -125,18 +122,6 @@ function Bio() {
 						</div>
 					</li>
 				</ul>
-
-				<div className="flex-column gap-2.5 items-center">
-					<CustomButton
-						title="Take Compatibility Test"
-						className="rounded-full px-8 py-4"
-						variant={"accent"}
-						onClick={() => setOpenModal("compatibility-test")}
-					/>
-					<p className="font-medium text-foreground-100 text-center">
-						Lets help you find suitable partner for you
-					</p>
-				</div>
 			</div>
 
 			{openModal && (
@@ -145,25 +130,6 @@ function Bio() {
 					setOpenModal={() => setOpenModal(false)}
 				>
 					<EditBioModal closeModal={() => setOpenModal(false)} />
-				</Modal>
-			)}
-
-			{openModal && (
-				<Modal
-					openModal={openModal === "compatibility-test"}
-					setOpenModal={() => setOpenModal(false)}
-				>
-					<div className="flex-column mt-2 sm:mt-4 mb-1.5 items-center gap-2">
-						<h2 className="text-center">Get Closer to Your Match!</h2>
-						<p className="max-w-[38ch] text-base text-center text-foreground-100 leading-5">
-							5 short and fun questions to help us get to know you better.
-						</p>
-
-						<CustomSubmit
-							handleSubmit={() => null}
-							handleClose={() => setOpenModal(false)}
-						/>
-					</div>
 				</Modal>
 			)}
 		</>

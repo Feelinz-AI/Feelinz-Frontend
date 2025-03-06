@@ -113,7 +113,7 @@ function UserInfo() {
 					<CustomButton
 						type="submit"
 						title={"Next"}
-						className={cn("mt-auto w-full")}
+						className={cn("mt-4 lg:mt-6 w-full")}
 					/>
 				</form>
 			</div>
