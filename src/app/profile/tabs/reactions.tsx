@@ -31,7 +31,7 @@ function Reactions() {
 						</span>
 					</p>
 
-					<div className="grid grid-cols-[max-content_2fr_max-content] items-center gap-3 mb-1">
+					<span className="grid grid-cols-[max-content_2fr_max-content] items-center gap-3 mb-1">
 						<AvatarWrapper />
 
 						<h3 className="">{card.title}</h3>
@@ -41,7 +41,7 @@ function Reactions() {
 							list={popoverList}
 							renderItem={(item) => <li className="popover-item">{item}</li>}
 						/>
-					</div>
+					</span>
 
 					<p className="inline-block pr-1 my-1">
 						{card.body ? truncateText(card.body) : ""}

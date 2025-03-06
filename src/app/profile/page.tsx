@@ -110,17 +110,18 @@ function Profile() {
 
 					{/* CONTENT */}
 					<div className="relative mx-3 md:ml-5 md:mr-5">
-						<div className="relative -mt-14">
+						<div className="relative -mt-14 w-max">
 							<label htmlFor="profileImage" className="">
 								<AvatarWrapper
 									src={profileImage!}
-									containerClassName="relative size-28 md:size-[140px]"
+									containerClassName="relative size-28 md:size-[140px] border border-2"
 								/>
 
 								<input
 									type="file"
 									id="profileImage"
 									hidden
+									className="hidden"
 									accept="image/*"
 									onChange={(e) => handleFileChange(e, "coverImage")}
 								/>
