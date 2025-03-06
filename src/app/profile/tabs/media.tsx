@@ -4,12 +4,13 @@ import { Modal } from "@/components/ui/components/Modal";
 import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
 import { Input } from "@/components/ui/input";
 import { DotsVertical, PlusIcon } from "@/constants/icons";
-import { ChangeEvent, useCallback, useState } from "react";
+import { ChangeEvent, useCallback, useEffect, useState } from "react";
 import { BiChevronDown, BiChevronUp } from "react-icons/bi";
+import useCropperImage from "@/hooks/useCropperImage";
 
 const popoverList = ["Make profile picture", "Edit Image", "Delete"];
 
-const imagesList = [
+const imagesArray = [
 	images.media_1,
 	images.media_2,
 	images.media_3,
@@ -27,12 +28,25 @@ function Media({}: Props) {
 	const [openModal, setOpenModal] = useState(false);
 	const [activeImage, setActiveImage] = useState<string | null>("");
 	const [_, setCurrentIndex] = useState(0);
-	// @ts-ignore
 	const [file, setFile] = useState<File | null>(null);
-	// @ts-ignore
 	const [uploadedImage, setUploadedImage] = useState<string | null>(null);
-	// @ts-ignore
 	const [showCropperModal, setShowCropperModal] = useState(false);
+	const [imagesList, setImagesList] = useState(imagesArray);
+	const [newImage, setNewImage] = useState<string | null>(null);
+
+	const { element: cropperModal } = useCropperImage({
+		file,
+		uploadedImage,
+		setFinalImage: setNewImage,
+		showCropperModal,
+		setShowCropperModal,
+	});
+
+	useEffect(() => {
+		if (newImage) {
+			setImagesList((prev) => [newImage, ...prev]);
+		}
+	}, [newImage]);
 
 	const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
 		const selectedFile = event.target.files?.[0];
@@ -175,6 +189,8 @@ function Media({}: Props) {
 					</Modal>
 				</>
 			)}
+
+			{cropperModal}
 		</>
 	);
 }

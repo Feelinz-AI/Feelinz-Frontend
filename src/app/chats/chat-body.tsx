@@ -43,6 +43,7 @@ function ChatBody({ chats }: { chats: any }) {
 
 	useEffect(() => {
 		if (chats && chats.length > 0) {
+			// @ts-ignore
 			const chatArray = chats
 				?.map((chat: any) => ({
 					type: "msg",
