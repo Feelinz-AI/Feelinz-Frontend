@@ -4,6 +4,7 @@ import Post from "../_components/Post";
 import { useState } from "react";
 
 function Explore() {
+	//@ts-ignore
 	const [isLoading, setIsLoading] = useState(false);
 
 	return (

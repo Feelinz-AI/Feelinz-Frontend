@@ -36,7 +36,7 @@ const FallbackLoader = ({
 					spinner
 				) : (
 					<ClipLoader
-						color={"#e6972c"}
+						color={"#121212"}
 						loading={loading}
 						cssOverride={override}
 						size={30}

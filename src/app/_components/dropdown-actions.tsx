@@ -53,7 +53,7 @@ function DropdownActions() {
 		1: () => setOpenModal("preference"),
 		2: () => {
 			navigate("/friends");
-			showToast("Coming Soon!", "info");
+			showToast("info", "Coming Soon!");
 		},
 	};
 

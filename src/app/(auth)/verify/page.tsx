@@ -22,7 +22,7 @@ function VerifyOTP() {
 	useEffect(() => {
 		const sendInitialOtp = async () => {
 			try {
-				await handleResendOtp(user?.email || "");
+				await handleResendOtp(user?.email!, user?.userId!);
 				setOtpState((prev) => ({
 					...prev,
 					countdown: 180,
@@ -69,7 +69,7 @@ function VerifyOTP() {
 
 		setOtpState((prev) => ({ ...prev, isResending: true }));
 		try {
-			await handleResendOtp(user.email);
+			await handleResendOtp(user?.email!, user?.userId!);
 			setOtpState({
 				countdown: 180,
 				isResending: false,

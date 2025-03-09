@@ -70,5 +70,8 @@ const deleteArticle = async ({
 
 export const exploreApi = {
 	getAllArticles,
+	getArticleById,
 	createPost,
+	deleteArticle,
+	bookmarkArticle,
 };
