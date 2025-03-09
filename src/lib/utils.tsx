@@ -35,15 +35,15 @@ const getColor = (type: ToastType) => {
 	}
 };
 
-export function showToast(message: string, type: ToastType, desc?: string) {
+export function showToast(type: ToastType, message: string, desc?: string) {
 	const Icon = getIcon(type);
 	const color = getColor(type);
 
 	toast[type](
-		<div className="row-flex-start gap-2">
-			<Icon className={`size-5 lg:size-6 ${color}`} />
+		<div className="grid grid-cols-[max-content_1fr] items-center gap-2">
+			<Icon className={`size-5 lg:size-6 self-start ${color}`} />
 			<div className="flex-column gap-1">
-				<p className="font-medium leading-0 text-base">{message}</p>
+				<h3 className="font-semibold leading-0 text-base">{message}</h3>
 				{desc && <p className="text-sm text-gray-500">{desc}</p>}
 			</div>
 		</div>

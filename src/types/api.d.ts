@@ -1,10 +1,8 @@
 // AUTH
 interface RegisterUserParams {
-	name: string;
 	email: string;
 	password: string;
-	password_confirmation?: string;
-	recaptcha?: string | null;
+	password_confirmation: string;
 }
 
 // MESSAGING

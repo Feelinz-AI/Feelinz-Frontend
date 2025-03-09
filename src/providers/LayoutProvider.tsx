@@ -66,4 +66,5 @@ function LayoutProvider() {
 		</>
 	);
 }
+
 export default LayoutProvider;

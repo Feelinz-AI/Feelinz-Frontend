@@ -1,7 +1,7 @@
 import { AxiosResponse } from "axios";
-import { handleApiError } from "@/lib/utils";
-import { RegisterUserParams } from "@/types/api";
 import axiosInstance, { axiosBaseUrl } from "../axios";
+import { RegisterUserParams } from "@/types/api";
+import { handleApiError } from "@/lib/utils";
 
 const login = async (params: {
 	email: string;
@@ -10,7 +10,27 @@ const login = async (params: {
 }): Promise<AxiosResponse["data"]> => {
 	try {
 		const response = await axiosBaseUrl.post(`/auth/login`, params);
-		console.log("LOGIN RESPONSE", response);
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
+const register = async (
+	params: RegisterUserParams
+): Promise<AxiosResponse["data"]> => {
+	const { email, password, password_confirmation } = params;
+
+	const payload = {
+		email,
+		password,
+		password_confirmation,
+	};
+
+	try {
+		const response = await axiosBaseUrl.post(`/auth/register`, payload);
+		console.log("REGISTER RESPONSE", response);
 
 		return response.data;
 	} catch (error) {
@@ -29,28 +49,6 @@ const loginWithGoogle = async (): Promise<AxiosResponse["data"]> => {
 	}
 };
 
-const register = async (
-	params: RegisterUserParams
-): Promise<AxiosResponse["data"]> => {
-	const { name, email, password } = params;
-
-	const payload = {
-		name,
-		email,
-		password,
-		// "g-recaptcha-response": recaptcha
-	};
-
-	try {
-		const response = await axiosBaseUrl.post(`/auth/register`, payload);
-		console.log("REGISTER RESPONSE", response);
-
-		return response.data;
-	} catch (error) {
-		handleApiError(error);
-	}
-};
-
 const getAuthUser = async (): Promise<AxiosResponse["data"]> => {
 	try {
 		const response = await axiosInstance.get("/user");
@@ -61,17 +59,12 @@ const getAuthUser = async (): Promise<AxiosResponse["data"]> => {
 	}
 };
 
-const verifyOtp = async (params: {
-	otp: number;
-	email: string;
+const verifyEmailOtp = async (params: {
+	token: number;
+	user_id: string;
 }): Promise<AxiosResponse["data"]> => {
-	const payload = {
-		pin: String(params.otp),
-		email: params.email,
-	};
-
 	try {
-		const response = await axiosInstance.post(`/auth/verify-pin`, payload);
+		const response = await axiosBaseUrl.post(`/auth/email/verify`, params);
 
 		return response;
 	} catch (error) {
@@ -79,15 +72,25 @@ const verifyOtp = async (params: {
 	}
 };
 
-const resendOtp = async (params: {
+const verifyResetPasswordOtp = async (params: {
+	token: number;
 	email: string;
 }): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await axiosInstance.post(
-			`/auth/resend-pin?email=${params.email}`
-		);
-		console.log("RESEND OTP RESPONSE", response);
+		const response = await axiosBaseUrl.post(`/auth/password/verify`, params);
 
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
+const resendOtp = async (params: {
+	email: string;
+	user_id: string;
+}): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await axiosBaseUrl.post(`/auth/email/resend`, params);
 		return response.data;
 	} catch (error) {
 		handleApiError(error);
@@ -98,9 +101,7 @@ const forgotPassword = async (params: {
 	email: string;
 }): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await axiosInstance.post("/password-request", params);
-		console.log("FORGOT PASSWORD RESPONSE", response);
-
+		const response = await axiosBaseUrl.post("/auth/password/forgot", params);
 		return response.data;
 	} catch (error) {
 		handleApiError(error);
@@ -108,14 +109,11 @@ const forgotPassword = async (params: {
 };
 
 const resetPassword = async (params: {
-	email: string;
 	password: string;
-	otp: string;
+	password_confirmation: string;
 }): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await axiosInstance.post(`/auth/password-reset`, params);
-		console.log("RESET PASSWORD RESPONSE", response);
-
+		const response = await axiosInstance.post("/auth/password/reset", params);
 		return response.data;
 	} catch (error) {
 		handleApiError(error);
@@ -129,7 +127,6 @@ const logout = async (): Promise<AxiosResponse["data"]> => {
 
 		return response.data;
 	} catch (error) {
-		console.log("ERROR", error);
 		handleApiError(error);
 	}
 };
@@ -139,9 +136,10 @@ export const authApi = {
 	register,
 	logout,
 	getAuthUser,
-	verifyOtp,
+	verifyEmailOtp,
 	resendOtp,
 	forgotPassword,
+	verifyResetPasswordOtp,
 	resetPassword,
 	loginWithGoogle,
 };

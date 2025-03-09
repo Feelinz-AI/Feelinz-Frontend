@@ -10,7 +10,7 @@ function Friends() {
 			</div>
 
 			{/* Question */}
-			<div className="grid place-items-center h-[60vh] sm:h-[40svh] px-2">
+			<div className="grid place-items-center h-[60svh] sm:h-[55svh] px-2">
 				<h3 className="text-2xl md:text-3xl text-center tracking-tighter">
 					Coming soon...!
 				</h3>

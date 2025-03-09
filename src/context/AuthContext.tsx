@@ -9,10 +9,10 @@ import { toast } from "sonner";
 import { authApi } from "@/server/actions/auth";
 import { User } from "@/types";
 import { NavigateFunction } from "react-router-dom";
-import { Alert } from "@/constants/icons";
 import { useCallback } from "react";
-import { API_DOMAIN, axiosBaseUrl } from "@/server/axios";
+import { axiosBaseUrl } from "@/server/axios";
 import { RegisterUserParams } from "@/types/api";
+import { showToast } from "@/lib/utils";
 
 type AuthContextType = {
 	user?: User | null;
@@ -25,8 +25,9 @@ type AuthContextType = {
 	) => Promise<void>;
 	handleRegister: (data: RegisterUserParams) => Promise<void>;
 	handleVerifyOtp: (otp: number, email: string) => Promise<void>;
-	handleResendOtp: (email: string) => Promise<void>;
+	handleResendOtp: (email: string, user_id: string) => Promise<void>;
 	handleForgotPassword: (email: string) => Promise<void>;
+	handleVerifyPasswordPin: (pin: number, email: string) => Promise<void>;
 	handleResetPassword: (
 		email: string,
 		password: string,
@@ -164,14 +165,13 @@ export default function AuthProvider({
 
 		try {
 			const res = await authApi.login({ email, password, remember });
-			// if (!res?.status) throw new Error(res?.message || "Error Signing in");
+
+			if (!res.user) throw new Error(res?.message);
 
 			const authToken = res?.token;
 			const user = res?.user;
 
 			if (user) setUserSession(user, authToken);
-
-			toast.success(res?.message || "Login successful.");
 			navigate(returnTo || "/", { replace: true });
 		} catch (error: any) {
 			// null - request made and it failed
@@ -179,6 +179,12 @@ export default function AuthProvider({
 			let message = "Something went wrong";
 
 			if (
+				errorMessage?.includes(
+					"Email not verified. Please verify your email before logging in."
+				)
+			) {
+				navigate("/verify-otp", { state: { email: email, resendOtp: true } });
+			} else if (
 				errorMessage?.includes(
 					"Invalid credentials. Please check your email and password"
 				)
@@ -188,26 +194,25 @@ export default function AuthProvider({
 
 			setToken(null);
 			setUser(null);
-			toast.error(
-				<div className="grid grid-cols-[max-content_1fr] items-center gap-2">
-					<Alert className="size-5 text-red-500 self-start" />
-					<div className="flex-column gap-0.5">
-						<h3>{errorMessage || message}</h3> <p className="">{message}</p>
-					</div>
-				</div>
-			);
+			showToast("error", message);
 		} finally {
 			setIsLoadingAuth(false);
 		}
 	};
 
 	const handleGoogleLogin = () => {
+		setIsLoadingAuth(true);
 		try {
 			// Redirect the user to the Google login endpoint
-			window.location.href = `${API_DOMAIN}/login-with-google`;
+			window.location.href = `https://api.akara.ng/auth/google`;
 		} catch (error: any) {
-			const errorMessage = error?.message || error?.response?.data?.message;
-			toast.error(errorMessage || "Something went wrong. Please try again.");
+			const errorMessage =
+				error?.message ||
+				error?.response?.data?.message ||
+				"Something went wrong. Please try again.";
+			showToast("error", errorMessage);
+		} finally {
+			setIsLoadingAuth(false);
 		}
 	};
 
@@ -216,110 +221,123 @@ export default function AuthProvider({
 
 		try {
 			const res = await authApi.register(data);
-
-			if (!res?.status)
+			if (!res?.user)
 				throw new Error(res?.message || "User Registration failed");
 
-			toast.success("Registration successful! Welcome aboard.");
-
-			navigate("/verify-otp");
+			const message = res?.message || "Registration successful!";
+			showToast("success", message);
+			navigate("/verify-otp", { state: { email: res?.user?.email } });
 		} catch (error: any) {
-			const errorMessage = error?.response?.data?.message;
+			const errorMessage = error?.message;
 			toast.error(errorMessage || "Registration failed. Please try again.");
-			throw new Error(errorMessage || "Registration failed.");
 		} finally {
 			setIsLoadingAuth(false);
 		}
 	};
 
-	const handleVerifyOtp = async (otp: number, email: string) => {
-		if (!otp || !email) return;
+	const handleVerifyOtp = async (token: number, user_id: string) => {
+		if (!token || !user_id) return;
 		setIsLoadingAuth(true);
 
 		try {
-			const res = await authApi.verifyOtp({ otp, email });
+			const res = await authApi.verifyEmailOtp({ token, user_id });
+			const status = res?.status;
 
-			if (!res?.status)
-				throw new Error(res?.message || "OTP verification failed");
+			if (status !== 200)
+				throw new Error(res?.error?.message || "OTP verification failed");
 
-			const updatedUser = {
-				...(user as User),
-				isVerified: true,
-			};
-
-			sessionStorage.setItem("akara-currentUser", JSON.stringify(updatedUser));
-			setUser(updatedUser);
-
-			toast.success("OTP verified successfully. Redirecting to Homepage...");
-
+			const message = res?.data?.message || "OTP verified successfully.";
+			showToast("success", message);
 			navigate("/signin");
 		} catch (error: any) {
-			const errorMessage = error?.response?.data?.message;
-			toast.error(errorMessage || "Failed to verify OTP. Please try again.");
-			throw new Error(errorMessage || "Failed to verify OTP.");
+			const errorMessage =
+				error?.message || "Failed to verify OTP. Please try again.";
+			showToast("error", errorMessage);
 		} finally {
 			setIsLoadingAuth(false);
 		}
 	};
 
-	const handleResendOtp = async (email: string) => {
-		if (!email) return;
-
+	const handleResendOtp = async (email: string, user_id: string) => {
+		if (!email || !user_id) return;
 		try {
-			const res = await authApi.resendOtp({ email });
+			const res = await authApi.resendOtp({ email, user_id });
+			const message = res?.messsage;
 
-			if (!res?.status) throw new Error(res?.message || "Failed to resend OTP");
-			toast.success("OTP resent successfully");
+			showToast("success", message);
 		} catch (error: any) {
-			const errorMessage = error?.response?.data?.message;
-
-			toast.error(errorMessage || "Failed to resend OTP");
+			const errorMessage = error?.message || "Failed to resend OTP";
+			showToast("error", errorMessage);
 		}
 	};
 
 	const handleForgotPassword = async (email: string) => {
 		if (!email) return;
 		setIsLoadingAuth(true);
+		let message;
 
 		try {
 			const res = await authApi.forgotPassword({ email });
+			if (res?.error) {
+				message = res?.error?.message || "An error occured";
+				throw new Error(message);
+			}
 
-			if (!res?.status)
-				throw new Error(res?.message || "Error sending reset OTP");
-
-			toast.success(
-				res?.message || "Password reset OTP has been sent successfully"
-			);
-			navigate("/change-password");
+			message = res?.message || "A 4-digit PIN has been sent to your email.";
+			showToast("success", message);
+			navigate("/verify-password-pin", { state: { email } });
 		} catch (error: any) {
-			const errorMessage = error?.response?.data?.message;
+			const errorMessage =
+				error?.response?.data?.errors?.email?.[0] ||
+				error?.response?.data?.message;
+			("An error occured");
 
-			toast.error(errorMessage || "Error sending reset OTP");
+			showToast("error", errorMessage);
+		} finally {
+			setIsLoadingAuth(false);
+		}
+	};
+
+	const handleVerifyPasswordPin = async (token: number, email: string) => {
+		if (!token || !email) return;
+		setIsLoadingAuth(true);
+
+		try {
+			const res = await authApi.verifyResetPasswordOtp({ token, email });
+			const message = res?.message || "PIN verified successfully.";
+
+			showToast("success", message);
+			navigate("/reset-password", { state: { email } });
+		} catch (error: any) {
+			const errorMessage = error?.response?.data?.error || "An error occured";
+			showToast("error", errorMessage);
 		} finally {
 			setIsLoadingAuth(false);
 		}
 	};
 
 	const handleResetPassword = async (
-		email: string,
 		password: string,
-		otp: string
+		password_confirmation: string
 	) => {
-		if (!email || !password || !otp) return;
+		if (!password || !password_confirmation) return;
 		setIsLoadingAuth(true);
 
+		let message;
+
 		try {
-			const res = await authApi.resetPassword({ email, password, otp });
+			const res = await authApi.resetPassword({
+				password,
+				password_confirmation,
+			});
 
-			if (!res?.status)
-				throw new Error(res?.message || "Failed to reset password");
-
-			toast.success("Password reset successful");
-			navigate("/change-password/success");
+			message = res?.message || "Password reset successfully.";
+			showToast("success", message);
+			navigate("/signin");
 		} catch (error: any) {
-			const errorMessage = error?.response?.data?.message;
-
-			toast.error(errorMessage || "Failed to reset password");
+			const errorMessage =
+				error?.response?.data?.message || "Failed to reset password";
+			showToast("error", errorMessage);
 		} finally {
 			setIsLoadingAuth(false);
 		}
@@ -339,14 +357,8 @@ export default function AuthProvider({
 			toast.success("Logged out successfully");
 			navigate("/signin");
 		} catch {
-			toast.error(
-				<div className="row-flex-start gap-2">
-					<Alert className="size-5 text-red-500 self-start" />
-					<div className="flex-column gap-0.5">
-						<h3>Something went wrong</h3> <p className="">Failed to log out</p>
-					</div>
-				</div>
-			);
+			const message = "Something went wrong!";
+			showToast("error", message, "Please try again.");
 		} finally {
 			setIsLoadingAuth(false);
 		}
@@ -364,6 +376,7 @@ export default function AuthProvider({
 				handleVerifyOtp,
 				handleResendOtp,
 				handleForgotPassword,
+				handleVerifyPasswordPin,
 				handleResetPassword,
 				handleRegister,
 				handleGoogleLogin,

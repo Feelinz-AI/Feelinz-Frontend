@@ -8,6 +8,8 @@ import {
 	IoEyeOutline as Eye,
 	IoAlertCircleOutline as Alert,
 	IoSend as Send,
+	IoHeartOutline as LikedIcon,
+	IoBookmark as BookmarkFill,
 } from "react-icons/io5";
 import { IoIosArrowBack as ArrowBack } from "react-icons/io";
 import { FcCancel as Cancel } from "react-icons/fc";
@@ -15,26 +17,21 @@ import { SlBell as Bell } from "react-icons/sl";
 import { CiSearch as SearchIcon } from "react-icons/ci";
 import { HiOutlineEnvelope as Envelope } from "react-icons/hi2";
 import { GoLock as Lock } from "react-icons/go";
-import { FiUser as UserIcon } from "react-icons/fi";
+import { FiUser as UserIcon, FiShare2 as ShareIcon } from "react-icons/fi";
 import {
 	PiChatTeardropDots as ChatIcon,
 	PiImage as AttachFile,
 } from "react-icons/pi";
-import { MdCancel as Remove } from "react-icons/md";
+import { MdCancel as Remove, MdEdit as EditIcon } from "react-icons/md";
 
 import {
 	BiDotsVerticalRounded as DotsVertical,
 	BiLogOut as LogOut,
 } from "react-icons/bi";
-import { MdEdit as EditIcon } from "react-icons/md";
-import {
-	IoHeartOutline as LikedIcon,
-	IoBookmark as BookmarkFill,
-} from "react-icons/io5";
 import { BsEmojiSmile as Emoji } from "react-icons/bs";
 import { FcGoogle as Google } from "react-icons/fc";
+import { FaCameraRetro as Camera } from "react-icons/fa";
 import { File as FileIcon } from "lucide-react";
-import { FiShare2 as ShareIcon } from "react-icons/fi";
 
 export { default as Logo } from "@/assets/svgs/logo-black.svg?react";
 export { default as SuccessIcon } from "@/assets/svgs/success-icon.svg?react";
@@ -98,4 +95,5 @@ export {
 	FileIcon,
 	ShareIcon,
 	DocumentIcon,
+	Camera,
 };

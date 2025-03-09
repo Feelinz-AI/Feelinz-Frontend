@@ -1,37 +1,34 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { API_DOMAIN } from "./axios";
-import { handleApiError } from "@/lib/utils";
+import axios from "axios";
 
-const baseQuery = fetchBaseQuery({
-	baseUrl: API_DOMAIN || "",
-	// @ts-ignore
-	prepareHeaders: (headers, { getState }) => {
-		const token = JSON.parse(sessionStorage.getItem("akara-token") || '""');
+export const API_DOMAIN =
+	import.meta.env.VITE_API_ENDPOINT || "http://localhost:5173";
 
-		token && headers.set("Authorization", `Bearer ${token}`);
+if (!API_DOMAIN) {
+	throw new Error("API_DOMAIN is not defined in the environment variables.");
+}
 
-		return headers;
-	},
+const api = axios.create({
+	baseURL: API_DOMAIN,
 });
 
-const customBaseQuery = async (args: any, api: any, extraOptions: any) => {
-	try {
-		return await baseQuery(args, api, extraOptions);
-	} catch (error) {
-		const err = error as any;
-		const message = err.response?.data?.message || err.message;
-		console.error("[REQUEST ERROR RESPONSE]:", message);
-		handleApiError(error);
+api.interceptors.request.use(
+	(config) => {
+		const tokenItem = sessionStorage.getItem("feelingz-token-id");
+		const token = tokenItem ? JSON.parse(tokenItem) : null;
 
-		return Promise.reject(err);
+		if (token) {
+			config.headers.Authorization = `Bearer ${token}`;
+		}
+
+		return config;
+	},
+	(error) => {
+		return Promise.reject(error);
 	}
-};
+);
 
-export const api = createApi({
-	baseQuery: customBaseQuery,
-	endpoints: () => ({}),
-	reducerPath: "api",
-	tagTypes: ["Auth", "Offerings", "Earnings", "Profile"],
+export const axiosInstance = axios.create({
+	baseURL: API_DOMAIN,
 });
 
 export default api;

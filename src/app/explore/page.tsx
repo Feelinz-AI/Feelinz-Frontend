@@ -1,18 +1,10 @@
 import Search from "@/components/reuseables/Search";
 import { PostSkeleton } from "@/components/fallback/SkeletonLoader";
 import Post from "../_components/Post";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 function Explore() {
-	const [isLoading, setIsLoading] = useState(true);
-
-	useEffect(() => {
-		if (isLoading) {
-			setTimeout(() => {
-				setIsLoading(false);
-			}, 1000);
-		}
-	}, [isLoading]);
+	const [isLoading, setIsLoading] = useState(false);
 
 	return (
 		<div className="flex-column gap-4 page-container">
