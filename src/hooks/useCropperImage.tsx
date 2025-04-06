@@ -63,7 +63,7 @@ function useCropperImage({
 						handleClose={() => setShowCropperModal(false)}
 						handleSubmit={cropAndUpdateImage}
 						containerStyles="w-max ml-auto mt-0 !grid grid-cols-[1fr_1fr]"
-						loading={isUpdating}
+						isLoading={isUpdating}
 					/>
 				</div>
 			</div>
