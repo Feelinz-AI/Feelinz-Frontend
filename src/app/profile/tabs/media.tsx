@@ -147,7 +147,8 @@ function Media({}: Props) {
 							setActiveImage(null);
 							setCurrentIndex(0);
 						}}
-						modalStyles="h-[480px] xl:h-[700px] md:w-[480px] md:!p-[calc(2rem_*_-1)] dialog-container overflow-hidden"
+						// modalStyles="h-[480px] xl:h-[700px] !p-0 md:w-[480px] md:!p-[calc(2rem_*_-1)] dialog-container overflow-hidden"
+						modalStyles="h-[480px] xl:h-[700px] !p-0 md:w-[480px] overflow-hidden"
 						showCloseIcon
 					>
 						<>

@@ -8,7 +8,7 @@ if (!API_DOMAIN) {
 }
 
 const axiosInstance = axios.create({
-	baseURL: API_DOMAIN,
+	baseURL: `${API_DOMAIN}/api/v1`,
 });
 
 axiosInstance.interceptors.request.use(
@@ -28,7 +28,7 @@ axiosInstance.interceptors.request.use(
 );
 
 export const axiosBaseUrl = axios.create({
-	baseURL: API_DOMAIN,
+	baseURL: `${API_DOMAIN}/api/v1`,
 });
 
 export default axiosInstance;

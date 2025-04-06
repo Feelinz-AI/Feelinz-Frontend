@@ -155,7 +155,7 @@ function ChatInput() {
 	};
 
 	const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-		if (e.key === "Enter" && !e.shiftKey) {
+		if (e.key === "Enter" && !e.shiftKey && screenSize > 768) {
 			e.preventDefault();
 			handleSubmit(e);
 		}
