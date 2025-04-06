@@ -1,7 +1,7 @@
 import { Input } from "../ui/input";
 import { cn } from "@/lib/utils";
 import { FormikErrors, FormikTouched } from "formik";
-import { FocusEventHandler, KeyboardEventHandler } from "react";
+import { FocusEventHandler, KeyboardEventHandler, useState } from "react";
 import {
 	Select,
 	SelectContent,
@@ -13,6 +13,7 @@ import { Label } from "../ui/label";
 import { Checkbox } from "../ui/checkbox";
 import { Textarea } from "../ui/textarea";
 import CustomIcon from "../reuseables/CustomIcon";
+import { Eye, EyeOff } from "@/constants/icons";
 
 export enum FormFieldType {
 	INPUT = "input",
@@ -69,6 +70,10 @@ const RenderInput = ({ props }: { props: CustomProps }) => {
 		selectList,
 	} = props;
 	const placeholder = field?.placeholder ?? "";
+	const [showPassword, setShowPassword] = useState(false);
+	const changePasswordVisibility = () => {
+		setShowPassword((prev) => !prev);
+	};
 
 	switch (fieldType) {
 		case FormFieldType.INPUT:
@@ -82,11 +87,27 @@ const RenderInput = ({ props }: { props: CustomProps }) => {
 					<Input
 						name={name}
 						{...field}
+						{...(field?.type === "password" && {
+							type: showPassword ? "text" : "password",
+						})}
 						value={field?.value as string}
 						onChange={onChange}
 						onBlur={onBlur}
 						className={cn("i-reset", inputStyles)}
 					/>
+
+					{field?.type === "password" && (
+						<span
+							className="icon absolute right-3 z-10"
+							onClick={changePasswordVisibility}
+						>
+							{showPassword ? (
+								<Eye className="size-5 text-gray-500" />
+							) : (
+								<EyeOff className="size-5 text-gray-500" />
+							)}
+						</span>
+					)}
 				</>
 			);
 

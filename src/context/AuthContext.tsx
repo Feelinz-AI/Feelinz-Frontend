@@ -115,8 +115,8 @@ export default function AuthProvider({
 					navigate("/");
 				}
 			} catch (error) {
-				const storedUser = sessionStorage.getItem("akara-currentUser");
-				const token = sessionStorage.getItem("akara-token");
+				const storedUser = sessionStorage.getItem("feelingz-currentUser");
+				const token = sessionStorage.getItem("feelingz-token");
 
 				if (storedUser && token) {
 					const currentUser = JSON.parse(storedUser);
@@ -136,9 +136,9 @@ export default function AuthProvider({
 	const setUserSession = useCallback(
 		(user: any, authToken: string, ssoAuth?: boolean) => {
 			const currentUser = {
+				...user,
 				userId: user.id,
-				name: user.name,
-				email: user.email,
+				full_name: `${user.first_name} ${user.last_name}`,
 				isVerified: ssoAuth || Boolean(user.email_verified_at),
 			};
 
@@ -146,8 +146,11 @@ export default function AuthProvider({
 			setUser(currentUser);
 			setIsAuthenticated(true);
 
-			sessionStorage.setItem("akara-currentUser", JSON.stringify(currentUser));
-			sessionStorage.setItem("akara-token", JSON.stringify(authToken));
+			sessionStorage.setItem(
+				"feelingz-currentUser",
+				JSON.stringify(currentUser)
+			);
+			sessionStorage.setItem("feelingz-token", JSON.stringify(authToken));
 
 			return currentUser;
 		},
@@ -157,6 +160,7 @@ export default function AuthProvider({
 	const handleLogin = async (
 		email: string,
 		password: string,
+		// @ts-ignore
 		remember?: boolean,
 		returnTo?: string
 	) => {
@@ -164,18 +168,23 @@ export default function AuthProvider({
 		setIsLoadingAuth(true);
 
 		try {
-			const res = await authApi.login({ email, password, remember });
+			const res = await authApi.login({ email, password });
 
-			if (!res.user) throw new Error(res?.message);
+			console.log("RES", res);
 
-			const authToken = res?.token;
-			const user = res?.user;
+			if (!res?.data || res?.status !== 200)
+				throw new Error(res?.message || "Error signing in");
+
+			const user = res.data?.user;
+			const authToken = res.data?.token;
+			const message = res?.message || "Logged In successfully";
 
 			if (user) setUserSession(user, authToken);
+			showToast("success", message);
 			navigate(returnTo || "/", { replace: true });
 		} catch (error: any) {
 			// null - request made and it failed
-			const errorMessage = error?.response?.data?.error;
+			const errorMessage = error?.response?.data?.error || error?.message;
 			let message = "Something went wrong";
 
 			if (
@@ -221,12 +230,14 @@ export default function AuthProvider({
 
 		try {
 			const res = await authApi.register(data);
-			if (!res?.user)
-				throw new Error(res?.message || "User Registration failed");
 
-			const message = res?.message || "Registration successful!";
+			if (!res?.data || res?.status !== 200)
+				throw new Error(res?.message || "User registration failed");
+			const user = res.data;
+
+			const message = res?.message || "User created successfully";
 			showToast("success", message);
-			navigate("/verify-otp", { state: { email: res?.user?.email } });
+			navigate("/verify-otp", { state: { email: user?.email } });
 		} catch (error: any) {
 			const errorMessage = error?.message;
 			toast.error(errorMessage || "Registration failed. Please try again.");
@@ -351,10 +362,10 @@ export default function AuthProvider({
 			setToken(null);
 			setUser(null);
 			setIsAuthenticated(false);
-			sessionStorage.removeItem("akara-currentUser");
-			sessionStorage.removeItem("akara-token");
+			sessionStorage.removeItem("feelingz-currentUser");
+			sessionStorage.removeItem("feelingz-token");
 
-			toast.success("Logged out successfully");
+			showToast("success", "Logged out successfully");
 			navigate("/signin");
 		} catch {
 			const message = "Something went wrong!";

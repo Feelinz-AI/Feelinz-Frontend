@@ -7,8 +7,8 @@ import {
 	setSelectedTab,
 } from "@/redux/features/appSlice";
 import { Outlet, useLocation } from "react-router-dom";
-import { Toaster } from "sonner";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
+import { Toaster } from "@/components/ui/sonner";
 
 function LayoutProvider() {
 	const dispatch = useAppDispatch();
@@ -59,7 +59,7 @@ function LayoutProvider() {
 			<Toaster
 				richColors
 				toastOptions={{
-					style: { padding: "1.1rem" },
+					style: { padding: "0.8rem" },
 					className: "my-toast",
 				}}
 			/>

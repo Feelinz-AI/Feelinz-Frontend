@@ -101,8 +101,8 @@ function SignIn() {
 									id="rememberMe"
 									name="rememberMe"
 									checked={values.rememberMe}
-									onCheckedChange={() =>
-										setFieldValue("rememberMe", !values.rememberMe)
+									onCheckedChange={(value) =>
+										setFieldValue("rememberMe", value)
 									}
 								/>
 								<label htmlFor="rememberMe" className="leading-4">

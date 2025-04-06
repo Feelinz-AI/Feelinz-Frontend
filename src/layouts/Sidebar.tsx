@@ -8,6 +8,8 @@ import { replaceSpaceWithUnderscore } from "@/lib";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import MoreActions from "@/app/_components/more-actions";
+import { useAuth } from "@/context/AuthContext";
+import { BtnLoader } from "@/components/fallback/FallbackLoader";
 
 const authUser: any = {
 	username: "John Omoseni",
@@ -15,6 +17,7 @@ const authUser: any = {
 };
 
 function Sidebar() {
+	const { handleLogout, isLoadingAuth } = useAuth();
 	return (
 		<>
 			<nav className="flex-column mx-auto justify-center gap-10 px-16 mt-[max(5rem,env(safe-area-inset-top))] mb-6 text-base">
@@ -44,7 +47,16 @@ function Sidebar() {
 								)}
 							</div>
 
-							<CustomIcon title="Logout" icon={LogOut} />
+							{isLoadingAuth ? (
+								<BtnLoader isLoading />
+							) : (
+								<CustomIcon
+									title="Logout"
+									icon={LogOut}
+									className=""
+									action={() => handleLogout()}
+								/>
+							)}
 						</div>
 					</div>
 				</div>

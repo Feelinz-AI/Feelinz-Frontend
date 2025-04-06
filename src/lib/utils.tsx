@@ -25,13 +25,13 @@ const getIcon = (type: ToastType) => {
 const getColor = (type: ToastType) => {
 	switch (type) {
 		case "success":
-			return "text-green-500";
+			return "text-green-600";
 		case "info":
-			return "text-blue-500";
+			return "text-blue-600";
 		case "error":
-			return "text-red-500";
+			return "text-red-600";
 		default:
-			return "text-gray-500";
+			return "text-gray-600";
 	}
 };
 
@@ -42,9 +42,11 @@ export function showToast(type: ToastType, message: string, desc?: string) {
 	toast[type](
 		<div className="grid grid-cols-[max-content_1fr] items-center gap-2">
 			<Icon className={`size-5 lg:size-6 self-start ${color}`} />
-			<div className="flex-column gap-1">
-				<h3 className="font-semibold leading-0 text-base">{message}</h3>
-				{desc && <p className="text-sm text-gray-500">{desc}</p>}
+			<div className="flex-column">
+				<h3 className="font-semibold leading-5 capitalize text-base">
+					{message}
+				</h3>
+				{desc && <p className="text-sm">{desc}</p>}
 			</div>
 		</div>
 	);
@@ -63,4 +65,10 @@ export const handleApiError = (error: any, message?: string) => {
 		console.error("Error message:", error.message);
 	}
 	throw error;
+};
+
+export const wait = (ms: number) => {
+	return new Promise((resolve) => {
+		setTimeout(resolve, ms);
+	});
 };

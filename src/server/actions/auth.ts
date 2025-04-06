@@ -6,7 +6,6 @@ import { handleApiError } from "@/lib/utils";
 const login = async (params: {
 	email: string;
 	password: string;
-	remember?: boolean;
 }): Promise<AxiosResponse["data"]> => {
 	try {
 		const response = await axiosBaseUrl.post(`/auth/login`, params);
@@ -30,7 +29,6 @@ const register = async (
 
 	try {
 		const response = await axiosBaseUrl.post(`/auth/register`, payload);
-		console.log("REGISTER RESPONSE", response);
 
 		return response.data;
 	} catch (error) {

@@ -11,16 +11,16 @@ import { Link } from "react-router-dom";
 import { Checkbox } from "@/components/ui/checkbox";
 
 function SignUp() {
-	const { isLoadingAuth } = useAuth();
+	const { isLoadingAuth, handleRegister } = useAuth();
 
 	const onSubmit = async (values: InferType<typeof SignUpSchema>) => {
-		// @ts-ignore
 		const data = {
 			email: values.email,
 			password: values.password,
+			password_confirmation: values.confirm_password,
 		};
 
-		// await handleRegister(data);
+		await handleRegister(data);
 	};
 
 	const {
@@ -101,36 +101,51 @@ function SignUp() {
 							/>
 						</div>
 
-						<div className="mt-3.5 row-flex-btwn gap-4 ml-px text-xs">
-							<div className="flex items-center gap-2">
-								<Checkbox
-									id="hasAgreedToTerms"
-									name="hasAgreedToTerms"
-									checked={values.hasAgreedToTerms}
-									onCheckedChange={() =>
-										setFieldValue("hasAgreedToTerms", values.hasAgreedToTerms)
-									}
-								/>
-								<label htmlFor="hasAgreedToTerms" className="leading-4">
-									I agree with{" "}
-									<Link to="/terms" className="font-semibold hover:underline">
-										Terms
-									</Link>{" "}
-									and{" "}
-									<Link to="/policy" className="font-semibold hover:underline">
-										Privacy Policy
-									</Link>
-								</label>
-							</div>
+						<div
+							className={cn(
+								"group",
+								errors?.["hasAgreedToTerms"] &&
+									touched?.["hasAgreedToTerms"] &&
+									"is-error flex-column gap-1"
+							)}
+						>
+							<div className="mt-3.5 row-flex-btwn gap-4 ml-px text-xs">
+								<div className="flex items-center gap-2">
+									<Checkbox
+										id="hasAgreedToTerms"
+										name="hasAgreedToTerms"
+										checked={values.hasAgreedToTerms}
+										onCheckedChange={(value) =>
+											setFieldValue("hasAgreedToTerms", value)
+										}
+									/>
+									<label htmlFor="hasAgreedToTerms" className="leading-4">
+										I agree with{" "}
+										<Link to="/terms" className="font-semibold hover:underline">
+											Terms
+										</Link>{" "}
+										and{" "}
+										<Link
+											to="/policy"
+											className="font-semibold hover:underline"
+										>
+											Privacy Policy
+										</Link>
+									</label>
+								</div>
 
-							<p className="tracking-wide text-end leading-4">
-								Forgot Password?{" "}
-								<Link
-									to="/recover-password"
-									className="font-semibold hover:underline"
-								>
-									Recover
-								</Link>
+								<p className="tracking-wide text-end leading-4">
+									Forgot Password?{" "}
+									<Link
+										to="/recover-password"
+										className="font-semibold hover:underline"
+									>
+										Recover
+									</Link>
+								</p>
+							</div>
+							<p className="mt-0.5 ml-0.5 transition-sm hidden text-xs font-semibold text-red-500 group-[.is-error]:block group-[.is-error]:animate-in">
+								{errors?.["hasAgreedToTerms"] as string}
 							</p>
 						</div>
 					</div>

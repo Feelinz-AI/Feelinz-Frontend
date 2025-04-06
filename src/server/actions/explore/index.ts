@@ -1,6 +1,6 @@
 import { AxiosResponse } from "axios";
 import { handleApiError } from "@/lib/utils";
-import api from "@/server/api";
+import api from "@/server/axios";
 
 //QUERIES
 const getAllArticles = async (): Promise<AxiosResponse["data"]> => {

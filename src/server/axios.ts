@@ -7,13 +7,13 @@ if (!API_DOMAIN) {
 	throw new Error("API_DOMAIN is not defined in the environment variables.");
 }
 
-const axiosInstance = axios.create({
+const api = axios.create({
 	baseURL: `${API_DOMAIN}/api/v1`,
 });
 
-axiosInstance.interceptors.request.use(
+api.interceptors.request.use(
 	(config) => {
-		const tokenItem = sessionStorage.getItem("akara-token");
+		const tokenItem = sessionStorage.getItem("feelingz-token");
 		const token = tokenItem ? JSON.parse(tokenItem) : null;
 
 		if (token) {
@@ -31,4 +31,4 @@ export const axiosBaseUrl = axios.create({
 	baseURL: `${API_DOMAIN}/api/v1`,
 });
 
-export default axiosInstance;
+export default api;
