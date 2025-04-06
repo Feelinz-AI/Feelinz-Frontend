@@ -24,22 +24,20 @@ function Home() {
 
 						<h1 className="my-6 text-center">{formatTime()}</h1>
 
-						<p className="max-w-[50ch] text-center">
+						{/* <p className="max-w-[50ch] text-center">
 							In the meantime, get prepared here
-						</p>
+						</p> */}
 
 						<Link to={"/explore"} className="mt-4">
-							<CustomButton title="Explore" />
+							<CustomButton title="In the meantime, get prepared here" />
 						</Link>
 					</div>
 				</div>
 
 				<div className="size-full grid place-items-center">
 					<div className="flex-column items-center gap-6 max-sm:px-1.5">
-						<p>Your Top Matches Are Here!</p>
-
 						<h3 className="text-center font-semibold max-w-[30ch]">
-							Today’s Fabulous Five are ready for your view
+							It's go time !
 						</h3>
 
 						<h1
@@ -49,12 +47,13 @@ function Home() {
 						</h1>
 
 						<p className="leading-5 max-w-[50ch] text-center px-1">
-							We've selected 5 profiles just for you. Choose one to learn more
-							and make a connection!
+							Based on your partner preferences, our algorithm has carefully
+							selected 5 amazing guys for you to bump into today... make mama
+							proud
 						</p>
 
 						<Link to={"/"} className="mt-4">
-							<CustomButton title="Connect Now" />
+							<CustomButton title="Let's go" />
 						</Link>
 					</div>
 				</div>
@@ -128,7 +127,7 @@ const Picks = () => {
 								<CustomIcon icon={FeaturedIcon} className="" iconSize={"md"} />
 								<CustomIcon icon={Star} className="" iconSize={"sm"} />
 
-								<div className="row-flex gap-1.5 xl:gap-2">
+								{/* <div className="row-flex gap-1.5 xl:gap-2">
 									{card.images.map((_, idx) => {
 										const isActive =
 											(activeImage?.activeItem === index &&
@@ -154,7 +153,7 @@ const Picks = () => {
 											/>
 										);
 									})}
-								</div>
+								</div> */}
 							</div>
 						</li>
 					))}

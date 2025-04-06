@@ -30,6 +30,10 @@ const profile = [
 		label: "Size",
 		value: "Average",
 	},
+	{
+		label: "Faith",
+		value: "Christianity",
+	},
 ];
 
 const bio = [
@@ -128,6 +132,7 @@ function Bio() {
 				<Modal
 					openModal={openModal === "edit-bio"}
 					setOpenModal={() => setOpenModal(false)}
+					modalStyles="max-w-sm"
 				>
 					<EditBioModal closeModal={() => setOpenModal(false)} />
 				</Modal>

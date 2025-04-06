@@ -160,7 +160,7 @@ function Media({}: Props) {
 								<img
 									src={activeImage!}
 									alt=""
-									className="size-full object-cover"
+									className="size-full object-cover absolute inset-0"
 								/>
 
 								<div className="absolute right-2 top-2 z-20 flex-column gap-3">
@@ -168,7 +168,6 @@ function Media({}: Props) {
 										<CustomIcon
 											iconBgVariant={"show-bg"}
 											icon={BiChevronUp}
-											iconSize={"md"}
 											iconColor={"white"}
 											containerClassName="bg-gray-700 hover:bg-gray-800"
 										/>
@@ -178,7 +177,6 @@ function Media({}: Props) {
 										<CustomIcon
 											icon={BiChevronDown}
 											iconBgVariant={"show-bg"}
-											iconSize={"md"}
 											iconColor={"white"}
 											containerClassName="bg-gray-700 hover:bg-gray-800"
 										/>

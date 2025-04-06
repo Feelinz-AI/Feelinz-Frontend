@@ -28,5 +28,5 @@
 			"@/*": ["./src/*"]
 		}
 	},
-	"include": ["src", "../learning-webdev/Slider.tsx"]
+	"include": ["src"]
 }

@@ -14,7 +14,7 @@ const Footer = ({ isVisible }: { isVisible: boolean }) => {
 	return (
 		<footer
 			className={cn(
-				"bg-background md:hidden w-full z-[200] fixed inset-0 top-auto drop-shadow-[0_1px_4px_rgb(0_0_0_/_0.08)] border-t border-border",
+				"bg-background md:hidden w-full z-[300] fixed inset-0 top-auto drop-shadow-[0_1px_4px_rgb(0_0_0_/_0.08)] border-t border-border",
 				"transition-transform duration-300",
 				!isVisible && "max-sm:translate-y-full"
 			)}

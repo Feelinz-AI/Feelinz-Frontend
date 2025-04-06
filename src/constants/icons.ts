@@ -10,9 +10,10 @@ import {
 	IoSend as Send,
 	IoHeartOutline as LikedIcon,
 	IoBookmark as BookmarkFill,
+	IoCameraOutline as CameraIcon,
 } from "react-icons/io5";
 import { IoIosArrowBack as ArrowBack } from "react-icons/io";
-import { FcCancel as Cancel } from "react-icons/fc";
+import { FcCancel as Cancel, FcGoogle as Google } from "react-icons/fc";
 import { SlBell as Bell } from "react-icons/sl";
 import { CiSearch as SearchIcon } from "react-icons/ci";
 import { HiOutlineEnvelope as Envelope } from "react-icons/hi2";
@@ -29,7 +30,6 @@ import {
 	BiLogOut as LogOut,
 } from "react-icons/bi";
 import { BsEmojiSmile as Emoji } from "react-icons/bs";
-import { FcGoogle as Google } from "react-icons/fc";
 import { FaCameraRetro as Camera } from "react-icons/fa";
 import { File as FileIcon } from "lucide-react";
 
@@ -96,4 +96,5 @@ export {
 	ShareIcon,
 	DocumentIcon,
 	Camera,
+	CameraIcon,
 };

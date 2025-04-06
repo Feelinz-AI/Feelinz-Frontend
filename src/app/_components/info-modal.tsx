@@ -6,6 +6,7 @@ import { useMemo } from "react";
 type Props = {
 	type?: "confirm" | "alert";
 	title?: string;
+	isLoading?: boolean;
 	description?: string;
 	actionText?: string;
 	cancelText?: string;
@@ -26,6 +27,7 @@ function InfoModal({
 	title,
 	type = "confirm",
 	description,
+	isLoading,
 	action,
 	actionText = "Yes",
 	cancelText = "Cancel",
@@ -53,6 +55,7 @@ function InfoModal({
 				handleSubmit={action!}
 				actionText={actionText}
 				cancelText={cancelText}
+				isLoading={isLoading}
 				containerStyles="w-full"
 			/>
 		</div>

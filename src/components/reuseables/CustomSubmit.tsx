@@ -5,7 +5,7 @@ type Props = {
 	handleSubmit: () => void;
 	handleClose: () => void;
 	containerStyles?: string;
-	loading?: boolean;
+	isLoading?: boolean;
 	actionText?: string;
 	cancelText?: string;
 };
@@ -14,7 +14,7 @@ function CustomSubmit({
 	handleClose,
 	handleSubmit,
 	containerStyles,
-	loading,
+	isLoading,
 	actionText = "Continue",
 	cancelText = "Discard",
 }: Props) {
@@ -27,7 +27,7 @@ function CustomSubmit({
 		>
 			<CustomButton
 				title={actionText}
-				disabled={loading}
+				disabled={isLoading}
 				type="submit"
 				onClick={handleSubmit}
 				className="flex-1 max-[500px]:order-1 w-full"
@@ -35,7 +35,7 @@ function CustomSubmit({
 
 			<CustomButton
 				title={cancelText}
-				disabled={loading}
+				disabled={isLoading}
 				type="button"
 				variant="outline"
 				onClick={handleClose}

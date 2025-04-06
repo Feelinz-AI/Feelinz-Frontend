@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import useBookmarkToggle from "@/hooks/useBookmarkToggle";
 import { cn } from "@/lib/utils";
+import { useAppSelector } from "@/types";
 
 function PostDetails() {
 	const isError = false;
@@ -22,6 +23,7 @@ function PostDetails() {
 		isBookmarked,
 		setIsBookmarked,
 	});
+	const { screenSize } = useAppSelector((state) => state.appState);
 
 	useEffect(() => {
 		if (isError) {
@@ -51,7 +53,13 @@ function PostDetails() {
 					<FallbackLoader />
 				</div>
 			) : (
-				<>
+				<div
+					className={cn(
+						screenSize < 768
+							? "fixed inset-0 z-[200] overflow-y-auto mb-[3.5rem]"
+							: ""
+					)}
+				>
 					{/* BANNER */}
 					<div className="relative h-[60vh] max-h-[420px] flex overflow-hidden">
 						<div
@@ -64,7 +72,7 @@ function PostDetails() {
 								<CustomIcon
 									icon={ArrowBack}
 									iconBgVariant={"show-bg"}
-									containerClassName="bg-white/30"
+									containerClassName="bg-white/60"
 									className="hover:opacity-100"
 								/>
 							</BackArrow>
@@ -73,10 +81,13 @@ function PostDetails() {
 								icon={isBookmarked ? BookmarkFill : BookmarkOutline}
 								iconBgVariant={"show-bg"}
 								containerClassName={cn(
-									"transition duration-300",
-									isBookmarked ? "bg-black/30" : "bg-white/30"
+									"transition transition-colors duration-200",
+									isBookmarked ? "bg-black/30" : "bg-white/40"
 								)}
-								className={cn(isBookmarked ? "fill-accent" : "stroke-accent")}
+								className={cn(
+									isBookmarked ? "fill-accent" : "stroke-accent",
+									"size-[22px]"
+								)}
 								action={handleBookmarkToggle}
 							/>
 						</div>
@@ -136,7 +147,7 @@ function PostDetails() {
 							</div>
 						</div>
 					</div>
-				</>
+				</div>
 			)}
 
 			{element}

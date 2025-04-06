@@ -1,7 +1,7 @@
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useAppDispatch, useAppSelector } from "@/types";
-import { AttachFile, Emoji, Send } from "@/constants/icons";
+import { CameraIcon, Emoji, Send } from "@/constants/icons";
 import {
 	ChangeEvent,
 	FormEvent,
@@ -204,7 +204,7 @@ function ChatInput() {
 					)}
 				</>
 
-				<div title="Attach Files" className="mb-0.5">
+				<div title="Attach Files" className="j,k">
 					<input
 						type="file"
 						id="file"
@@ -214,7 +214,12 @@ function ChatInput() {
 					/>
 
 					<label htmlFor="file">
-						<CustomIcon icon={AttachFile} className="size-5 sm:size-6" />
+						<CustomIcon
+							icon={CameraIcon}
+							iconBgVariant={"show-bg"}
+							iconBgColor={"grey"}
+							className="size-5 sm:size-6"
+						/>
 					</label>
 				</div>
 
@@ -235,9 +240,13 @@ function ChatInput() {
 						type="submit"
 						title="Send"
 						// disabled={!selectedChat}
-						className="disabled:cursor-not-allowed self-end mb-1"
+						className="disabled:cursor-not-allowed self-end bg-secondary rounded-full size-8 grid place-items-center"
 					>
-						<CustomIcon icon={Send} />
+						<CustomIcon
+							icon={Send}
+							iconColor={"white"}
+							className="size-4 ml-1"
+						/>
 					</button>
 				</form>
 			</div>

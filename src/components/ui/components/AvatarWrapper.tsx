@@ -22,7 +22,7 @@ function AvatarWrapper({
 		>
 			<AvatarImage
 				src={src || images.asl}
-				className="group-hover:scale-105 user-select-none"
+				className="group-hover:scale-105 object-cover user-select-none"
 			/>
 			<AvatarFallback className="leading-none mt-px tracking-wider">
 				{fallback}
