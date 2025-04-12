@@ -29,7 +29,7 @@ function Home() {
 	const dispatch = useAppDispatch();
 
 	return (
-		<div className="page-container h-full">
+		<div className="page-container !pt-6 !pb-8 h-full">
 			{currentHomeScreen === "new" && (
 				<>
 					<DropdownActions />
@@ -126,7 +126,7 @@ const Picks = () => {
 	});
 
 	return isLoading ? (
-		<div className="flex-column gap-4 w-full">
+		<div className="flex-column gap-4 w-full pb-4">
 			<div className="skeleton w-[80px] mx-auto h-6 rounded-sm mb-4" />
 
 			{Array.from({ length: 3 }).map((_, idx) => (
@@ -135,7 +135,7 @@ const Picks = () => {
 		</div>
 	) : (
 		<>
-			<div className="w-full flex-column gap-8 md:gap-12">
+			<div className="w-full flex-column gap-8 md:gap-12 pb-4">
 				<h1 className="text-center">49 s</h1>
 
 				{/* TOP-5 PICKS */}

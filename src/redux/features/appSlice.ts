@@ -15,7 +15,7 @@ const initialAppState: StateProp = {
 	isNetwork: true,
 	isHeaderVariant: false,
 	selectedTab: "explore",
-	currentHomeScreen: "picks",
+	currentHomeScreen: "ready",
 };
 
 const appSlice = createSlice({
