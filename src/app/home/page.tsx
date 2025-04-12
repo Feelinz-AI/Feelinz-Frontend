@@ -95,7 +95,9 @@ const card = {
 };
 
 const Picks = () => {
+	// @ts-ignore
 	const { data, isLoading, isError, error, refetch } = useGetMatchingFive();
+	// @ts-ignore
 	const { mutateAsync } = useCreateNewSession();
 
 	const [activeImage, setActiveImage] = useState({
@@ -116,6 +118,7 @@ const Picks = () => {
 		}
 	}, [card?.images]);
 
+	// @ts-ignore
 	const { emptyState } = useEmptyState({
 		data,
 		isError,

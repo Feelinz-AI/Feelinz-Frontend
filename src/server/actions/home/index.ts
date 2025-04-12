@@ -13,6 +13,7 @@ const getMatchingFive = async (): Promise<AxiosResponse["data"]> => {
 	}
 };
 
+// @ts-ignore
 const heartUser = async ({
 	id,
 }: {

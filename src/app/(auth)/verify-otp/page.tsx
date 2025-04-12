@@ -35,7 +35,7 @@ function VerifyOTP() {
 					setIsResending(false);
 				}
 			};
-			// sendInitialOtp();
+			sendInitialOtp();
 		}
 	}, [userEmail, userId]);
 

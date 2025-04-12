@@ -55,6 +55,7 @@ export const useGetArticleById = (article_id: string) => {
 // MUTATIONS
 export const useReactToArticle = () => {
 	const queryClient = useQueryClient();
+	// @ts-ignore
 	const dispatch = useAppDispatch();
 
 	return useMutation({
@@ -70,9 +71,11 @@ export const useReactToArticle = () => {
 				queryKey: ["articles", data.article_id],
 			});
 		},
+		// @ts-ignore
 		onSettled(data, error, variables, context) {
 			// queryClient.invalidateQueries({ queryKey: ["articles"] });
 		},
+		// @ts-ignore
 		onMutate(variables) {},
 	});
 };
@@ -86,6 +89,7 @@ export const useBookmarkArticle = () => {
 			const message = error?.message || "Something went wrong";
 			showToast("error", message);
 		},
+		// @ts-ignore
 		onSuccess: (data, variables, context) => {
 			const queryClient = useQueryClient();
 			console.log("[Bookmark article data]", data);

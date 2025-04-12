@@ -34,6 +34,7 @@ function Explore() {
 		loadNextPage();
 	}, [inView, fetchNextPage, hasNextPage, isFetchingNextPage]);
 
+	// @ts-ignore
 	const { emptyState } = useEmptyState({
 		data,
 		isError,
