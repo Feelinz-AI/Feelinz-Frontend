@@ -29,7 +29,7 @@ function Home() {
 	const dispatch = useAppDispatch();
 
 	return (
-		<div className="min-h-[calc(100%-16px)] page-container">
+		<div className="page-container h-full">
 			{currentHomeScreen === "new" && (
 				<>
 					<DropdownActions />
@@ -135,7 +135,7 @@ const Picks = () => {
 		</div>
 	) : (
 		<>
-			<div className="w-full flex-column gap-12">
+			<div className="w-full flex-column gap-8 md:gap-12">
 				<h1 className="text-center">49 s</h1>
 
 				{/* TOP-5 PICKS */}

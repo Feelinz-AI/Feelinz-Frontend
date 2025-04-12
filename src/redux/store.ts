@@ -11,12 +11,13 @@ const persistConfig = {
 };
 
 const persistChatConfig = {
-	key: "feelingz-chat-root", // Key for storage
-	storage: storageSession, // Storage type (localStorage by default)
+	key: "feelingz-chat-root",
+	storage: storageSession,
 };
 
 const rootReducer = combineReducers({
-	appState: persistReducer(persistConfig, AppStateReducer),
+	// appState: persistReducer(persistConfig, AppStateReducer),
+	appState: AppStateReducer,
 	chat: persistReducer(persistChatConfig, ChatStateReducer),
 });
 
