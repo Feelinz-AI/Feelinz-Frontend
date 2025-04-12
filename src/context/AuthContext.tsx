@@ -24,14 +24,13 @@ type AuthContextType = {
 		returnTo?: string
 	) => Promise<void>;
 	handleRegister: (data: RegisterUserParams) => Promise<void>;
-	handleVerifyOtp: (otp: number, email: string) => Promise<void>;
+	handleVerifyOtp: (userId: string, otp: number) => Promise<void>;
 	handleResendOtp: (email: string, user_id: string) => Promise<void>;
 	handleForgotPassword: (email: string) => Promise<void>;
 	handleVerifyPasswordPin: (pin: number, email: string) => Promise<void>;
 	handleResetPassword: (
-		email: string,
 		password: string,
-		otp: string
+		password_confirmation: string
 	) => Promise<void>;
 	handleLogout: () => Promise<void>;
 	handleGoogleLogin: () => void;
@@ -79,8 +78,8 @@ export default function AuthProvider({
 				navigate("/");
 			}
 		} catch (error) {
-			const storedUser = sessionStorage.getItem("akara-currentUser");
-			const storedToken = sessionStorage.getItem("akara-token");
+			const storedUser = sessionStorage.getItem("feelingz-currentUser");
+			const storedToken = sessionStorage.getItem("feelingz-token");
 
 			if (storedUser && storedToken) {
 				const currentUser = JSON.parse(storedUser);
@@ -170,8 +169,6 @@ export default function AuthProvider({
 		try {
 			const res = await authApi.login({ email, password });
 
-			console.log("RES", res);
-
 			if (!res?.data || res?.status !== 200)
 				throw new Error(res?.message || "Error signing in");
 
@@ -213,7 +210,7 @@ export default function AuthProvider({
 		setIsLoadingAuth(true);
 		try {
 			// Redirect the user to the Google login endpoint
-			window.location.href = `https://api.akara.ng/auth/google`;
+			window.location.href = `https://api.feelingz.ng/auth/google`;
 		} catch (error: any) {
 			const errorMessage =
 				error?.message ||
@@ -246,16 +243,16 @@ export default function AuthProvider({
 		}
 	};
 
-	const handleVerifyOtp = async (token: number, user_id: string) => {
+	const handleVerifyOtp = async (user_id: string, token: number) => {
 		if (!token || !user_id) return;
 		setIsLoadingAuth(true);
 
 		try {
-			const res = await authApi.verifyEmailOtp({ token, user_id });
-			const status = res?.status;
+			const res = await authApi.verifyEmailOtp({ user_id, token });
+			console.log("RES", res);
 
-			if (status !== 200)
-				throw new Error(res?.error?.message || "OTP verification failed");
+			if (res?.status !== 200)
+				throw new Error(res?.message || "OTP verification failed");
 
 			const message = res?.data?.message || "OTP verified successfully.";
 			showToast("success", message);
@@ -263,6 +260,7 @@ export default function AuthProvider({
 		} catch (error: any) {
 			const errorMessage =
 				error?.message || "Failed to verify OTP. Please try again.";
+
 			showToast("error", errorMessage);
 		} finally {
 			setIsLoadingAuth(false);
@@ -273,8 +271,10 @@ export default function AuthProvider({
 		if (!email || !user_id) return;
 		try {
 			const res = await authApi.resendOtp({ email, user_id });
-			const message = res?.messsage;
+			if (res?.status !== 200)
+				throw new Error(res?.message || "Failed to resend OTP");
 
+			const message = res?.message || "OTP resent successfully.";
 			showToast("success", message);
 		} catch (error: any) {
 			const errorMessage = error?.message || "Failed to resend OTP";
@@ -289,19 +289,19 @@ export default function AuthProvider({
 
 		try {
 			const res = await authApi.forgotPassword({ email });
-			if (res?.error) {
-				message = res?.error?.message || "An error occured";
-				throw new Error(message);
-			}
+			if (res?.status !== 200)
+				throw new Error(res?.message || "Failed to reset password");
 
-			message = res?.message || "A 4-digit PIN has been sent to your email.";
-			showToast("success", message);
-			navigate("/verify-password-pin", { state: { email } });
+			message = res?.message || "Email Sent successfully.";
+			showToast(
+				"success",
+				message,
+				"A 6-digit PIN has been sent to your email."
+			);
+			navigate("/verify-pin", { state: { email } });
 		} catch (error: any) {
 			const errorMessage =
-				error?.response?.data?.errors?.email?.[0] ||
-				error?.response?.data?.message;
-			("An error occured");
+				error?.message || "Failed to reset password. Please try again.";
 
 			showToast("error", errorMessage);
 		} finally {
@@ -315,12 +315,16 @@ export default function AuthProvider({
 
 		try {
 			const res = await authApi.verifyResetPasswordOtp({ token, email });
+
+			if (res?.status !== 200)
+				throw new Error(res?.message || "Failed to verify pin");
 			const message = res?.message || "PIN verified successfully.";
 
 			showToast("success", message);
-			navigate("/reset-password", { state: { email } });
+			navigate("/upadate-password");
 		} catch (error: any) {
-			const errorMessage = error?.response?.data?.error || "An error occured";
+			const errorMessage =
+				error?.message || "Failed to verify pin. Please try again.";
 			showToast("error", errorMessage);
 		} finally {
 			setIsLoadingAuth(false);
@@ -342,12 +346,15 @@ export default function AuthProvider({
 				password_confirmation,
 			});
 
-			message = res?.message || "Password reset successfully.";
+			if (res?.status !== 200)
+				throw new Error(res?.message || "Failed to reset	password");
+
+			message = res?.message || "Password reset successful.";
 			showToast("success", message);
 			navigate("/signin");
 		} catch (error: any) {
 			const errorMessage =
-				error?.response?.data?.message || "Failed to reset password";
+				error?.message || "Failed to reset password. Please try again.";
 			showToast("error", errorMessage);
 		} finally {
 			setIsLoadingAuth(false);

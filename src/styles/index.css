@@ -23,7 +23,7 @@
 
 		--accent: #ffc851;
 		--accent-100: #ffc85123;
-		--accent-foreground: #ffc851;
+		--accent-foreground: #fff;
 
 		--border: #ececec;
 		--border-100: #b6b6b6;
@@ -119,16 +119,6 @@
 		@apply flex flex-col;
 	}
 
-	/* GRADIENTS */
-	.bg-gradient-hero {
-		background: rgb(231, 191, 2);
-		background: radial-gradient(
-			circle,
-			rgb(246, 223, 106) 35%,
-			rgb(231, 191, 2) 100%
-		);
-	}
-
 	/* TOAST STYLES */
 	.success-text {
 		@apply font-semibold text-green-500;
@@ -155,6 +145,10 @@
 	}
 	.loader-container {
 		@apply w-full h-[250px] grid place-items-center relative;
+	}
+
+	.loader-full {
+		@apply w-full h-svh overflow-hidden grid place-items-center relative;
 	}
 
 	/* CUSTOM BUTTONS */

@@ -3,12 +3,12 @@ import CustomFormField, {
 } from "@/components/forms/CustomFormField";
 import CustomButton from "@/components/reuseables/CustomButton";
 import { cn } from "@/lib/utils";
-import { SignUpSchema } from "@/schema/validation";
 import { useFormik } from "formik";
 import { InferType } from "yup";
 import { useAuth } from "@/context/AuthContext";
 import { Link } from "react-router-dom";
 import { Checkbox } from "@/components/ui/checkbox";
+import { SignUpSchema } from "@/schema/authSchema";
 
 function SignUp() {
 	const { isLoadingAuth, handleRegister } = useAuth();

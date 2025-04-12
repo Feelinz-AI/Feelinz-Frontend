@@ -1,4 +1,3 @@
-import { SignInSchema } from "@/schema/validation";
 import { useFormik } from "formik";
 import CustomButton from "@/components/reuseables/CustomButton";
 import CustomFormField, {
@@ -8,6 +7,7 @@ import { Switch } from "@mui/material";
 import { Lock } from "@/constants/icons";
 import BackArrow from "@/components/reuseables/BackArrow";
 import FormWrapper from "@/components/forms/FormWrapper";
+import { SignInSchema } from "@/schema/authSchema";
 
 function Settings() {
 	return (

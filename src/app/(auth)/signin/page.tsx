@@ -1,4 +1,3 @@
-import { SignInSchema } from "@/schema/validation";
 import { useFormik } from "formik";
 import { InferType } from "yup";
 import { useAuth } from "@/context/AuthContext";
@@ -10,6 +9,7 @@ import CustomFormField, {
 } from "@/components/forms/CustomFormField";
 import { Envelope, Lock } from "@/constants/icons";
 import GoogleAuth from "../GoogleAuth";
+import { SignInSchema } from "@/schema/authSchema";
 
 function SignIn() {
 	const location = useLocation();

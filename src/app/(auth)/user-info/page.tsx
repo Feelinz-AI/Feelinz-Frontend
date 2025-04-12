@@ -3,18 +3,31 @@ import CustomFormField, {
 } from "@/components/forms/CustomFormField";
 import CustomButton from "@/components/reuseables/CustomButton";
 import { DatePicker } from "@/components/ui/components/Calendar";
-import { SelectItem } from "@/components/ui/select";
 import { genders } from "@/constants";
-import { cn } from "@/lib/utils";
+import { UserProfileSchema } from "@/schema/validation";
+import { useUpdateUserInfo } from "@/server/actions/profile/useProfile";
 import { useFormik } from "formik";
 import { useNavigate } from "react-router-dom";
+import { InferType } from "yup";
+import dayjs from "dayjs";
 
 function UserInfo() {
-	//@ts-ignore
 	const navigate = useNavigate();
-	// const onSubmit = async (values: InferType<typeof SignUpSchema>) => {
-	//@ts-ignore
-	const onSubmit = async (values: any) => {};
+	const { mutateAsync, isPending } = useUpdateUserInfo();
+
+	const onSubmit = async (values: InferType<typeof UserProfileSchema>) => {
+		const data = {
+			first_name: values.firstName,
+			last_name: values.lastName,
+			dob: values.dob,
+			gender: values.gender,
+		};
+
+		const res = await mutateAsync(data);
+
+		console.log("RES", res);
+		navigate("/verify-photo");
+	};
 
 	const {
 		values,
@@ -29,9 +42,9 @@ function UserInfo() {
 			firstName: "",
 			lastName: "",
 			dob: "",
-			gender: "",
+			gender: undefined,
 		},
-		validationSchema: "",
+		validationSchema: UserProfileSchema,
 		onSubmit,
 	});
 
@@ -74,15 +87,12 @@ function UserInfo() {
 							onBlur={handleBlur}
 							touched={touched}
 							renderSkeleton={() => (
-								<>
-									<DatePicker
-										onChange={(date: Date) => {
-											// console.log("[DATE]", format(date, "dd-MM-yyyy"));
-											console.log("[DATE]", date);
-											setFieldValue("dob", date);
-										}}
-									/>
-								</>
+								<DatePicker
+									onChange={(date: Date) => {
+										const formattedDate = dayjs(date).format("D-M-YYYY");
+										setFieldValue("dob", formattedDate);
+									}}
+								/>
 							)}
 						/>
 
@@ -101,20 +111,25 @@ function UserInfo() {
 								setFieldValue("gender", value);
 							}}
 							selectList={genders}
-						>
-							{genders?.map((item: any, index: number) => (
-								<SelectItem key={index} value={item?.value} className="">
-									{item?.label}
-								</SelectItem>
-							))}
-						</CustomFormField>
+						/>
 					</div>
 
-					<CustomButton
-						type="submit"
-						title={"Next"}
-						className={cn("mt-4 lg:mt-6 w-full")}
-					/>
+					<div className="flex-column gap-2">
+						<CustomButton
+							type="submit"
+							title="Next"
+							isLoading={isPending}
+							className="w-full"
+						/>
+
+						<CustomButton
+							type="button"
+							title="Back"
+							variant="outline"
+							className="w-full"
+							onClick={() => navigate(-1)}
+						/>
+					</div>
 				</form>
 			</div>
 		</>

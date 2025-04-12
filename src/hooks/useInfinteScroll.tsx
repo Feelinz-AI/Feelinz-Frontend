@@ -30,7 +30,7 @@ interface UseInfiniteScrollProps<TData, TError> {
 const useInfiniteScroll = <TData, TError = unknown>({
 	queryKey,
 	queryFn,
-	initialPageParam = 0,
+	initialPageParam = 1,
 	getNextPageParam,
 	getPreviousPageParam,
 	options,

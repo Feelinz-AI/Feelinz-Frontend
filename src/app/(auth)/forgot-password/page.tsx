@@ -43,11 +43,12 @@ function ForgotPassword() {
 
 	return (
 		<>
-			<div className="flex-column gap-1">
-				<h2 className="text-2xl md:text-3xl">Reset your password</h2>
-				<p className="leading-5 mt-1 tracking-wide text-foreground-100 w-full">
-					Forgot your password? Enter your email and the reset link will be sent
-					to your email
+			<div className="flex-columnitems-center gap-1">
+				<h2 className="text-2xl md:text-3xl text-center">
+					Reset your password
+				</h2>
+				<p className="leading-5 mt-1 tracking-wide text-center text-foreground-100 w-full">
+					Enter your email address lets get you right back in
 				</p>
 			</div>
 
@@ -76,7 +77,7 @@ function ForgotPassword() {
 					<div className="flex-column gap-3">
 						<CustomButton
 							type="submit"
-							title={isSubmitting ? "Resetting..." : "Reset Password"}
+							title={isSubmitting ? "Proceeding..." : "Next"}
 							className="w-full"
 							disabled={isLoadingAuth}
 							isLoading={isLoadingAuth}

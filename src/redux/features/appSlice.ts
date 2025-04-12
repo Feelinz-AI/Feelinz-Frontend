@@ -6,6 +6,7 @@ type StateProp = {
 	isNetwork: boolean;
 	isHeaderVariant: boolean;
 	selectedTab: string;
+	currentHomeScreen: "new" | "ready" | "picks";
 };
 
 const initialAppState: StateProp = {
@@ -14,6 +15,7 @@ const initialAppState: StateProp = {
 	isNetwork: true,
 	isHeaderVariant: false,
 	selectedTab: "explore",
+	currentHomeScreen: "ready",
 };
 
 const appSlice = createSlice({
@@ -35,6 +37,9 @@ const appSlice = createSlice({
 		setIsHeaderVariant: (state, { payload }) => {
 			state.isHeaderVariant = payload;
 		},
+		setCurrentHomeScreen: (state, { payload }) => {
+			state.currentHomeScreen = payload;
+		},
 	},
 });
 
@@ -45,4 +50,5 @@ export const {
 	setNetwork,
 	setSelectedTab,
 	setIsHeaderVariant,
+	setCurrentHomeScreen,
 } = appSlice.actions;

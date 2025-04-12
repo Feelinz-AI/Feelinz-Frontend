@@ -32,6 +32,7 @@ import {
 import { BsEmojiSmile as Emoji } from "react-icons/bs";
 import { FaCameraRetro as Camera } from "react-icons/fa";
 import { File as FileIcon } from "lucide-react";
+import { Loader2 as LoadMoreIcon } from "lucide-react";
 
 export { default as Logo } from "@/assets/svgs/logo-black.svg?react";
 export { default as SuccessIcon } from "@/assets/svgs/success-icon.svg?react";
@@ -97,4 +98,5 @@ export {
 	DocumentIcon,
 	Camera,
 	CameraIcon,
+	LoadMoreIcon,
 };

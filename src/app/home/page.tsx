@@ -9,58 +9,80 @@ import CustomButton from "@/components/reuseables/CustomButton";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import DropdownActions from "../_components/dropdown-actions";
 import useTimer from "@/hooks/useTimer";
+import {
+	useCheckSessionStatus,
+	useCreateNewSession,
+	useGetMatchingFive,
+} from "@/server/actions/home/useHome";
+import useEmptyState from "@/hooks/useEmptyState";
+import { setCurrentHomeScreen } from "@/redux/features/appSlice";
+import { useAppDispatch, useAppSelector } from "@/types";
+import { PickLoader } from "@/components/fallback/SkeletonLoader";
 
 function Home() {
 	const hasTopMatches = false;
 	const { formatTime } = useTimer();
+	// @ts-ignore
+	const { mutateAsync, isPending } = useCheckSessionStatus();
+
+	const { currentHomeScreen } = useAppSelector((state) => state.appState);
+	const dispatch = useAppDispatch();
 
 	return (
-		<>
-			<>
-				<DropdownActions />
-				<div className="w-full h-[67vh] md:h-[70vh] grid place-items-center">
-					<div className="flex-column items-center gap-6 max-sm:px-1.5">
-						<p>New Session opens in</p>
+		<div className="min-h-[calc(100%-16px)] page-container">
+			{currentHomeScreen === "new" && (
+				<>
+					<DropdownActions />
+					<div className="w-full grid place-items-center">
+						<div className="flex-column items-center gap-6 max-sm:px-1.5">
+							<p>New Session opens in</p>
 
-						<h1 className="my-6 text-center">{formatTime()}</h1>
+							<h1 className="my-6 text-center">{formatTime()}</h1>
 
-						{/* <p className="max-w-[50ch] text-center">
-							In the meantime, get prepared here
-						</p> */}
-
-						<Link to={"/explore"} className="mt-4">
-							<CustomButton title="In the meantime, get prepared here" />
-						</Link>
+							<Link to={"/explore"} className="mt-4">
+								<CustomButton
+									title="In the meantime, get prepared here"
+									className="max-w-[50ch] text-center"
+								/>
+							</Link>
+						</div>
 					</div>
-				</div>
+				</>
+			)}
 
-				<div className="size-full grid place-items-center">
-					<div className="flex-column items-center gap-6 max-sm:px-1.5">
-						<h3 className="text-center font-semibold max-w-[30ch]">
-							It's go time !
-						</h3>
+			{currentHomeScreen === "ready" && (
+				<>
+					<DropdownActions />
+					<div className="size-full grid place-items-center">
+						<div className="flex-column items-center gap-6 max-sm:px-1.5">
+							<h3 className="text-center font-semibold max-w-[30ch]">
+								It's go time !
+							</h3>
 
-						<h1
-							className={cn("my-6 text-center", hasTopMatches && "text-grey")}
-						>
-							00 h : 00 m : 00 s
-						</h1>
+							<h1
+								className={cn("my-6 text-center", hasTopMatches && "text-grey")}
+							>
+								00 h : 00 m : 00 s
+							</h1>
 
-						<p className="leading-5 max-w-[50ch] text-center px-1">
-							Based on your partner preferences, our algorithm has carefully
-							selected 5 amazing guys for you to bump into today... make mama
-							proud
-						</p>
+							<p className="leading-5 max-w-[50ch] text-center px-1">
+								Based on your partner preferences, our algorithm has carefully
+								selected 5 amazing guys for you to bump into today... make mama
+								proud
+							</p>
 
-						<Link to={"/"} className="mt-4">
-							<CustomButton title="Let's go" />
-						</Link>
+							<CustomButton
+								title="Let's go"
+								onClick={() => dispatch(setCurrentHomeScreen("picks"))}
+								className="mt-4"
+							/>
+						</div>
 					</div>
-				</div>
-			</>
+				</>
+			)}
 
-			<Picks />
-		</>
+			{currentHomeScreen === "picks" && <Picks />}
+		</div>
 	);
 }
 
@@ -73,6 +95,9 @@ const card = {
 };
 
 const Picks = () => {
+	const { data, isLoading, isError, error, refetch } = useGetMatchingFive();
+	const { mutateAsync } = useCreateNewSession();
+
 	const [activeImage, setActiveImage] = useState({
 		activeItem: 0,
 		activeImageIndex: 0,
@@ -91,9 +116,23 @@ const Picks = () => {
 		}
 	}, [card?.images]);
 
-	return (
+	const { emptyState } = useEmptyState({
+		data,
+		isError,
+		error,
+	});
+
+	return isLoading ? (
+		<div className="flex-column gap-4 w-full">
+			<div className="skeleton w-[80px] mx-auto h-6 rounded-sm mb-4" />
+
+			{Array.from({ length: 3 }).map((_, idx) => (
+				<PickLoader key={idx} />
+			))}
+		</div>
+	) : (
 		<>
-			<div className="w-full flex-column gap-12 page-container">
+			<div className="w-full flex-column gap-12">
 				<h1 className="text-center">49 s</h1>
 
 				{/* TOP-5 PICKS */}
@@ -125,7 +164,7 @@ const Picks = () => {
 
 							<div className="row-flex-btwn gap-4 py-2.5 px-3">
 								<CustomIcon icon={FeaturedIcon} className="" iconSize={"md"} />
-								<CustomIcon icon={Star} className="" iconSize={"sm"} />
+								<CustomIcon icon={Star} className="" iconSize={"md"} />
 
 								{/* <div className="row-flex gap-1.5 xl:gap-2">
 									{card.images.map((_, idx) => {

@@ -18,7 +18,9 @@ export function DatePicker({ onChange }: { onChange: (date: Date) => void }) {
 					{date ? (
 						format(date, "PPP")
 					) : (
-						<span className="mt-0.5 text-placeholder">DD/MM/YYYY</span>
+						<span className="mt-0.5 text-placeholder font-light">
+							DD/MM/YYYY
+						</span>
 					)}
 					<CalendarIcon className="mr-0.5 size-5 text-placeholder" />
 				</div>

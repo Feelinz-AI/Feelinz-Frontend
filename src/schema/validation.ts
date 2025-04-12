@@ -1,57 +1,43 @@
 import * as yup from "yup";
 // import { isValidPhoneNumber } from "libphonenumber-js";
+import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
 
-const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/;
+dayjs.extend(customParseFormat);
 
-export const SignUpSchema = yup.object().shape({
-	email: yup
+export const UserProfileSchema = yup.object().shape({
+	firstName: yup
 		.string()
-		.email("Invalid email address")
-		.required("Email is required"),
-	password: yup
+		.min(2, "First name must be at least 2 characters")
+		.max(50, "First name cannot exceed 50 characters")
+		.matches(/^[A-Za-z\s]+$/, "First name can only contain letters and spaces")
+		.required("First name is required"),
+	lastName: yup
 		.string()
-		.required("Password is required")
-		.matches(
-			passwordRegex,
-			"Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character"
-		)
-		.min(8, "Password must be at least 8 characters"),
-	confirm_password: yup
+		.min(2, "Last name must be at least 2 characters")
+		.max(50, "Last name cannot exceed 50 characters")
+		.matches(/^[A-Za-z\s]+$/, "Last name can only contain letters and spaces")
+		.required("Last name is required"),
+	dob: yup
 		.string()
-		.oneOf([yup.ref("password"), undefined], "Passwords must match")
-		.required("Please confirm your new password"),
-	hasAgreedToTerms: yup
-		.boolean()
-		.oneOf([true], "You must agree to the terms and conditions"),
-});
-
-export const SignInSchema = yup.object().shape({
-	email: yup
+		.required("Date of birth is required")
+		.test("valid-date", "Invalid date format (use DD-MM-YYYY)", (value) => {
+			if (!value) return false;
+			// Check if the date matches d-m-Y or dd-mm-yyyy
+			const isValidFormat = dayjs(value, "D-M-YYYY", true).isValid();
+			return isValidFormat;
+		})
+		.test("past-date", "Date of birth must be in the past", (value) => {
+			if (!value) return false;
+			return dayjs(value, "D-M-YYYY").isBefore(dayjs());
+		}),
+	// .test("min-age", "You must be at least 18 years old", (value) => {
+	// 	if (!value) return false;
+	// 	return dayjs().diff(dayjs(value, "D-M-YYYY"), "year") >= 18;
+	// }),
+	gender: yup
 		.string()
-		.email("Invalid email address")
-		.required("Email is required"),
-	password: yup.string().required("Password is required"),
-	rememberMe: yup.boolean().optional(),
-});
-
-export const PasswordSchema = yup.object().shape({
-	otpValue: yup
-		.string()
-		.matches(/^\d{4}$/, "OTP must be a 4-digit number")
-		.required("OTP is required"),
-	new_password: yup
-		.string()
-		.min(8, "New password must be at least 8 characters")
-		.matches(
-			passwordRegex,
-			"Password must contain at least 1 uppercase letter, 1 lowercase letter, 1 digit, and 1 special character"
-		)
-		.required("Password is required"),
-	confirm_password: yup
-		.string()
-		.oneOf([yup.ref("new_password"), undefined], "Passwords must match")
-		.required("Please confirm your new password"),
-	hasAgreed: yup
-		.boolean()
-		.oneOf([true], "You must agree to the terms and conditions"),
+		.oneOf(["male", "female", "other"], "Please select a valid gender")
+		.optional(),
+	// .required("Gender is required")
 });

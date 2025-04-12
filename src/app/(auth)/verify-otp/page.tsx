@@ -9,86 +9,102 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import CustomButton from "@/components/reuseables/CustomButton";
 
+const OTP_LENGTH = 6;
+const COUNTDOWN_DURATION = 180;
+
 function VerifyOTP() {
 	const { handleVerifyOtp, handleResendOtp, isLoadingAuth, user } = useAuth();
 	const [otpValue, setOtpValue] = useState("");
 	const [error, setError] = useState<string | null>(null);
-	const [otpState, setOtpState] = useState({
-		countdown: 180,
-		isResending: false,
-		isCountdownActive: false,
-	});
+	const [countdown, setCountdown] = useState(COUNTDOWN_DURATION);
+	const [isResending, setIsResending] = useState(false);
+
+	const userEmail = user?.email ?? "";
+	const userId = user?.userId ?? "";
 
 	useEffect(() => {
-		const sendInitialOtp = async () => {
-			try {
-				await handleResendOtp(user?.email!, user?.userId!);
-				setOtpState((prev) => ({
-					...prev,
-					countdown: 180,
-					isCountdownActive: true,
-				}));
-			} catch (e) {
-				setError("Failed to send verification code. Please try again.");
-			}
-		};
-
-		sendInitialOtp();
-	}, [handleResendOtp, user?.email]);
-
-	useEffect(() => {
-		let interval: NodeJS.Timeout;
-
-		if (otpState.isCountdownActive && otpState.countdown > 0) {
-			interval = setInterval(() => {
-				setOtpState((prev) => ({
-					...prev,
-					countdown: prev.countdown - 1,
-					isCountdownActive: prev.countdown > 1,
-				}));
-			}, 1000);
+		if (userEmail) {
+			const sendInitialOtp = async () => {
+				try {
+					setIsResending(true);
+					await handleResendOtp(userEmail, userId);
+					setCountdown(COUNTDOWN_DURATION); // Start countdown after sending
+				} catch (err) {
+					setError("Failed to send OTP. Please try again.");
+				} finally {
+					setIsResending(false);
+				}
+			};
+			// sendInitialOtp();
 		}
+	}, [userEmail, userId]);
+
+	// Handle countdown timer
+	useEffect(() => {
+		if (countdown <= 0) return;
+
+		const interval = setInterval(() => {
+			setCountdown((prev) => {
+				if (prev <= 1) {
+					clearInterval(interval);
+					return 0;
+				}
+				return prev - 1;
+			});
+		}, 1000);
 
 		return () => clearInterval(interval);
-	}, [otpState.isCountdownActive, otpState.countdown]);
+	}, [countdown]);
+
+	useEffect(() => {
+		if (otpValue?.length === OTP_LENGTH) {
+			handleVerifySubmit();
+		}
+	}, [otpValue?.length]);
 
 	const handleVerifySubmit = useCallback(async () => {
-		if (!user?.email) return;
-		setError(null);
+		if (!userEmail || otpValue.length !== OTP_LENGTH) return;
 
 		try {
-			await handleVerifyOtp(Number(otpValue), user.email);
-		} catch (e) {
-			setError("Invalid verification code. Please try again.");
+			setError(null);
+			await handleVerifyOtp(userId, Number(otpValue));
+		} catch (err) {
+			setError("Invalid OTP code. Please try again.");
 		}
-	}, [handleVerifyOtp, otpValue, user?.email]);
+	}, [handleVerifyOtp, otpValue, userEmail]);
 
 	const handleResend = useCallback(async () => {
-		if (otpState.isResending || !user?.email) return;
+		if (isResending || !userEmail || countdown > 0) return;
+
+		setIsResending(true);
 		setError(null);
 
-		setOtpState((prev) => ({ ...prev, isResending: true }));
 		try {
-			await handleResendOtp(user?.email!, user?.userId!);
-			setOtpState({
-				countdown: 180,
-				isResending: false,
-				isCountdownActive: true,
-			});
-		} catch (e) {
-			setError("Failed to resend verification code. Please try again.");
-			setOtpState((prev) => ({ ...prev, isResending: false }));
+			await handleResendOtp(userEmail, userId);
+			setCountdown(COUNTDOWN_DURATION);
+		} catch (err) {
+			setError("Failed to resend OTP. Please try again.");
+		} finally {
+			setIsResending(false);
 		}
-	}, [handleResendOtp, otpState.isResending, user?.email]);
+	}, [handleResendOtp, isResending, userEmail, userId, countdown]);
+
+	// Memoized computed values
+	const isCountdownActive = countdown > 0;
+	const formattedTime = `${Math.floor(countdown / 60)
+		.toString()
+		.padStart(2, "0")}:${(countdown % 60).toString().padStart(2, "0")}`;
 
 	return (
 		<>
 			<div className="flex-column items-center gap-0.5 mt-6 ">
 				<h3 className="text-2xl font-semibold text-center">Enter OTP</h3>
-				<p className="tracking-tighter text-foreground-100 font-light">
+				<p className="tracking-tighter text-center text-foreground-100 font-light">
 					We have sent an OTP to your{" "}
 					{user?.email ? (
-						<span className="text-foreground-variant inline-block font-medium"></span>
+						<span className="text-foreground-variant inline-block font-medium">
+							{user.email}
+						</span>
 					) : (
 						<span className="">email address</span>
 					)}
@@ -98,7 +114,7 @@ function VerifyOTP() {
 			<div className="py-3">
 				<div className="flex-column gap-3">
 					<InputOTP
-						maxLength={4}
+						maxLength={6}
 						value={otpValue}
 						onChange={(value) => setOtpValue(value)}
 					>
@@ -107,20 +123,30 @@ function VerifyOTP() {
 								className={cn(error && "border-red-400 border-2 ring-0")}
 								index={0}
 							/>
-							<InputOTPSeparator />
+							<InputOTPSeparator className="hidden min-[400px]:block" />
 							<InputOTPSlot
 								className={cn(error && "border-red-400 border-2 ring-0")}
 								index={1}
 							/>
-							<InputOTPSeparator />
+							<InputOTPSeparator className="hidden min-[400px]:block" />
 							<InputOTPSlot
 								className={cn(error && "border-red-400 border-2 ring-0")}
 								index={2}
 							/>
-							<InputOTPSeparator />
+							<InputOTPSeparator className="hidden min-[400px]:block" />
 							<InputOTPSlot
 								className={cn(error && "border-red-400 border-2 ring-0")}
 								index={3}
+							/>
+							<InputOTPSeparator className="hidden min-[400px]:block" />
+							<InputOTPSlot
+								className={cn(error && "border-red-400 border-2 ring-0")}
+								index={4}
+							/>
+							<InputOTPSeparator className="hidden min-[400px]:block" />
+							<InputOTPSlot
+								className={cn(error && "border-red-400 border-2 ring-0")}
+								index={5}
 							/>
 						</InputOTPGroup>
 					</InputOTP>
@@ -146,21 +172,18 @@ function VerifyOTP() {
 				<div className="tracking-tight text-xs text-center leading-4 text-foreground-100">
 					Didn't receive the code?{" "}
 					<span className="">
-						{!otpState.isCountdownActive ? (
+						{!isCountdownActive ? (
 							<span
 								className="font-semibold cursor-pointer"
 								onClick={handleResend}
 							>
-								{otpState.isResending ? "Resending..." : "Resend code"}
+								{isResending ? "Resending..." : "Resend code"}
 							</span>
 						) : (
 							<span className="leading-5 text-foreground-100 font-semibold tracking-tight">
 								Resend code in:{" "}
 								<span className="inline-flex font-semibold tracking-tight">
-									{Math.floor(otpState.countdown / 60)
-										.toString()
-										.padStart(2, "0")}
-									:{(otpState.countdown % 60).toString().padStart(2, "0")}
+									{formattedTime}
 								</span>
 							</span>
 						)}

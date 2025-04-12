@@ -51,14 +51,14 @@ export default function DashboardLayout() {
 		<>
 			<Header />
 
-			<div className="md:grid grid-cols-[280px_1fr] overflow-hidden h-screen">
+			<div className="md:grid grid-cols-[280px_1fr] xl:grid-cols-[400px_1fr]  overflow-hidden h-screen">
 				<div className="overflow-x-hidden relative hidden overflow-y-auto md:block border-r border-border">
 					<Sidebar />
 				</div>
 
 				<div
 					ref={scrollRef}
-					className="w-full h-[calc(100svh-var(--header-height))] flex-1 overflow-x-hidden overflow-y-auto"
+					className="w-full h-[calc(100svh-var(--header-height))] flex-1 overflow-x-clip overflow-y-auto"
 				>
 					<Suspense fallback={<FallbackLoader />}>
 						<Outlet />

@@ -3,16 +3,25 @@ import { handleApiError } from "@/lib/utils";
 import api from "@/server/axios";
 
 //QUERIES
-const getAllArticles = async (): Promise<AxiosResponse["data"]> => {
+const getAllArticles = async ({
+	page,
+}: {
+	page: number;
+}): Promise<ArticlesResponse> => {
 	try {
-		const response = await api.get("/explore");
+		const response: AxiosResponse<ArticlesResponse> = await api.get(
+			"/explore",
+			{
+				params: { page },
+			}
+		);
 
 		return response.data;
 	} catch (error) {
 		handleApiError(error);
+		throw error;
 	}
 };
-
 const getArticleById = async ({
 	article_id,
 }: {
@@ -28,11 +37,15 @@ const getArticleById = async ({
 };
 
 //MUTATIONS
-const createPost = async (data: any): Promise<AxiosResponse["data"]> => {
-	const payload = data;
+const reactToArticle = async (
+	data: ReactToArticleParams
+): Promise<AxiosResponse["data"]> => {
+	const { article_id, user_id, reaction_type, ...payload } = data;
+	const action =
+		reaction_type === "like" ? `/like/${article_id}` : `/dislike/${article_id}`;
 
 	try {
-		const response = await api.post(`/`, payload);
+		const response = await api.post(action, payload);
 
 		return response.data;
 	} catch (error) {
@@ -42,11 +55,12 @@ const createPost = async (data: any): Promise<AxiosResponse["data"]> => {
 
 const bookmarkArticle = async ({
 	article_id,
-}: {
-	article_id: string;
-}): Promise<AxiosResponse["data"]> => {
+	type,
+}: BookmarkArticleParams): Promise<AxiosResponse["data"]> => {
+	const method = type === "bookmark" ? api.post : api.delete;
+
 	try {
-		const response = await api.post(`/explore/book-mark/${article_id}`);
+		const response = await method(`/explore/book-mark/${article_id}`);
 
 		return response.data;
 	} catch (error) {
@@ -71,7 +85,7 @@ const deleteArticle = async ({
 export const exploreApi = {
 	getAllArticles,
 	getArticleById,
-	createPost,
 	deleteArticle,
 	bookmarkArticle,
+	reactToArticle,
 };

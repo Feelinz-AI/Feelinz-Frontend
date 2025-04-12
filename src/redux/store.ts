@@ -2,9 +2,22 @@ import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import AppStateReducer from "./features/appSlice";
 import ChatStateReducer from "./features/chatSlice";
 
+import { persistStore, persistReducer } from "redux-persist";
+import storageSession from "redux-persist/lib/storage/session";
+
+const persistConfig = {
+	key: "feelingz-app-root", // Key for storage
+	storage: storageSession, // Storage type (localStorage by default)
+};
+
+const persistChatConfig = {
+	key: "feelingz-chat-root", // Key for storage
+	storage: storageSession, // Storage type (localStorage by default)
+};
+
 const rootReducer = combineReducers({
-	appState: AppStateReducer,
-	chat: ChatStateReducer,
+	appState: persistReducer(persistConfig, AppStateReducer),
+	chat: persistReducer(persistChatConfig, ChatStateReducer),
 });
 
 export const store = configureStore({
@@ -17,4 +30,6 @@ export const store = configureStore({
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
 
+// Persistor
+export const persistor = persistStore(store);
 export default store;

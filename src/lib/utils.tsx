@@ -58,17 +58,16 @@ export const handleApiError = (error: any, message?: string) => {
 		// Server returned a responnse not in the 200 range
 		console.error("Error Response data:", error.response.data);
 		console.error("Response status:", error.response.status);
+		throw error.response.data;
 	} else if (error.request) {
+		const errorObject = {
+			message: error.request.responseText,
+		};
 		console.error("Request data:", error.request);
+		throw errorObject;
 	} else {
 		// No response from server - 404
 		console.error("Error message:", error.message);
 	}
 	throw error;
-};
-
-export const wait = (ms: number) => {
-	return new Promise((resolve) => {
-		setTimeout(resolve, ms);
-	});
 };

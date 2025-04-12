@@ -8,7 +8,7 @@ import NotFound from "@/layouts/NotFound";
 import AuthLayout from "@/layouts/AuthLayout";
 import SignIn from "@/app/(auth)/signin/page";
 import SignUp from "@/app/(auth)/signup/page";
-import VerifyOTP from "@/app/(auth)/verify/page";
+import VerifyOTP from "@/app/(auth)/verify-otp/page";
 import ForgotPassword from "@/app/(auth)/forgot-password/page";
 import UserInfo from "@/app/(auth)/user-info/page";
 import PhotoUpload from "@/app/(auth)/user-info/verify-photo";
@@ -23,6 +23,8 @@ import Notifications from "@/app/notifications/page";
 import Friends from "@/app/friends/page";
 import Bookmarks from "@/app/bookmarks/page";
 import Settings from "@/app/_components/settings";
+import UpdatePassword from "@/app/(auth)/forgot-password/update-password";
+import VerifyPin from "@/app/(auth)/forgot-password/verify-pin";
 
 const AppRouter = () => {
 	return (
@@ -43,9 +45,11 @@ const AppRouter = () => {
 							<Route path="/signin" element={<SignIn />} />
 							<Route path="/signup" element={<SignUp />} />
 							<Route path="/verify-otp" element={<VerifyOTP />} />
+							<Route path="/verify-pin" element={<VerifyPin />} />
+							<Route path="/recover-password" element={<ForgotPassword />} />
+							<Route path="/update-password" element={<UpdatePassword />} />
 							<Route path="/user-info" element={<UserInfo />} />
 							<Route path="/verify-photo" element={<PhotoUpload />} />
-							<Route path="/recover-password" element={<ForgotPassword />} />
 						</Route>
 
 						{/* <Route element={<ProtectedRoute></ProtectedRoute>}></Route> */}

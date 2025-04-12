@@ -64,39 +64,37 @@ function DropdownActions() {
 
 	return (
 		<>
-			<div className="px-3 py-4 md:pt-6 md:px-5">
-				<PopoverComponent
-					ref={triggerRef}
-					contentRef={contentRef}
-					list={popoverList}
-					trigger={
-						<DotsVertical
-							title={"More"}
-							className="w-fit h-6 cursor-pointer"
-							onClick={() => setOpenPopover(!openPopover)}
-						/>
-					}
-					renderItem={(item, index) => {
-						const { label, icon: Icon } = item;
+			<PopoverComponent
+				ref={triggerRef}
+				contentRef={contentRef}
+				list={popoverList}
+				trigger={
+					<DotsVertical
+						title={"More"}
+						className="w-fit h-6 cursor-pointer"
+						onClick={() => setOpenPopover(!openPopover)}
+					/>
+				}
+				renderItem={(item, index) => {
+					const { label, icon: Icon } = item;
 
-						return (
-							<li
-								className="popover-item row-flex-start gap-3.5"
-								onClick={() => handleItemClick(index, item?.showLoader)}
-							>
-								{Icon && <Icon className="size-5" />}
-								<p className="flex-1">{label}</p>
+					return (
+						<li
+							className="popover-item row-flex-start gap-3.5"
+							onClick={() => handleItemClick(index, item?.showLoader)}
+						>
+							{Icon && <Icon className="size-5" />}
+							<p className="flex-1">{label}</p>
 
-								{loadingStates[index] && (
-									<span>
-										<BtnLoader isLoading={loadingStates[index]} />
-									</span>
-								)}
-							</li>
-						);
-					}}
-				/>
-			</div>
+							{loadingStates[index] && (
+								<span>
+									<BtnLoader isLoading={loadingStates[index]} />
+								</span>
+							)}
+						</li>
+					);
+				}}
+			/>
 
 			<>
 				{openModal && (

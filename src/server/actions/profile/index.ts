@@ -15,18 +15,22 @@ const getUserProfile = async (): Promise<AxiosResponse["data"]> => {
 
 const getUserReactions = async ({
 	page,
+	per_page,
 }: {
 	page: number;
+	per_page: number;
 }): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await api.get(`/user/reactions?pages=${page}`);
-
+		const response = await api.get("/user/reactions", {
+			params: { page, per_page },
+		});
 		return response.data;
 	} catch (error) {
 		handleApiError(error);
 	}
 };
 
+// THIRD USER
 const getUserReactionsById = async ({
 	user_id,
 }: {
@@ -40,6 +44,7 @@ const getUserReactionsById = async ({
 		handleApiError(error);
 	}
 };
+
 //MUTATIONS
 const createMedia = async (
 	formData: CreateMediaParams
@@ -79,8 +84,20 @@ const deleteMedia = async ({
 	}
 };
 
-const updateUserProfile = async (
+const updateUserInfo = async (
 	payload: UpdateUserParams
+): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await api.put(`/user`, payload);
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
+const updateUserProfile = async (
+	payload: UpdateAllUserProfileParams
 ): Promise<AxiosResponse["data"]> => {
 	try {
 		const response = await api.put(`/user`, payload);
@@ -99,5 +116,6 @@ export const profileApi = {
 	createMedia,
 	postSelfie,
 	deleteMedia,
+	updateUserInfo,
 	updateUserProfile,
 };

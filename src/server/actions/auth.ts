@@ -58,13 +58,13 @@ const getAuthUser = async (): Promise<AxiosResponse["data"]> => {
 };
 
 const verifyEmailOtp = async (params: {
-	token: number;
 	user_id: string;
+	token: number;
 }): Promise<AxiosResponse["data"]> => {
 	try {
 		const response = await axiosBaseUrl.post(`/auth/email/verify`, params);
 
-		return response;
+		return response?.data;
 	} catch (error) {
 		handleApiError(error);
 	}

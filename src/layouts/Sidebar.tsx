@@ -20,7 +20,7 @@ function Sidebar() {
 	const { handleLogout, isLoadingAuth } = useAuth();
 	return (
 		<>
-			<nav className="flex-column mx-auto justify-center gap-10 px-16 mt-[max(5rem,env(safe-area-inset-top))] mb-6 text-base">
+			<nav className="flex-column mx-auto justify-center gap-10 px-[max(4rem,_15%)] mt-[max(4.4rem,env(safe-area-inset-top))] mb-6 text-base">
 				{sidebarLinks.map((link, idx) => (
 					<NavLinks key={idx} {...link} idx={idx} />
 				))}

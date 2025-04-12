@@ -4,7 +4,7 @@ import { FC } from "react";
 import ClipLoader from "react-spinners/ClipLoader";
 
 const buttonVariants = cva(
-	"row-flex sm:min-w-[150px] max-[400px]:text-sm sm:whitespace-nowrap leading-4 rounded-md font-semibold capitalize tracking-wide subpixel-antialiased shadow-sm filter transition duration-150 active:translate-y-0.5 active:brightness-90 disabled:border-none disabled:cursor-not-allowed disabled:opacity-60 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+	"row-flex sm:min-w-[150px] max-[400px]:text-sm sm:whitespace-nowrap leading-4 rounded-md font-semibold capitalize tracking-wide subpixel-antialiased shadow-sm filter transition duration-150 active:translate-y-0.5 active:brightness-90 disabled:border-none disabled:cursor-not-allowed disabled:opacity-70 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
 	{
 		variants: {
 			variant: {
@@ -65,9 +65,10 @@ const CustomButton: FC<ButtonProps> = ({
 			{isLoading ? (
 				<ClipLoader
 					size={20}
+					color="white"
 					aria-label="Loading"
 					data-testid="loader"
-					className="row-flex mr-1.5 text-white"
+					className="row-flex text-white"
 				/>
 			) : (
 				<>
