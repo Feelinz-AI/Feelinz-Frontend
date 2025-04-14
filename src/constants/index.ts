@@ -110,3 +110,36 @@ export const genders = [
 		value: "female",
 	},
 ];
+
+export const heights = [
+	{
+		label: "Average",
+		value: "average",
+	},
+	{
+		label: "Tall",
+		value: "tall",
+	},
+];
+
+export const sizes = [
+	{
+		label: "Slim",
+		value: "slim",
+	},
+	{
+		label: "Chubby",
+		value: "chubby",
+	},
+];
+
+export const faith = [
+	{
+		label: "Christianity",
+		value: "christianity",
+	},
+	{
+		label: "Muslim",
+		value: "muslim",
+	},
+];

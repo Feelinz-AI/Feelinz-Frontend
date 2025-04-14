@@ -2,23 +2,23 @@ import CustomEmptyList from "@/components/reuseables/CustomEmptyList";
 import { showToast } from "@/lib/utils";
 import { ReactNode, useEffect, useMemo } from "react";
 
-type Props = {
-	data: any;
+interface Props {
+	data: unknown[] | null | undefined;
 	isError: boolean;
 	showToastPopup?: boolean;
-	error: any;
+	error?: Error | null;
 	noResultTitle?: string;
 	errorTitle?: string;
 	noResultSubText?: string;
 	errorSubText?: string;
 	icon?: any;
 	footerSection?: ReactNode;
-};
+}
 
 function useEmptyState({
 	data,
 	isError,
-	showToastPopup,
+	showToastPopup = false,
 	error,
 	noResultTitle,
 	errorTitle,
@@ -29,36 +29,52 @@ function useEmptyState({
 }: Props) {
 	useEffect(() => {
 		if (isError && showToastPopup && error) {
-			const message = (error as any)?.message || "Something went wrong";
+			const message = error.message || "Something went wrong";
 			showToast("info", message, "Please try again.");
 		}
-	}, [isError]);
+	}, [isError, showToastPopup, error]);
 
 	const emptyState: ReactNode = useMemo(() => {
-		let title;
-		let subText;
+		// const isEmpty = !data || (Array.isArray(data) && data.length === 0);
+		const isEmpty = Array.isArray(data) && data?.length === 0;
 
-		if (data?.length === 0) {
-			title = noResultTitle || "No results";
-			subText = noResultSubText || "";
-		} else if (isError) {
-			title = (error as any)?.message || errorTitle || "Something went wrong";
+		let title = "";
+		let subText = "";
+
+		if (isError) {
+			title = error?.message || errorTitle || "Something went wrong";
 			subText = errorSubText || "Please try again!";
+		} else if (isEmpty) {
+			title = noResultTitle || "No results";
+			subText = noResultSubText || " ";
+		} else {
+			return null; // No empty state needed
 		}
+
 		return (
 			<CustomEmptyList
-				title={title!}
-				subText={subText!}
+				title={title}
+				subText={subText}
 				{...(Icon && {
 					icon: Icon,
 					iconVariant: "show-icon",
 				})}
 				{...(footerSection && {
-					footerSection: footerSection,
+					footerSection,
 				})}
 			/>
 		);
-	}, [data, isError]);
+	}, [
+		data,
+		isError,
+		error,
+		noResultTitle,
+		errorTitle,
+		noResultSubText,
+		errorSubText,
+		Icon,
+		footerSection,
+	]);
 
 	return { emptyState };
 }

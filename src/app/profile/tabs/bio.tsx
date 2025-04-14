@@ -1,66 +1,66 @@
-import CustomFormField, {
-	FormFieldType,
-} from "@/components/forms/CustomFormField";
-import FormWrapper from "@/components/forms/FormWrapper";
-import CustomButton from "@/components/reuseables/CustomButton";
 import { Modal } from "@/components/ui/components/Modal";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useFormik } from "formik";
-import { useState } from "react";
 
-const profile = [
-	{
-		label: "First name",
-		value: "Blessing",
-	},
-	{
-		label: "Gender",
-		value: "Female",
-	},
-	{
-		label: "Age",
-		value: "23",
-	},
-	{
-		label: "Height",
-		value: "Average",
-	},
-	{
-		label: "Size",
-		value: "Average",
-	},
-	{
-		label: "Faith",
-		value: "Christianity",
-	},
-];
+import { useMemo, useState } from "react";
+import { EditPersonalModal, EditProfileModal } from "./EditForms";
+import { calculateAge } from "@/lib";
 
-const bio = [
-	{
-		label: "Country of residence",
-		value: "Nigeria",
-	},
-	{
-		label: "State/Province of residence",
-		value: "Lagos",
-	},
-	{
-		label: "City of residence",
-		value: "Ikeja",
-	},
-	{
-		label: "Occupation",
-		value: "Product Designer",
-	},
-	{
-		label: "Highest level of education",
-		value: "Masters Degree",
-	},
-];
+function Bio({ userProfile }: { userProfile: UserProfileType }) {
+	const [openModal, setOpenModal] = useState<
+		"edit-profile" | "edit-personal" | false
+	>(false);
 
-function Bio() {
-	const [openModal, setOpenModal] = useState<"edit-bio" | false>(false);
+	const profile = useMemo(
+		() => [
+			{ label: "First name", value: userProfile.first_name || "Unknown" },
+			{ label: "Gender", value: userProfile.gender || "" },
+			{ label: "Age", value: calculateAge(userProfile.dob) || "" },
+			{ label: "Height", value: userProfile.height || "Average" },
+			{ label: "Size", value: userProfile.size || "Average" },
+			{ label: "Faith", value: userProfile.faith || "Christianity" },
+		],
+		[
+			userProfile.first_name,
+			userProfile.gender,
+			userProfile.dob,
+			userProfile.height,
+			userProfile.size,
+			userProfile.faith,
+		]
+	);
+
+	const bio = useMemo(
+		() => [
+			{
+				label: "Country of residence",
+				value: userProfile.country || "Nigeria",
+			},
+			{
+				label: "State/Province of residence",
+				value: userProfile.state || "Lagos",
+			},
+			{ label: "City of residence", value: userProfile.city || "Ikeja" },
+			{
+				label: "Occupation",
+				value: userProfile.occupation || "Product Designer",
+			},
+			{
+				label: "Highest level of education",
+				value: userProfile.education || "Masters Degree",
+			},
+		],
+		[
+			userProfile.country,
+			userProfile.state,
+			userProfile.city,
+			userProfile.occupation,
+			userProfile.education,
+		]
+	);
+
+	const mainItems = useMemo(() => profile.slice(0, -2), [profile]);
+	const lastTwoItems = useMemo(() => profile.slice(-2), [profile]);
 
 	return (
 		<>
@@ -69,14 +69,14 @@ function Bio() {
 					<li className="w-full pt-3.5 pb-4 px-3 flex-column gap-6 rounded-md border border-border max-w-[350px] mx-auto">
 						<div className="row-flex-btwn gap-4">
 							<p className="font-medium text-base">Profile</p>
-							<p className="link" onClick={() => setOpenModal("edit-bio")}>
+							<p className="link" onClick={() => setOpenModal("edit-profile")}>
 								Edit
 							</p>
 						</div>
 
 						<div className="flex-column gap-3.5">
 							<div className="flex-column gap-4">
-								{profile.map((item, idx) => {
+								{mainItems.map((item, idx) => {
 									return (
 										<div key={idx} className="flex-column gap-1">
 											<Label className="ml-px text-xs tracking-tight">
@@ -87,11 +87,27 @@ function Bio() {
 												name={item.label}
 												value={item.value}
 												readOnly
-												className={""}
+												className={"capitalize"}
 											/>
 										</div>
 									);
 								})}
+							</div>
+
+							<div className="row-flex-btwn gap-4">
+								{lastTwoItems.map((item, idx) => (
+									<div key={idx} className="flex-column gap-1 w-full">
+										<Label className="ml-px text-xs tracking-tight">
+											{item.label}
+										</Label>
+										<Input
+											name={item.label}
+											value={item.value}
+											readOnly
+											className="capitalize"
+										/>
+									</div>
+								))}
 							</div>
 						</div>
 					</li>
@@ -99,7 +115,7 @@ function Bio() {
 					<li className="w-full pt-3.5 pb-4 px-3 flex-column gap-6 rounded-md border border-border max-w-[350px] mx-auto">
 						<div className="row-flex-btwn gap-4">
 							<p className="font-medium text-base">Personal</p>
-							<p className="link" onClick={() => setOpenModal("edit-bio")}>
+							<p className="link" onClick={() => setOpenModal("edit-personal")}>
 								Edit
 							</p>
 						</div>
@@ -117,7 +133,7 @@ function Bio() {
 												name={item.label}
 												value={item.value}
 												readOnly
-												className={""}
+												className={"capitalize"}
 											/>
 										</div>
 									);
@@ -130,11 +146,27 @@ function Bio() {
 
 			{openModal && (
 				<Modal
-					openModal={openModal === "edit-bio"}
+					openModal={openModal === "edit-profile"}
 					setOpenModal={() => setOpenModal(false)}
-					modalStyles="max-w-sm"
+					modalStyles="max-w-[420px]"
 				>
-					<EditBioModal closeModal={() => setOpenModal(false)} />
+					<EditProfileModal
+						profile={userProfile}
+						closeModal={() => setOpenModal(false)}
+					/>
+				</Modal>
+			)}
+
+			{openModal && (
+				<Modal
+					openModal={openModal === "edit-personal"}
+					setOpenModal={() => setOpenModal(false)}
+					modalStyles="max-w-[420px]"
+				>
+					<EditPersonalModal
+						profile={userProfile}
+						closeModal={() => setOpenModal(false)}
+					/>
 				</Modal>
 			)}
 		</>
@@ -142,107 +174,3 @@ function Bio() {
 }
 
 export default Bio;
-
-const education_levels = [{ label: "University Degree", value: "uni" }];
-const social_class_list = [{ label: "Middle Class", value: "middle" }];
-
-const EditBioModal = ({ closeModal }: { closeModal: () => void }) => {
-	// @ts-ignore
-	const onSubmit = async (values: any, actions: any) => {
-		try {
-		} catch (error: any) {}
-	};
-
-	const {
-		values,
-		errors,
-		touched,
-		handleChange,
-		handleBlur,
-		handleSubmit,
-		setFieldValue,
-	} = useFormik({
-		initialValues: {
-			job_title: "",
-			education: "",
-			social_class: "",
-		},
-		validationSchema: "",
-		onSubmit,
-	});
-
-	return (
-		<div className="flex-column gap-2">
-			<p className="font-medium text-base">Social</p>
-
-			<FormWrapper
-				btnStyles=""
-				containerStyles="max-w-full px-1"
-				footerSection={
-					<div className="flex-column min-[500px]:grid grid-cols-[1fr_1fr] gap-x-4 gap-y-2 mt-10">
-						<CustomButton
-							title="Update"
-							type="submit"
-							className="flex-1 max-[500px]:order-1 w-full"
-						/>
-						<CustomButton
-							title="Cancel"
-							type="button"
-							variant="outline"
-							onClick={closeModal}
-							className="flex-1 max-[500px]:order-2 w-full"
-						/>
-					</div>
-				}
-				onSubmit={handleSubmit}
-			>
-				<CustomFormField
-					fieldType={FormFieldType.INPUT}
-					name="job_title"
-					label="I currently work as a/an"
-					onBlur={handleBlur}
-					errors={errors}
-					touched={touched}
-					onChange={handleChange}
-					field={{
-						value: values.job_title,
-						autoComplete: "off",
-					}}
-				/>
-
-				<CustomFormField
-					fieldType={FormFieldType.SELECT}
-					name="education"
-					label="Highest Level of Education"
-					onBlur={handleBlur}
-					errors={errors}
-					touched={touched}
-					field={{
-						value: values.education,
-					}}
-					selectList={education_levels}
-					onChange={(value: any) => {
-						setFieldValue("education", value);
-					}}
-				/>
-
-				<CustomFormField
-					fieldType={FormFieldType.SELECT}
-					name="social_class"
-					label="Social Class"
-					onBlur={handleBlur}
-					errors={errors}
-					touched={touched}
-					field={{
-						value: values.social_class,
-						placeholder: "",
-					}}
-					selectList={social_class_list}
-					onChange={(value: any) => {
-						setFieldValue("social_class", value);
-					}}
-				/>
-			</FormWrapper>
-		</div>
-	);
-};

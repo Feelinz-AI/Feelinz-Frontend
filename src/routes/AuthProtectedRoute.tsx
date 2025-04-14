@@ -1,22 +1,30 @@
-import { PropsWithChildren, useLayoutEffect } from "react";
+import { PropsWithChildren, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 
 function AuthProtectedRoute({ children }: PropsWithChildren) {
-	const { user } = useAuth();
+	const { user, isLoadingAuth } = useAuth();
 	const { pathname } = useLocation();
 	const navigate = useNavigate();
+	const hasRedirected = useRef(false);
 
-	useLayoutEffect(() => {
+	useEffect(() => {
+		if (hasRedirected.current) return;
+
 		if (user && pathname === "/signin") {
-			// Redirect to dashboard page if already logged in
+			hasRedirected.current = true;
 			navigate("/", { replace: true });
-			return;
 		}
-	}, [navigate, user]);
+	}, [user, pathname, navigate]);
 
-	if (user === undefined) return <FallbackLoader />;
+	if (user === undefined || isLoadingAuth) {
+		return <FallbackLoader />;
+	}
+
+	if (user && pathname === "/signin") {
+		return null; // Prevent SignIn render; redirect is handled
+	}
 
 	return children;
 }

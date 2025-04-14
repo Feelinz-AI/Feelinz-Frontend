@@ -25,7 +25,7 @@ export function DatePicker({ onChange }: { onChange: (date: Date) => void }) {
 					<CalendarIcon className="mr-0.5 size-5 text-placeholder" />
 				</div>
 			</PopoverTrigger>
-			<PopoverContent className="w-auto p-0">
+			<PopoverContent className="z-[999] w-auto p-0">
 				<Calendar
 					mode="single"
 					selected={date}

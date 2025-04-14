@@ -6,6 +6,13 @@ export const truncateText = (str: string, length: number = 131): string => {
 
 export const convertFileToUrl = (file: File) => URL.createObjectURL(file);
 
+export function calculateAge(dob: string): string {
+	if (!dob) return "";
+	const birthDate = new Date(dob);
+	const age = new Date().getFullYear() - birthDate.getFullYear();
+	return age.toString();
+}
+
 export const wait = (ms: number) => {
 	return new Promise((resolve) => {
 		setTimeout(resolve, ms);

@@ -25,6 +25,7 @@ import Bookmarks from "@/app/bookmarks/page";
 import Settings from "@/app/_components/settings";
 import UpdatePassword from "@/app/(auth)/forgot-password/update-password";
 import VerifyPin from "@/app/(auth)/forgot-password/verify-pin";
+import ProtectedRoute from "./ProtectedRoute";
 
 const AppRouter = () => {
 	return (
@@ -52,8 +53,13 @@ const AppRouter = () => {
 							<Route path="/verify-photo" element={<PhotoUpload />} />
 						</Route>
 
-						{/* <Route element={<ProtectedRoute></ProtectedRoute>}></Route> */}
-						<Route element={<DashboardLayout />}>
+						<Route
+							element={
+								<ProtectedRoute>
+									<DashboardLayout />
+								</ProtectedRoute>
+							}
+						>
 							<Route index element={<Home />} />
 							<Route path="/explore" element={<Explore />} />
 							<Route path="/explore/:id" element={<PostDetails />} />

@@ -24,6 +24,7 @@
 		--accent: #ffc851;
 		--accent-100: #ffc85123;
 		--accent-foreground: #fff;
+		--accent-variant: #ffc851;
 
 		--border: #ececec;
 		--border-100: #b6b6b6;
@@ -130,7 +131,7 @@
 		@apply !border !border-red-500 bg-red-100 font-semibold text-red-500;
 	}
 	.link {
-		@apply font-medium text-accent-foreground cursor-pointer w-max;
+		@apply font-medium text-accent-variant cursor-pointer w-max;
 	}
 
 	/* UTILITIES STYLES */

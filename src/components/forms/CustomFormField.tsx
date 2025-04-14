@@ -80,7 +80,7 @@ const RenderInput = ({ props }: { props: CustomProps }) => {
 			return (
 				<>
 					{IconSrc && (
-						<span className="ml-3 block ">
+						<span className="ml-3 mr-1.5 block ">
 							<CustomIcon icon={IconSrc} className="w-[19px] h-fit" />
 						</span>
 					)}
@@ -93,12 +93,12 @@ const RenderInput = ({ props }: { props: CustomProps }) => {
 						value={field?.value as string}
 						onChange={onChange}
 						onBlur={onBlur}
-						className={cn("i-reset", inputStyles)}
+						className={cn("i-reset", IconSrc && "pl-1.5", inputStyles)}
 					/>
 
 					{field?.type === "password" && (
 						<span
-							className="icon absolute right-3 z-10"
+							className="icon absolute right-3  z-10"
 							onClick={changePasswordVisibility}
 						>
 							{showPassword ? (

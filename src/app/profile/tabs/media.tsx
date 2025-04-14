@@ -7,6 +7,7 @@ import { DotsVertical, PlusIcon } from "@/constants/icons";
 import { ChangeEvent, useCallback, useEffect, useState } from "react";
 import { BiChevronDown, BiChevronUp } from "react-icons/bi";
 import useCropperImage from "@/hooks/useCropperImage";
+import { useCreateMedia } from "@/server/actions/profile/useProfile";
 
 const popoverList = ["Make profile picture", "Edit Image", "Delete"];
 
@@ -34,11 +35,16 @@ function Media({}: Props) {
 	const [imagesList, setImagesList] = useState(imagesArray);
 	const [newImage, setNewImage] = useState<string | null>(null);
 
+	const { mutateAsync: createMedia } = useCreateMedia();
+
 	const { element: cropperModal } = useCropperImage({
 		file,
 		uploadedImage,
 		setFinalImage: setNewImage,
 		showCropperModal,
+		apiCallback: async (file) => {
+			await createMedia({ file, type: "Media" });
+		},
 		setShowCropperModal,
 	});
 
@@ -53,6 +59,7 @@ function Media({}: Props) {
 
 		if (selectedFile) {
 			const validTypes = ["image/png", "image/jpeg", "image/jpg", "video/mp4"];
+
 			if (!validTypes.includes(selectedFile.type)) {
 				alert(`Invalid file type. Allowed: PNG, JPG, JPEG, MP4.`);
 				return;

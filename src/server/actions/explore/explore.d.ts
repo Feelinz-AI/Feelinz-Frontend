@@ -37,7 +37,7 @@ interface PaginationData {
 }
 
 // Define the full API response structure
-interface ArticlesResponse {
+interface PaginatedResponse {
 	message: string;
 	status: number;
 	data: PaginationData;

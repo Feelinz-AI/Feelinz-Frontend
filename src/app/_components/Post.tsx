@@ -56,11 +56,9 @@ function Post() {
 		<>
 			<li className="flex-column gap-2 pb-4 border-b border-border rounded-sm">
 				<div className="grid grid-cols-[max-content_2fr_max-content] items-center gap-4 mb-1">
-					<Link to={`/profile/${postOwner.username}`}>
-						<AvatarWrapper />
-					</Link>
+					<AvatarWrapper />
 
-					<Link to={`/profile/${postOwner.username}`} className="flex-column">
+					<Link to={`/explore/${postOwner.id}`} className="flex-column">
 						<h3 className="leading-5">{card.title}</h3>
 						{postOwner.channelName && (
 							<span className="text-sm tracking-wide italic text-foreground-100 ">

@@ -33,7 +33,7 @@ function Home() {
 			{currentHomeScreen === "new" && (
 				<>
 					<DropdownActions />
-					<div className="w-full grid place-items-center">
+					<div className="w-full grid h-full place-items-center">
 						<div className="flex-column items-center gap-6 max-sm:px-1.5">
 							<p>New Session opens in</p>
 

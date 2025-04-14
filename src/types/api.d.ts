@@ -29,15 +29,37 @@ export type NotificationType = {
 };
 
 export type UserType = {
-	_id: string;
-	fullName: string;
-	username: string;
-	bio: string;
-	coverImage: string;
-	profileImage: string;
-	link: string;
-	following: string[];
-	followers: string[];
+	// cover_image: string;
+	// following: string[];
+	// followers: string[];
+
+	first_name: string | null;
+	last_name: string | null;
+	phone: string | null;
+	null;
+	bio: string | null;
+	null;
+	dob: string | null;
+	gender: string | null;
+	location: string | null;
+	null;
+	faith: string | null;
+	null;
+	height: string | null;
+	null;
+	education: string | null;
+	null;
+	email: string | null;
+	password: string | null;
+	null;
+	profile_picture: string | null;
+	null;
+	created_at: string | null;
+	updated_at: string | null;
+	id: string | null;
+	userId: string | null;
+	full_name: string | null;
+	isVerified: string | null;
 };
 
 export type PostType = {

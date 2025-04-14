@@ -28,6 +28,7 @@ function CustomSubmit({
 			<CustomButton
 				title={actionText}
 				disabled={isLoading}
+				isLoading={isLoading}
 				type="submit"
 				onClick={handleSubmit}
 				className="flex-1 max-[500px]:order-1 w-full"

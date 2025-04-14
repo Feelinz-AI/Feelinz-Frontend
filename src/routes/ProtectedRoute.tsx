@@ -1,43 +1,39 @@
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 import { routes } from "@/constants";
 import { useAuth } from "@/context/AuthContext";
-import { PropsWithChildren, useLayoutEffect, useState } from "react";
+import { PropsWithChildren, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 function ProtectedRoute({ children }: PropsWithChildren) {
 	const { user } = useAuth();
 	const navigate = useNavigate();
 	const location = useLocation();
-	const [isAuthorized, setIsAuthorized] = useState(false);
+	const hasRedirected = useRef(false);
 
-	useLayoutEffect(() => {
-		// If user is null (not authenticated) or undefined (still loading)
-		if (!user) {
-			setIsAuthorized(false);
+	useEffect(() => {
+		if (hasRedirected.current) return;
 
-			// Only redirect if we're sure user is null (not authenticated)
-			if (user === null) {
-				navigate(routes.LOGIN, {
-					replace: true,
-					state: { returnTo: location.pathname },
-				});
-			}
-			return;
+		if (user === null) {
+			hasRedirected.current = true;
+			navigate(routes.LOGIN, {
+				replace: true,
+				state: { returnTo: location.pathname },
+			});
 		}
 
-		// User is authenticated
-		setIsAuthorized(true);
-
-		// Uncomment if you need OTP verification
-		// if (!user.isVerified) {
+		// Optional: Redirect if user needs verification
+		// if (user && !user.isVerified) {
+		//   hasRedirected.current = true;
 		//   navigate(routes.VERIFY_OTP, { replace: true });
-		//   return;
 		// }
-	}, [navigate, user, location]);
+	}, [user, location.pathname, navigate]);
 
-	// Show loader while checking authentication or when user is undefined
-	if (!isAuthorized) {
+	if (user === undefined) {
 		return <FallbackLoader />;
+	}
+
+	if (user === null) {
+		return null; // Prevent children render; redirect is handled
 	}
 
 	return <>{children}</>;

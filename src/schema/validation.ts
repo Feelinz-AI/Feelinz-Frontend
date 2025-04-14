@@ -24,12 +24,12 @@ export const UserProfileSchema = yup.object().shape({
 		.test("valid-date", "Invalid date format (use DD-MM-YYYY)", (value) => {
 			if (!value) return false;
 			// Check if the date matches d-m-Y or dd-mm-yyyy
-			const isValidFormat = dayjs(value, "D-M-YYYY", true).isValid();
+			const isValidFormat = dayjs(value, "DD-MM-YYYY", true).isValid();
 			return isValidFormat;
 		})
 		.test("past-date", "Date of birth must be in the past", (value) => {
 			if (!value) return false;
-			return dayjs(value, "D-M-YYYY").isBefore(dayjs());
+			return dayjs(value, "DD-MM-YYYY").isBefore(dayjs());
 		}),
 	// .test("min-age", "You must be at least 18 years old", (value) => {
 	// 	if (!value) return false;

@@ -10,7 +10,7 @@ type AvatarProps = {
 
 function AvatarWrapper({
 	src,
-	fallback = "ASL",
+	fallback = "",
 	containerClassName,
 }: AvatarProps) {
 	return (

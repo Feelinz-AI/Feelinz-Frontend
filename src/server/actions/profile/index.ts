@@ -18,7 +18,7 @@ const getUserReactions = async ({
 	per_page,
 }: {
 	page: number;
-	per_page: number;
+	per_page?: number;
 }): Promise<AxiosResponse["data"]> => {
 	try {
 		const response = await api.get("/user/reactions", {
@@ -47,9 +47,12 @@ const getUserReactionsById = async ({
 
 //MUTATIONS
 const createMedia = async (
-	formData: CreateMediaParams
+	params: CreateMediaParams
 ): Promise<AxiosResponse["data"]> => {
 	try {
+		const formData = new FormData();
+		formData.append("file", params.file);
+		formData.append("type", params.type);
 		const response = await api.post(`/user/media`, formData);
 
 		return response.data;
@@ -58,10 +61,13 @@ const createMedia = async (
 	}
 };
 
-const postSelfie = async (
-	formData: CreateMediaParams
+const uploadImage = async (
+	params: CreateMediaParams
 ): Promise<AxiosResponse["data"]> => {
 	try {
+		const formData = new FormData();
+		formData.append("file", params.file);
+		formData.append("type", params.type);
 		const response = await api.post(`/user/file`, formData);
 
 		return response.data;
@@ -84,20 +90,8 @@ const deleteMedia = async ({
 	}
 };
 
-const updateUserInfo = async (
-	payload: UpdateUserParams
-): Promise<AxiosResponse["data"]> => {
-	try {
-		const response = await api.put(`/user`, payload);
-
-		return response.data;
-	} catch (error) {
-		handleApiError(error);
-	}
-};
-
 const updateUserProfile = async (
-	payload: UpdateAllUserProfileParams
+	payload: Partial<UpdateAllUserProfileParams>
 ): Promise<AxiosResponse["data"]> => {
 	try {
 		const response = await api.put(`/user`, payload);
@@ -114,8 +108,7 @@ export const profileApi = {
 	getUserReactionsById,
 
 	createMedia,
-	postSelfie,
+	uploadImage,
 	deleteMedia,
-	updateUserInfo,
 	updateUserProfile,
 };

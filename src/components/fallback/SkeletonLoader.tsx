@@ -161,3 +161,24 @@ export const PickLoader = () => {
 		</div>
 	);
 };
+
+export const ReactionSkeleton = () => {
+	return (
+		<div className="flex flex-col gap-4 w-full">
+			<div className="row-flex-start gap-2 items-center pl-1">
+				<div className="skeleton size-6 rounded-full shrink-0"></div>
+				<div className="skeleton h-4 w-12 rounded"></div>
+			</div>
+
+			<div className="grid grid-cols-[max-content_1fr_max-content] items-center gap-3">
+				<div className="skeleton size-9 rounded-full shrink-0"></div>
+				<div className="skeleton h-4 w-2/3 rounded-full shrink-0"></div>
+				<div className="skeleton w-2.5 h-4 rounded-md shrink-0"></div>
+			</div>
+
+			<div className="skeleton h-28 w-full"></div>
+
+			<div className="mr-2 ml-auto text-end skeleton w-10 h-4 rounded-md shrink-0"></div>
+		</div>
+	);
+};

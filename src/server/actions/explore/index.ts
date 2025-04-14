@@ -7,9 +7,9 @@ const getAllArticles = async ({
 	page,
 }: {
 	page: number;
-}): Promise<ArticlesResponse> => {
+}): Promise<PaginatedResponse> => {
 	try {
-		const response: AxiosResponse<ArticlesResponse> = await api.get(
+		const response: AxiosResponse<PaginatedResponse> = await api.get(
 			"/explore",
 			{
 				params: { page },

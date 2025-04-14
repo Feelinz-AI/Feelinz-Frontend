@@ -11,6 +11,7 @@ type Props = {
 	uploadedImage: string | null;
 	setFinalImage: any;
 	showCropperModal: boolean;
+	apiCallback: (file: File) => Promise<any>;
 	setShowCropperModal: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
@@ -19,23 +20,46 @@ function useCropperImage({
 	uploadedImage,
 	setFinalImage,
 	showCropperModal,
+	apiCallback,
 	setShowCropperModal,
 }: Props) {
 	const [cropper, setCropper] = useState<CropperDimensionProps | null>(null);
+
+	// const { mutateAsync: createMedia, isPending } = useCreateMedia();
 	const [isUpdating, setIsUpdating] = useState(false);
 
 	const cropAndUpdateImage = async () => {
-		if (!file || !cropper) return alert("You have no file");
+		if (!file || !cropper) {
+			alert("You have no file");
+			return;
+		}
 		setIsUpdating(true);
 
 		try {
 			const finalFile = await useChangeUserImage(file, cropper);
 			const image_url = convertFileToUrl(finalFile);
 
+			await apiCallback(finalFile);
+
+			// await createMedia({ file: finalFile, type: "Media" });
+
+			// createMedia(formData, {
+			// 	onSuccess: (data) => {
+			// 		const image_url = convertFileToUrl(finalFile); // Or use data.url if API provides it
+			// 		setFinalImage(image_url);
+			// 		setShowCropperModal(false);
+			// 	},
+			// 	onError: (error) => {
+			// 		console.error("[Crop and Update Error]", error);
+			// 		alert("Failed to upload image");
+			// 	},
+			// });
+
 			setFinalImage(image_url);
 			setShowCropperModal(false);
 		} catch (error) {
 			console.log(error);
+			alert("Failed to process image");
 		} finally {
 			setIsUpdating(false);
 		}

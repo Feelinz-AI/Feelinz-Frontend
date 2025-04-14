@@ -3,17 +3,22 @@ import { CloudUpload as UploadIcon, Camera } from "@/constants/icons";
 import { cn } from "@/lib/utils";
 import CustomButton from "@/components/reuseables/CustomButton";
 import Webcam from "react-webcam";
+import { useUploadImage } from "@/server/actions/profile/useProfile";
+import { useNavigate } from "react-router-dom";
 
 function PhotoUpload() {
+	const navigate = useNavigate();
 	const [file, setFile] = useState<any>(null);
-	const [isVerifying, setIsVerifying] = useState(false);
 	const [imgSrc, setImgSrc] = useState<{
 		source: string;
 		type: "selfie" | "profile";
 	} | null>(null);
 
+	// const { mutateAsync: createMedia, isPending } = useCreateMedia();
+	const { mutateAsync: verifySelfie, isPending } = useUploadImage();
+
 	const [verifyPhotoType, setVerifyPhotoType] = useState<"selfie" | "profile">(
-		"profile"
+		"selfie"
 	);
 	const isUploadPhoto = verifyPhotoType === "profile";
 
@@ -27,6 +32,7 @@ function PhotoUpload() {
 
 	const capture = useCallback(() => {
 		const imageSrc = webcamRef.current?.getScreenshot();
+		console.log("RUNNIng");
 		if (imageSrc) {
 			setImgSrc({
 				source: imageSrc,
@@ -47,19 +53,21 @@ function PhotoUpload() {
 		setFile(null);
 	};
 
-	const handleVerifySubmit = async () => {
-		setIsVerifying(true);
-
-		const formData = new FormData();
-		formData.append("file", file);
-		formData.append("type", verifyPhotoType);
-
+	const onSubmit = async () => {
+		if (!file) return;
 		try {
-			// Your API call here
+			await verifySelfie({
+				file,
+				type: verifyPhotoType === "profile" ? "Profile" : "Selfie",
+			});
+
+			if (verifyPhotoType === "profile") {
+				setVerifyPhotoType("selfie");
+			} else {
+				navigate("/", { replace: true });
+			}
 		} catch (error: any) {
 			console.log(error);
-		} finally {
-			setIsVerifying(false);
 		}
 	};
 
@@ -130,7 +138,7 @@ function PhotoUpload() {
 				</p>
 			</div>
 
-			<div className="border-[2px] border-dashed border-[#121212] border-opacity-30 mt-2 w-[94%] max-w-[300px] h-[280px] lg:h-[310px] overflow-hidden rounded-lg p-6 relative">
+			<div className="border-[2px] border-dashed border-[#121212] border-opacity-30 mt-2 w-[94%] max-w-[300px] h-[300px] lg:h-[310px] overflow-hidden rounded-lg px-6 py-3 relative">
 				{isUploadPhoto ? (
 					<div
 						className="w-full h-full row-flex cursor-pointer hover:border-dotted transition duration-500"
@@ -148,7 +156,7 @@ function PhotoUpload() {
 										e.stopPropagation();
 										retake();
 									}}
-									className="text-red-500 text-sm mt-2 font-semibold"
+									className="text-red-500 text-sm font-semibold"
 								>
 									Remove
 								</button>
@@ -211,36 +219,20 @@ function PhotoUpload() {
 				)}
 			</div>
 
-			{/* <div className="flex gap-4 mt-4">
-				<CustomButton
-					type="button"
-					title="Upload Photo"
-					className={cn("flex-1", isUploadPhoto && "!bg-primary")}
-					variant={isUploadPhoto ? "default" : "outline"}
-					onClick={() => setVerifyPhotoType("profile")}
-				/>
-				<CustomButton
-					type="button"
-					title="Take Selfie"
-					className={cn("flex-1", !isUploadPhoto && "!bg-primary")}
-					variant={!isUploadPhoto ? "default" : "outline"}
-					onClick={() => setVerifyPhotoType("selfie")}
-				/>
-			</div> */}
-
 			<CustomButton
 				type="submit"
 				title={
-					isVerifying
-						? "Verifying..."
+					isPending
+						? isUploadPhoto
+							? "Uploading..."
+							: "Verifying..."
 						: isUploadPhoto
 						? "Upload Photo"
 						: "Take Selfie"
 				}
 				className="w-full mt-4"
-				disabled={isVerifying || !file}
-				onClick={handleVerifySubmit}
-				isLoading={isVerifying}
+				disabled={isPending || !file}
+				onClick={onSubmit}
 			/>
 		</>
 	);

@@ -48,6 +48,7 @@ const config = {
 				accent: {
 					DEFAULT: "var(--accent)",
 					foreground: "var(--accent-foreground)",
+					variant: "var(--accent-variant)",
 				},
 				grey: {
 					"100": "var(--grey-100)",

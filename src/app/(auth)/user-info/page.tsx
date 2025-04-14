@@ -25,7 +25,7 @@ function UserInfo() {
 
 		const res = await mutateAsync(data);
 
-		console.log("RES", res);
+		if (res.status !== 200) throw new Error("Something went wrong");
 		navigate("/verify-photo");
 	};
 
@@ -89,7 +89,7 @@ function UserInfo() {
 							renderSkeleton={() => (
 								<DatePicker
 									onChange={(date: Date) => {
-										const formattedDate = dayjs(date).format("D-M-YYYY");
+										const formattedDate = dayjs(date).format("DD-MM-YYYY");
 										setFieldValue("dob", formattedDate);
 									}}
 								/>

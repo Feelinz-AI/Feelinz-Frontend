@@ -26,7 +26,7 @@ function FormWrapper({
 	return (
 		<div className={cn("mt-4 h-full w-full max-w-lg mx-auto", containerStyles)}>
 			<form
-				onSubmit={footerSection ? () => null : onSubmit}
+				onSubmit={onSubmit}
 				className={cn("flex-column flex-1", !footerSection && "gap-6 sm:gap-8")}
 			>
 				<div className={cn("flex-column gap-2 space-y-2", formWrapperStyles)}>
