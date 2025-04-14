@@ -12,16 +12,16 @@ import { useAppDispatch } from "@/types";
 // QUERIES ----------------------------------------------------------------
 export const useGetAllArticles = () => {
 	return useInfiniteQuery<
-		ArticlesResponse,
+		PaginatedResponse,
 		Error,
-		ArticlesResponse,
+		PaginatedResponse,
 		["articles", "infinite"],
 		number
 	>({
 		queryKey: ["articles", "infinite"],
 		queryFn: ({ pageParam = 1 }) =>
 			exploreApi.getAllArticles({ page: pageParam as number }),
-		getNextPageParam: (lastPage: ArticlesResponse) => {
+		getNextPageParam: (lastPage: PaginatedResponse) => {
 			const currentPage = lastPage.data.current_page;
 			const lastPageNumber = lastPage.data.last_page;
 
@@ -30,7 +30,7 @@ export const useGetAllArticles = () => {
 			}
 			return undefined;
 		},
-		getPreviousPageParam: (firstPage: ArticlesResponse) => {
+		getPreviousPageParam: (firstPage: PaginatedResponse) => {
 			const currentPage = firstPage.data.current_page;
 			if (currentPage > 1) {
 				// Prevent going below page 1
