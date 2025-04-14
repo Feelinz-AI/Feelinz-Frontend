@@ -5,7 +5,7 @@ import { useGetAllArticles } from "@/server/actions/explore/useExplore";
 import { useInView } from "react-intersection-observer";
 import { useEffect } from "react";
 import { LoadMoreIcon } from "@/constants/icons";
-import useEmptyState from "@/hooks/useEmptyState";
+// import useEmptyState from "@/hooks/useEmptyState";
 
 function Explore() {
 	const { ref, inView } = useInView({
@@ -19,8 +19,8 @@ function Explore() {
 		hasNextPage,
 		isFetchingNextPage,
 		isLoading,
-		isError,
-		error,
+		// isError,
+		// error,
 	} = useGetAllArticles();
 	console.log("DATA", data);
 
@@ -35,11 +35,11 @@ function Explore() {
 	}, [inView, fetchNextPage, hasNextPage, isFetchingNextPage]);
 
 	// @ts-ignore
-	const { emptyState } = useEmptyState({
-		data,
-		isError,
-		error,
-	});
+	// const { emptyState } = useEmptyState({
+	// 	data,
+	// 	isError,
+	// 	error,
+	// });
 
 	return (
 		<div className="flex-column gap-4 page-container">
