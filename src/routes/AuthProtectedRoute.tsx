@@ -4,7 +4,7 @@ import { useAuth } from "@/context/AuthContext";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 
 function AuthProtectedRoute({ children }: PropsWithChildren) {
-	const { user, isLoadingAuth } = useAuth();
+	const { user } = useAuth();
 	const { pathname } = useLocation();
 	const navigate = useNavigate();
 	const hasRedirected = useRef(false);
@@ -18,7 +18,7 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 		}
 	}, [user, pathname, navigate]);
 
-	if (user === undefined || isLoadingAuth) {
+	if (user === undefined) {
 		return <FallbackLoader />;
 	}
 
