@@ -24,7 +24,7 @@ import useReactToggle from "@/hooks/useReactToggle";
 const card = {
 	id: "2",
 	is_bookmarked: false,
-	reaction: "like",
+	reaction: null,
 	title: "All The Single Ladies",
 	body: "4 Things to never do as a single lady in your late 20 : When i hear alot of ladies talk about how men treat them badly because of some little things",
 	image: images.post_1,
