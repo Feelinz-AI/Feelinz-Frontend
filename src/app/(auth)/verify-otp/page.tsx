@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/input-otp";
 import { useCallback, useEffect, useState } from "react";
 import CustomButton from "@/components/reuseables/CustomButton";
+import { useLocation } from "react-router-dom";
 
 const OTP_LENGTH = 6;
 const COUNTDOWN_DURATION = 180;
@@ -19,8 +20,10 @@ function VerifyOTP() {
 	const [countdown, setCountdown] = useState(COUNTDOWN_DURATION);
 	const [isResending, setIsResending] = useState(false);
 
-	const userEmail = user?.email ?? "";
-	const userId = user?.userId ?? "";
+	const { state } = useLocation();
+
+	const userEmail = state?.email ?? user?.email ?? "";
+	const userId = state?.userId ?? user?.userId ?? "";
 
 	useEffect(() => {
 		if (userEmail) {

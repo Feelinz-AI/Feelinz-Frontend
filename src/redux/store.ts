@@ -1,6 +1,7 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import AppStateReducer from "./features/appSlice";
 import ChatStateReducer from "./features/chatSlice";
+import ArticleReducer from "./features/postSlice";
 
 import { persistStore, persistReducer } from "redux-persist";
 import storageSession from "redux-persist/lib/storage/session";
@@ -19,6 +20,7 @@ const persistChatConfig = {
 const rootReducer = combineReducers({
 	// appState: persistReducer(persistConfig, AppStateReducer),
 	appState: AppStateReducer,
+	postSlice: ArticleReducer,
 	chat: persistReducer(persistChatConfig, ChatStateReducer),
 });
 

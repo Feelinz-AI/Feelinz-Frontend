@@ -56,10 +56,7 @@ export default function DashboardLayout() {
 					<Sidebar />
 				</div>
 
-				<div
-					ref={scrollRef}
-					className="w-full h-[calc(100svh-var(--header-height))] flex-1 overflow-x-clip overflow-y-auto"
-				>
+				<div ref={scrollRef} className="page-height">
 					<Suspense fallback={<FallbackLoader />}>
 						<Outlet />
 					</Suspense>

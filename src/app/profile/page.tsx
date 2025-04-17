@@ -157,7 +157,7 @@ function Profile() {
 				</div>
 			</div>
 
-			<div className="max-w-2xl mx-auto mt-8 mb-8 px-3">
+			<div className="max-w-2xl mx-auto py-8 px-3">
 				<Tabs defaultValue={currentTab} className="">
 					<TabsList
 						className={cn(

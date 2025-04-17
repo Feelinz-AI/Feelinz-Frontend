@@ -1,17 +1,18 @@
-import Search from "@/components/reuseables/Search";
 import { PostSkeleton } from "@/components/fallback/SkeletonLoader";
-import Post from "../_components/Post";
 import { useGetAllArticles } from "@/server/actions/explore/useExplore";
 import { useInView } from "react-intersection-observer";
-import { useEffect } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { LoadMoreIcon } from "@/constants/icons";
-// import useEmptyState from "@/hooks/useEmptyState";
+import Search from "@/components/reuseables/Search";
+import useEmptyState from "@/hooks/useEmptyState";
+import Post from "../_components/Post";
 
 function Explore() {
 	const { ref, inView } = useInView({
 		threshold: 0.1,
-		rootMargin: "100px",
+		rootMargin: "200px",
 	});
+	const [searchValue, setSearchValue] = useState("");
 
 	const {
 		data,
@@ -19,10 +20,14 @@ function Explore() {
 		hasNextPage,
 		isFetchingNextPage,
 		isLoading,
-		// isError,
-		// error,
-	} = useGetAllArticles();
-	console.log("DATA", data);
+		isError,
+		error,
+	} = useGetAllArticles({ searchValue });
+
+	const flattenedArticles = useMemo(
+		() => data?.pages.flatMap((page: any) => page.data.data) || [],
+		[data]
+	);
 
 	useEffect(() => {
 		const loadNextPage = async () => {
@@ -34,47 +39,65 @@ function Explore() {
 		loadNextPage();
 	}, [inView, fetchNextPage, hasNextPage, isFetchingNextPage]);
 
-	// @ts-ignore
-	// const { emptyState } = useEmptyState({
-	// 	data,
-	// 	isError,
-	// 	error,
-	// });
+	console.log("DATA", data, flattenedArticles);
+
+	const { emptyState } = useEmptyState({
+		data: flattenedArticles,
+		isError,
+		error,
+		noResultTitle: searchValue
+			? `No results for "${searchValue}"`
+			: "No articles found",
+		noResultSubText: searchValue
+			? "Try a different search term."
+			: "Check back later for new content.",
+	});
 
 	return (
-		<div className="flex-column gap-4 page-container">
-			<Search disabled={isLoading} onChange={() => null} />
+		<div className="page-container">
+			<div className="flex-column gap-4">
+				<Search
+					disabled={isLoading}
+					onChange={(value) => setSearchValue(value as string)}
+				/>
 
-			{isLoading ? (
-				<div className="flex-column gap-3 mt-4">
-					{Array.from({ length: 3 }).map((_, idx) => (
-						<PostSkeleton key={idx} />
-					))}
-				</div>
-			) : (
-				<>
-					<ul className="mt-4 flex-column gap-6 lg:gap-8">
-						{Array.from({ length: 4 }).map((_, idx) => (
-							<Post key={idx} />
+				{isLoading ? (
+					<div className="flex-column gap-3 mt-4">
+						{Array.from({ length: 3 }).map((_, idx) => (
+							<PostSkeleton key={idx} />
 						))}
-					</ul>
-
-					<div ref={ref} className="w-full py-3 flex justify-center">
-						{isFetchingNextPage && (
-							<LoadMoreIcon className="size-6 animate-spin" />
-						)}
 					</div>
+				) : (
+					// ) : isError ? (
+					// 	emptyState
+					// ) : flattenedArticles.length === 0 ? (
+					// 	emptyState
+					<>
+						{/* {data?.pages.map((page: any, pageIndex: number) => (
+						<Fragment key={pageIndex}>
+							<ul className="mt-4 flex-column gap-6 lg:gap-8">
+								{page.data.data.map((explore: any) => (
+									// {Array.from({ length: 4 }).map((_, idx) => (
+									<Post key={explore?.id || `${pageIndex}-${explore.postId}`} />
+								))}
+							</ul>
+						</Fragment>
+					))} */}
 
-					{hasNextPage && (
-						<button
-							onClick={() => fetchNextPage()}
-							disabled={isFetchingNextPage}
-						>
-							{isFetchingNextPage ? "Loading more..." : "Load More"}
-						</button>
-					)}
-				</>
-			)}
+						<ul className="mt-4 flex-column gap-6 lg:gap-8">
+							{Array.from({ length: 4 }).map((_, idx) => (
+								<Post key={idx} />
+							))}
+						</ul>
+
+						{isFetchingNextPage && (
+							<div ref={ref} className="w-full py-3 flex justify-center">
+								<LoadMoreIcon className="size-6 animate-spin" />
+							</div>
+						)}
+					</>
+				)}
+			</div>
 		</div>
 	);
 }

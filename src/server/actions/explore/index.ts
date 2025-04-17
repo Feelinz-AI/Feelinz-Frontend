@@ -5,14 +5,16 @@ import api from "@/server/axios";
 //QUERIES
 const getAllArticles = async ({
 	page,
+	query,
 }: {
 	page: number;
+	query: string;
 }): Promise<PaginatedResponse> => {
 	try {
 		const response: AxiosResponse<PaginatedResponse> = await api.get(
 			"/explore",
 			{
-				params: { page },
+				params: { page, query },
 			}
 		);
 
@@ -57,7 +59,7 @@ const bookmarkArticle = async ({
 	article_id,
 	type,
 }: BookmarkArticleParams): Promise<AxiosResponse["data"]> => {
-	const method = type === "bookmark" ? api.post : api.delete;
+	const method = type === "unbookmark" ? api.delete : api.post;
 
 	try {
 		const response = await method(`/explore/book-mark/${article_id}`);

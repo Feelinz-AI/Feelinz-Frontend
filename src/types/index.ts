@@ -10,13 +10,6 @@ export type Status =
 	| "Published"
 	| "Unpublished";
 
-export type User = {
-	userId: string;
-	name: string;
-	email: string;
-	isVerified: boolean;
-};
-
 export type FilterOptionsType = {
 	[key: string]: { label: string; value: string }[];
 };

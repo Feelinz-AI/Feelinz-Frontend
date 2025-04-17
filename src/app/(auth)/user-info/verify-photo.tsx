@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback } from "react";
+import { useRef, useState, useCallback, useMemo } from "react";
 import { CloudUpload as UploadIcon, Camera } from "@/constants/icons";
 import { cn } from "@/lib/utils";
 import CustomButton from "@/components/reuseables/CustomButton";
@@ -6,55 +6,87 @@ import Webcam from "react-webcam";
 import { useUploadImage } from "@/server/actions/profile/useProfile";
 import { useNavigate } from "react-router-dom";
 
+interface ImageSource {
+	source: string;
+	type: "selfie" | "profile";
+}
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+
+const videoConstraints = {
+	width: { ideal: 720 },
+	height: { ideal: 720 },
+	facingMode: "user",
+};
+
 function PhotoUpload() {
 	const navigate = useNavigate();
-	const [file, setFile] = useState<any>(null);
-	const [imgSrc, setImgSrc] = useState<{
-		source: string;
-		type: "selfie" | "profile";
-	} | null>(null);
-
-	// const { mutateAsync: createMedia, isPending } = useCreateMedia();
-	const { mutateAsync: verifySelfie, isPending } = useUploadImage();
-
+	const [file, setFile] = useState<File | null>(null);
+	const [imgSrc, setImgSrc] = useState<ImageSource | null>(null);
 	const [verifyPhotoType, setVerifyPhotoType] = useState<"selfie" | "profile">(
 		"selfie"
 	);
-	const isUploadPhoto = verifyPhotoType === "profile";
 
+	// const { mutateAsync: createMedia, isPending } = useCreateMedia();
+	const { mutateAsync: verifySelfie, isPending } = useUploadImage();
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const webcamRef = useRef<Webcam>(null);
 
-	const title = isUploadPhoto ? "Show your best side" : "Take a Selfie";
-	const desc = isUploadPhoto
-		? "Upload a photo to help others recognize you. A clear, smiling photo works best!"
-		: "Use your camera to take a clear, centered photo for identity verification.";
+	const isUploadPhoto = verifyPhotoType === "profile";
+
+	const { title, desc } = useMemo(
+		() => ({
+			title: isUploadPhoto ? "Show your best side" : "Take a Selfie",
+			desc: isUploadPhoto
+				? "Upload a photo to help others recognize you. A clear, smiling photo works best!"
+				: "Use your camera to take a clear, centered photo for identity verification.",
+		}),
+		[isUploadPhoto]
+	);
 
 	const capture = useCallback(() => {
-		const imageSrc = webcamRef.current?.getScreenshot();
-		console.log("RUNNIng");
-		if (imageSrc) {
+		try {
+			const imageSrc = webcamRef.current?.getScreenshot();
+
+			if (!imageSrc) {
+				alert("Failed to capture image. Please try again.");
+				return;
+			}
 			setImgSrc({
 				source: imageSrc,
 				type: verifyPhotoType,
 			});
+
 			// Convert base64 to file
 			fetch(imageSrc)
 				.then((res) => res.blob())
 				.then((blob) => {
+					if (blob.size > MAX_FILE_SIZE) {
+						alert("Image size exceeds 5MB limit.");
+						return;
+					}
 					const file = new File([blob], "selfie.jpg", { type: "image/jpeg" });
 					setFile(file);
-				});
+				})
+				.catch(() => console.error("Error processing image."));
+		} catch (error) {
+			console.error("An unexpected error occurred while capturing the image.");
 		}
-	}, [webcamRef]);
+	}, [verifyPhotoType]);
 
 	const retake = () => {
 		setImgSrc(null);
 		setFile(null);
+		if (fileInputRef.current) {
+			fileInputRef.current.value = "";
+		}
 	};
 
 	const onSubmit = async () => {
-		if (!file) return;
+		if (!file) {
+			alert("Please select or capture an image.");
+			return;
+		}
 		try {
 			await verifySelfie({
 				file,
@@ -63,34 +95,42 @@ function PhotoUpload() {
 
 			if (verifyPhotoType === "profile") {
 				setVerifyPhotoType("selfie");
+				retake();
 			} else {
-				navigate("/", { replace: true });
+				navigate("/verification-fee", { replace: true });
 			}
 		} catch (error: any) {
 			console.log(error);
+			alert("Failed to upload image. Please try again.");
 		}
 	};
 
 	const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const selectedFile = e.target.files?.[0];
-		if (selectedFile?.type.startsWith("image/")) {
-			setFile(selectedFile);
-			// Create preview URL
-			const reader = new FileReader();
-			reader.onloadend = () => {
-				setImgSrc({
-					source: reader.result as string,
-					type: verifyPhotoType,
-				});
-			};
-			reader.readAsDataURL(selectedFile);
-		}
-	};
+		if (!selectedFile) return;
 
-	const videoConstraints = {
-		width: 720,
-		height: 720,
-		facingMode: "user",
+		if (!selectedFile.type.startsWith("image/")) {
+			alert("Please upload a valid image file (.png, .jpg, .jpeg).");
+			return;
+		}
+
+		if (selectedFile.size > MAX_FILE_SIZE) {
+			alert("File size exceeds 5MB limit.");
+			return;
+		}
+
+		setFile(selectedFile);
+
+		// Create preview URL
+		const reader = new FileReader();
+		reader.onloadend = () => {
+			setImgSrc({
+				source: reader.result as string,
+				type: verifyPhotoType,
+			});
+		};
+		reader.onerror = () => alert("Error reading file.");
+		reader.readAsDataURL(selectedFile);
 	};
 
 	return (
@@ -149,6 +189,7 @@ function PhotoUpload() {
 								<img
 									src={imgSrc.source}
 									alt="Preview"
+									loading="lazy"
 									className="w-[248px] h-[250px] object-contain"
 								/>
 								<button
@@ -192,6 +233,7 @@ function PhotoUpload() {
 								<img
 									src={imgSrc.source}
 									alt="Selfie preview"
+									loading="lazy"
 									className="w-[248px] h-[250px]"
 								/>
 								<button onClick={retake} className="font-semibold text-red-500">
@@ -206,6 +248,7 @@ function PhotoUpload() {
 									screenshotFormat="image/jpeg"
 									videoConstraints={videoConstraints}
 									className="w-full h-full object-cover"
+									onUserMediaError={() => alert("Camera access denied.")}
 								/>
 								<button
 									onClick={capture}
@@ -233,28 +276,10 @@ function PhotoUpload() {
 				className="w-full mt-4"
 				disabled={isPending || !file}
 				onClick={onSubmit}
+				aria-label="Submit Image"
 			/>
 		</>
 	);
 }
 
 export default PhotoUpload;
-
-// @ts-ignore
-const VerificationFee = () => {
-	return (
-		<div className="flex-column items-center gap-4">
-			<div className="flex-column mt-1 items-center gap-2">
-				<h3 className="text-center text-lg">Verification Fee</h3>
-				<p>A fee of ₦ 1000 is required to verify this account</p>
-				<p>
-					Please note that this will be fully refunded in 30 days, through our
-					partners. This payment only serves as deterrent against spam, bot and
-					low commitment users, enhancing community safety
-				</p>
-			</div>
-
-			<CustomButton title="Proceed to payment" />
-		</div>
-	);
-};

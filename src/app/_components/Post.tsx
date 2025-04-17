@@ -2,6 +2,7 @@ import images from "@/constants/images";
 import {
 	BellFill,
 	BellOutline,
+	BookmarkFill,
 	BookmarkOutline,
 	Dislike,
 	Ellipsis,
@@ -9,7 +10,7 @@ import {
 } from "@/constants/icons";
 import { truncateText } from "@/lib";
 import { Link } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
 import { ShareIcon } from "@/constants/icons";
 import useHandleClickOutside from "@/hooks/useHandleClickOutside";
@@ -18,6 +19,8 @@ import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import useBookmarkToggle from "@/hooks/useBookmarkToggle";
 
 const card = {
+	id: "2",
+	is_bookmarked: false,
 	title: "All The Single Ladies",
 	body: "4 Things to never do as a single lady in your late 20 : When i hear alot of ladies talk about how men treat them badly because of some little things",
 	image: images.post_1,
@@ -41,16 +44,21 @@ function Post() {
 		username: "Lucy",
 		channelName: "",
 	};
-	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
+	const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
 	const { handleBookmarkToggle, element } = useBookmarkToggle({
 		isBookmarked,
 		setIsBookmarked,
+		article: card,
 	});
 	const [openPopover, setOpenPopover] = useState(false);
 	const { contentRef, triggerRef } = useHandleClickOutside({
 		open: openPopover,
 		setOpen: setOpenPopover,
 	});
+
+	useEffect(() => {
+		setIsBookmarked(card.is_bookmarked);
+	}, [card]);
 
 	return (
 		<>
@@ -128,10 +136,11 @@ function Post() {
 							iconSize={"sm"}
 						/>
 						<CustomIcon
-							icon={BookmarkOutline}
+							icon={isBookmarked ? BookmarkFill : BookmarkOutline}
 							iconBgVariant={"show-bg"}
 							iconBgColor={"grey"}
 							iconSize={"sm"}
+							action={handleBookmarkToggle}
 						/>
 					</div>
 

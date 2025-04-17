@@ -1,5 +1,4 @@
 import {
-	keepPreviousData,
 	useInfiniteQuery,
 	useMutation,
 	useQuery,
@@ -10,17 +9,14 @@ import { showToast } from "@/lib/utils";
 import { useAppDispatch } from "@/types";
 
 // QUERIES ----------------------------------------------------------------
-export const useGetAllArticles = () => {
-	return useInfiniteQuery<
-		PaginatedResponse,
-		Error,
-		PaginatedResponse,
-		["articles", "infinite"],
-		number
-	>({
-		queryKey: ["articles", "infinite"],
+export const useGetAllArticles = ({ searchValue }: { searchValue: string }) => {
+	return useInfiniteQuery<any, Error, any>({
+		queryKey: ["articles", "infinite", searchValue],
 		queryFn: ({ pageParam = 1 }) =>
-			exploreApi.getAllArticles({ page: pageParam as number }),
+			exploreApi.getAllArticles({
+				page: pageParam as number,
+				query: searchValue,
+			}),
 		getNextPageParam: (lastPage: PaginatedResponse) => {
 			const currentPage = lastPage.data.current_page;
 			const lastPageNumber = lastPage.data.last_page;
@@ -39,8 +35,10 @@ export const useGetAllArticles = () => {
 			return undefined;
 		},
 		initialPageParam: 1,
-		placeholderData: keepPreviousData, // Maintain previous data while fetching new pages
+		// placeholderData: keepPreviousData, // Maintain previous data while fetching new pages
 		refetchOnWindowFocus: false,
+		staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+		retry: 2, // Retry failed requests twice
 	});
 };
 
@@ -84,10 +82,14 @@ export const useBookmarkArticle = () => {
 	return useMutation({
 		mutationFn: (data: BookmarkArticleParams) =>
 			exploreApi.bookmarkArticle(data),
-		onError: (error) => {
-			console.error("[Bookmark article error]", error);
-			const message = error?.message || "Something went wrong";
-			showToast("error", message);
+		onError: (error, variables) => {
+			const type = variables.type;
+			const message =
+				error?.message ||
+				`Error ${
+					type === "bookmark" ? "adding to" : "removing from"
+				} bookmarks`;
+			console.error("[Bookmark article error]", error, message);
 		},
 		// @ts-ignore
 		onSuccess: (data, variables, context) => {

@@ -29,7 +29,7 @@ function Home() {
 	const dispatch = useAppDispatch();
 
 	return (
-		<div className="page-container !pt-6 !pb-8 h-full">
+		<div className="page-container !pt-6">
 			{currentHomeScreen === "new" && (
 				<>
 					<DropdownActions />

@@ -42,3 +42,8 @@ interface PaginatedResponse {
 	status: number;
 	data: PaginationData;
 }
+
+interface PagesType {
+	pages: PaginatedResponse[];
+	pageParams: number[];
+}

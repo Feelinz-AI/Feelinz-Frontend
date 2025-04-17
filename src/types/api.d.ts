@@ -59,7 +59,9 @@ export type UserType = {
 	id: string | null;
 	userId: string | null;
 	full_name: string | null;
-	isVerified: string | null;
+	is_email_yerified: string | null;
+	is_verified: string | null;
+	is_selfie_verified: string | null;
 };
 
 export type PostType = {

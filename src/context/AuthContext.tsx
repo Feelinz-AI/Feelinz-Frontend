@@ -5,17 +5,15 @@ import {
 	useEffect,
 	useState,
 } from "react";
-import { toast } from "sonner";
 import { authApi } from "@/server/actions/auth";
-import { User } from "@/types";
 import { NavigateFunction } from "react-router-dom";
 import { useCallback } from "react";
 import { axiosBaseUrl } from "@/server/axios";
-import { RegisterUserParams } from "@/types/api";
+import { RegisterUserParams, UserType } from "@/types/api";
 import { showToast } from "@/lib/utils";
 
 type AuthContextType = {
-	user?: User | null;
+	user?: UserType | null;
 	token?: string | null;
 	handleLogin: (
 		email: string,
@@ -30,7 +28,8 @@ type AuthContextType = {
 	handleVerifyPasswordPin: (pin: number, email: string) => Promise<void>;
 	handleResetPassword: (
 		password: string,
-		password_confirmation: string
+		password_confirmation: string,
+		reset_token: string
 	) => Promise<void>;
 	handleLogout: () => Promise<void>;
 	handleGoogleLogin: () => void;
@@ -50,7 +49,7 @@ export default function AuthProvider({
 	navigate,
 	...props
 }: AuthProviderType) {
-	const [user, setUser] = useState<User | null>();
+	const [user, setUser] = useState<UserType | null>();
 	const [token, setToken] = useState<string | null>();
 	const [isAuthenticated, setIsAuthenticated] = useState(false);
 	const [isLoadingAuth, setIsLoadingAuth] = useState(false);
@@ -138,7 +137,7 @@ export default function AuthProvider({
 				...user,
 				userId: user.id,
 				full_name: `${user.first_name} ${user.last_name}`,
-				isVerified: ssoAuth || Boolean(user.email_verified_at),
+				is_email_verified: ssoAuth || Boolean(user.email_verified_at),
 			};
 
 			setToken(authToken);
@@ -174,15 +173,15 @@ export default function AuthProvider({
 
 			const user = res.data?.user;
 			const authToken = res.data?.token;
-			const message = res?.message || "Logged In successfully";
+			const message = "Logged In successfully";
 
 			if (user) setUserSession(user, authToken);
 			showToast("success", message);
 			navigate(returnTo || "/", { replace: true });
 		} catch (error: any) {
 			// null - request made and it failed
-			const errorMessage = error?.response?.data?.error || error?.message;
-			let message = "Something went wrong";
+			const errorMessage = error?.message || "Something went wrong";
+			let message = "Error signing in";
 
 			if (
 				errorMessage?.includes(
@@ -190,12 +189,8 @@ export default function AuthProvider({
 				)
 			) {
 				navigate("/verify-otp", { state: { email: email, resendOtp: true } });
-			} else if (
-				errorMessage?.includes(
-					"Invalid credentials. Please check your email and password"
-				)
-			) {
-				message = " ";
+			} else if (errorMessage?.includes("incorrect credentials")) {
+				message = "Invalid credentials. Please check your email and password";
 			}
 
 			setToken(null);
@@ -234,10 +229,13 @@ export default function AuthProvider({
 
 			const message = res?.message || "User created successfully";
 			showToast("success", message);
-			navigate("/verify-otp", { state: { email: user?.email } });
+			navigate("/verify-otp", {
+				state: { email: user?.email, userId: user?.id },
+			});
 		} catch (error: any) {
-			const errorMessage = error?.message;
-			toast.error(errorMessage || "Registration failed. Please try again.");
+			const errorMessage =
+				error?.message || "Registration failed. Please try again.";
+			showToast("error", errorMessage);
 		} finally {
 			setIsLoadingAuth(false);
 		}
@@ -249,14 +247,13 @@ export default function AuthProvider({
 
 		try {
 			const res = await authApi.verifyEmailOtp({ user_id, token });
-			console.log("RES", res);
 
 			if (res?.status !== 200)
 				throw new Error(res?.message || "OTP verification failed");
 
 			const message = res?.data?.message || "OTP verified successfully.";
 			showToast("success", message);
-			navigate("/signin");
+			navigate("/user-info", { replace: true });
 		} catch (error: any) {
 			const errorMessage =
 				error?.message || "Failed to verify OTP. Please try again.";
@@ -316,12 +313,15 @@ export default function AuthProvider({
 		try {
 			const res = await authApi.verifyResetPasswordOtp({ token, email });
 
-			if (res?.status !== 200)
+			if (!res?.data || res?.status !== 200)
 				throw new Error(res?.message || "Failed to verify pin");
-			const message = res?.message || "PIN verified successfully.";
+			const message = res.message || "PIN verified successfully.";
+			const reset_token = res.data?.token;
 
 			showToast("success", message);
-			navigate("/upadate-password");
+			navigate("/update-password", {
+				state: { reset_token },
+			});
 		} catch (error: any) {
 			const errorMessage =
 				error?.message || "Failed to verify pin. Please try again.";
@@ -333,7 +333,8 @@ export default function AuthProvider({
 
 	const handleResetPassword = async (
 		password: string,
-		password_confirmation: string
+		password_confirmation: string,
+		reset_token: string
 	) => {
 		if (!password || !password_confirmation) return;
 		setIsLoadingAuth(true);
@@ -344,6 +345,7 @@ export default function AuthProvider({
 			const res = await authApi.resetPassword({
 				password,
 				password_confirmation,
+				reset_token,
 			});
 
 			if (res?.status !== 200)

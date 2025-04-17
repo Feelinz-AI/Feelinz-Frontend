@@ -1,7 +1,7 @@
 import { useFormik } from "formik";
 import { InferType } from "yup";
 import { useAuth } from "@/context/AuthContext";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import CustomButton from "@/components/reuseables/CustomButton";
 import CustomFormField, {
 	FormFieldType,
@@ -13,9 +13,16 @@ function UpdatePassword() {
 	const { handleResetPassword, isLoadingAuth } = useAuth();
 
 	const navigate = useNavigate();
+	const { state } = useLocation();
+
+	const reset_token = state?.reset_token ?? "";
 
 	const onSubmit = async (values: InferType<typeof ResetPasswordSchema>) => {
-		await handleResetPassword(values?.password, values?.password_confirmation);
+		await handleResetPassword(
+			values?.password,
+			values?.password_confirmation,
+			reset_token
+		);
 	};
 
 	const { values, errors, touched, handleBlur, handleChange, handleSubmit } =
@@ -45,7 +52,7 @@ function UpdatePassword() {
 					<CustomFormField
 						fieldType={FormFieldType.INPUT}
 						name="password"
-						label="Password"
+						label="New Password"
 						field={{
 							value: values.password,
 							type: "password",

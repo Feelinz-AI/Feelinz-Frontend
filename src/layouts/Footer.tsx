@@ -3,20 +3,41 @@ import { useAppDispatch } from "@/types";
 import { useLocation, useNavigate } from "react-router-dom";
 import { footerTabs } from "@/constants";
 import { setSelectedTab } from "@/redux/features/appSlice";
+import { useEffect, useRef } from "react";
 
 const Footer = ({ isVisible }: { isVisible: boolean }) => {
 	const navigate = useNavigate();
 	const dispatch = useAppDispatch();
 
 	const { pathname } = useLocation();
+
 	const selectedTab = pathname.split("/")[1];
+
+	const footerRef = useRef<HTMLDivElement | null>(null);
+
+	useEffect(() => {
+		const updateHeaderHeight = () => {
+			if (footerRef.current) {
+				document.documentElement.style.setProperty(
+					"--footer-height",
+					`${footerRef.current.offsetHeight}px`
+				);
+			}
+		};
+
+		updateHeaderHeight();
+		window.addEventListener("resize", updateHeaderHeight);
+
+		return () => window.removeEventListener("resize", updateHeaderHeight);
+	}, []);
 
 	return (
 		<footer
+			ref={footerRef}
 			className={cn(
 				"bg-background md:hidden w-full z-[300] fixed inset-0 top-auto drop-shadow-[0_1px_4px_rgb(0_0_0_/_0.08)] border-t border-border",
 				"transition-transform duration-300",
-				!isVisible && "max-sm:translate-y-full"
+				!isVisible && "max-md:translate-y-full"
 			)}
 		>
 			<div className="flex flex-row justify-around gap-4 px-4 max-h-[60px] min-h-14 pb-1">

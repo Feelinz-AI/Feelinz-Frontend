@@ -109,9 +109,22 @@ const forgotPassword = async (params: {
 const resetPassword = async (params: {
 	password: string;
 	password_confirmation: string;
+	reset_token: string;
 }): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await axiosInstance.post("/auth/password/reset", params);
+		const response = await axiosInstance.put(
+			"/auth/password/reset",
+			{
+				password: params.password,
+				password_confirmation: params.password_confirmation,
+			},
+			{
+				headers: {
+					Authorization: `Bearer ${params.reset_token}`,
+				},
+			}
+		);
+
 		return response.data;
 	} catch (error) {
 		handleApiError(error);

@@ -7,7 +7,7 @@ import {
 	InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import CustomButton from "@/components/reuseables/CustomButton";
 
 // Constants
@@ -19,7 +19,9 @@ function VerifyPin() {
 	const [error, setError] = useState<string | null>(null);
 
 	const navigate = useNavigate();
-	const userEmail = user?.email ?? "";
+	const { state } = useLocation();
+
+	const userEmail = state?.email ?? user?.email ?? "";
 
 	useEffect(() => {
 		if (pinValue?.length === OTP_LENGTH) {
@@ -107,7 +109,7 @@ function VerifyPin() {
 					type="submit"
 					title={isLoadingAuth ? "Verifying..." : "Verify"}
 					className={cn("mt-auto w-full")}
-					disabled={isLoadingAuth || pinValue.length !== 4}
+					disabled={isLoadingAuth || pinValue.length !== OTP_LENGTH}
 					onClick={handleVerifySubmit}
 					isLoading={isLoadingAuth}
 				/>

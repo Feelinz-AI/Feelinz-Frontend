@@ -26,6 +26,7 @@ import Settings from "@/app/_components/settings";
 import UpdatePassword from "@/app/(auth)/forgot-password/update-password";
 import VerifyPin from "@/app/(auth)/forgot-password/verify-pin";
 import ProtectedRoute from "./ProtectedRoute";
+import Paywall from "@/app/(auth)/user-info/paywall";
 
 const AppRouter = () => {
 	return (
@@ -51,6 +52,7 @@ const AppRouter = () => {
 							<Route path="/update-password" element={<UpdatePassword />} />
 							<Route path="/user-info" element={<UserInfo />} />
 							<Route path="/verify-photo" element={<PhotoUpload />} />
+							<Route path="/verification-fee" element={<Paywall />} />
 						</Route>
 
 						<Route

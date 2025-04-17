@@ -15,13 +15,31 @@ import useBookmarkToggle from "@/hooks/useBookmarkToggle";
 import { cn } from "@/lib/utils";
 import { useAppSelector } from "@/types";
 
+const post = {
+	id: "1",
+	banner: images.post_1,
+	is_bookmarked: true,
+	title: "4 Things to never do as a single lady in your late 20",
+};
+const content = [
+	{
+		introduction:
+			"As a single woman in her late 20s, navigating the dating landscape can be an exhilarating yet daunting experience. The thrill of meeting new people and the hope of finding a meaningful connection can be both exciting and overwhelming. Here are four key pitfalls to steer clear of as you embark on this journey",
+	},
+	{
+		label: "Rushing into Relationships:",
+		body: "It’s easy to feel pressured to settle down when you see friends tying the knot and starting families. \n However, it’s crucial to resist the urge to rush into a relationship simply because it seems like the next logical step. Instead, take your time to find a partnership that genuinely brings you joy and satisfaction. Remember, a fulfilling relationship is built on mutual respect and understanding, not on societal.",
+	},
+];
+
 function PostDetails() {
 	const isError = false;
 	const isLoading = false;
-	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
+	const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
 	const { handleBookmarkToggle, element } = useBookmarkToggle({
 		isBookmarked,
 		setIsBookmarked,
+		article: post,
 	});
 	const { screenSize } = useAppSelector((state) => state.appState);
 
@@ -31,20 +49,9 @@ function PostDetails() {
 		}
 	}, [isError]);
 
-	const post = {
-		banner: images.post_1,
-		title: "4 Things to never do as a single lady in your late 20",
-	};
-	const content = [
-		{
-			introduction:
-				"As a single woman in her late 20s, navigating the dating landscape can be an exhilarating yet daunting experience. The thrill of meeting new people and the hope of finding a meaningful connection can be both exciting and overwhelming. Here are four key pitfalls to steer clear of as you embark on this journey",
-		},
-		{
-			label: "Rushing into Relationships:",
-			body: "It’s easy to feel pressured to settle down when you see friends tying the knot and starting families. \n However, it’s crucial to resist the urge to rush into a relationship simply because it seems like the next logical step. Instead, take your time to find a partnership that genuinely brings you joy and satisfaction. Remember, a fulfilling relationship is built on mutual respect and understanding, not on societal.",
-		},
-	];
+	useEffect(() => {
+		setIsBookmarked(post.is_bookmarked);
+	}, [post]);
 
 	return (
 		<>

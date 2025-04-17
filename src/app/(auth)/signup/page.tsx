@@ -28,6 +28,8 @@ function SignUp() {
 		errors,
 		touched,
 		isSubmitting,
+		isValid,
+		dirty,
 		handleBlur,
 		handleChange,
 		handleSubmit,
@@ -154,8 +156,13 @@ function SignUp() {
 						type="submit"
 						title={isSubmitting ? "Signing up..." : "Sign up"}
 						className={cn("!mt-auto !w-full")}
-						disabled={isLoadingAuth}
-						isLoading={isLoadingAuth}
+						disabled={
+							isLoadingAuth ||
+							isSubmitting ||
+							isValid === false ||
+							dirty === false
+						}
+						isLoading={isLoadingAuth || isSubmitting}
 					/>
 				</form>
 
