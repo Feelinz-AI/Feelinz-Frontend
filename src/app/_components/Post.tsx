@@ -40,8 +40,6 @@ const popoverList = [
 ];
 
 function Post() {
-	// @ts-ignore
-	const isLiked = true;
 	const isMyPost = false;
 	const postOwner: any = {
 		id: 3,

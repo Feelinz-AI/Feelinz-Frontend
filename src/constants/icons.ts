@@ -9,12 +9,12 @@ import {
 	IoAlertCircleOutline as Alert,
 	IoSend as Send,
 	IoHeartOutline as LikedIcon,
-	IoHeart as HeartFill,
-	IoHeartDislike as DislikeFill,
 	IoBookmark as BookmarkFill,
 	IoCameraOutline as CameraIcon,
 } from "react-icons/io5";
+import { AiFillDislike as DislikeFill } from "react-icons/ai";
 import { IoIosArrowBack as ArrowBack } from "react-icons/io";
+import { TiHeartFullOutline as HeartFill } from "react-icons/ti";
 import { FcCancel as Cancel, FcGoogle as Google } from "react-icons/fc";
 import { SlBell as Bell } from "react-icons/sl";
 import { CiSearch as SearchIcon } from "react-icons/ci";

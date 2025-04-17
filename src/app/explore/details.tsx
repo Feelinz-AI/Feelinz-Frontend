@@ -35,7 +35,7 @@ const content = [
 function PostDetails() {
 	const isError = false;
 	const isLoading = false;
-	const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
+	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
 	const { handleBookmarkToggle, element } = useBookmarkToggle({
 		isBookmarked,
 		setIsBookmarked,
