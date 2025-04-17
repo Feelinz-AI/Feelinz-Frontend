@@ -79,14 +79,16 @@ function Post() {
 				<div className="grid grid-cols-[max-content_2fr_max-content] items-center gap-4 mb-1">
 					<AvatarWrapper />
 
-					<Link to={`/explore/${postOwner.id}`} className="flex-column">
-						<h3 className="leading-5">{card.title}</h3>
+					<div className="flex-column">
+						<Link to={`/explore/${postOwner.id}`} className="w-fit">
+							<h3 className="leading-5 break-all">{card.title}</h3>
+						</Link>
 						{postOwner.channelName && (
 							<span className="text-sm tracking-wide italic text-foreground-100 ">
 								@{postOwner.channelName}
 							</span>
 						)}
-					</Link>
+					</div>
 
 					<div className="row-flex gap-2 md:gap-3">
 						{!isMyPost && (
@@ -101,7 +103,7 @@ function Post() {
 						<PopoverComponent
 							ref={triggerRef}
 							contentRef={contentRef}
-							containerStyles="w-32"
+							containerStyles="w-32 z-[90]"
 							list={popoverList}
 							trigger={<CustomIcon icon={Ellipsis} />}
 							renderItem={(item) => {

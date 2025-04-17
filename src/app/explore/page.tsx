@@ -67,21 +67,24 @@ function Explore() {
 						))}
 					</div>
 				) : (
-					// ) : isError ? (
+					// isError ? (
 					// 	emptyState
 					// ) : flattenedArticles.length === 0 ? (
 					// 	emptyState
+					// ) : (
 					<>
 						{/* {data?.pages.map((page: any, pageIndex: number) => (
-						<Fragment key={pageIndex}>
-							<ul className="mt-4 flex-column gap-6 lg:gap-8">
-								{page.data.data.map((explore: any) => (
-									// {Array.from({ length: 4 }).map((_, idx) => (
-									<Post key={explore?.id || `${pageIndex}-${explore.postId}`} />
-								))}
-							</ul>
-						</Fragment>
-					))} */}
+							<Fragment key={pageIndex}>
+								<ul className="mt-4 flex-column gap-6 lg:gap-8">
+									{page.data.data.map((explore: any) => (
+										// {Array.from({ length: 4 }).map((_, idx) => (
+										<Post
+											key={explore?.id || `${pageIndex}-${explore.postId}`}
+										/>
+									))}
+								</ul>
+							</Fragment>
+						))} */}
 
 						<ul className="mt-4 flex-column gap-6 lg:gap-8">
 							{Array.from({ length: 4 }).map((_, idx) => (

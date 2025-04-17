@@ -20,7 +20,7 @@ function Search({
 
 	useEffect(() => {
 		if (!props.disabled) {
-			const timeout = setTimeout(() => onChange(value), 300);
+			const timeout = setTimeout(() => onChange(value), 600);
 			return () => clearTimeout(timeout);
 		}
 	}, [value, props.disabled]);
