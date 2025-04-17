@@ -13,7 +13,7 @@ interface Article {
 interface Props {
 	isBookmarked: boolean | null;
 	article: Article;
-	setIsBookmarked: React.Dispatch<React.SetStateAction<boolean>>;
+	setIsBookmarked: React.Dispatch<React.SetStateAction<boolean | null>>;
 }
 function useBookmarkToggle({ isBookmarked, article, setIsBookmarked }: Props) {
 	const [openModal, setOpenModal] = useState(false);

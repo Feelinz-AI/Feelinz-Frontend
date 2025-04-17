@@ -1,7 +1,7 @@
 import { PostSkeleton } from "@/components/fallback/SkeletonLoader";
 import { useGetAllArticles } from "@/server/actions/explore/useExplore";
 import { useInView } from "react-intersection-observer";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { LoadMoreIcon } from "@/constants/icons";
 import Search from "@/components/reuseables/Search";
 import useEmptyState from "@/hooks/useEmptyState";
@@ -39,8 +39,7 @@ function Explore() {
 		loadNextPage();
 	}, [inView, fetchNextPage, hasNextPage, isFetchingNextPage]);
 
-	console.log("DATA", data, flattenedArticles);
-
+	// @ts-ignore
 	const { emptyState } = useEmptyState({
 		data: flattenedArticles,
 		isError,

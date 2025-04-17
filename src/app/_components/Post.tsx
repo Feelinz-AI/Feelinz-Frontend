@@ -5,8 +5,10 @@ import {
 	BookmarkFill,
 	BookmarkOutline,
 	Dislike,
+	DislikeFill,
 	Ellipsis,
 	Heart,
+	HeartFill,
 } from "@/constants/icons";
 import { truncateText } from "@/lib";
 import { Link } from "react-router-dom";
@@ -17,10 +19,12 @@ import useHandleClickOutside from "@/hooks/useHandleClickOutside";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import useBookmarkToggle from "@/hooks/useBookmarkToggle";
+import useReactToggle from "@/hooks/useReactToggle";
 
 const card = {
 	id: "2",
 	is_bookmarked: false,
+	reaction: "like",
 	title: "All The Single Ladies",
 	body: "4 Things to never do as a single lady in your late 20 : When i hear alot of ladies talk about how men treat them badly because of some little things",
 	image: images.post_1,
@@ -44,10 +48,16 @@ function Post() {
 		username: "Lucy",
 		channelName: "",
 	};
-	const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
+	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
+	const [reaction, setReaction] = useState<ArticleReactionType>(null);
 	const { handleBookmarkToggle, element } = useBookmarkToggle({
 		isBookmarked,
 		setIsBookmarked,
+		article: card,
+	});
+	const { handleReaction } = useReactToggle({
+		reaction,
+		setReaction,
 		article: card,
 	});
 	const [openPopover, setOpenPopover] = useState(false);
@@ -57,7 +67,12 @@ function Post() {
 	});
 
 	useEffect(() => {
-		setIsBookmarked(card.is_bookmarked);
+		setIsBookmarked(card.is_bookmarked ?? false);
+		setReaction(
+			card.reaction === "like" || card.reaction === "dislike"
+				? card.reaction
+				: null
+		);
 	}, [card]);
 
 	return (
@@ -124,16 +139,20 @@ function Post() {
 				<div className="row-flex-btwn gap-5 px-2 my-0.5">
 					<div className="row-flex-start gap-3">
 						<CustomIcon
-							icon={Heart}
+							icon={reaction === "like" ? HeartFill : Heart}
 							iconBgVariant={"show-bg"}
 							iconBgColor={"grey"}
 							iconSize={"sm"}
+							action={() => handleReaction(reaction === "like" ? null : "like")}
 						/>
 						<CustomIcon
-							icon={Dislike}
+							icon={reaction === "dislike" ? DislikeFill : Dislike}
 							iconBgVariant={"show-bg"}
 							iconBgColor={"grey"}
 							iconSize={"sm"}
+							action={() =>
+								handleReaction(reaction === "dislike" ? null : "dislike")
+							}
 						/>
 						<CustomIcon
 							icon={isBookmarked ? BookmarkFill : BookmarkOutline}

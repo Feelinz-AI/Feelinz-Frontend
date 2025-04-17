@@ -9,6 +9,8 @@ import {
 	IoAlertCircleOutline as Alert,
 	IoSend as Send,
 	IoHeartOutline as LikedIcon,
+	IoHeart as HeartFill,
+	IoHeartDislike as DislikeFill,
 	IoBookmark as BookmarkFill,
 	IoCameraOutline as CameraIcon,
 } from "react-icons/io5";
@@ -99,4 +101,6 @@ export {
 	Camera,
 	CameraIcon,
 	LoadMoreIcon,
+	HeartFill,
+	DislikeFill,
 };

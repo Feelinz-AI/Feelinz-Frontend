@@ -6,7 +6,6 @@ import {
 } from "@tanstack/react-query";
 import { exploreApi } from ".";
 import { showToast } from "@/lib/utils";
-import { useAppDispatch } from "@/types";
 
 // QUERIES ----------------------------------------------------------------
 export const useGetAllArticles = ({ searchValue }: { searchValue: string }) => {
@@ -53,15 +52,13 @@ export const useGetArticleById = (article_id: string) => {
 // MUTATIONS
 export const useReactToArticle = () => {
 	const queryClient = useQueryClient();
-	// @ts-ignore
-	const dispatch = useAppDispatch();
 
 	return useMutation({
 		mutationFn: (data: ReactToArticleParams) => exploreApi.reactToArticle(data),
 		onError: (error) => {
-			console.error("[React to article error]", error);
 			const message = error?.message || "Something went wrong";
 			showToast("error", message);
+			console.error("[React to article error]", error, message);
 		},
 		onSuccess: (data) => {
 			console.log("[React to article data]", data);
