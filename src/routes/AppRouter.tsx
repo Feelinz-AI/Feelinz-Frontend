@@ -22,7 +22,7 @@ import ChatPage from "@/app/chats/page";
 import Notifications from "@/app/notifications/page";
 import Friends from "@/app/friends/page";
 import Bookmarks from "@/app/bookmarks/page";
-import Settings from "@/app/_components/settings";
+import Settings from "@/app/settings/page";
 import UpdatePassword from "@/app/(auth)/forgot-password/update-password";
 import VerifyPin from "@/app/(auth)/forgot-password/verify-pin";
 import ProtectedRoute from "./ProtectedRoute";

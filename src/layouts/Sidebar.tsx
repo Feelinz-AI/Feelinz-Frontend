@@ -27,7 +27,7 @@ function Sidebar() {
 			</nav>
 
 			{authUser && (
-				<div className="absolute inset-x-0 bottom-[4.5rem] mx-4">
+				<div className="absolute inset-x-0 bottom-6 mx-4">
 					<div className="row-flex-start gap-4 transition-all">
 						<Link
 							to={`/profile/${replaceSpaceWithUnderscore(authUser.username)}`}

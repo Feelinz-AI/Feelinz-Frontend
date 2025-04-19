@@ -7,8 +7,22 @@ import { useUpdateUserInfo } from "@/server/actions/profile/useProfile";
 import { useFormik } from "formik";
 
 import { DatePicker } from "@/components/ui/components/Calendar";
-import { faith, genders, heights, sizes } from "@/constants";
+import {
+	education_levels,
+	faith,
+	genders,
+	heights,
+	sizes,
+} from "@/constants/data";
 import dayjs from "dayjs";
+import { Label } from "@/components/ui/label";
+
+import Select from "react-select";
+
+import { selectStyles } from "@/constants";
+import { useUserLocation } from "@/context/LocationContext";
+import { useState } from "react";
+import { ICountry, IState } from "country-state-city";
 
 export const EditProfileModal = ({
 	closeModal,
@@ -23,7 +37,7 @@ export const EditProfileModal = ({
 			const data = {
 				first_name: values.first_name,
 				gender: values.gender,
-				age: values.age,
+				dob: values.age,
 				height: values.height,
 				size: values.size,
 				faith: values.faith,
@@ -201,6 +215,11 @@ export const EditPersonalModal = ({
 	closeModal: () => void;
 }) => {
 	const { mutateAsync: updateMutation, isPending } = useUpdateUserInfo();
+	const { countries, states, cities, handleCountryChange, handleStateChange } =
+		useUserLocation();
+	const [selectedCountry, setSelectedCountry] = useState<ICountry | null>(null);
+	const [selectedState, setSelectedState] = useState<IState | null>(null);
+
 	const onSubmit = async (values: any, actions: any) => {
 		try {
 			const data = {
@@ -224,18 +243,25 @@ export const EditPersonalModal = ({
 		}
 	};
 
-	const { values, errors, touched, handleBlur, handleSubmit, setFieldValue } =
-		useFormik({
-			initialValues: {
-				country: profile.country || "",
-				state: profile.state || "",
-				city: profile.city || "",
-				occupation: profile.occupation || "",
-				education: profile.education || "",
-			},
-			validationSchema: "",
-			onSubmit,
-		});
+	const {
+		values,
+		errors,
+		touched,
+		handleBlur,
+		handleChange,
+		handleSubmit,
+		setFieldValue,
+	} = useFormik({
+		initialValues: {
+			country: profile.country || "",
+			state: profile.state || "",
+			city: profile.city || "",
+			occupation: profile.occupation || "",
+			education: profile.education || "",
+		},
+		validationSchema: "",
+		onSubmit,
+	});
 
 	return (
 		<div className="flex-column gap-2">
@@ -264,49 +290,102 @@ export const EditPersonalModal = ({
 				onSubmit={handleSubmit}
 			>
 				<CustomFormField
-					fieldType={FormFieldType.SELECT}
+					fieldType={FormFieldType.SKELETON}
 					name="country"
-					label="Country of residence"
-					onBlur={handleBlur}
 					errors={errors}
+					onBlur={handleBlur}
 					touched={touched}
-					field={{
-						value: values.country,
-					}}
-					onChange={(value: any) => {
-						setFieldValue("country", value);
-					}}
-					selectList={[]}
+					renderSkeleton={() => (
+						<>
+							<Label className="labelStyles">Country of residence</Label>
+							<Select
+								name="country"
+								isSearchable
+								className="basic-multi-select"
+								styles={selectStyles}
+								classNames={{
+									control: (state) =>
+										state.isFocused ? "border-gray-400" : "border-gray-200",
+								}}
+								placeholder={"Select Country"}
+								onChange={(item: any) => {
+									setFieldValue("country", item.label);
+									setSelectedCountry(item.country);
+									handleCountryChange(item.country);
+								}}
+								options={countries.map((country) => ({
+									label: country.name,
+									value: country.isoCode,
+									country: country,
+								}))}
+							/>
+						</>
+					)}
 				/>
 
 				<CustomFormField
-					fieldType={FormFieldType.SELECT}
+					fieldType={FormFieldType.SKELETON}
 					name="state"
-					label="State/Province of residence"
-					onBlur={handleBlur}
 					errors={errors}
+					onBlur={handleBlur}
 					touched={touched}
-					field={{
-						value: values.state,
-					}}
-					onChange={(value: any) => {
-						setFieldValue("state", value);
-					}}
-					selectList={[]}
+					renderSkeleton={() => (
+						<>
+							<Label className="labelStyles">State/Province of residence</Label>
+							<Select
+								name="state"
+								isSearchable
+								className="basic-multi-select"
+								styles={selectStyles}
+								placeholder={"Select State/Region"}
+								isDisabled={!selectedCountry}
+								onChange={(item: any) => {
+									if (!selectedCountry) return;
+									setFieldValue("state", item.label);
+									setSelectedState(item?.state);
+									handleStateChange(selectedCountry!, item.state);
+								}}
+								options={states.map((state) => ({
+									label: state.name,
+									value: state.isoCode,
+									state: state,
+								}))}
+							/>
+						</>
+					)}
 				/>
 
 				<CustomFormField
 					fieldType={FormFieldType.SKELETON}
 					name="city"
-					label="City"
 					errors={errors}
 					onBlur={handleBlur}
 					touched={touched}
-					renderSkeleton={() => <></>}
+					renderSkeleton={() => (
+						<>
+							<Label className="labelStyles">City of residence</Label>
+							<Select
+								name="city"
+								isSearchable
+								className="basic-multi-select"
+								styles={selectStyles}
+								placeholder={"Select city of residence"}
+								isDisabled={!selectedState}
+								onChange={(item: any) => {
+									setFieldValue("city", item.label);
+								}}
+								options={cities.map((city) => ({
+									label: city.name,
+									value: city.name,
+									city: city,
+								}))}
+							/>
+						</>
+					)}
 				/>
 
 				<CustomFormField
-					fieldType={FormFieldType.SELECT}
+					fieldType={FormFieldType.INPUT}
 					name="occupation"
 					label="Occupation"
 					onBlur={handleBlur}
@@ -316,10 +395,7 @@ export const EditPersonalModal = ({
 						value: values.occupation,
 						placeholder: "",
 					}}
-					onChange={(value: any) => {
-						setFieldValue("occupation", value);
-					}}
-					selectList={[]}
+					onChange={handleChange}
 				/>
 
 				<CustomFormField
@@ -335,7 +411,7 @@ export const EditPersonalModal = ({
 					onChange={(value: any) => {
 						setFieldValue("education", value);
 					}}
-					selectList={[]}
+					selectList={education_levels}
 				/>
 			</FormWrapper>
 		</div>

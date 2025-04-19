@@ -6,15 +6,18 @@ import GlobalProvider from "./providers/GlobalProvider";
 import "@/styles/globals.css";
 import "@/styles/index.css";
 import "@/styles/utils.css";
+import UserLocationProvider from "./context/LocationContext";
 
 const AppWrapper = () => {
 	const navigate = useNavigate();
 
 	return (
 		<AuthProvider navigate={navigate}>
-			<GlobalProvider>
-				<AppRouter />
-			</GlobalProvider>
+			<UserLocationProvider>
+				<GlobalProvider>
+					<AppRouter />
+				</GlobalProvider>
+			</UserLocationProvider>
 		</AuthProvider>
 	);
 };

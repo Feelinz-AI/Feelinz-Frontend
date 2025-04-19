@@ -6,7 +6,7 @@ import {
 	InputOTPSeparator,
 	InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import CustomButton from "@/components/reuseables/CustomButton";
 import { useLocation } from "react-router-dom";
 
@@ -22,16 +22,19 @@ function VerifyOTP() {
 
 	const { state } = useLocation();
 
+	const hasSentInitialOtp = useRef(false);
+
 	const userEmail = state?.email ?? user?.email ?? "";
 	const userId = state?.userId ?? user?.userId ?? "";
 
 	useEffect(() => {
-		if (userEmail) {
+		if (userEmail && userId && !hasSentInitialOtp.current) {
 			const sendInitialOtp = async () => {
 				try {
 					setIsResending(true);
 					await handleResendOtp(userEmail, userId);
 					setCountdown(COUNTDOWN_DURATION); // Start countdown after sending
+					hasSentInitialOtp.current = true;
 				} catch (err) {
 					setError("Failed to send OTP. Please try again.");
 				} finally {

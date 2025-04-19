@@ -45,6 +45,23 @@ const getUserReactionsById = async ({
 	}
 };
 
+const getUserMedia = async ({
+	page,
+	per_page,
+}: {
+	page: number;
+	per_page?: number;
+}): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await api.get("/user/media", {
+			params: { page, per_page },
+		});
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
 //MUTATIONS
 const createMedia = async (
 	params: CreateMediaParams
@@ -54,6 +71,35 @@ const createMedia = async (
 		formData.append("file", params.file);
 		formData.append("type", params.type);
 		const response = await api.post(`/user/media`, formData);
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
+const updateMedia = async (
+	params: UpdateMediaParams
+): Promise<AxiosResponse["data"]> => {
+	try {
+		const formData = new FormData();
+		formData.append("file", params.file);
+		formData.append("type", params.type);
+		const response = await api.post(`/user/media/${params.media_id}`, formData);
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
+const deleteMedia = async ({
+	media_id,
+}: {
+	media_id: string;
+}): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await api.delete(`/user/media/${media_id}`);
 
 		return response.data;
 	} catch (error) {
@@ -76,25 +122,26 @@ const uploadImage = async (
 	}
 };
 
-const deleteMedia = async ({
-	media_id,
-}: {
-	media_id: string;
-}): Promise<AxiosResponse["data"]> => {
+const updateUserProfileInfo = async (
+	payload: Partial<UpdateAllUserProfileParams>
+): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await api.delete(`/user/media/${media_id}`);
+		const response = await api.put(`/user`, payload);
 
 		return response.data;
 	} catch (error) {
 		handleApiError(error);
 	}
 };
-
-const updateUserProfile = async (
-	payload: Partial<UpdateAllUserProfileParams>
+const makeProfilePicture = async (
+	params: UpdateMediaParams
 ): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await api.put(`/user`, payload);
+		const formData = new FormData();
+		formData.append("file", params.file);
+		formData.append("type", params.type);
+		formData.append("media_id", params.media_id);
+		const response = await api.post(`/user/media/profile`, params);
 
 		return response.data;
 	} catch (error) {
@@ -106,9 +153,12 @@ export const profileApi = {
 	getUserProfile,
 	getUserReactions,
 	getUserReactionsById,
+	getUserMedia,
 
 	createMedia,
-	uploadImage,
+	updateMedia,
 	deleteMedia,
-	updateUserProfile,
+	uploadImage,
+	updateUserProfileInfo,
+	makeProfilePicture,
 };

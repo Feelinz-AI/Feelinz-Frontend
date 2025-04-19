@@ -2,7 +2,7 @@ type ArticleReactionType = "like" | "dislike" | null;
 
 interface ReactToArticleParams {
 	article_id: string;
-	user_id: string;
+	user_id?: string;
 	reaction_type: ArticleReactionType;
 }
 

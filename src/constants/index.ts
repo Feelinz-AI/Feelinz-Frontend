@@ -1,15 +1,5 @@
-import {
-	BookmarkOutline,
-	ChatIcon,
-	DarkMode,
-	HelpCircle,
-	Home,
-	MenuIcon,
-	PersonAdd,
-	SearchIcon,
-	Settings,
-	UserIcon,
-} from "./icons";
+import { StylesConfig } from "react-select";
+import { ChatIcon, Home, MenuIcon, SearchIcon, UserIcon } from "./icons";
 
 export const routes = {
 	ROOT: "/",
@@ -77,69 +67,43 @@ export const sidebarLinks = [
 	},
 ];
 
-export const morePopoverList = [
-	{
-		label: "Help",
-		icon: HelpCircle,
-	},
-	{
-		label: "Bookmarks",
-		icon: BookmarkOutline,
-	},
-	{
-		label: "Invite a Friend",
-		icon: PersonAdd,
-	},
-	{
-		label: "Dark Mode",
-		icon: DarkMode,
-	},
-	{
-		label: "Settings",
-		icon: Settings,
-	},
-];
+interface OptionType {
+	label: string;
+	value: string;
+	[key: string]: any;
+}
 
-export const genders = [
-	{
-		label: "Male",
-		value: "male",
-	},
-	{
-		label: "Female",
-		value: "female",
-	},
-];
+export const selectStyles: StylesConfig<OptionType, false> = {
+	control: (baseStyles) => ({
+		...baseStyles,
+		borderColor: "var(--border)",
+		boxShadow: "none",
+		"&:hover": {
+			borderColor: "var(--border)",
+		},
+	}),
+	menuList: (baseStyles) => ({
+		...baseStyles,
+		paddingInline: "4px",
+	}),
+	option: (baseStyles, state) => ({
+		...baseStyles,
+		backgroundColor: state.isFocused
+			? "var(--accent)"
+			: state.isSelected
+			? "var(--secondary)"
+			: "transparent",
+		color: state.isFocused
+			? "var(--accent-foreground)"
+			: state.isSelected
+			? "var(--secondary-foreground)"
+			: "var(--foreground)",
+		"&:active": {
+			backgroundColor: "var(--accent)",
+		},
 
-export const heights = [
-	{
-		label: "Average",
-		value: "average",
-	},
-	{
-		label: "Tall",
-		value: "tall",
-	},
-];
-
-export const sizes = [
-	{
-		label: "Slim",
-		value: "slim",
-	},
-	{
-		label: "Chubby",
-		value: "chubby",
-	},
-];
-
-export const faith = [
-	{
-		label: "Christianity",
-		value: "christianity",
-	},
-	{
-		label: "Muslim",
-		value: "muslim",
-	},
-];
+		borderRadius: "5px",
+		marginBlock: "3px",
+		cursor: "pointer",
+	}),
+};

@@ -19,6 +19,37 @@ export const useGetUserProfile = () => {
 	});
 };
 
+export const useGetUserMedia = () => {
+	return useInfiniteQuery<any, Error, any>({
+		queryKey: ["userMedia", "infinite"],
+		queryFn: ({ pageParam = 1 }) =>
+			profileApi.getUserMedia({
+				page: pageParam as number,
+			}),
+		getNextPageParam: (lastPage: PaginatedResponse) => {
+			const currentPage = lastPage.data.current_page;
+			const lastPageNumber = lastPage.data.last_page;
+
+			if (currentPage < lastPageNumber) {
+				return currentPage + 1;
+			}
+			return undefined;
+		},
+		getPreviousPageParam: (firstPage: PaginatedResponse) => {
+			const currentPage = firstPage.data.current_page;
+			if (currentPage > 1) {
+				// Prevent going below page 1
+				return currentPage - 1;
+			}
+			return undefined;
+		},
+		initialPageParam: 1,
+		refetchOnWindowFocus: false,
+		staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+		retry: 2, // Retry failed requests twice
+	});
+};
+
 export const useGetUserReactions = () => {
 	return useInfiniteQuery<
 		any,
@@ -73,6 +104,80 @@ export const useCreateMedia = () => {
 	});
 };
 
+export const useUpdateMedia = () => {
+	const queryClient = useQueryClient();
+
+	return useMutation<
+		AxiosResponse["data"],
+		unknown,
+		CreateMediaParams & { media_id: string }
+	>({
+		mutationFn: async (params: CreateMediaParams & { media_id: string }) =>
+			profileApi.updateMedia(params),
+		onSuccess: (data, variables) => {
+			queryClient.invalidateQueries({
+				queryKey: ["userMedia", variables.media_id],
+			});
+			queryClient.invalidateQueries({ queryKey: ["media"] });
+
+			console.log("[Update Media data]", data);
+			const message = data?.message || "Media updated successfully";
+			showToast("success", message);
+		},
+		onError: (error: any) => {
+			console.error("[Update Media Error]", error);
+			const message = error?.message || "Failed to update image";
+			showToast("error", message);
+		},
+	});
+};
+
+export const useDeleteMedia = () => {
+	const queryClient = useQueryClient();
+
+	return useMutation<AxiosResponse["data"], unknown, { media_id: string }>({
+		mutationFn: async ({ media_id }: { media_id: string }) =>
+			profileApi.deleteMedia({ media_id }),
+		onMutate: async ({ media_id }) => {
+			// Optimistic update: cancel queries and remove from cache
+			await queryClient.cancelQueries({ queryKey: ["userMedia"] });
+			const previousMedia = queryClient.getQueryData(["userMedia"]);
+
+			queryClient.setQueryData(["userMedia"], (old: any) =>
+				old?.filter((item: any) => item.id !== media_id)
+			);
+
+			return { previousMedia };
+		},
+		onError: (error: any, _variables, context) => {
+			queryClient.setQueryData(["userMedia"], (context as any)?.previousMedia);
+			const message = error?.message || "Failed to delete image";
+			showToast("error", message);
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: ["userMedia"] });
+		},
+	});
+};
+
+export const useMakeProfilePicture = () => {
+	const queryClient = useQueryClient();
+
+	return useMutation<AxiosResponse["data"], unknown, UpdateMediaParams>({
+		mutationFn: async (params: UpdateMediaParams) =>
+			profileApi.makeProfilePicture(params),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: ["userProfile"] });
+			queryClient.invalidateQueries({ queryKey: ["userMedia"] });
+		},
+		onError: (error: any) => {
+			console.error("[Make as Profile Picture Error]", error);
+			const message = error?.message || "Failed to update image";
+			showToast("error", message);
+		},
+	});
+};
+
 export const useUploadImage = () => {
 	const queryClient = useQueryClient();
 
@@ -97,7 +202,7 @@ export const useUpdateUserInfo = () => {
 
 	return useMutation({
 		mutationFn: (data: Partial<UpdateAllUserProfileParams>) =>
-			profileApi.updateUserProfile(data),
+			profileApi.updateUserProfileInfo(data),
 		onError: (error: any) => {
 			console.error("[Update Info Error]", error);
 			const message = error?.message || "Something went wrong";

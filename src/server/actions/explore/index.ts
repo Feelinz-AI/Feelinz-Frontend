@@ -42,12 +42,13 @@ const getArticleById = async ({
 const reactToArticle = async (
 	data: ReactToArticleParams
 ): Promise<AxiosResponse["data"]> => {
-	const { article_id, user_id, reaction_type, ...payload } = data;
-	const action =
-		reaction_type === "like" ? `/like/${article_id}` : `/dislike/${article_id}`;
+	const { article_id, reaction_type } = data;
+	const payload = {
+		type: reaction_type === "like" ? "Like" : "Unlike",
+	};
 
 	try {
-		const response = await api.post(action, payload);
+		const response = await api.post(`/react/${article_id}`, payload);
 
 		return response.data;
 	} catch (error) {

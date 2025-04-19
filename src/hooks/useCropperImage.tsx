@@ -69,10 +69,10 @@ function useCropperImage({
 		<Modal
 			openModal={showCropperModal}
 			setOpenModal={() => setShowCropperModal(false)}
-			modalStyles="max-h-[460px] !px-[calc(2rem_*_-1)] dialog-container overflow-hidden"
+			modalStyles="max-h-[460px] !px-[calc(2rem_*_-1)] overflow-hidden"
 			showCloseIcon
 		>
-			<div className="pt-9">
+			<div className="pt-5">
 				<Cropper
 					stencilProps={{ aspectRatio: 1 }}
 					className="h-[350px]"

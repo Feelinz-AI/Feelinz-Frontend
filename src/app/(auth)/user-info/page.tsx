@@ -3,7 +3,7 @@ import CustomFormField, {
 } from "@/components/forms/CustomFormField";
 import CustomButton from "@/components/reuseables/CustomButton";
 import { DatePicker } from "@/components/ui/components/Calendar";
-import { genders } from "@/constants";
+import { genders } from "@/constants/data";
 import { UserProfileSchema } from "@/schema/validation";
 import { useUpdateUserInfo } from "@/server/actions/profile/useProfile";
 import { useFormik } from "formik";

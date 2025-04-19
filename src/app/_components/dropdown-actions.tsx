@@ -5,7 +5,7 @@ import FormWrapper from "@/components/forms/FormWrapper";
 import { Modal } from "@/components/ui/components/Modal";
 import { useFormik } from "formik";
 import { useState } from "react";
-import { genders } from "@/constants";
+import { genders, religions } from "@/constants/data";
 import { SelectItem } from "@/components/ui/select";
 import { Box, Slider } from "@mui/material/";
 import { Filter, FriendsIcon, Pause } from "@/constants/icons";
@@ -15,11 +15,17 @@ import { useNavigate } from "react-router-dom";
 import { BtnLoader } from "@/components/fallback/FallbackLoader";
 import { showToast } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
+import { useMutateUserPreference } from "@/server/actions/utils/useUtils";
+import { InferType } from "yup";
+import { UserPreferenceSchema } from "@/schema/validation";
+import { ICountry, IState } from "country-state-city";
+import { useUserLocation } from "@/context/LocationContext";
 import Select from "react-select";
 import useHandleClickOutside from "@/hooks/useHandleClickOutside";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import usePopoverActions from "@/hooks/usePopoverActions";
 import InfoModal from "./info-modal";
+import { selectStyles } from "@/constants";
 
 const popoverList = [
 	{
@@ -190,17 +196,20 @@ const TakeBreakModal = ({
 	);
 };
 
-const countries = [{ label: "University Degree", value: "uni" }];
-const states = [{ label: "Middle Class", value: "middle" }];
-const religions = [{ label: "Christianity", value: "Islam" }];
 const minDistance = 10;
-// @ts-ignore
 export const PartnerPreferences = ({
 	closeModal,
 }: {
 	closeModal: () => void;
 }) => {
+	const { mutateAsync: mutateUserPreference, isPending } =
+		useMutateUserPreference();
+	const { countries, states, cities, handleCountryChange, handleStateChange } =
+		useUserLocation();
+
 	const [value, setValue] = useState<number[]>([25, 60]);
+	const [selectedCountry, setSelectedCountry] = useState<ICountry | null>(null);
+	const [selectedState, setSelectedState] = useState<IState | null>(null);
 
 	const handleChange = (
 		// @ts-ignore
@@ -221,10 +230,34 @@ export const PartnerPreferences = ({
 		return `${value}°C`;
 	}
 
-	// @ts-ignore
-	const onSubmit = async (values: any) => {
+	const onSubmit = async (values: InferType<typeof UserPreferenceSchema>) => {
+		const data = {
+			type: "create",
+			min_age: value[0],
+			max_age: value[1],
+			country: values.country,
+			state: values.state,
+			city: values.city,
+			height: values.height,
+			// size: values.size,
+			size: "Slim",
+			sign: values.zodiac_sign,
+			education: values.education_level,
+			faith: values.religion,
+		} as any;
+
 		try {
-		} catch (error: any) {}
+			const res = await mutateUserPreference(data);
+			console.log("RES", res);
+
+			if (res.status !== 200)
+				throw new Error(res?.message || "Something went wrong");
+
+			closeModal();
+		} catch (error: any) {
+			const message = error?.message || "Error updating password";
+			console.log("Error", message);
+		}
 	};
 
 	const { values, errors, touched, handleBlur, handleSubmit, setFieldValue } =
@@ -236,11 +269,10 @@ export const PartnerPreferences = ({
 				city: "",
 				height: "",
 				zodiac_sign: "",
-				sign: "",
 				education_level: "",
 				religion: "",
 			},
-			validationSchema: "",
+			validationSchema: UserPreferenceSchema,
 			onSubmit,
 		});
 
@@ -251,6 +283,7 @@ export const PartnerPreferences = ({
 				<CustomSubmit
 					actionText="Save Preferences"
 					cancelText="Cancel"
+					isLoading={isPending}
 					handleSubmit={() => null}
 					handleClose={closeModal}
 				/>
@@ -310,29 +343,22 @@ export const PartnerPreferences = ({
 							name="country"
 							isSearchable
 							className="basic-multi-select"
-							styles={{
-								control: (baseStyles) => ({
-									...baseStyles,
-								}),
-								menuList: (baseStyles) => ({
-									...baseStyles,
-									paddingInline: "4px",
-								}),
-								option: (baseStyles, state) => ({
-									...baseStyles,
-									backgroundColor: state.isFocused ? "green" : "blue",
-									borderRadius: "5px",
-								}),
+							styles={selectStyles}
+							classNames={{
+								control: (state) =>
+									state.isFocused ? "border-gray-400" : "border-gray-200",
 							}}
-							// classNames={{
-							// 	control: (state) =>
-							// 		state.isFocused ? "border-red-600" : "border-red-300",
-							// }}
 							placeholder={"Select Country"}
 							onChange={(item: any) => {
-								setFieldValue("country", item?.value);
+								setFieldValue("country", item.label);
+								setSelectedCountry(item.country);
+								handleCountryChange(item.country);
 							}}
-							options={countries}
+							options={countries.map((country) => ({
+								label: country.name,
+								value: country.isoCode,
+								country: country,
+							}))}
 						/>
 					</>
 				)}
@@ -351,16 +377,49 @@ export const PartnerPreferences = ({
 							name="state"
 							isSearchable
 							className="basic-multi-select"
-							styles={{
-								control: (baseStyles) => ({
-									...baseStyles,
-								}),
-							}}
+							styles={selectStyles}
 							placeholder={"Select State/Region"}
+							isDisabled={!selectedCountry}
 							onChange={(item: any) => {
-								setFieldValue("state", item?.value);
+								if (!selectedCountry) return;
+								setFieldValue("state", item.label);
+								setSelectedState(item?.state);
+								handleStateChange(selectedCountry!, item.state);
 							}}
-							options={states}
+							options={states.map((state) => ({
+								label: state.name,
+								value: state.isoCode,
+								state: state,
+							}))}
+						/>
+					</>
+				)}
+			/>
+
+			<CustomFormField
+				fieldType={FormFieldType.SKELETON}
+				name="city"
+				errors={errors}
+				onBlur={handleBlur}
+				touched={touched}
+				renderSkeleton={() => (
+					<>
+						<Label className="labelStyles">City of residence</Label>
+						<Select
+							name="city"
+							isSearchable
+							className="basic-multi-select"
+							styles={selectStyles}
+							placeholder={"Select city of residence"}
+							isDisabled={!selectedState}
+							onChange={(item: any) => {
+								setFieldValue("city", item.label);
+							}}
+							options={cities.map((city) => ({
+								label: city.name,
+								value: city.name,
+								city: city,
+							}))}
 						/>
 					</>
 				)}

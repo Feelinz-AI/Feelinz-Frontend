@@ -5,7 +5,7 @@ import FormWrapper from "@/components/forms/FormWrapper";
 import { Modal } from "@/components/ui/components/Modal";
 import { useFormik } from "formik";
 import { ReactNode, useState } from "react";
-import { genders, morePopoverList } from "@/constants";
+import { genders, morePopoverList } from "@/constants/data";
 import { SelectItem } from "@/components/ui/select";
 import { MenuIcon } from "@/constants/icons";
 import { cn } from "@/lib/utils";

@@ -3,6 +3,8 @@ interface CreateMediaParams {
 	type: "Media" | "Profile" | "Selfie";
 }
 
+type UpdateMediaParams = CreateMediaParams & { media_id: string };
+
 interface PostSelfieParams {
 	file: File;
 	type: "selfie" | "profile";
