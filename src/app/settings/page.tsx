@@ -41,7 +41,7 @@ function PasswordUpdate() {
 		const data = { ...values };
 
 		try {
-			const res = await changePassword(data);
+			await changePassword(data);
 
 			actions.resetForm();
 		} catch (error: any) {
