@@ -136,7 +136,7 @@ function Profile() {
 				<div className="relative -mt-14 w-max">
 					<label htmlFor="profileImage" className="">
 						<AvatarWrapper
-							src={profileImage || images.avatar}
+							src={profileImage || images.default_avatar}
 							containerClassName="relative size-28 md:size-[140px] border border-2"
 						/>
 

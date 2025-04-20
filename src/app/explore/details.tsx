@@ -47,9 +47,8 @@ function PostDetails() {
 			content: data.content,
 			// banner: data.image || images.post_1,
 			banner: images.post_1,
-			is_bookmarked: data.is_bookmarked ?? false,
-			title:
-				data.title || "4 Things to never do as a single lady in your late 20",
+			is_bookmarked: data?.is_bookmarked ?? false,
+			title: data.title,
 			published_at: data.created_at
 				? dayjs(data.created_at).format("MMM DD, YYYY")
 				: "",

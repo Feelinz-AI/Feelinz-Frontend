@@ -6,6 +6,7 @@ import { useInView } from "react-intersection-observer";
 import { useGetAllBookmarks } from "@/server/actions/utils/useUtils";
 import { LoadMoreIcon } from "@/constants/icons";
 import useEmptyState from "@/hooks/useEmptyState";
+import { debounce } from "lodash";
 
 const Bookmarks = () => {
 	const { ref, inView } = useInView({
@@ -28,17 +29,16 @@ const Bookmarks = () => {
 		[data]
 	);
 
-	console.log("TEST", data);
+	const debouncedFetchNextPage = useMemo(
+		() => debounce(fetchNextPage, 300),
+		[fetchNextPage]
+	);
 
 	useEffect(() => {
-		const loadNextPage = async () => {
-			if (inView && hasNextPage && !isFetchingNextPage) {
-				await fetchNextPage();
-			}
-		};
-
-		loadNextPage();
-	}, [inView, fetchNextPage, hasNextPage, isFetchingNextPage]);
+		if (inView && hasNextPage && !isFetchingNextPage) {
+			debouncedFetchNextPage();
+		}
+	}, [inView, hasNextPage, isFetchingNextPage, debouncedFetchNextPage]);
 
 	const { emptyState } = useEmptyState({
 		data: flattenedArticles,
@@ -73,17 +73,11 @@ const Bookmarks = () => {
 							<Fragment key={pageIndex}>
 								<ul className="mt-4 flex-column gap-6 lg:gap-8">
 									{page?.data?.map((post: any) => (
-										<Post key={post?.id || `${pageIndex}-${post.postId}`} />
+										<Post post={post} key={`${pageIndex}-${post.id}`} />
 									))}
 								</ul>
 							</Fragment>
 						))}
-
-						{/* <ul className="mt-4 flex-column gap-6 lg:gap-8">
-							{Array.from({ length: 4 }).map((_, idx) => (
-								<Post key={idx} />
-							))}
-						</ul> */}
 
 						{isFetchingNextPage && (
 							<div ref={ref} className="w-full py-3 flex justify-center">
