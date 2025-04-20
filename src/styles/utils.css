@@ -245,3 +245,8 @@
 	height: 300px !important;
 	max-height: 320px !important;
 }
+
+.css-vycme6-MuiPickersInputBase-root-MuiPickersOutlinedInput-root.Mui-error
+	.MuiPickersOutlinedInput-notchedOutline {
+	border-color: var(--input) !important;
+}
