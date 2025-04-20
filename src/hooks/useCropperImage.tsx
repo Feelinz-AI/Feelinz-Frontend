@@ -9,7 +9,7 @@ import CustomSubmit from "@/components/reuseables/CustomSubmit";
 type Props = {
 	file: File | null;
 	uploadedImage: string | null;
-	setFinalImage: any;
+	setFinalImage?: any;
 	showCropperModal: boolean;
 	apiCallback: (file: File) => Promise<any>;
 	setShowCropperModal: React.Dispatch<React.SetStateAction<boolean>>;
@@ -55,11 +55,10 @@ function useCropperImage({
 			// 	},
 			// });
 
-			setFinalImage(image_url);
+			setFinalImage?.(image_url);
 			setShowCropperModal(false);
 		} catch (error) {
 			console.log(error);
-			alert("Failed to process image");
 		} finally {
 			setIsUpdating(false);
 		}
@@ -69,7 +68,8 @@ function useCropperImage({
 		<Modal
 			openModal={showCropperModal}
 			setOpenModal={() => setShowCropperModal(false)}
-			modalStyles="max-h-[460px] !px-[calc(2rem_*_-1)] overflow-hidden"
+			// modalStyles="max-h-[460px] !px-[calc(2rem_*_-1)] overflow-hidden"
+			modalStyles="max-h-[460px] !px-0 overflow-hidden"
 			showCloseIcon
 		>
 			<div className="pt-5">

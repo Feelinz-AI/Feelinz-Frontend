@@ -1,7 +1,7 @@
-import asl from "/images/asl.png";
+import default_channel from "/images/asl.png";
 import post_1 from "/images/post-1.png";
 import profile from "/images/profile.png";
-import avatar from "/images/avatar.png";
+import default_avatar from "/images/avatar.png";
 import media_1 from "/images/media-1.jpeg";
 import media_2 from "/images/media-2.jpeg";
 import media_3 from "/images/media-3.jpeg";
@@ -12,10 +12,9 @@ import media_7 from "/images/media-7.jpeg";
 import profile_pic_1 from "/images/profile-pic-1.jpeg";
 
 export default {
-	asl,
 	post_1,
 	profile,
-	avatar,
+	default_avatar,
 	media_1,
 	media_2,
 	media_3,
@@ -24,4 +23,5 @@ export default {
 	media_6,
 	media_7,
 	profile_pic_1,
+	default_channel,
 };

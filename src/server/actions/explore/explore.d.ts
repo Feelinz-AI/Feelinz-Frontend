@@ -11,12 +11,6 @@ interface BookmarkArticleParams {
 	article_id: string;
 }
 
-interface Article {
-	id: string;
-	title: string;
-	content?: string;
-}
-
 // Define the pagination data structure
 interface PaginationData {
 	current_page: number;
@@ -48,4 +42,26 @@ interface PaginatedResponse {
 interface PagesType {
 	pages: PaginatedResponse[];
 	pageParams: number[];
+}
+
+interface Channel {
+	id: number;
+	name: string;
+	image?: string;
+	created_at?: string;
+	updated_at?: string;
+}
+
+interface Article {
+	id: string;
+	channel_id: number;
+	title: string;
+	content: string;
+	image?: string;
+	published_at: string;
+	created_at: string;
+	updated_at: string;
+	channel: Channel;
+	reactions: any[];
+	is_bookmarked?: boolean;
 }

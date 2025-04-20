@@ -100,12 +100,10 @@ export function SkeletonLoader({ loaderVariant }: { loaderVariant?: boolean }) {
 
 export const ProfileHeaderSkeleton = () => {
 	return (
-		<div className="flwx-column gap-2 w-full">
+		<div className="flex-column gap-2 w-full mb-4">
 			<div className="flex gap-2 items-center">
 				<div className="flex flex-1 gap-1">
 					<div className="flex flex-col gap-1 w-full">
-						{/* <div className="skeleton h-4 w-12 rounded-full" />
-						<div className="skeleton h-4 w-16 rounded-full" /> */}
 						<div className="skeleton h-52 w-full relative">
 							<div className="skeleton h-20 w-20 rounded-full border absolute -bottom-10 left-3" />
 						</div>
@@ -118,6 +116,8 @@ export const ProfileHeaderSkeleton = () => {
 					</div>
 				</div>
 			</div>
+
+			<div className="skeleton w-full h-52 mt-8 px-3 mx-auto max-w-2xl" />
 		</div>
 	);
 };
@@ -126,7 +126,7 @@ export const PostSkeleton = () => {
 	return (
 		<div className="flex flex-col gap-4 w-full py-1.5">
 			<div className="flex gap-3 items-center">
-				<div className="skeleton w-10 h-10 rounded-full shrink-0"></div>
+				<div className="skeleton size-9 rounded-full shrink-0"></div>
 				<div className="flex flex-1 flex-col gap-2">
 					<div className="skeleton h-2 w-12 rounded-full"></div>
 					<div className="skeleton h-2 w-24 rounded-full"></div>
@@ -140,6 +140,26 @@ export const PostSkeleton = () => {
 				<div className="skeleton h-4 w-2/3 rounded-sm" />
 			</div>
 			<div className="skeleton h-52 w-full"></div>
+		</div>
+	);
+};
+
+export const PostDetailsSkeleton = () => {
+	return (
+		<div className="flex-column gap-2 w-full">
+			<div className="relative h-[60vh] max-h-[420px] flex skeleton">
+				<div className="absolute top-3 inset-x-2.5 sm:top-5 sm:inset-x-4 row-flex-btwn gap-4">
+					<div className="skeleton size-8 rounded-full shrink-0"></div>
+					<div className="skeleton size-8 rounded-full shrink-0"></div>
+				</div>
+
+				<div className="absolute bottom-4 left-4 md:left-6 md:bottom-6 skeleton h-4 w-2/3 rounded" />
+			</div>
+
+			<div className="flex-column gap-8 w-full mt-8 mb-6 px-3 mx-auto max-w-2xl">
+				<div className="skeleton w-full h-24 " />
+				<div className="skeleton w-full h-28 " />
+			</div>
 		</div>
 	);
 };

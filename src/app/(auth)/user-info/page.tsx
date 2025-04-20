@@ -2,7 +2,6 @@ import CustomFormField, {
 	FormFieldType,
 } from "@/components/forms/CustomFormField";
 import CustomButton from "@/components/reuseables/CustomButton";
-import { DatePicker } from "@/components/ui/components/Calendar";
 import { genders } from "@/constants/data";
 import { UserProfileSchema } from "@/schema/validation";
 import { useUpdateUserInfo } from "@/server/actions/profile/useProfile";
@@ -10,6 +9,10 @@ import { useFormik } from "formik";
 import { useNavigate } from "react-router-dom";
 import { InferType } from "yup";
 import dayjs from "dayjs";
+
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+
+import { Label } from "@/components/ui/label";
 
 function UserInfo() {
 	const navigate = useNavigate();
@@ -82,17 +85,21 @@ function UserInfo() {
 						<CustomFormField
 							fieldType={FormFieldType.SKELETON}
 							name="dob"
-							label="Date of Birth"
 							errors={errors}
 							onBlur={handleBlur}
 							touched={touched}
 							renderSkeleton={() => (
-								<DatePicker
-									onChange={(date: Date) => {
-										const formattedDate = dayjs(date).format("DD-MM-YYYY");
-										setFieldValue("dob", formattedDate);
-									}}
-								/>
+								<div className="flex-column gap-0.5">
+									<Label className="labelStyles">Date of Birth</Label>
+									<DatePicker
+										defaultValue={dayjs(values.dob)}
+										format="DD-MM-YYYY"
+										onChange={(date: any) => {
+											const formattedDate = dayjs(date).format("DD-MM-YYYY");
+											setFieldValue("dob", formattedDate);
+										}}
+									/>
+								</div>
 							)}
 						/>
 

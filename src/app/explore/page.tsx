@@ -1,7 +1,7 @@
 import { PostSkeleton } from "@/components/fallback/SkeletonLoader";
 import { useGetAllArticles } from "@/server/actions/explore/useExplore";
 import { useInView } from "react-intersection-observer";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { LoadMoreIcon } from "@/constants/icons";
 import Search from "@/components/reuseables/Search";
 import useEmptyState from "@/hooks/useEmptyState";
@@ -39,7 +39,6 @@ function Explore() {
 		loadNextPage();
 	}, [inView, fetchNextPage, hasNextPage, isFetchingNextPage]);
 
-	// @ts-ignore
 	const { emptyState } = useEmptyState({
 		data: flattenedArticles,
 		isError,
@@ -66,31 +65,24 @@ function Explore() {
 							<PostSkeleton key={idx} />
 						))}
 					</div>
+				) : isError ? (
+					emptyState
+				) : flattenedArticles.length === 0 ? (
+					emptyState
 				) : (
-					// isError ? (
-					// 	emptyState
-					// ) : flattenedArticles.length === 0 ? (
-					// 	emptyState
-					// ) : (
 					<>
-						{/* {data?.pages.map((page: any, pageIndex: number) => (
+						{data?.pages.map((page: any, pageIndex: number) => (
 							<Fragment key={pageIndex}>
 								<ul className="mt-4 flex-column gap-6 lg:gap-8">
-									{page.data.data.map((explore: any) => (
-										// {Array.from({ length: 4 }).map((_, idx) => (
+									{page.data.data.map((article: Article) => (
 										<Post
-											key={explore?.id || `${pageIndex}-${explore.postId}`}
+											key={article.id || `${pageIndex}-${article.id}`}
+											post={article}
 										/>
 									))}
 								</ul>
 							</Fragment>
-						))} */}
-
-						<ul className="mt-4 flex-column gap-6 lg:gap-8">
-							{Array.from({ length: 4 }).map((_, idx) => (
-								<Post key={idx} />
-							))}
-						</ul>
+						))}
 
 						{isFetchingNextPage && (
 							<div ref={ref} className="w-full py-3 flex justify-center">

@@ -118,7 +118,7 @@ export const useUpdateMedia = () => {
 			queryClient.invalidateQueries({
 				queryKey: ["userMedia", variables.media_id],
 			});
-			queryClient.invalidateQueries({ queryKey: ["media"] });
+			queryClient.invalidateQueries({ queryKey: ["userMedia"] });
 
 			console.log("[Update Media data]", data);
 			const message = data?.message || "Media updated successfully";

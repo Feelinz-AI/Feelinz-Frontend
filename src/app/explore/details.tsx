@@ -1,4 +1,3 @@
-import FallbackLoader from "@/components/fallback/FallbackLoader";
 import BackArrow from "@/components/reuseables/BackArrow";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
@@ -9,18 +8,15 @@ import {
 	BookmarkFill,
 	BookmarkOutline,
 } from "@/constants/icons";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { useEffect, useMemo, useState } from "react";
 import useBookmarkToggle from "@/hooks/useBookmarkToggle";
-import { cn } from "@/lib/utils";
+import { cn, showToast } from "@/lib/utils";
 import { useAppSelector } from "@/types";
+import { useGetArticleById } from "@/server/actions/explore/useExplore";
+import { useParams } from "react-router-dom";
+import { PostDetailsSkeleton } from "@/components/fallback/SkeletonLoader";
+import dayjs from "dayjs";
 
-const post = {
-	id: "1",
-	banner: images.post_1,
-	is_bookmarked: true,
-	title: "4 Things to never do as a single lady in your late 20",
-};
 const content = [
 	{
 		introduction:
@@ -33,129 +29,185 @@ const content = [
 ];
 
 function PostDetails() {
-	const isError = false;
-	const isLoading = false;
+	const { id: article_id } = useParams();
+	const { screenSize } = useAppSelector((state) => state.appState);
+
+	const { data, isLoading, isError, error } = useGetArticleById(article_id!);
 	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
+
+	const post = useMemo(() => {
+		if (!data) return null;
+		return {
+			id: String(data.id),
+			channel: {
+				id: data.channel.id,
+				image: data.channel.image || images.default_channel,
+				name: data.channel.name || "All the Single Ladies",
+			},
+			content: data.content,
+			// banner: data.image || images.post_1,
+			banner: images.post_1,
+			is_bookmarked: data.is_bookmarked ?? false,
+			title:
+				data.title || "4 Things to never do as a single lady in your late 20",
+			published_at: data.created_at
+				? dayjs(data.created_at).format("MMM DD, YYYY")
+				: "",
+			reactions: data.reactions,
+		};
+	}, [data]);
+
 	const { handleBookmarkToggle, element } = useBookmarkToggle({
 		isBookmarked,
 		setIsBookmarked,
-		article: post,
+		article: post!,
 	});
-	const { screenSize } = useAppSelector((state) => state.appState);
 
 	useEffect(() => {
 		if (isError) {
-			toast.info("Error loading details");
+			showToast(
+				"error",
+				"Failed to load article details",
+				error?.message || "Please try again later."
+			);
 		}
-	}, [isError]);
+	}, [isError, error]);
 
 	useEffect(() => {
-		setIsBookmarked(post.is_bookmarked);
+		if (post) {
+			setIsBookmarked(post.is_bookmarked);
+		}
 	}, [post]);
+
+	const paragraphs = useMemo(() => {
+		if (!post?.content) return [];
+		return post.content
+			.split("\n")
+			.filter((line: string) => line.trim() !== "");
+	}, [post?.content]);
+
+	if (isLoading) {
+		return (
+			<div className="loader-container">
+				<PostDetailsSkeleton />
+			</div>
+		);
+	}
+
+	if (isError || !post) {
+		return (
+			<div className="max-w-2xl mx-auto py-8 text-center">
+				<h2 className="text-xl font-semibold">Unable to Load Article</h2>
+				<p className="mt-2 text-gray-600">
+					{error?.message || "Something went wrong. Please try again later."}
+				</p>
+			</div>
+		);
+	}
 
 	return (
 		<>
-			{isLoading ? (
-				<div className="loader-container">
-					<FallbackLoader />
-				</div>
-			) : (
-				<div
-					className={cn(
-						screenSize < 768
-							? "fixed inset-0 z-[200] overflow-y-auto mb-[3.5rem]"
-							: ""
-					)}
-				>
-					{/* BANNER */}
-					<div className="relative h-[60vh] max-h-[420px] flex overflow-hidden">
-						<div
-							className="flex w-full flex-grow bg-cover bg-no-repeat bg-center"
-							style={{ backgroundImage: `url('${post.banner}')` }}
-						/>
+			<div
+				className={cn(
+					screenSize < 768
+						? "fixed inset-0 z-[200] overflow-y-auto mb-[3.5rem]"
+						: ""
+				)}
+			>
+				{/* BANNER */}
+				<div className="relative h-[60vh] max-h-[420px] flex overflow-hidden">
+					<div
+						className="flex w-full flex-grow bg-cover bg-no-repeat bg-center bg-[#e0e0e0]"
+						style={{ backgroundImage: `url('${post.banner}')` }}
+					/>
 
-						<div className="absolute top-3 inset-x-2.5 sm:top-5 sm:inset-x-4 row-flex-btwn gap-4">
-							<BackArrow>
-								<CustomIcon
-									icon={ArrowBack}
-									iconBgVariant={"show-bg"}
-									containerClassName="bg-white/60"
-									className="hover:opacity-100"
-								/>
-							</BackArrow>
-
+					<div className="absolute top-3 inset-x-2.5 sm:top-5 sm:inset-x-4 row-flex-btwn gap-4">
+						<BackArrow>
 							<CustomIcon
-								icon={isBookmarked ? BookmarkFill : BookmarkOutline}
+								icon={ArrowBack}
 								iconBgVariant={"show-bg"}
-								containerClassName={cn(
-									"transition transition-colors duration-200",
-									isBookmarked ? "bg-black/30" : "bg-white/40"
-								)}
-								className={cn(
-									isBookmarked ? "fill-accent" : "stroke-accent",
-									"size-[22px]"
-								)}
-								action={handleBookmarkToggle}
+								containerClassName="bg-white/60 size-8"
+								className="hover:opacity-100"
 							/>
-						</div>
+						</BackArrow>
 
-						<div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/30 via-30% pointer-events-none" />
-
-						<div className="absolute bottom-4 left-4 md:left-6 md:bottom-6 text-white">
-							<h2 className="text-2xl sm:text-3xl">{post.title}</h2>
-						</div>
+						<CustomIcon
+							icon={isBookmarked ? BookmarkFill : BookmarkOutline}
+							iconBgVariant={"show-bg"}
+							containerClassName={cn(
+								"transition transition-colors duration-200 size-8",
+								isBookmarked ? "bg-black/30" : "bg-white/40"
+							)}
+							className={cn(
+								isBookmarked ? "fill-accent" : "stroke-accent",
+								"size-[22px]"
+							)}
+							action={handleBookmarkToggle}
+						/>
 					</div>
 
-					{/* CONTENT */}
-					<div className="max-w-2xl mx-auto sm:mt-3 mb-8">
-						<div className="grid grid-cols-[max-content_1fr_max-content] items-center gap-3.5 py-3 px-4 border-b border-border">
-							<AvatarWrapper />
-							<h3 className="flex-1">All the Single Ladies</h3>
-							<CustomIcon icon={BellFill} className="size-6 md:size-7" />
-						</div>
+					<div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/30 via-30% pointer-events-none" />
 
-						<div className="flex-column gap-6 mt-4 max-lg:px-3">
-							<p className="">
-								{content[0]?.introduction &&
-									content[0]?.introduction.split("\n").map((line, index) =>
-										line.trim() !== "" ? (
-											<span key={index} className="">
-												{line}
-											</span>
-										) : (
-											<br key={index} />
-										)
-									)}
+					<div className="absolute bottom-4 left-4 md:left-6 md:bottom-6 text-white">
+						<h2 className="text-2xl sm:text-3xl">{post.title}</h2>
+					</div>
+				</div>
+
+				{/* CONTENT */}
+				<div className="max-w-2xl mx-auto sm:mt-3 mb-8">
+					<div className="grid grid-cols-[max-content_1fr_max-content] items-center gap-3.5 py-3 px-4 border-b border-border">
+						<AvatarWrapper src={post.channel.image} />
+						<h3 className="flex-1">{post.channel.name}</h3>
+						<CustomIcon icon={BellFill} className="size-6 md:size-7" />
+					</div>
+
+					<div className="flex flex-col gap-6 mt-4 max-lg:px-3">
+						{paragraphs.map((paragraph: string, index: number) => (
+							<p key={index} className="text-gray-800">
+								{paragraph}
 							</p>
+						))}
+					</div>
 
-							<div className="flex-column gap-6">
-								{content.slice(1).map((paragraph, idx) => {
-									return (
-										<div key={idx} className="flex-column gap-4">
-											<h3 className="font-bold text-base">
-												{paragraph?.label}
-											</h3>
+					<div className="flex-column gap-6 mt-4 max-lg:px-3">
+						<p className="">
+							{content[0]?.introduction &&
+								content[0]?.introduction?.split("\n")?.map((line, index) =>
+									line.trim() !== "" ? (
+										<span key={index} className="">
+											{line}
+										</span>
+									) : (
+										<br key={index} />
+									)
+								)}
+						</p>
 
-											<p className="">
-												{paragraph?.body &&
-													paragraph?.body
-														.split("\n")
-														.map((line, index) =>
-															line.trim() !== "" ? (
-																<span key={index}>{line}</span>
-															) : (
-																<br key={index} />
-															)
-														)}
-											</p>
-										</div>
-									);
-								})}
-							</div>
+						<div className="flex-column gap-6">
+							{content.slice(1).map((paragraph, idx) => {
+								return (
+									<div key={idx} className="flex-column gap-4">
+										<h3 className="font-bold text-base">{paragraph?.label}</h3>
+
+										<p className="">
+											{paragraph?.body &&
+												paragraph?.body
+													.split("\n")
+													.map((line, index) =>
+														line.trim() !== "" ? (
+															<span key={index}>{line}</span>
+														) : (
+															<br key={index} />
+														)
+													)}
+										</p>
+									</div>
+								);
+							})}
 						</div>
 					</div>
 				</div>
-			)}
+			</div>
 
 			{element}
 		</>

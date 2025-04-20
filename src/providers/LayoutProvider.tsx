@@ -1,4 +1,4 @@
-import { useAppDispatch } from "@/types/";
+import { useAppDispatch, useAppSelector } from "@/types/";
 import { Suspense, useEffect } from "react";
 import {
 	setIsHeaderVariant,
@@ -12,6 +12,7 @@ import { Toaster } from "@/components/ui/sonner";
 
 function LayoutProvider() {
 	const dispatch = useAppDispatch();
+	const { screenSize } = useAppSelector((state) => state.appState);
 	const { pathname } = useLocation();
 	const path = pathname.split("/")[1];
 	const isHeaderVariant = [
@@ -58,6 +59,7 @@ function LayoutProvider() {
 			</div>
 			<Toaster
 				richColors
+				position={screenSize < 768 ? "top-center" : "bottom-right"}
 				toastOptions={{
 					style: { padding: "0.8rem" },
 					className: "my-toast",

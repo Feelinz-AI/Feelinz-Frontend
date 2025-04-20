@@ -1,0 +1,208 @@
+import { Label } from "@/components/ui/label";
+import usePopoverActions from "@/hooks/usePopoverActions";
+import InfoModal from "@/app/_components/info-modal";
+import {
+	useDeleteMedia,
+	useMakeProfilePicture,
+	useUpdateMedia,
+} from "@/server/actions/profile/useProfile";
+import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
+import { DotsVertical, EditProfileIcon } from "@/constants/icons";
+import { Modal } from "@/components/ui/components/Modal";
+import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
+import CustomIcon from "@/components/reuseables/CustomIcon";
+import useCropperImage from "@/hooks/useCropperImage";
+import { Input } from "@/components/ui/input";
+
+const popoverList = [
+	{ label: "Make profile picture", showLoader: true },
+	{ label: "Edit Image", showLoader: false },
+	{ label: "Delete", showLoader: true },
+];
+
+const MediaActions = ({ media }: { media: any }) => {
+	const { mutateAsync: deleteMedia, isPending: isDeleting } = useDeleteMedia();
+	const {
+		mutateAsync: makeProfilePicture,
+		isPending: isUpdatingProfilePicture,
+	} = useMakeProfilePicture();
+	const { mutateAsync: updateMedia } = useUpdateMedia();
+
+	const [openModal, setOpenModal] = useState<
+		"make-profile" | "delete-media" | "edit-image" | false
+	>(false);
+	const [file, setFile] = useState<File | null>(null);
+	const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+	const [showCropperModal, setShowCropperModal] = useState(false);
+	const objectUrlRef = useRef<string | null>(null);
+
+	const { element: cropperModal } = useCropperImage({
+		file,
+		uploadedImage,
+		showCropperModal,
+		apiCallback: async (file) => {
+			await updateMedia({ file, type: "Media", media_id: media.id });
+		},
+		setShowCropperModal,
+	});
+
+	const handleFileChange = useCallback(
+		(event: ChangeEvent<HTMLInputElement>) => {
+			const selectedFile = event.target.files?.[0];
+			if (!selectedFile) return;
+
+			const validTypes = ["image/png", "image/jpeg", "image/jpg"];
+			if (!validTypes.includes(selectedFile.type)) {
+				alert("Invalid file type. Allowed: PNG, JPG, JPEG.");
+				return;
+			}
+
+			if (objectUrlRef.current) {
+				URL.revokeObjectURL(objectUrlRef.current);
+			}
+
+			const objectUrl = URL.createObjectURL(selectedFile);
+			objectUrlRef.current = objectUrl;
+
+			setFile(selectedFile);
+			setUploadedImage(objectUrl);
+			setShowCropperModal(true);
+		},
+		[]
+	);
+
+	const onClickHandlers: { [index: number]: () => any } = {
+		0: () => setOpenModal("make-profile"),
+		1: () => setOpenModal("edit-image"),
+		2: () => setOpenModal("delete-media"),
+	};
+	const onClick = async (type: "make-profile" | "delete-media") => {
+		try {
+			if (type === "make-profile") {
+				const data: UpdateMediaParams = {
+					file: media?.path,
+					type: "Profile",
+					media_id: media?.id,
+				};
+				await makeProfilePicture(data);
+			} else {
+				await deleteMedia({ media_id: media?.id });
+				setOpenModal(false);
+			}
+		} catch (error: any) {
+			let message;
+			if (type === "make-profile") {
+				message = error?.message || "Failed to update profile picture";
+			} else {
+				message = error?.message || "Failed to delete image";
+			}
+			console.log("Error", message);
+		}
+	};
+
+	const { handleItemClick } = usePopoverActions({
+		list: popoverList,
+		onClickHandlers,
+	});
+
+	useEffect(() => {
+		return () => {
+			if (objectUrlRef.current) {
+				URL.revokeObjectURL(objectUrlRef.current);
+			}
+		};
+	}, []);
+
+	return (
+		<>
+			<PopoverComponent
+				trigger={
+					<div className="w-0">
+						<CustomIcon
+							icon={DotsVertical}
+							iconBgVariant={"show-bg"}
+							iconColor={"white"}
+							className="size-7"
+							containerClassName="bg-[#E7E7E74D] opacity-90 absolute top-2 right-2 size-8"
+						/>
+					</div>
+				}
+				triggerStyles="absolute top-0 right-0"
+				list={popoverList}
+				renderItem={(item, index) => (
+					<li
+						className="popover-item"
+						onClick={() => handleItemClick(index, item?.showLoader)}
+					>
+						{item.label}
+					</li>
+				)}
+			/>
+
+			<>
+				{openModal && (
+					<Modal openModal={openModal === "make-profile"}>
+						<InfoModal
+							description="Are you sure you want to use this as your profile picture"
+							action={() => onClick("make-profile")}
+							isLoading={isUpdatingProfilePicture}
+							closeModal={() => setOpenModal(false)}
+						/>
+					</Modal>
+				)}
+
+				{openModal && (
+					<Modal openModal={openModal === "delete-media"}>
+						<InfoModal
+							description="Are you sure you want to delete this picture"
+							action={() => onClick("delete-media")}
+							isLoading={isDeleting}
+							closeModal={() => setOpenModal(false)}
+						/>
+					</Modal>
+				)}
+
+				{openModal && (
+					<Modal openModal={openModal === "edit-image"} title="Edit Image">
+						<div className="pt-8 flex-column gap-6 relative">
+							<div className="group relative size-40 sm:size-44 aspect-square rounded-full shadow max-sm:mx-auto">
+								<img
+									src={media?.path}
+									alt="profile"
+									className="object-cover size-full drop-shadow-xl"
+								/>
+							</div>
+
+							<Input
+								id="editImage"
+								type="file"
+								accept="image/png,image/jpeg,image/jpg"
+								onChange={handleFileChange}
+								className="hidden"
+							/>
+
+							<Label
+								htmlFor="editImage"
+								className="cursor-pointer absolute bottom-0 right-5"
+							>
+								<EditProfileIcon className="size-8 sm:size-10" />
+							</Label>
+							<div className="flex justify-end">
+								<button
+									className="px-4 py-2 bg-gray-200 rounded"
+									onClick={() => setOpenModal(false)}
+								>
+									Cancel
+								</button>
+							</div>
+						</div>
+					</Modal>
+				)}
+
+				{cropperModal}
+			</>
+		</>
+	);
+};
+
+export default MediaActions;

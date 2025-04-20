@@ -59,8 +59,8 @@ function Reactions() {
 
 	if (isLoading) {
 		return (
-			<div className="flex-column gap-3 mt-4">
-				{Array.from({ length: 3 }).map((_, idx) => (
+			<div className="flex-column gap-1 mt-4">
+				{Array.from({ length: 2 }).map((_, idx) => (
 					<ReactionSkeleton key={idx} />
 				))}
 			</div>

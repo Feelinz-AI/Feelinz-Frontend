@@ -35,7 +35,7 @@ function Home() {
 					<div className="p-3">
 						<DropdownActions />
 					</div>
-					<div className="page-container h-[80vh] !py-6">
+					<div className="page-container h-[73vh] md:h-[80vh] !py-6">
 						<div className="w-full grid h-full place-items-center">
 							<div className="flex-column items-center gap-6 max-sm:px-1.5">
 								<p>New Session opens in</p>
@@ -59,7 +59,7 @@ function Home() {
 					<div className="p-3">
 						<DropdownActions />
 					</div>
-					<div className="page-container h-[80vh] !py-6">
+					<div className="page-container h-[73vh] md:h-[80vh] !py-6">
 						<div className="size-full grid place-items-center">
 							<div className="flex-column items-center gap-6 max-sm:px-1.5">
 								<h3 className="text-center font-semibold max-w-[30ch]">
@@ -148,7 +148,7 @@ const Picks = () => {
 				</div>
 			) : (
 				<>
-					<div className="w-full flex-column gap-8 md:gap-12 pb-4">
+					<div className="w-full flex-column gap-8 md:gap-12 pb-6">
 						<h1 className="text-center">49 s</h1>
 
 						{/* TOP-5 PICKS */}

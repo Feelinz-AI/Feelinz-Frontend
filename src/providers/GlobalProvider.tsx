@@ -5,6 +5,9 @@ import store, { persistor } from "@/redux/store";
 import { PersistGate } from "redux-persist/lib/integration/react";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+
 const queryClient = new QueryClient({
 	defaultOptions: {},
 });
@@ -26,7 +29,9 @@ function GlobalProvider({
 						}
 						persistor={persistor}
 					>
-						{children}
+						<LocalizationProvider dateAdapter={AdapterDayjs}>
+							{children}
+						</LocalizationProvider>
 					</PersistGate>
 				</Provider>
 			</HelmetProvider>

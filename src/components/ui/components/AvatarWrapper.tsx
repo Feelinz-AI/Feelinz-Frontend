@@ -21,7 +21,7 @@ function AvatarWrapper({
 			)}
 		>
 			<AvatarImage
-				src={src || images.asl}
+				src={src || images.default_channel}
 				className="group-hover:scale-105 object-cover user-select-none"
 			/>
 			<AvatarFallback className="leading-none mt-px tracking-wider">

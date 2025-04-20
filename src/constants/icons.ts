@@ -57,6 +57,7 @@ export { default as Star } from "@/assets/svgs/star.svg?react";
 export { default as LogoIcon } from "@/assets/svgs/app-icon.svg?react";
 export { default as AlertTriangle } from "@/assets/svgs/alert-triangle.svg?react";
 
+export { default as EditProfileIcon } from "@/assets/svgs/edit-profile.svg?react";
 export { default as FriendsIcon } from "@/assets/svgs/friends.svg?react";
 export { default as Filter } from "@/assets/svgs/filter.svg?react";
 export { default as Pause } from "@/assets/svgs/pause.svg?react";

@@ -5,14 +5,9 @@ import { useBookmarkArticle } from "@/server/actions/explore/useExplore";
 import { useAppDispatch, useAppSelector } from "@/types";
 import { useState } from "react";
 
-interface Article {
-	id: string;
-	[key: string]: any;
-}
-
 interface Props {
 	isBookmarked: boolean | null;
-	article: Article;
+	article: Omit<Article, "created_at" | "updated_at" | "channel_id">;
 	setIsBookmarked: React.Dispatch<React.SetStateAction<boolean | null>>;
 }
 function useBookmarkToggle({ isBookmarked, article, setIsBookmarked }: Props) {

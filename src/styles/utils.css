@@ -218,3 +218,30 @@
 .css-1xcmt9q-MuiSlider-thumb.Mui-active {
 	box-shadow: 0px 0px 0px 8px #ffc8517d !important;
 }
+
+/* DATE PICKERS */
+.css-vycme6-MuiPickersInputBase-root-MuiPickersOutlinedInput-root {
+	color: var(--foreground-100) !important;
+	letter-spacing: normal !important;
+	font-size: 0.9rem !important;
+	height: 2.8rem !important;
+	border-radius: calc(var(--radius) - 2px) !important;
+	border-color: var(--input) !important;
+	font-family: "Inter", Arial, Helvetica, sans-serif !important;
+	padding: 12px !important;
+}
+
+.css-vycme6-MuiPickersInputBase-root-MuiPickersOutlinedInput-root:hover
+	.MuiPickersOutlinedInput-notchedOutline {
+	border-color: var(--input) !important;
+	border-width: 1px !important;
+}
+
+.css-151nkvq-MuiPaper-root-MuiPickerPopper-paper {
+	box-shadow: 1px 1px 20px rgba(0, 0, 0, 0.1) !important;
+}
+
+.css-5wchs2-MuiDateCalendar-root {
+	height: 300px !important;
+	max-height: 320px !important;
+}

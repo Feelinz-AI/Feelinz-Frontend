@@ -46,6 +46,9 @@ export const useGetArticleById = (article_id: string) => {
 		queryKey: ["articles", article_id],
 		queryFn: () => exploreApi.getArticleById({ article_id }),
 		enabled: !!article_id,
+		select: (data) => {
+			return data.data;
+		},
 	});
 };
 
@@ -76,6 +79,8 @@ export const useReactToArticle = () => {
 };
 
 export const useBookmarkArticle = () => {
+	const queryClient = useQueryClient();
+
 	return useMutation({
 		mutationFn: (data: BookmarkArticleParams) =>
 			exploreApi.bookmarkArticle(data),
@@ -90,7 +95,6 @@ export const useBookmarkArticle = () => {
 		},
 		// @ts-ignore
 		onSuccess: (data, variables, context) => {
-			const queryClient = useQueryClient();
 			console.log("[Bookmark article data]", data);
 			queryClient.invalidateQueries({
 				queryKey: ["articles", variables.article_id],

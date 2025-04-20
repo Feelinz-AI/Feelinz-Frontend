@@ -1,45 +1,28 @@
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import images from "@/constants/images";
 import { Modal } from "@/components/ui/components/Modal";
-import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
 import { Input } from "@/components/ui/input";
-import { DotsVertical, LoadMoreIcon, PlusIcon } from "@/constants/icons";
+import { LoadMoreIcon, PlusIcon } from "@/constants/icons";
 import {
 	ChangeEvent,
 	Fragment,
 	useCallback,
 	useEffect,
 	useMemo,
+	useRef,
 	useState,
 } from "react";
 import { BiChevronDown, BiChevronUp } from "react-icons/bi";
 import useCropperImage from "@/hooks/useCropperImage";
 import {
 	useCreateMedia,
-	useDeleteMedia,
 	useGetUserMedia,
-	useMakeProfilePicture,
-	useUpdateMedia,
 } from "@/server/actions/profile/useProfile";
 import { useInView } from "react-intersection-observer";
+import { debounce } from "lodash";
 import useEmptyState from "@/hooks/useEmptyState";
-import usePopoverActions from "@/hooks/usePopoverActions";
-import InfoModal from "@/app/_components/info-modal";
 import useUser from "@/hooks/useUser";
-
-const popoverList = [
-	{
-		label: "Make profile picture",
-		showLoader: true,
-	},
-	{
-		label: "Edit Image",
-	},
-	{
-		label: "Delete",
-		showLoader: true,
-	},
-];
+import MediaActions from "./MediaActions";
 
 const imagesArray = [
 	images.media_1,
@@ -60,7 +43,6 @@ function Media({}: Props) {
 		threshold: 0.1,
 		rootMargin: "200px",
 	});
-	// @ts-ignore
 	const { userInfo } = useUser();
 	const [openModal, setOpenModal] = useState(false);
 	const [activeImage, setActiveImage] = useState<string | null>("");
@@ -70,6 +52,7 @@ function Media({}: Props) {
 	const [showCropperModal, setShowCropperModal] = useState(false);
 	const [imagesList, setImagesList] = useState(imagesArray);
 	const [newImage, setNewImage] = useState<string | null>(null);
+	const objectUrlRef = useRef<string | null>(null);
 
 	const {
 		data: userMedia,
@@ -81,9 +64,6 @@ function Media({}: Props) {
 		error,
 	} = useGetUserMedia();
 	const { mutateAsync: createMedia } = useCreateMedia();
-	// @ts-ignore
-	const { mutateAsync: updateMedia, isPending: isUpdatingMedia } =
-		useUpdateMedia();
 
 	const { element: cropperModal } = useCropperImage({
 		file,
@@ -101,17 +81,25 @@ function Media({}: Props) {
 		[userMedia]
 	);
 
-	console.log("USER MEDIA", userMedia);
+	// Debounced fetchNextPage to prevent rapid firing
+	const debouncedFetchNextPage = useMemo(
+		() => debounce(fetchNextPage, 300),
+		[fetchNextPage]
+	);
 
 	useEffect(() => {
-		const loadNextPage = async () => {
-			if (inView && hasNextPage && !isFetchingNextPage) {
-				await fetchNextPage();
+		if (inView && hasNextPage && !isFetchingNextPage) {
+			debouncedFetchNextPage();
+		}
+	}, [inView, hasNextPage, isFetchingNextPage, debouncedFetchNextPage]);
+
+	useEffect(() => {
+		return () => {
+			if (objectUrlRef.current) {
+				URL.revokeObjectURL(objectUrlRef.current);
 			}
 		};
-
-		loadNextPage();
-	}, [inView, fetchNextPage, hasNextPage, isFetchingNextPage]);
+	}, []);
 
 	const { emptyState } = useEmptyState({
 		data: flattenedUserMedia,
@@ -132,8 +120,15 @@ function Media({}: Props) {
 				return;
 			}
 
+			if (objectUrlRef.current) {
+				URL.revokeObjectURL(objectUrlRef.current);
+			}
+
+			const objectUrl = URL.createObjectURL(selectedFile);
+			objectUrlRef.current = objectUrl;
+
 			setFile(selectedFile);
-			setUploadedImage(URL.createObjectURL(selectedFile));
+			setUploadedImage(objectUrl);
 			setShowCropperModal(true);
 		}
 	};
@@ -162,87 +157,88 @@ function Media({}: Props) {
 
 	return (
 		<>
-			<div className="media-container grid grid-cols-2 sm:grid-cols-[repeat(auto-fit,_minmax(190px,_1fr)] [grid-auto-rows:_minmax(190px,_250px)] gap-x-3 gap-y-4">
-				{isLoading ? (
-					Array.from({ length: 4 }).map((_, idx) => (
+			{isLoading ? (
+				<div className="grid gap-x-3 gap-y-4 grid-cols-2 sm:grid-cols-[repeat(auto-fit,_minmax(190px,_1fr)]  [grid-auto-rows:_minmax(190px,_250px)]">
+					{Array.from({ length: 4 }).map((_, idx) => (
 						<div
 							key={idx}
 							className="relative skeleton size-full user-select-none pointer-events-auto"
 						/>
-					))
-				) : isError ? (
-					emptyState
-				) : flattenedUserMedia.length === 0 ? (
-					emptyState
-				) : (
-					<>
-						<div className="w-full bg-input grid place-items-center cursor-pointer">
-							<label htmlFor={"add-media"} className="">
-								<CustomIcon icon={PlusIcon} iconSize={"lg"} />
-							</label>
+					))}
+				</div>
+			) : isError ? (
+				emptyState
+			) : flattenedUserMedia.length === 0 ? (
+				emptyState
+			) : (
+				<div className="media-container grid  gap-x-3 gap-y-4 grid-cols-2 sm:grid-cols-[repeat(auto-fit,_minmax(190px,_1fr)] [grid-auto-rows:_minmax(190px,_250px)]">
+					<div className="w-full bg-input grid place-items-center cursor-pointer">
+						<label htmlFor={"add-media"} className="">
+							<CustomIcon icon={PlusIcon} iconSize={"lg"} />
+						</label>
 
-							<Input
-								id={"add-media"}
-								type="file"
-								accept="image/png, image/jpeg, image/jpg, video/mp4"
-								onChange={(event) => handleFileChange(event)}
-								className="hidden"
-							/>
-						</div>
+						<Input
+							id={"add-media"}
+							type="file"
+							accept="image/png, image/jpeg, image/jpg, video/mp4"
+							onChange={(event) => handleFileChange(event)}
+							className="hidden"
+						/>
+					</div>
 
-						{userMedia?.pages?.map((page: any, pageIndex: number) => (
-							<Fragment key={pageIndex}>
-								{page?.data?.map((media: any, idx: number) => (
-									<div
-										key={idx}
-										className="relative overflow-hidden user-select-none pointer-events-auto"
-									>
-										<img
-											src={media?.path}
-											className="object-cover size-full"
-											onClick={() => {
-												setActiveImage(media);
-												setCurrentIndex(idx);
-												setOpenModal(true);
-											}}
-										/>
-
-										{/* {media?.user_id === userInfo?.userId && ( */}
-										{true && <MediaActions media={media} />}
-									</div>
-								))}
-							</Fragment>
-						))}
-
-						{imagesList.map((img, idx) => (
-							<div
-								key={idx}
-								className="relative overflow-hidden user-select-none pointer-events-auto"
-							>
-								<img
+					{userMedia?.pages?.map((page: any, pageIndex: number) => (
+						<Fragment key={pageIndex}>
+							{page?.data?.map((media: any, idx: number) => (
+								<div
 									key={idx}
-									src={img}
-									className="object-cover size-full"
-									onClick={() => {
-										setActiveImage(img);
-										setCurrentIndex(idx);
-										setOpenModal(true);
-									}}
-								/>
+									className="relative overflow-hidden user-select-none pointer-events-auto"
+								>
+									<img
+										src={media?.path}
+										className="object-cover size-full"
+										onClick={() => {
+											setActiveImage(media);
+											setCurrentIndex(idx);
+											setOpenModal(true);
+										}}
+									/>
 
-								{/* {media?.user_id === userInfo?.userId && ( */}
-								{true && <MediaActions media={{ id: "1" }} />}
-							</div>
-						))}
+									{media?.user_id === userInfo?.userId && (
+										<MediaActions media={media} />
+									)}
+								</div>
+							))}
+						</Fragment>
+					))}
 
-						{isFetchingNextPage && (
-							<div ref={ref} className="w-full py-3 flex justify-center">
-								<LoadMoreIcon className="size-6 animate-spin" />
-							</div>
-						)}
-					</>
-				)}
-			</div>
+					{imagesList.map((img, idx) => (
+						<div
+							key={idx}
+							className="relative overflow-hidden user-select-none pointer-events-auto"
+						>
+							<img
+								key={idx}
+								src={img}
+								className="object-cover size-full"
+								onClick={() => {
+									setActiveImage(img);
+									setCurrentIndex(idx);
+									setOpenModal(true);
+								}}
+							/>
+
+							{/* {media?.user_id === userInfo?.userId && ( */}
+							{true && <MediaActions media={{ id: "1" }} />}
+						</div>
+					))}
+
+					{isFetchingNextPage && (
+						<div ref={ref} className="w-full py-3 flex justify-center">
+							<LoadMoreIcon className="size-6 animate-spin" />
+						</div>
+					)}
+				</div>
+			)}
 
 			{openModal && (
 				<>
@@ -306,102 +302,3 @@ function Media({}: Props) {
 }
 
 export default Media;
-
-const MediaActions = ({ media }: { media: any }) => {
-	const { mutateAsync: deleteMedia, isPending: isDeleting } = useDeleteMedia();
-	const {
-		mutateAsync: makeProfilePicture,
-		isPending: isUpdatingProfilePicture,
-	} = useMakeProfilePicture();
-
-	const [openModal, setOpenModal] = useState<
-		"make-profile" | "delete-media" | false
-	>(false);
-
-	const onClickHandlers: { [index: number]: () => any } = {
-		0: () => setOpenModal("make-profile"),
-		1: () => null,
-		2: () => setOpenModal("delete-media"),
-	};
-
-	const onClick = async (type: "make-profile" | "delete-media") => {
-		try {
-			if (type === "make-profile") {
-				const data: UpdateMediaParams = {
-					file: media?.path,
-					type: "Profile",
-					media_id: media?.id,
-				};
-				await makeProfilePicture(data);
-			} else {
-				await deleteMedia({ media_id: media?.id });
-				setOpenModal(false);
-			}
-		} catch (error: any) {
-			let message;
-			if (type === "make-profile") {
-				message = error?.message || "Failed to update image";
-			} else {
-				message = error?.message || "Failed to delete image";
-			}
-			console.log("Error", message);
-		}
-	};
-
-	const { handleItemClick } = usePopoverActions({
-		list: popoverList,
-		onClickHandlers,
-	});
-
-	return (
-		<>
-			<PopoverComponent
-				trigger={
-					<div className="w-0">
-						<CustomIcon
-							icon={DotsVertical}
-							iconBgVariant={"show-bg"}
-							iconColor={"white"}
-							className="size-7"
-							containerClassName="bg-[#E7E7E74D] opacity-90 absolute top-2 right-2 size-8"
-						/>
-					</div>
-				}
-				triggerStyles="absolute top-0 right-0"
-				list={popoverList}
-				renderItem={(item, index) => (
-					<li
-						className="popover-item"
-						onClick={() => handleItemClick(index, item?.showLoader)}
-					>
-						{item.label}
-					</li>
-				)}
-			/>
-
-			<>
-				{openModal && (
-					<Modal openModal={openModal === "make-profile"}>
-						<InfoModal
-							description="Are you sure you want to use this as your profile picture"
-							action={() => onClick("make-profile")}
-							isLoading={isUpdatingProfilePicture}
-							closeModal={() => setOpenModal(false)}
-						/>
-					</Modal>
-				)}
-
-				{openModal && (
-					<Modal openModal={openModal === "delete-media"}>
-						<InfoModal
-							description="Are you sure you want to delete this picture"
-							action={() => onClick("delete-media")}
-							isLoading={isDeleting}
-							closeModal={() => setOpenModal(false)}
-						/>
-					</Modal>
-				)}
-			</>
-		</>
-	);
-};

@@ -12,7 +12,7 @@ import {
 } from "@/constants/icons";
 import { truncateText } from "@/lib";
 import { Link } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
 import { ShareIcon } from "@/constants/icons";
 import useHandleClickOutside from "@/hooks/useHandleClickOutside";
@@ -20,17 +20,7 @@ import CustomIcon from "@/components/reuseables/CustomIcon";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import useBookmarkToggle from "@/hooks/useBookmarkToggle";
 import useReactToggle from "@/hooks/useReactToggle";
-
-const card = {
-	id: "2",
-	is_bookmarked: false,
-	reaction: null,
-	title: "All The Single Ladies",
-	body: "4 Things to never do as a single lady in your late 20 : When i hear alot of ladies talk about how men treat them badly because of some little things",
-	image: images.post_1,
-	avatar: "",
-	created_at: "30 Aug 2024",
-};
+import dayjs from "dayjs";
 
 const popoverList = [
 	{
@@ -39,24 +29,19 @@ const popoverList = [
 	},
 ];
 
-function Post() {
+function Post({ post }: { post: Article }) {
 	const isMyPost = false;
-	const postOwner: any = {
-		id: 3,
-		username: "Lucy",
-		channelName: "",
-	};
 	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
 	const [reaction, setReaction] = useState<ArticleReactionType>(null);
 	const { handleBookmarkToggle, element } = useBookmarkToggle({
 		isBookmarked,
 		setIsBookmarked,
-		article: card,
+		article: post,
 	});
 	const { handleReaction } = useReactToggle({
 		reaction,
 		setReaction,
-		article: card,
+		article: post,
 	});
 	const [openPopover, setOpenPopover] = useState(false);
 	const { contentRef, triggerRef } = useHandleClickOutside({
@@ -65,27 +50,47 @@ function Post() {
 	});
 
 	useEffect(() => {
-		setIsBookmarked(card.is_bookmarked ?? false);
+		setIsBookmarked(post.is_bookmarked ?? false);
 		setReaction(
-			card.reaction === "like" || card.reaction === "dislike"
-				? card.reaction
+			post.reactions?.[0] === "like" || post.reactions?.[0] === "dislike"
+				? post.reactions[0]
 				: null
 		);
-	}, [card]);
+	}, [post]);
+
+	const article = useMemo(() => {
+		return {
+			id: String(post.id),
+			channel: {
+				id: post.channel.id,
+				image: post.channel.image || images.default_channel,
+				name: post.channel.name,
+			},
+			content: post.content,
+			// image: post.image,
+			image: images.post_1,
+			is_bookmarked: post?.is_bookmarked ?? false,
+			title: post.title || "Unknown",
+			created_at: post.created_at
+				? dayjs(post.created_at).format("MMM DD, YYYY")
+				: "",
+			reactions: post.reactions,
+		};
+	}, [post]);
 
 	return (
 		<>
 			<li className="flex-column gap-2 pb-4 border-b border-border rounded-sm">
 				<div className="grid grid-cols-[max-content_2fr_max-content] items-center gap-4 mb-1">
-					<AvatarWrapper />
+					<AvatarWrapper src={article.channel.image} />
 
 					<div className="flex-column">
-						<Link to={`/explore/${postOwner.id}`} className="w-fit">
-							<h3 className="leading-5 break-all">{card.title}</h3>
+						<Link to={`/explore/${article.id}`} className="w-fit">
+							<h3 className="leading-5 break-all">{article.title}</h3>
 						</Link>
-						{postOwner.channelName && (
+						{article.channel.name && (
 							<span className="text-sm tracking-wide italic text-foreground-100 ">
-								@{postOwner.channelName}
+								@{article.channel.name}
 							</span>
 						)}
 					</div>
@@ -121,16 +126,16 @@ function Post() {
 				</div>
 
 				<p className="inline-block pr-1 my-1">
-					{card.body ? truncateText(card.body) : ""}
+					{article.content ? truncateText(article.content) : ""}
 
-					<Link to={`/explore/${postOwner.id}`} className="link ml-1">
+					<Link to={`/explore/${article.id}`} className="link ml-1">
 						Read More
 					</Link>
 				</p>
 
 				<div className="w-full h-[340px] md:h-[420px]">
 					<img
-						src={card.image}
+						src={article.image}
 						alt=""
 						className="size-full object-cover object-center"
 					/>
@@ -163,7 +168,7 @@ function Post() {
 						/>
 					</div>
 
-					<p className="text-sm text-foreground-100">{card.created_at}</p>
+					<p className="text-sm text-foreground-100">{article.created_at}</p>
 				</div>
 			</li>
 

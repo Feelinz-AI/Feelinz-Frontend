@@ -5,8 +5,6 @@ import FormWrapper from "@/components/forms/FormWrapper";
 import CustomButton from "@/components/reuseables/CustomButton";
 import { useUpdateUserInfo } from "@/server/actions/profile/useProfile";
 import { useFormik } from "formik";
-
-import { DatePicker } from "@/components/ui/components/Calendar";
 import {
 	education_levels,
 	faith,
@@ -23,6 +21,7 @@ import { selectStyles } from "@/constants";
 import { useUserLocation } from "@/context/LocationContext";
 import { useState } from "react";
 import { ICountry, IState } from "country-state-city";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 
 export const EditProfileModal = ({
 	closeModal,
@@ -136,17 +135,20 @@ export const EditProfileModal = ({
 				<CustomFormField
 					fieldType={FormFieldType.SKELETON}
 					name="age"
-					label="Age"
 					errors={errors}
 					onBlur={handleBlur}
 					touched={touched}
 					renderSkeleton={() => (
-						<DatePicker
-							onChange={(date: Date) => {
-								const formattedDate = dayjs(date).format("DD-MM-YYYY");
-								setFieldValue("age", formattedDate);
-							}}
-						/>
+						<div className="flex-column gap-0.5">
+							<Label className="labelStyles">Age</Label>
+							<DatePicker
+								defaultValue={dayjs(values.age)}
+								onChange={(date: any) => {
+									const formattedDate = dayjs(date).format("DD-MM-YYYY");
+									setFieldValue("age", formattedDate);
+								}}
+							/>
+						</div>
 					)}
 				/>
 
