@@ -88,13 +88,13 @@ function Reactions() {
 									<span className="text-xs text-foreground-100 font-medium">
 										{`${
 											reaction.user_id === userInfo?.userId
-												? "you"
+												? "You"
 												: reaction.user.first_name || "Unknown"
 										} liked this post`}
 									</span>
 								</p>
 
-								<span className="grid grid-cols-[max-content_2fr_max-content] items-center gap-3 mb-1">
+								<div className="grid grid-cols-[max-content_2fr_max-content] items-center gap-3 mb-1">
 									<AvatarWrapper src={reaction?.channel_image} />
 
 									<h3 className="">{reaction.article.title}</h3>
@@ -106,13 +106,13 @@ function Reactions() {
 											<li className="popover-item">{item}</li>
 										)}
 									/>
-								</span>
+								</div>
 
-								<p className="inline-block pr-1 my-1">
+								<div className="inline-block pr-1 my-1">
 									{reaction.article.content
 										? truncateText(reaction.article.content)
 										: ""}
-								</p>
+								</div>
 
 								<Link
 									to={`/explore/${reaction.article_id}`}
