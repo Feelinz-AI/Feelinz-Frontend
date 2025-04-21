@@ -1,7 +1,6 @@
 import { PostSkeleton } from "@/components/fallback/SkeletonLoader";
 import BackArrow from "@/components/reuseables/BackArrow";
-import Post from "../_components/Post";
-import { Fragment, useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useInView } from "react-intersection-observer";
 import { useGetAllBookmarks } from "@/server/actions/utils/useUtils";
 import { LoadMoreIcon } from "@/constants/icons";
@@ -48,6 +47,8 @@ const Bookmarks = () => {
 		noResultSubText: "You haven't bookmarked any article yet",
 	});
 
+	console.log("PAGES", data, flattenedArticles);
+
 	return (
 		<>
 			<section className="flex-column gap-8 md:gap-12 page-container">
@@ -69,15 +70,15 @@ const Bookmarks = () => {
 					emptyState
 				) : (
 					<>
-						{data?.pages?.map((page: any, pageIndex: number) => (
+						{/* {data?.pages?.map((page: any, pageIndex: number) => (
 							<Fragment key={pageIndex}>
 								<ul className="mt-4 flex-column gap-6 lg:gap-8">
 									{page?.data?.map((post: any) => (
-										<Post post={post} key={`${pageIndex}-${post.id}`} />
+										<Post post={post} key={post.id} />
 									))}
 								</ul>
 							</Fragment>
-						))}
+						))} */}
 
 						{isFetchingNextPage && (
 							<div ref={ref} className="w-full py-3 flex justify-center">

@@ -46,21 +46,24 @@ interface MediaType {
 }
 
 interface ReactionType {
-	id: 2;
-	user_id: "ca7caf38-429e-4f62-8d5c-628385191e2e";
-	article_id: 1;
-	type: "like";
+	id: number;
+	channel_image: string;
+	user_id: string;
+	article_id: number;
+	type: string;
 	created_at: string;
 	updated_at: string;
 	user: UserType;
-	article: {
-		id: 1;
-		channel_id: 5;
-		title: "Consectetur atque vitae aut dicta.";
-		content: "Voluptatem ipsa sed itaque tempore vel. Unde nam sed qui sequi ipsam maiores. Asperiores quia sit facilis dicta quam sit ratione. Sed quia ratione tenetur est atque praesentium. Ducimus labore blanditiis quia. Et accusamus voluptatem est quia quibusdam harum neque ipsam.";
-		image: "https://via.placeholder.com/640x480.png/0099ee?text=repellendus";
-		published_at: "2025-02-06 13:38:15";
-		created_at: "2025-04-18T13:38:15.000000Z";
-		updated_at: "2025-04-18T13:38:15.000000Z";
-	};
+	article: ArticleType;
+
+	// article: {
+	// 	id: 1;
+	// 	channel_id: 5;
+	// 	title: "Consectetur atque vitae aut dicta.";
+	// 	content: "Voluptatem ipsa sed itaque tempore vel. Unde nam sed qui sequi ipsam maiores. Asperiores quia sit facilis dicta quam sit ratione. Sed quia ratione tenetur est atque praesentium. Ducimus labore blanditiis quia. Et accusamus voluptatem est quia quibusdam harum neque ipsam.";
+	// 	image: "https://via.placeholder.com/640x480.png/0099ee?text=repellendus";
+	// 	published_at: "2025-02-06 13:38:15";
+	// 	created_at: "2025-04-18T13:38:15.000000Z";
+	// 	updated_at: "2025-04-18T13:38:15.000000Z";
+	// };
 }

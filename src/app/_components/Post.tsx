@@ -6,16 +6,12 @@ import {
 	BookmarkOutline,
 	Dislike,
 	DislikeFill,
-	Ellipsis,
 	Heart,
 	HeartFill,
 } from "@/constants/icons";
 import { truncateText } from "@/lib";
 import { Link } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
-import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
-import { ShareIcon } from "@/constants/icons";
-import useHandleClickOutside from "@/hooks/useHandleClickOutside";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import useBookmarkToggle from "@/hooks/useBookmarkToggle";
@@ -23,15 +19,9 @@ import useReactToggle from "@/hooks/useReactToggle";
 import dayjs from "dayjs";
 import useUser from "@/hooks/useUser";
 import useChannelSubscription from "@/hooks/useSubscribeToChannel";
+import CustomShare from "@/components/reuseables/CustomShare";
 
-const popoverList = [
-	{
-		label: "Share",
-		icon: ShareIcon,
-	},
-];
-
-function Post({ post }: { post: Article }) {
+function Post({ post }: { post: ArticleType }) {
 	const { userInfo } = useUser();
 	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
 	const [isSubscribedToChannel, setIsSubscribedToChannel] = useState<
@@ -53,11 +43,6 @@ function Post({ post }: { post: Article }) {
 		reaction,
 		setReaction,
 		article: post,
-	});
-	const [openPopover, setOpenPopover] = useState(false);
-	const { contentRef, triggerRef } = useHandleClickOutside({
-		open: openPopover,
-		setOpen: setOpenPopover,
 	});
 
 	useEffect(() => {
@@ -127,7 +112,7 @@ function Post({ post }: { post: Article }) {
 							/>
 						</button>
 
-						<PopoverComponent
+						{/* <PopoverComponent
 							ref={triggerRef}
 							contentRef={contentRef}
 							containerStyles="z-[90] !w-36"
@@ -143,7 +128,9 @@ function Post({ post }: { post: Article }) {
 									</li>
 								);
 							}}
-						/>
+						/> */}
+
+						<CustomShare post={post} />
 					</div>
 				</div>
 

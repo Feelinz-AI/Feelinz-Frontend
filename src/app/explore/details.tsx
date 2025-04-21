@@ -167,7 +167,7 @@ function PostDetails() {
 						/>
 					</div>
 
-					<div className="flex flex-col gap-6 mt-4 max-lg:px-3">
+					<div className="flex flex-col gap-6 mt-4 pb-6 max-lg:px-3">
 						{paragraphs.map((paragraph: string, index: number) => (
 							<p key={index} className="text-gray-800">
 								{paragraph}

@@ -19,7 +19,7 @@ interface SubscribeToChannelParams {
 // Define the pagination data structure
 interface PaginationData {
 	current_page: number;
-	data: Article[];
+	data: ArticleType[];
 	first_page_url: string | null;
 	from: number | null;
 	last_page: number;
@@ -57,7 +57,7 @@ interface Channel {
 	updated_at?: string;
 }
 
-interface Article {
+interface ArticleType {
 	id: string;
 	channel_id: number;
 	title: string;

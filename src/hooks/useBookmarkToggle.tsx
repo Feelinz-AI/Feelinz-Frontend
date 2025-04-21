@@ -7,7 +7,7 @@ import { useState } from "react";
 
 interface Props {
 	isBookmarked: boolean | null;
-	article: Omit<Article, "created_at" | "updated_at" | "channel_id">;
+	article: Omit<ArticleType, "created_at" | "updated_at" | "channel_id">;
 	setIsBookmarked: React.Dispatch<React.SetStateAction<boolean | null>>;
 }
 function useBookmarkToggle({ isBookmarked, article, setIsBookmarked }: Props) {

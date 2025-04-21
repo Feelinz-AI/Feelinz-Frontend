@@ -1,15 +1,7 @@
 import { PayloadAction, createSlice } from "@reduxjs/toolkit";
 
-export interface ArticleType {
-	id: string;
-	is_bookmarked: boolean;
-	is_reacted: boolean;
-	reaction: ArticleReactionType;
-	[key: string]: any;
-}
-
 type ArticleListProps = {
-	posts: any[];
+	posts: ArticleType[];
 };
 
 const initialState: ArticleListProps = {
@@ -38,7 +30,8 @@ const postSlice = createSlice({
 			const post = state.posts.find((p) => p.id === post_id);
 
 			if (post) {
-				post.channel.is_subscribed = !post.channel.is_subscribed;
+				// @ts-ignore
+				post.channel.is_subscribed = !post.channel?.is_subscribed;
 			}
 		},
 
@@ -46,22 +39,21 @@ const postSlice = createSlice({
 			state,
 			action: PayloadAction<{
 				post_id: string;
+				user_id: string;
 				reaction: ArticleReactionType;
 			}>
 		) => {
-			const { post_id, reaction } = action.payload;
+			const { post_id, reaction, user_id } = action.payload;
 			const post = state.posts.find((p) => p.id === post_id);
 
-			if (post) {
-				if (post.reaction === reaction && post.is_reacted) {
-					// Undo reaction
-					post.is_reacted = false;
-					post.reaction = null;
-				} else {
-					// Set new reaction
-					post.is_reacted = true;
-					post.reaction = reaction;
+			if (post && post.reactions.length > 0) {
+				const userReactionObject = post.reactions?.find(
+					(reaction) => reaction.user_id === user_id
+				);
+				if (!userReactionObject) {
+					return;
 				}
+				userReactionObject.type = reaction;
 			}
 		},
 	},

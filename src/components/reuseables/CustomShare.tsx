@@ -13,32 +13,37 @@ import {
 	FaLinkedin,
 	FaTelegram,
 	FaEnvelope,
-	FaShareAlt,
 } from "react-icons/fa";
 import { PopoverComponent } from "../ui/components/PopoverComponent";
 import { Helmet } from "react-helmet-async";
 import { encodeId } from "@/lib";
+import { ShareIcon } from "@/constants/icons";
+import { useState } from "react";
+import useHandleClickOutside from "@/hooks/useHandleClickOutside";
+import CustomIcon from "./CustomIcon";
 
-const CustomShare = ({ post }: { post: any }) => {
+const CustomShare = ({ post }: { post: ArticleType }) => {
+	const [openPopover, setOpenPopover] = useState(false);
+	const { contentRef, triggerRef } = useHandleClickOutside({
+		open: openPopover,
+		setOpen: setOpenPopover,
+	});
+
 	const post_title = `${post.title}`;
 
-	const description = `Join me as a co-owner of this property so you can earn passive income & more, while also helping solve Nigeria's affordable housing scarcity. Click to learn more`;
+	const description = `${post.title}`;
+	const shareTitle = `${post.title}`;
 
-	const shareTitle = `Become a co-owner of ${
-		post_title ? post_title : "this property"
-	} for as little as ₦1,000.`;
-
-	const hashedId = encodeId(post?.id);
+	const hashedId = encodeId(Number(post.id));
 
 	const shareUrl = `${
 		import.meta.env.VITE_SITE_URL || window.location.origin
-	}/offerings/${hashedId}`;
+	}/explore/${hashedId}`;
 
 	// @ts-ignore
-	const previewImage =
-		post?.images?.length > 0
-			? post?.images?.[0]
-			: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9";
+	const previewImage = post?.image
+		? post.image
+		: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9";
 
 	// Social Share Config
 	const socialPlatforms = [
@@ -113,12 +118,16 @@ const CustomShare = ({ post }: { post: any }) => {
 			</Helmet>
 
 			<PopoverComponent
+				ref={triggerRef}
+				contentRef={contentRef}
 				trigger={
-					<div className="row-flex-start gap-2 px-1 py-2 transition">
-						<FaShareAlt />
-						Share
-					</div>
+					// <div className="row-flex-start gap-2 px-1 py-2 transition">
+					// 	<ShareIcon />
+					// 	Share
+					// </div>
+					<CustomIcon icon={ShareIcon} />
 				}
+				containerStyles="z-[90] !w-36"
 				list={socialPlatforms.map(
 					({ component: ShareComp, icon, label, props }, index) => (
 						<ShareComp
@@ -131,7 +140,7 @@ const CustomShare = ({ post }: { post: any }) => {
 					)
 				)}
 				renderItem={(item) => {
-					return item;
+					return <li className="popover-item row-flex-start gap-2">{item}</li>;
 				}}
 			/>
 		</>

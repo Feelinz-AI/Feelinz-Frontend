@@ -79,7 +79,7 @@ function Explore() {
 						{data?.pages.map((page: any, pageIndex: number) => (
 							<Fragment key={pageIndex}>
 								<ul className="mt-4 flex-column gap-6 lg:gap-8">
-									{page.data.data.map((article: Article) => (
+									{page.data.data.map((article: ArticleType) => (
 										<Post key={article.id} post={article} />
 									))}
 								</ul>

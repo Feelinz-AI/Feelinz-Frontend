@@ -27,7 +27,13 @@ function useReactToggle({ reaction, article, setReaction }: Props) {
 		setReaction(action);
 
 		try {
-			dispatch(toggleReactToPost({ post_id: article.id, reaction: action }));
+			dispatch(
+				toggleReactToPost({
+					post_id: article.id,
+					reaction: action,
+					user_id: user?.id || "",
+				})
+			);
 			await toggleReactToArticle({
 				article_id: article.id,
 				user_id: user?.id || "",
@@ -38,7 +44,11 @@ function useReactToggle({ reaction, article, setReaction }: Props) {
 		} catch (error: any) {
 			console.error("Error updating reaction:", error);
 			dispatch(
-				toggleReactToPost({ post_id: article.id, reaction: previousReaction })
+				toggleReactToPost({
+					post_id: article.id,
+					reaction: previousReaction,
+					user_id: user?.id || "",
+				})
 			);
 			setReaction(previousReaction);
 		}

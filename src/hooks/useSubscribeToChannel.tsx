@@ -10,7 +10,7 @@ import { useState } from "react";
 
 interface Props {
 	isSubscribedToChannel: boolean | null;
-	article: Omit<Article, "created_at" | "updated_at" | "channel_id">;
+	article: Omit<ArticleType, "created_at" | "updated_at" | "channel_id">;
 	setIsSubscribedToChannel: React.Dispatch<
 		React.SetStateAction<boolean | null>
 	>;

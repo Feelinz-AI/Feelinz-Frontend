@@ -1,7 +1,11 @@
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
-import images from "@/constants/images";
-import { DotsVertical, LikedIcon, LoadMoreIcon } from "@/constants/icons";
+import {
+	Dislike,
+	DotsVertical,
+	LikedIcon,
+	LoadMoreIcon,
+} from "@/constants/icons";
 import { truncateText } from "@/lib";
 import { Link } from "react-router-dom";
 import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
@@ -10,17 +14,12 @@ import { useInView } from "react-intersection-observer";
 import { Fragment, useEffect } from "react";
 import { ReactionSkeleton } from "@/components/fallback/SkeletonLoader";
 import useEmptyState from "@/hooks/useEmptyState";
+import useUser from "@/hooks/useUser";
 
-const card = {
-	title: "All The Single Ladies",
-	body: "4 Things to never do as a single lady in your late 20 : When i hear alot of ladies talk about how men treat them badly because of some little things",
-	image: images.post_1,
-	avatar: "",
-	created_at: "30 Aug 2024",
-};
-const popoverList = ["Change reaction", "Make Invisible", "Bookmark"];
+const popoverList = ["Change reaction", "Make Invisible"];
 
 function Reactions() {
+	const { userInfo } = useUser();
 	const { ref, inView } = useInView({
 		threshold: 0.1,
 		rootMargin: "100px",
@@ -70,30 +69,35 @@ function Reactions() {
 	if (!flattenedReactions.length || isError) {
 		return emptyState;
 	}
-
 	return (
 		<>
 			<ul className="flex-column gap-5">
 				{data?.pages.map((page: any, pageIndex: number) => (
 					<Fragment key={pageIndex}>
-						{page.data.data.map((reaction: any) => (
-							// Array.from({ length: 3 }).map((_, index) => (
+						{page.data.data.map((reaction: ReactionType) => (
 							<li
-								key={reaction.id || `${pageIndex}-${reaction.postId}`}
+								key={reaction.id}
 								className="flex-column gap-2.5 pb-3 border-b border-border rounded-sm last:border-none"
 							>
 								<p className="inline-flex items-center gap-1.5 px-1 mb-1">
-									<CustomIcon icon={LikedIcon} className="size-5" />
+									<CustomIcon
+										icon={reaction.type === "like" ? LikedIcon : Dislike}
+										className="size-5"
+									/>
 
 									<span className="text-xs text-foreground-100 font-medium">
-										{"Blessing liked this post"}
+										{`${
+											reaction.user_id === userInfo?.userId
+												? "you"
+												: reaction.user.first_name || "Unknown"
+										} liked this post`}
 									</span>
 								</p>
 
 								<span className="grid grid-cols-[max-content_2fr_max-content] items-center gap-3 mb-1">
-									<AvatarWrapper />
+									<AvatarWrapper src={reaction?.channel_image} />
 
-									<h3 className="">{card.title}</h3>
+									<h3 className="">{reaction.article.title}</h3>
 
 									<PopoverComponent
 										trigger={<CustomIcon icon={DotsVertical} />}
@@ -105,11 +109,13 @@ function Reactions() {
 								</span>
 
 								<p className="inline-block pr-1 my-1">
-									{card.body ? truncateText(card.body) : ""}
+									{reaction.article.content
+										? truncateText(reaction.article.content)
+										: ""}
 								</p>
 
 								<Link
-									to={"/explore/3"}
+									to={`/explore/${reaction.article_id}`}
 									className="link mr-2 ml-auto text-end text-sm"
 								>
 									Read More
