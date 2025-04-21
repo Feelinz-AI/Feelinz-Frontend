@@ -2,7 +2,13 @@ import * as yup from "yup";
 // import { isValidPhoneNumber } from "libphonenumber-js";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
-import { education_levels, zodiac_signs } from "@/constants/data";
+import {
+	education_levels,
+	heights,
+	religions,
+	sizes,
+	zodiac_signs,
+} from "@/constants/data";
 dayjs.extend(customParseFormat);
 
 const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/;
@@ -52,16 +58,11 @@ export const UserPreferenceSchema = yup.object().shape({
 			/^\d{1,3}-\d{1,3}$/,
 			"Age range must be in the format 'min-max' (e.g., '18-25')"
 		),
-	country: yup.string().optional().trim(),
-	state: yup.string().optional().trim(),
-	city: yup.string().optional().trim(),
-	height: yup
-		.string()
-		.optional()
-		.matches(
-			/^(\d{1,2}'?\d{0,2}"?|\d{1,3}\s?(cm|CM))$/,
-			"Height must be in the format '5'10\"' or '170 cm'"
-		),
+	country: yup.mixed().optional(),
+	state: yup.mixed().optional(),
+	city: yup.mixed().optional(),
+	height: yup.string().optional(),
+	size: yup.string().optional(),
 	zodiac_sign: yup
 		.string()
 		.optional()
@@ -76,7 +77,49 @@ export const UserPreferenceSchema = yup.object().shape({
 			education_levels.map((level) => level.value),
 			"Invalid education level"
 		),
-	religion: yup.string().optional().trim(),
+	religion: yup.string().optional(),
+});
+
+export const EditBioSchema = yup.object().shape({
+	first_name: yup
+		.string()
+		.required("First name is required")
+		.matches(
+			/^[a-zA-Z\s-]+$/,
+			"First name can only contain letters, spaces, or hyphens"
+		)
+		.min(2, "First name must be at least 2 characters")
+		.max(50, "First name cannot exceed 50 characters"),
+	gender: yup
+		.string()
+		.required("Gender is required")
+		.oneOf(["male", "female", "other"], "Invalid gender selection"),
+	age: yup.date().nullable().required("Date of birth is required"),
+	// .typeError("Invalid date format")
+	// .test("min-age", "You must be at least 18 years old", (value) => {
+	// 	return value ? dayjs().diff(dayjs(value), "year") >= 18 : false;
+	// })
+	// .test("max-age", "Date of birth cannot be in the future", (value) => {
+	// 	return value ? dayjs(value).isBefore(dayjs()) : false;
+	// }),
+	height: yup
+		.string()
+		.oneOf(
+			heights.map((level) => level.value),
+			"Invalid height selection"
+		)
+		.default("Average"),
+	size: yup.string().oneOf(
+		sizes.map((level) => level.value),
+		"Invalid size selection"
+	),
+	faith: yup
+		.string()
+		.optional()
+		.oneOf(
+			religions.map((level) => level.value),
+			"Invalid faith selection"
+		),
 });
 
 export const ChangePasswordSchema = yup.object().shape({

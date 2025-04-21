@@ -18,71 +18,66 @@ export type ChatProps = {
 	loading?: boolean;
 };
 
-export type NotificationType = {
+interface Role {
+	id: number;
+	name: string;
+	guard_name: string;
+	created_at: string;
+	updated_at: string;
+	pivot: { model_type: string; model_id: string; role_id: number };
+}
+
+interface UserPreferenceType {
+	id: number;
+	user_id: string;
+	min_age: number | null;
+	max_age: number | null;
+	height: string | null;
+	size: string | null;
+	country: string | null;
+	state: string | null;
+	city: string | null;
+	education: string | null;
+	location: string | null;
+	faith: string | null;
+	is_verified: number;
+	created_at: string;
+	updated_at: string;
+}
+
+interface UserType {
 	id: string;
-	from: {
-		id: string;
-		username: string;
-		profileImage: string;
-	};
-	type: "follow" | "like";
-};
-
-export type UserType = {
-	// cover_image: string;
-	// following: string[];
-	// followers: string[];
-
-	first_name: string | null;
-	last_name: string | null;
+	first_name: string;
+	last_name: string;
+	email: string;
 	phone: string | null;
-	null;
+	avatar: string | null;
+	cover_pic: string | null;
+	selfie: string | null;
 	bio: string | null;
-	null;
 	dob: string | null;
 	gender: string | null;
-	location: string | null;
-	null;
+	country: string | null;
+	state: string | null;
+	city: string | null;
+	zodiac: string | null;
 	faith: string | null;
-	null;
 	height: string | null;
-	null;
+	size: string | null;
 	education: string | null;
-	null;
-	email: string | null;
-	password: string | null;
-	null;
-	profile_picture: string | null;
-	null;
-	created_at: string | null;
-	updated_at: string | null;
-	id: string | null;
+	occupation: string | null;
+	role: string;
+	social_id: string | null;
+	social_type: string | null;
+	status: string;
+	is_verified: number;
+	created_at: string;
+	updated_at: string;
+	roles: Role[];
+	user_preference: UserPreferenceType;
+
 	userId: string | null;
 	full_name: string | null;
 	is_email_yerified: string | null;
-	is_verified: string | null;
 	is_selfie_verified: string | null;
-};
-
-export type PostType = {
-	_id: string;
-	text: string;
-	img: string;
-	user: {
-		username: string;
-		profileImg: string;
-		fullName: string;
-	};
-	comments: [
-		{
-			_id: string;
-			text: string;
-			user: {
-				username: string;
-				profileImg: string;
-				fullName: string;
-			};
-		}
-	];
-	likes: string[];
-};
+}

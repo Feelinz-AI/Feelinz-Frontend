@@ -33,6 +33,15 @@ const postSlice = createSlice({
 			}
 		},
 
+		toggleSubscribeToChannel: (state, action: PayloadAction<string>) => {
+			const post_id = action.payload;
+			const post = state.posts.find((p) => p.id === post_id);
+
+			if (post) {
+				post.channel.is_subscribed = !post.channel.is_subscribed;
+			}
+		},
+
 		toggleReactToPost: (
 			state,
 			action: PayloadAction<{
@@ -58,7 +67,11 @@ const postSlice = createSlice({
 	},
 });
 
-export const { setPosts, toggleBookmarkPost, toggleReactToPost } =
-	postSlice.actions;
+export const {
+	setPosts,
+	toggleBookmarkPost,
+	toggleSubscribeToChannel,
+	toggleReactToPost,
+} = postSlice.actions;
 
 export default postSlice.reducer;

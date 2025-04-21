@@ -5,6 +5,7 @@ import images from "@/constants/images";
 import {
 	ArrowBack,
 	BellFill,
+	BellOutline,
 	BookmarkFill,
 	BookmarkOutline,
 } from "@/constants/icons";
@@ -16,17 +17,7 @@ import { useGetArticleById } from "@/server/actions/explore/useExplore";
 import { useParams } from "react-router-dom";
 import { PostDetailsSkeleton } from "@/components/fallback/SkeletonLoader";
 import dayjs from "dayjs";
-
-const content = [
-	{
-		introduction:
-			"As a single woman in her late 20s, navigating the dating landscape can be an exhilarating yet daunting experience. The thrill of meeting new people and the hope of finding a meaningful connection can be both exciting and overwhelming. Here are four key pitfalls to steer clear of as you embark on this journey",
-	},
-	{
-		label: "Rushing into Relationships:",
-		body: "It’s easy to feel pressured to settle down when you see friends tying the knot and starting families. \n However, it’s crucial to resist the urge to rush into a relationship simply because it seems like the next logical step. Instead, take your time to find a partnership that genuinely brings you joy and satisfaction. Remember, a fulfilling relationship is built on mutual respect and understanding, not on societal.",
-	},
-];
+import useChannelSubscription from "@/hooks/useSubscribeToChannel";
 
 function PostDetails() {
 	const { id: article_id } = useParams();
@@ -34,6 +25,9 @@ function PostDetails() {
 
 	const { data, isLoading, isError, error } = useGetArticleById(article_id!);
 	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
+	const [isSubscribedToChannel, setIsSubscribedToChannel] = useState<
+		boolean | null
+	>(null);
 
 	const post = useMemo(() => {
 		if (!data) return null;
@@ -45,8 +39,7 @@ function PostDetails() {
 				name: data.channel.name || "All the Single Ladies",
 			},
 			content: data.content,
-			// banner: data.image || images.post_1,
-			banner: images.post_1,
+			banner: data.image,
 			is_bookmarked: data?.is_bookmarked ?? false,
 			title: data.title,
 			published_at: data.created_at
@@ -56,11 +49,18 @@ function PostDetails() {
 		};
 	}, [data]);
 
-	const { handleBookmarkToggle, element } = useBookmarkToggle({
+	const { handleBookmarkToggle, element: bookmarkElement } = useBookmarkToggle({
 		isBookmarked,
 		setIsBookmarked,
 		article: post!,
 	});
+
+	const { handleSubscribeToggle, element: subscribeElement } =
+		useChannelSubscription({
+			isSubscribedToChannel,
+			setIsSubscribedToChannel,
+			article: data,
+		});
 
 	useEffect(() => {
 		if (isError) {
@@ -91,15 +91,18 @@ function PostDetails() {
 				<PostDetailsSkeleton />
 			</div>
 		);
+		2;
 	}
 
 	if (isError || !post) {
 		return (
-			<div className="max-w-2xl mx-auto py-8 text-center">
-				<h2 className="text-xl font-semibold">Unable to Load Article</h2>
-				<p className="mt-2 text-gray-600">
-					{error?.message || "Something went wrong. Please try again later."}
-				</p>
+			<div className="max-w-2xl mx-auto py-8 text-center h-[722vh] md:h-[80vh] grid place-items-center">
+				<div>
+					<h2 className="text-xl font-semibold">Unable to Load Article</h2>
+					<p className="mt-2 text-gray-600">
+						{error?.message || "Something went wrong. Please try again later."}
+					</p>
+				</div>
 			</div>
 		);
 	}
@@ -157,7 +160,11 @@ function PostDetails() {
 					<div className="grid grid-cols-[max-content_1fr_max-content] items-center gap-3.5 py-3 px-4 border-b border-border">
 						<AvatarWrapper src={post.channel.image} />
 						<h3 className="flex-1">{post.channel.name}</h3>
-						<CustomIcon icon={BellFill} className="size-6 md:size-7" />
+						<CustomIcon
+							icon={isSubscribedToChannel ? BellFill : BellOutline}
+							className="size-6 md:size-7"
+							action={handleSubscribeToggle}
+						/>
 					</div>
 
 					<div className="flex flex-col gap-6 mt-4 max-lg:px-3">
@@ -167,8 +174,30 @@ function PostDetails() {
 							</p>
 						))}
 					</div>
+				</div>
+			</div>
 
-					<div className="flex-column gap-6 mt-4 max-lg:px-3">
+			{bookmarkElement}
+			{subscribeElement}
+		</>
+	);
+}
+
+export default PostDetails;
+
+// const content = [
+// 	{
+// 		introduction:
+// 			"As a single woman in her late 20s, navigating the dating landscape can be an exhilarating yet daunting experience. The thrill of meeting new people and the hope of finding a meaningful connection can be both exciting and overwhelming. Here are four key pitfalls to steer clear of as you embark on this journey",
+// 	},
+// 	{
+// 		label: "Rushing into Relationships:",
+// 		body: "It’s easy to feel pressured to settle down when you see friends tying the knot and starting families. \n However, it’s crucial to resist the urge to rush into a relationship simply because it seems like the next logical step. Instead, take your time to find a partnership that genuinely brings you joy and satisfaction. Remember, a fulfilling relationship is built on mutual respect and understanding, not on societal.",
+// 	},
+// ];
+
+{
+	/* <div className="flex-column gap-6 mt-4 max-lg:px-3">
 						<p className="">
 							{content[0]?.introduction &&
 								content[0]?.introduction?.split("\n")?.map((line, index) =>
@@ -204,13 +233,5 @@ function PostDetails() {
 								);
 							})}
 						</div>
-					</div>
-				</div>
-			</div>
-
-			{element}
-		</>
-	);
+					</div> */
 }
-
-export default PostDetails;

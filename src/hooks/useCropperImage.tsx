@@ -1,31 +1,34 @@
 import { useState } from "react";
-import useChangeUserImage from "./useChangeUserImage";
 import { convertFileToUrl } from "@/lib";
 import { Modal } from "@/components/ui/components/Modal";
 import { Cropper } from "react-advanced-cropper";
 import { CropperDimensionProps } from "@/types";
+import useChangeUserImage from "./useChangeUserImage";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 
 type Props = {
 	file: File | null;
 	uploadedImage: string | null;
+	target?: "profileImage" | "bannerImage" | null;
 	setFinalImage?: any;
 	showCropperModal: boolean;
-	apiCallback: (file: File) => Promise<any>;
+	apiCallback: (
+		file: File,
+		target?: "profileImage" | "bannerImage" | null
+	) => Promise<any>;
 	setShowCropperModal: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 function useCropperImage({
 	file,
 	uploadedImage,
+	target,
 	setFinalImage,
 	showCropperModal,
 	apiCallback,
 	setShowCropperModal,
 }: Props) {
 	const [cropper, setCropper] = useState<CropperDimensionProps | null>(null);
-
-	// const { mutateAsync: createMedia, isPending } = useCreateMedia();
 	const [isUpdating, setIsUpdating] = useState(false);
 
 	const cropAndUpdateImage = async () => {
@@ -39,7 +42,7 @@ function useCropperImage({
 			const finalFile = await useChangeUserImage(file, cropper);
 			const image_url = convertFileToUrl(finalFile);
 
-			await apiCallback(finalFile);
+			await apiCallback(finalFile, target);
 
 			// await createMedia({ file: finalFile, type: "Media" });
 

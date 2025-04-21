@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { ChangeEvent, useCallback, useState } from "react";
+import { ChangeEvent, useCallback, useEffect, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLocation } from "react-router-dom";
 import { EditIcon, VerifiedIcon } from "@/constants/icons";
@@ -36,32 +36,50 @@ function Profile() {
 	const [showCropperModal, setShowCropperModal] = useState(false);
 	const [uploadedImage, setUploadedImage] = useState<string | null>(null);
 	const [profileImage, setProfileImage] = useState<string | null>(
-		userProfile?.avatar!
+		userProfile?.avatar || userProfile?.selfie || images.fallback_profile
 	);
 	const [bannerImage, setBannerImage] = useState<string | null>(
-		userProfile?.cover_image!
+		userProfile?.cover_pic!
 	);
 	const [targetImage, setTargetImage] = useState<
-		"coverImage" | "bannerImage" | null
+		"profileImage" | "bannerImage" | null
 	>(null);
 
 	const { mutateAsync: uploadImage } = useUploadImage();
 
+	useEffect(() => {
+		if (userProfile) {
+			setProfileImage(userProfile.avatar);
+			setBannerImage(userProfile.cover_pic);
+		}
+	}, [userProfile]);
+
 	const { element: cropperModal } = useCropperImage({
 		file,
 		uploadedImage,
+		target: targetImage,
 		setFinalImage:
-			targetImage === "coverImage" ? setProfileImage : setBannerImage,
+			targetImage === "profileImage" ? setProfileImage : setBannerImage,
 		showCropperModal,
-		apiCallback: useCallback(async (file: File): Promise<void> => {
-			await uploadImage({ file, type: "Profile" });
-		}, []),
+		apiCallback: useCallback(
+			async (
+				file: File,
+				target?: "profileImage" | "bannerImage" | null
+			): Promise<void> => {
+				const type = target === "profileImage" ? "Profile" : "Cover";
+				await uploadImage({
+					file,
+					type,
+				});
+			},
+			[]
+		),
 		setShowCropperModal,
 	});
 
 	const handleFileChange = (
 		event: ChangeEvent<HTMLInputElement>,
-		target: "coverImage" | "bannerImage" | null
+		target: "profileImage" | "bannerImage" | null
 	) => {
 		const selectedFile = event.target.files?.[0];
 
@@ -81,7 +99,6 @@ function Profile() {
 
 	const isValidProfile =
 		userProfile != null && Object.keys(userProfile).length > 0;
-
 	const profileData = isValidProfile ? [userProfile] : [];
 
 	const { emptyState } = useEmptyState({
@@ -89,7 +106,7 @@ function Profile() {
 		isError,
 		error,
 		noResultTitle: "No Profile",
-		noResultSubText: "",
+		noResultSubText: "You don't have a profile yet.",
 	});
 
 	if (isLoading) {
@@ -99,17 +116,19 @@ function Profile() {
 	return (
 		<>
 			{/* BANNER */}
-			<div className="relative h-[38vh] max-h-[200px] md:h-[45vh] md:max-h-[320px] flex overflow-hidden">
+			<div className="relative h-[40vh] md:h-[45vh] max-h-[360px] flex overflow-hidden">
 				<div
-					className="flex w-full flex-grow bg-background-100 bg-cover bg-no-repeat bg-center bg-origin-content"
+					className="flex w-full flex-grow bg-background-100 bg-cover bg-no-repeat"
 					style={{
-						backgroundImage: `url('${bannerImage || images.profile}')`,
+						backgroundImage: `url('${
+							bannerImage || images.default_cover_image
+						}')`,
 					}}
 				/>
 
 				{isMyProfile && (
 					<label
-						htmlFor="coverImage"
+						htmlFor="profileImage"
 						className="absolute top-2 right-2 transition duration-200"
 					>
 						<CustomIcon
@@ -122,7 +141,7 @@ function Profile() {
 
 						<input
 							type="file"
-							id="coverImage"
+							id="profileImage"
 							hidden
 							accept="image/*"
 							onChange={(e) => handleFileChange(e, "bannerImage")}
@@ -133,8 +152,8 @@ function Profile() {
 
 			{/* CONTENT */}
 			<div className="relative mx-3 md:ml-5 md:mr-5 flex-column gap-4">
-				<div className="relative -mt-14 w-max">
-					<label htmlFor="profileImage" className="">
+				<div className="relative -mt-14 w-max pointer-events-auto">
+					<label htmlFor="profile_image" className="">
 						<AvatarWrapper
 							src={profileImage || images.default_avatar}
 							containerClassName="relative size-28 md:size-[140px] border border-2"
@@ -142,11 +161,11 @@ function Profile() {
 
 						<input
 							type="file"
-							id="profileImage"
+							id="profile_image"
 							hidden
 							className="hidden"
 							accept="image/*"
-							onChange={(e) => handleFileChange(e, "coverImage")}
+							onChange={(e) => handleFileChange(e, "profileImage")}
 						/>
 					</label>
 				</div>

@@ -133,15 +133,11 @@ const updateUserProfileInfo = async (
 		handleApiError(error);
 	}
 };
-const makeProfilePicture = async (
-	params: UpdateMediaParams
-): Promise<AxiosResponse["data"]> => {
+const makeProfilePicture = async (params: {
+	media_id: string;
+}): Promise<AxiosResponse["data"]> => {
 	try {
-		const formData = new FormData();
-		formData.append("file", params.file);
-		formData.append("type", params.type);
-		formData.append("media_id", params.media_id);
-		const response = await api.post(`/user/media/profile`, params);
+		const response = await api.post(`/user/media_profile`, params);
 
 		return response.data;
 	} catch (error) {

@@ -1,7 +1,8 @@
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { SearchIcon } from "@/constants/icons";
-import { InputHTMLAttributes, useEffect, useState } from "react";
+import { InputHTMLAttributes, useEffect, useMemo, useState } from "react";
+import debounce from "lodash/debounce"; // Ensure lodash is installed
 
 type SearchProps = InputHTMLAttributes<HTMLInputElement> & {
 	containerStyles?: string;
@@ -18,12 +19,24 @@ function Search({
 }: SearchProps) {
 	const [value, setValue] = useState("");
 
+	const debouncedOnChange = useMemo(
+		() => debounce((val: string) => onChange(val), 500),
+		[onChange]
+	);
+
 	useEffect(() => {
+		return () => {
+			debouncedOnChange.cancel();
+		};
+	}, [debouncedOnChange]);
+
+	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const newValue = e.target.value;
 		if (!props.disabled) {
-			const timeout = setTimeout(() => onChange(value), 600);
-			return () => clearTimeout(timeout);
+			setValue(newValue);
+			debouncedOnChange(newValue);
 		}
-	}, [value, props.disabled]);
+	};
 
 	return (
 		<div
@@ -40,7 +53,7 @@ function Search({
 				{...props}
 				placeholder={placeholder}
 				className="i-reset h-7 sm:h-9"
-				onChange={(e) => !props.disabled && setValue(e.target.value)}
+				onChange={handleChange}
 			/>
 		</div>
 	);

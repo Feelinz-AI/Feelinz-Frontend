@@ -8,8 +8,14 @@ import {
 import { CalendarIcon } from "@/constants/icons";
 import { Calendar } from "../calendar";
 
-export function DatePicker({ onChange }: { onChange: (date: Date) => void }) {
-	const [date, setDate] = React.useState<Date>();
+export function DatePicker({
+	value,
+	onChange,
+}: {
+	value: Date;
+	onChange: (date: Date) => void;
+}) {
+	const [date, setDate] = React.useState<Date | undefined>(value);
 
 	return (
 		<Popover>

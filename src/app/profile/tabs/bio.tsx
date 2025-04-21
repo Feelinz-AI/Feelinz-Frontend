@@ -5,8 +5,9 @@ import { Label } from "@/components/ui/label";
 import { useMemo, useState } from "react";
 import { EditPersonalModal, EditProfileModal } from "./EditForms";
 import { calculateAge } from "@/lib";
+import { UserType } from "@/types/api";
 
-function Bio({ userProfile }: { userProfile: UserProfileType }) {
+function Bio({ userProfile }: { userProfile: UserType }) {
 	const [openModal, setOpenModal] = useState<
 		"edit-profile" | "edit-personal" | false
 	>(false);
@@ -14,11 +15,14 @@ function Bio({ userProfile }: { userProfile: UserProfileType }) {
 	const profile = useMemo(
 		() => [
 			{ label: "First name", value: userProfile.first_name || "Unknown" },
-			{ label: "Gender", value: userProfile.gender || "" },
-			{ label: "Age", value: calculateAge(userProfile.dob) || "" },
-			{ label: "Height", value: userProfile.height || "Average" },
-			{ label: "Size", value: userProfile.size || "Average" },
-			{ label: "Faith", value: userProfile.faith || "Christianity" },
+			{ label: "Gender", value: userProfile.gender || "N/A" },
+			{
+				label: "Age",
+				value: userProfile.dob ? calculateAge(userProfile.dob) : "N/A",
+			},
+			{ label: "Height", value: userProfile.height || "N/A" },
+			{ label: "Size", value: userProfile.size || "N/A" },
+			{ label: "Faith", value: userProfile.faith || "N/A" },
 		],
 		[
 			userProfile.first_name,
@@ -34,20 +38,20 @@ function Bio({ userProfile }: { userProfile: UserProfileType }) {
 		() => [
 			{
 				label: "Country of residence",
-				value: userProfile.country || "Nigeria",
+				value: userProfile.country || "N/A",
 			},
 			{
 				label: "State/Province of residence",
-				value: userProfile.state || "Lagos",
+				value: userProfile.state || "N/A",
 			},
-			{ label: "City of residence", value: userProfile.city || "Ikeja" },
+			{ label: "City of residence", value: userProfile.city || "N/A" },
 			{
 				label: "Occupation",
-				value: userProfile.occupation || "Product Designer",
+				value: userProfile.occupation || "N/A",
 			},
 			{
 				label: "Highest level of education",
-				value: userProfile.education || "Masters Degree",
+				value: userProfile.education || "N/A",
 			},
 		],
 		[

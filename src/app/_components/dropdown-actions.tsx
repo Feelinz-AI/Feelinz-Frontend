@@ -4,7 +4,7 @@ import CustomFormField, {
 import FormWrapper from "@/components/forms/FormWrapper";
 import { Modal } from "@/components/ui/components/Modal";
 import { useFormik } from "formik";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { genders, religions } from "@/constants/data";
 import { SelectItem } from "@/components/ui/select";
 import { Box, Slider } from "@mui/material/";
@@ -15,7 +15,10 @@ import { useNavigate } from "react-router-dom";
 import { BtnLoader } from "@/components/fallback/FallbackLoader";
 import { showToast } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
-import { useMutateUserPreference } from "@/server/actions/utils/useUtils";
+import {
+	useGetUserPreference,
+	useMutateUserPreference,
+} from "@/server/actions/utils/useUtils";
 import { InferType } from "yup";
 import { UserPreferenceSchema } from "@/schema/validation";
 import { ICountry, IState } from "country-state-city";
@@ -26,6 +29,7 @@ import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import usePopoverActions from "@/hooks/usePopoverActions";
 import InfoModal from "./info-modal";
 import { selectStyles } from "@/constants";
+import { UserPreferenceType } from "@/types/api";
 
 const popoverList = [
 	{
@@ -202,14 +206,44 @@ export const PartnerPreferences = ({
 }: {
 	closeModal: () => void;
 }) => {
+	// @ts-ignore
+	const { data: user_preference, isLoading: isLoadingPreference } =
+		useGetUserPreference();
 	const { mutateAsync: mutateUserPreference, isPending } =
 		useMutateUserPreference();
 	const { countries, states, cities, handleCountryChange, handleStateChange } =
 		useUserLocation();
 
-	const [value, setValue] = useState<number[]>([25, 60]);
 	const [selectedCountry, setSelectedCountry] = useState<ICountry | null>(null);
 	const [selectedState, setSelectedState] = useState<IState | null>(null);
+	const [userPreference, setUserPreference] = useState<UserPreferenceType>();
+	const [value, setValue] = useState<number[]>([]);
+
+	console.log(
+		"PROFILE",
+		userPreference,
+		countries.find((country) => country.name === userPreference?.country) as any
+	);
+
+	useEffect(() => {
+		if (user_preference) {
+			setUserPreference(user_preference);
+			setValue([user_preference.min_age || 25, user_preference.max_age || 60]);
+			setSelectedCountry(
+				(countries.find(
+					(country) => country.name === user_preference.country
+				) as any) || null
+			);
+			setSelectedState(
+				(states.find((state) => state.name === user_preference.state) as any) ||
+					null
+			);
+			setSelectedState(
+				(cities.find((city) => city.name === user_preference.city) as any) ||
+					null
+			);
+		}
+	}, [user_preference]);
 
 	const handleChange = (
 		// @ts-ignore
@@ -232,15 +266,14 @@ export const PartnerPreferences = ({
 
 	const onSubmit = async (values: InferType<typeof UserPreferenceSchema>) => {
 		const data = {
-			type: "create",
+			type: userPreference ? "update" : "create",
 			min_age: value[0],
 			max_age: value[1],
-			country: values.country,
-			state: values.state,
-			city: values.city,
+			country: (values.country as any)?.value,
+			state: (values.state as any)?.value,
+			city: (values.city as any)?.value,
 			height: values.height,
-			// size: values.size,
-			size: "Slim",
+			size: values.size,
 			sign: values.zodiac_sign,
 			education: values.education_level,
 			faith: values.religion,
@@ -248,7 +281,7 @@ export const PartnerPreferences = ({
 
 		try {
 			const res = await mutateUserPreference(data);
-			console.log("RES", res);
+			console.log("RES", res, data);
 
 			if (res.status !== 200)
 				throw new Error(res?.message || "Something went wrong");
@@ -264,16 +297,39 @@ export const PartnerPreferences = ({
 		useFormik({
 			initialValues: {
 				age_range: "",
-				country: "",
-				state: "",
-				city: "",
-				height: "",
-				zodiac_sign: "",
-				education_level: "",
-				religion: "",
+				country: userPreference?.country
+					? ({
+							label: userPreference.country,
+							value: userPreference.country,
+							country:
+								countries.find((c) => c.name === userPreference.country) ||
+								null,
+					  } as any)
+					: "",
+				state: userPreference?.state
+					? ({
+							label: userPreference.state,
+							value: userPreference.state,
+							states:
+								states.find((s) => s.name === userPreference.state) || null,
+					  } as any)
+					: "",
+				city: userPreference?.city
+					? ({
+							label: userPreference.city,
+							value: userPreference.city,
+							cities:
+								cities.find((c) => c.name === userPreference.city) || null,
+					  } as any)
+					: "",
+				height: userPreference?.height || "",
+				size: userPreference?.size || "",
+				education_level: userPreference?.education || "",
+				religion: userPreference?.faith || "",
 			},
 			validationSchema: UserPreferenceSchema,
 			onSubmit,
+			enableReinitialize: true,
 		});
 
 	return (
@@ -281,7 +337,7 @@ export const PartnerPreferences = ({
 			containerStyles="max-w-full px-1"
 			footerSection={
 				<CustomSubmit
-					actionText="Save Preferences"
+					actionText={`${userPreference ? "Update" : "Create"} Preferences`}
 					cancelText="Cancel"
 					isLoading={isPending}
 					handleSubmit={() => null}
@@ -344,20 +400,23 @@ export const PartnerPreferences = ({
 							isSearchable
 							className="basic-multi-select"
 							styles={selectStyles}
+							value={values.country || null}
 							classNames={{
 								control: (state) =>
 									state.isFocused ? "border-gray-400" : "border-gray-200",
 							}}
 							placeholder={"Select Country"}
 							onChange={(item: any) => {
-								setFieldValue("country", item.label);
-								setSelectedCountry(item.country);
-								handleCountryChange(item.country);
+								setFieldValue("country", item || "");
+								if (item) {
+									setSelectedCountry(item.country);
+									handleCountryChange(item.country);
+								}
 							}}
 							options={countries.map((country) => ({
 								label: country.name,
-								value: country.isoCode,
-								country: country,
+								value: country.name,
+								country,
 							}))}
 						/>
 					</>
@@ -378,6 +437,7 @@ export const PartnerPreferences = ({
 							isSearchable
 							className="basic-multi-select"
 							styles={selectStyles}
+							value={values.state || null}
 							placeholder={"Select State/Region"}
 							isDisabled={!selectedCountry}
 							onChange={(item: any) => {
@@ -388,7 +448,7 @@ export const PartnerPreferences = ({
 							}}
 							options={states.map((state) => ({
 								label: state.name,
-								value: state.isoCode,
+								value: state.name,
 								state: state,
 							}))}
 						/>
@@ -410,6 +470,7 @@ export const PartnerPreferences = ({
 							isSearchable
 							className="basic-multi-select"
 							styles={selectStyles}
+							value={values.city || null}
 							placeholder={"Select city of residence"}
 							isDisabled={!selectedState}
 							onChange={(item: any) => {

@@ -102,7 +102,7 @@ export default Home;
 const card = {
 	about: "Back-end Engineer in Lagos",
 	username: "",
-	images: [images.profile_pic_1, images.media_1, images.media_2],
+	images: [images.media_1, images.media_1, images.media_1],
 };
 
 const Picks = () => {

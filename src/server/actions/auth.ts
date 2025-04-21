@@ -133,8 +133,7 @@ const resetPassword = async (params: {
 
 const logout = async (): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await axiosInstance.post(`/auth/logout`);
-		console.log("LOGOUT RESPONSE", response);
+		const response = await axiosInstance.post(`/logout`);
 
 		return response.data;
 	} catch (error) {

@@ -1,5 +1,3 @@
-import CustomIcon from "@/components/reuseables/CustomIcon";
-import images from "@/constants/images";
 import { Modal } from "@/components/ui/components/Modal";
 import { Input } from "@/components/ui/input";
 import { LoadMoreIcon, PlusIcon } from "@/constants/icons";
@@ -13,26 +11,17 @@ import {
 	useState,
 } from "react";
 import { BiChevronDown, BiChevronUp } from "react-icons/bi";
-import useCropperImage from "@/hooks/useCropperImage";
 import {
 	useCreateMedia,
 	useGetUserMedia,
 } from "@/server/actions/profile/useProfile";
 import { useInView } from "react-intersection-observer";
 import { debounce } from "lodash";
+import useCropperImage from "@/hooks/useCropperImage";
+import CustomIcon from "@/components/reuseables/CustomIcon";
 import useEmptyState from "@/hooks/useEmptyState";
 import useUser from "@/hooks/useUser";
 import MediaActions from "./MediaActions";
-
-const imagesArray = [
-	images.media_1,
-	images.media_2,
-	images.media_3,
-	images.media_4,
-	images.media_5,
-	images.media_6,
-	images.media_7,
-];
 
 type Props = {
 	profileImage?: string;
@@ -45,13 +34,12 @@ function Media({}: Props) {
 	});
 	const { userInfo } = useUser();
 	const [openModal, setOpenModal] = useState(false);
-	const [activeImage, setActiveImage] = useState<string | null>("");
+	const [activeImage, setActiveImage] = useState<MediaType | null>(null);
 	const [_, setCurrentIndex] = useState(0);
 	const [file, setFile] = useState<File | null>(null);
 	const [uploadedImage, setUploadedImage] = useState<string | null>(null);
 	const [showCropperModal, setShowCropperModal] = useState(false);
-	const [imagesList, setImagesList] = useState(imagesArray);
-	const [newImage, setNewImage] = useState<string | null>(null);
+	const [imagesList, setImagesList] = useState<MediaType[]>([]);
 	const objectUrlRef = useRef<string | null>(null);
 
 	const {
@@ -68,7 +56,6 @@ function Media({}: Props) {
 	const { element: cropperModal } = useCropperImage({
 		file,
 		uploadedImage,
-		setFinalImage: setNewImage,
 		showCropperModal,
 		apiCallback: async (file) => {
 			await createMedia({ file, type: "Media" });
@@ -77,7 +64,7 @@ function Media({}: Props) {
 	});
 
 	const flattenedUserMedia = useMemo(
-		() => userMedia?.pages.flatMap((page: any) => page?.data?.data) || [],
+		() => userMedia?.pages.flatMap((page: any) => page?.data) || [],
 		[userMedia]
 	);
 
@@ -150,10 +137,8 @@ function Media({}: Props) {
 	}, []);
 
 	useEffect(() => {
-		if (newImage) {
-			setImagesList((prev) => [newImage, ...prev]);
-		}
-	}, [newImage]);
+		setImagesList(flattenedUserMedia);
+	}, [flattenedUserMedia]);
 
 	return (
 		<>
@@ -211,27 +196,6 @@ function Media({}: Props) {
 						</Fragment>
 					))}
 
-					{imagesList.map((img, idx) => (
-						<div
-							key={idx}
-							className="relative overflow-hidden user-select-none pointer-events-auto"
-						>
-							<img
-								key={idx}
-								src={img}
-								className="object-cover size-full"
-								onClick={() => {
-									setActiveImage(img);
-									setCurrentIndex(idx);
-									setOpenModal(true);
-								}}
-							/>
-
-							{/* {media?.user_id === userInfo?.userId && ( */}
-							{true && <MediaActions media={{ id: "1" }} />}
-						</div>
-					))}
-
 					{isFetchingNextPage && (
 						<div ref={ref} className="w-full py-3 flex justify-center">
 							<LoadMoreIcon className="size-6 animate-spin" />
@@ -244,7 +208,7 @@ function Media({}: Props) {
 				<>
 					<img
 						className="fixed object-cover w-full z-[0] h-screen inset-0 md:left-[280px] bg-black/70"
-						src={activeImage!}
+						src={activeImage?.path}
 					/>
 
 					<Modal
@@ -266,7 +230,7 @@ function Media({}: Props) {
 
 							<div className="w-full h-[420px] xl:h-[520px] relative">
 								<img
-									src={activeImage!}
+									src={activeImage?.path}
 									alt=""
 									className="size-full object-cover absolute inset-0"
 								/>

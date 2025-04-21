@@ -42,6 +42,7 @@ const MediaActions = ({ media }: { media: any }) => {
 		showCropperModal,
 		apiCallback: async (file) => {
 			await updateMedia({ file, type: "Media", media_id: media.id });
+			setOpenModal(false);
 		},
 		setShowCropperModal,
 	});
@@ -79,12 +80,13 @@ const MediaActions = ({ media }: { media: any }) => {
 	const onClick = async (type: "make-profile" | "delete-media") => {
 		try {
 			if (type === "make-profile") {
-				const data: UpdateMediaParams = {
-					file: media?.path,
-					type: "Profile",
-					media_id: media?.id,
+				const data = {
+					media_id: media.id,
 				};
-				await makeProfilePicture(data);
+				const res = await makeProfilePicture(data);
+				if (res?.status !== 200) throw new Error("Something went wrong");
+
+				setOpenModal(false);
 			} else {
 				await deleteMedia({ media_id: media?.id });
 				setOpenModal(false);
@@ -164,37 +166,37 @@ const MediaActions = ({ media }: { media: any }) => {
 
 				{openModal && (
 					<Modal openModal={openModal === "edit-image"} title="Edit Image">
-						<div className="pt-8 flex-column gap-6 relative">
-							<div className="group relative size-40 sm:size-44 aspect-square rounded-full shadow max-sm:mx-auto">
+						<div className="pt-6 row-flex">
+							<div className="relative group max-sm:mx-auto ">
 								<img
-									src={media?.path}
+									src={media.path}
 									alt="profile"
-									className="object-cover size-full drop-shadow-xl"
+									className="object-cover size-40 sm:size-44 rounded-full overflow-hidden"
+								/>
+								<Label
+									htmlFor="editImage"
+									className="cursor-pointer absolute bottom-0 right-5"
+								>
+									<EditProfileIcon className="size-8 sm:size-10" />
+								</Label>
+
+								<Input
+									id="editImage"
+									type="file"
+									accept="image/png,image/jpeg,image/jpg"
+									onChange={handleFileChange}
+									className="hidden"
 								/>
 							</div>
+						</div>
 
-							<Input
-								id="editImage"
-								type="file"
-								accept="image/png,image/jpeg,image/jpg"
-								onChange={handleFileChange}
-								className="hidden"
-							/>
-
-							<Label
-								htmlFor="editImage"
-								className="cursor-pointer absolute bottom-0 right-5"
+						<div className="flex justify-end pt-4">
+							<button
+								className="px-4 py-2 bg-gray-200 rounded"
+								onClick={() => setOpenModal(false)}
 							>
-								<EditProfileIcon className="size-8 sm:size-10" />
-							</Label>
-							<div className="flex justify-end">
-								<button
-									className="px-4 py-2 bg-gray-200 rounded"
-									onClick={() => setOpenModal(false)}
-								>
-									Cancel
-								</button>
-							</div>
+								Cancel
+							</button>
 						</div>
 					</Modal>
 				)}

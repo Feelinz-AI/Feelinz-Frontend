@@ -7,7 +7,7 @@ import { useUpdateUserInfo } from "@/server/actions/profile/useProfile";
 import { useFormik } from "formik";
 import {
 	education_levels,
-	faith,
+	religions,
 	genders,
 	heights,
 	sizes,
@@ -21,29 +21,35 @@ import { selectStyles } from "@/constants";
 import { useUserLocation } from "@/context/LocationContext";
 import { useState } from "react";
 import { ICountry, IState } from "country-state-city";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { DatePicker } from "@/components/ui/components/Calendar";
+import { InferType } from "yup";
+import { EditBioSchema } from "@/schema/validation";
+import { UserType } from "@/types/api";
+// import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 
 export const EditProfileModal = ({
 	closeModal,
 	profile,
 }: {
-	profile: UserProfileType;
+	profile: UserType;
 	closeModal: () => void;
 }) => {
 	const { mutateAsync: updateMutation, isPending } = useUpdateUserInfo();
-	const onSubmit = async (values: any, actions: any) => {
+	const onSubmit = async (
+		values: InferType<typeof EditBioSchema>,
+		actions: any
+	) => {
 		try {
-			const data = {
+			const data: any = {
 				first_name: values.first_name,
 				gender: values.gender,
-				dob: values.age,
+				dob: values.age ? dayjs(values.age).format("DD-MM-YYYY") : "",
 				height: values.height,
 				size: values.size,
 				faith: values.faith,
 			};
 			const res = await updateMutation(data);
 
-			console.log("RES", res);
 			if (res.status !== 200)
 				throw new Error(res?.message || "Something went wrong");
 
@@ -67,12 +73,14 @@ export const EditProfileModal = ({
 		initialValues: {
 			first_name: profile.first_name || "",
 			gender: profile.gender || "",
-			age: profile.dob || "",
+			age: profile.dob
+				? dayjs(profile.dob, "YYYY-MM-DD").toDate()
+				: (undefined as any),
 			height: profile.height || "average",
 			size: profile.size || "",
 			faith: profile.faith || "",
 		},
-		validationSchema: "",
+		validationSchema: EditBioSchema,
 		onSubmit,
 	});
 
@@ -142,7 +150,7 @@ export const EditProfileModal = ({
 						<div className="flex-column gap-0.5">
 							<Label className="labelStyles">Age</Label>
 							<DatePicker
-								defaultValue={dayjs(values.age)}
+								value={values.age!}
 								onChange={(date: any) => {
 									const formattedDate = dayjs(date).format("DD-MM-YYYY");
 									setFieldValue("age", formattedDate);
@@ -201,7 +209,7 @@ export const EditProfileModal = ({
 						onChange={(value: any) => {
 							setFieldValue("faith", value);
 						}}
-						selectList={faith}
+						selectList={religions}
 					/>
 				</div>
 			</FormWrapper>
@@ -213,7 +221,7 @@ export const EditPersonalModal = ({
 	closeModal,
 	profile,
 }: {
-	profile: UserProfileType;
+	profile: UserType;
 	closeModal: () => void;
 }) => {
 	const { mutateAsync: updateMutation, isPending } = useUpdateUserInfo();

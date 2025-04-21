@@ -21,6 +21,8 @@ import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import useBookmarkToggle from "@/hooks/useBookmarkToggle";
 import useReactToggle from "@/hooks/useReactToggle";
 import dayjs from "dayjs";
+import useUser from "@/hooks/useUser";
+import useChannelSubscription from "@/hooks/useSubscribeToChannel";
 
 const popoverList = [
 	{
@@ -30,14 +32,23 @@ const popoverList = [
 ];
 
 function Post({ post }: { post: Article }) {
-	const isMyPost = false;
+	const { userInfo } = useUser();
 	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
+	const [isSubscribedToChannel, setIsSubscribedToChannel] = useState<
+		boolean | null
+	>(null);
 	const [reaction, setReaction] = useState<ArticleReactionType>(null);
-	const { handleBookmarkToggle, element } = useBookmarkToggle({
+	const { handleBookmarkToggle, element: bookmarkElement } = useBookmarkToggle({
 		isBookmarked,
 		setIsBookmarked,
 		article: post,
 	});
+	const { handleSubscribeToggle, element: subscribeElement } =
+		useChannelSubscription({
+			isSubscribedToChannel,
+			setIsSubscribedToChannel,
+			article: post,
+		});
 	const { handleReaction } = useReactToggle({
 		reaction,
 		setReaction,
@@ -51,11 +62,22 @@ function Post({ post }: { post: Article }) {
 
 	useEffect(() => {
 		setIsBookmarked(post.is_bookmarked ?? false);
-		setReaction(
-			post.reactions?.[0] === "like" || post.reactions?.[0] === "dislike"
-				? post.reactions[0]
-				: null
-		);
+		if (post.reactions?.length) {
+			const userReactionObject = post.reactions?.find(
+				(reaction) => reaction.user_id === userInfo?.userId
+			);
+			if (!userReactionObject) {
+				setReaction(null);
+				return;
+			}
+			const userReaction =
+				userReactionObject?.type === "like"
+					? "like"
+					: userReactionObject?.type === "unlike"
+					? "dislike"
+					: null;
+			setReaction(userReaction);
+		}
 	}, [post]);
 
 	const article = useMemo(() => {
@@ -96,19 +118,19 @@ function Post({ post }: { post: Article }) {
 					</div>
 
 					<div className="row-flex gap-2 md:gap-3">
-						{!isMyPost && (
-							<button
-								className="transition-all duration-300"
-								onClick={handleBookmarkToggle}
-							>
-								<CustomIcon icon={isBookmarked ? BellFill : BellOutline} />
-							</button>
-						)}
+						<button
+							className="transition-all duration-300"
+							onClick={handleSubscribeToggle}
+						>
+							<CustomIcon
+								icon={isSubscribedToChannel ? BellFill : BellOutline}
+							/>
+						</button>
 
 						<PopoverComponent
 							ref={triggerRef}
 							contentRef={contentRef}
-							containerStyles="w-32 z-[90]"
+							containerStyles="z-[90] !w-36"
 							list={popoverList}
 							trigger={<CustomIcon icon={Ellipsis} />}
 							renderItem={(item) => {
@@ -172,7 +194,8 @@ function Post({ post }: { post: Article }) {
 				</div>
 			</li>
 
-			{element}
+			{bookmarkElement}
+			{subscribeElement}
 		</>
 	);
 }

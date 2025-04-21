@@ -1,13 +1,16 @@
+import { useAppDispatch } from "@/types";
 import { PostSkeleton } from "@/components/fallback/SkeletonLoader";
 import { useGetAllArticles } from "@/server/actions/explore/useExplore";
 import { useInView } from "react-intersection-observer";
 import { Fragment, useEffect, useMemo, useState } from "react";
+import { setPosts } from "@/redux/features/postSlice";
 import { LoadMoreIcon } from "@/constants/icons";
 import Search from "@/components/reuseables/Search";
 import useEmptyState from "@/hooks/useEmptyState";
 import Post from "../_components/Post";
 
 function Explore() {
+	const dispatch = useAppDispatch();
 	const { ref, inView } = useInView({
 		threshold: 0.1,
 		rootMargin: "200px",
@@ -25,18 +28,14 @@ function Explore() {
 	} = useGetAllArticles({ searchValue });
 
 	const flattenedArticles = useMemo(
-		() => data?.pages.flatMap((page: any) => page.data.data) || [],
+		() => data?.pages.flatMap((page: any) => page.data.data) ?? [],
 		[data]
 	);
 
 	useEffect(() => {
-		const loadNextPage = async () => {
-			if (inView && hasNextPage && !isFetchingNextPage) {
-				await fetchNextPage();
-			}
-		};
-
-		loadNextPage();
+		if (inView && hasNextPage && !isFetchingNextPage) {
+			fetchNextPage().catch(console.error);
+		}
 	}, [inView, fetchNextPage, hasNextPage, isFetchingNextPage]);
 
 	const { emptyState } = useEmptyState({
@@ -50,6 +49,12 @@ function Explore() {
 			? "Try a different search term."
 			: "Check back later for new content.",
 	});
+
+	useEffect(() => {
+		dispatch(setPosts(flattenedArticles));
+	}, [flattenedArticles]);
+
+	console.log("ARTICLES", flattenedArticles);
 
 	return (
 		<div className="page-container">
@@ -75,10 +80,7 @@ function Explore() {
 							<Fragment key={pageIndex}>
 								<ul className="mt-4 flex-column gap-6 lg:gap-8">
 									{page.data.data.map((article: Article) => (
-										<Post
-											key={article.id || `${pageIndex}-${article.id}`}
-											post={article}
-										/>
+										<Post key={article.id} post={article} />
 									))}
 								</ul>
 							</Fragment>

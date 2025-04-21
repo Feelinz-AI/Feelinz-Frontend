@@ -7,6 +7,7 @@ import {
 import { showToast } from "@/lib/utils";
 import { utilsApi } from ".";
 import { extractErrorMessage } from "@/lib/errorUtils";
+import { UserPreferenceType } from "@/types/api";
 
 export const useGetAllBookmarks = () => {
 	return useInfiniteQuery<any, Error, any>({
@@ -43,6 +44,9 @@ export const useGetUserPreference = () => {
 	return useQuery({
 		queryKey: ["userPreference"],
 		queryFn: () => utilsApi.getUserPreference(),
+		select: (data) => {
+			return data.data as UserPreferenceType;
+		},
 	});
 };
 

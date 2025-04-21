@@ -64,11 +64,14 @@ export const useReactToArticle = () => {
 			console.error("[React to article error]", error, message);
 		},
 		onSuccess: (data) => {
-			console.log("[React to article data]", data);
 			queryClient.invalidateQueries({
 				queryKey: ["articles", data.article_id],
 			});
+			queryClient.invalidateQueries({
+				queryKey: ["articles", "infinite"],
+			});
 		},
+
 		// @ts-ignore
 		onSettled(data, error, variables, context) {
 			// queryClient.invalidateQueries({ queryKey: ["articles"] });
@@ -98,6 +101,31 @@ export const useBookmarkArticle = () => {
 			console.log("[Bookmark article data]", data);
 			queryClient.invalidateQueries({
 				queryKey: ["articles", variables.article_id],
+			});
+		},
+	});
+};
+
+export const useSubscribeToChannel = () => {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (data: SubscribeToChannelParams) =>
+			exploreApi.subscribeToChannel(data),
+		onError: (error, variables) => {
+			const type = variables.type;
+			const message =
+				error?.message ||
+				`Error ${
+					type === "subscribe" ? "subscribing to" : "unsubscribing from"
+				} bookmarks`;
+			console.error("[Subscribe to channel error]", error, message);
+		},
+		// @ts-ignore
+		onSuccess: (data, variables, context) => {
+			console.log("[Subscribe to channel data]", data);
+			queryClient.invalidateQueries({
+				queryKey: ["articles"],
 			});
 		},
 	});

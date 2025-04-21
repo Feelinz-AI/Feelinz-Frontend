@@ -8,13 +8,14 @@ import {
 import { profileApi } from ".";
 import { showToast } from "@/lib/utils";
 import { AxiosResponse } from "axios";
+import { UserType } from "@/types/api";
 
 export const useGetUserProfile = () => {
 	return useQuery({
 		queryKey: ["userProfile"],
 		queryFn: () => profileApi.getUserProfile(),
 		select(data) {
-			return data.data as UserProfileType;
+			return data.data as UserType;
 		},
 	});
 };
@@ -163,12 +164,13 @@ export const useDeleteMedia = () => {
 export const useMakeProfilePicture = () => {
 	const queryClient = useQueryClient();
 
-	return useMutation<AxiosResponse["data"], unknown, UpdateMediaParams>({
-		mutationFn: async (params: UpdateMediaParams) =>
+	return useMutation<AxiosResponse["data"], unknown, { media_id: string }>({
+		mutationFn: async (params: { media_id: string }) =>
 			profileApi.makeProfilePicture(params),
-		onSuccess: () => {
+		onSuccess: (data) => {
 			queryClient.invalidateQueries({ queryKey: ["userProfile"] });
-			queryClient.invalidateQueries({ queryKey: ["userMedia"] });
+			const message = data?.message || "Profile image updated successfully";
+			showToast("info", message);
 		},
 		onError: (error: any) => {
 			console.error("[Make as Profile Picture Error]", error);

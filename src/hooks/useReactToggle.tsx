@@ -28,13 +28,11 @@ function useReactToggle({ reaction, article, setReaction }: Props) {
 
 		try {
 			dispatch(toggleReactToPost({ post_id: article.id, reaction: action }));
-			if (action) {
-				await toggleReactToArticle({
-					article_id: article.id,
-					user_id: user?.id || "",
-					reaction_type: action,
-				});
-			}
+			await toggleReactToArticle({
+				article_id: article.id,
+				user_id: user?.id || "",
+				reaction_type: action === null ? "clear" : action,
+			});
 
 			callback?.();
 		} catch (error: any) {

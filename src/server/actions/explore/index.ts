@@ -11,12 +11,12 @@ const getAllArticles = async ({
 	query: string;
 }): Promise<PaginatedResponse> => {
 	try {
-		const response: AxiosResponse<PaginatedResponse> = await api.get(
-			"/explore",
-			{
-				params: { page, query },
-			}
-		);
+		const endpoint = query ? "/explore/search" : "/explore";
+		const params = query ? { page, query } : { page };
+
+		const response: AxiosResponse<PaginatedResponse> = await api.get(endpoint, {
+			params,
+		});
 
 		return response.data;
 	} catch (error) {
@@ -44,11 +44,16 @@ const reactToArticle = async (
 ): Promise<AxiosResponse["data"]> => {
 	const { article_id, reaction_type } = data;
 	const payload = {
-		type: reaction_type === "like" ? "Like" : "Unlike",
+		type:
+			reaction_type === "like"
+				? "Like"
+				: reaction_type === "dislike"
+				? "Unlike"
+				: "Clear",
 	};
 
 	try {
-		const response = await api.post(`/react/${article_id}`, payload);
+		const response = await api.post(`/explore/react/${article_id}`, payload);
 
 		return response.data;
 	} catch (error) {
@@ -64,6 +69,21 @@ const bookmarkArticle = async ({
 
 	try {
 		const response = await method(`/explore/book-mark/${article_id}`);
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
+const subscribeToChannel = async ({
+	channel_id,
+	type,
+}: SubscribeToChannelParams): Promise<AxiosResponse["data"]> => {
+	const method = type === "unsubscribe" ? api.delete : api.post;
+
+	try {
+		const response = await method(`/explore/subscribe/${channel_id}`);
 
 		return response.data;
 	} catch (error) {
@@ -90,5 +110,6 @@ export const exploreApi = {
 	getArticleById,
 	deleteArticle,
 	bookmarkArticle,
+	subscribeToChannel,
 	reactToArticle,
 };

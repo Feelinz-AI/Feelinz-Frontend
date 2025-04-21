@@ -1,4 +1,4 @@
-type ArticleReactionType = "like" | "dislike" | null;
+type ArticleReactionType = "like" | "dislike" | "clear" | null;
 
 interface ReactToArticleParams {
 	article_id: string;
@@ -9,6 +9,11 @@ interface ReactToArticleParams {
 interface BookmarkArticleParams {
 	type: "bookmark" | "unbookmark";
 	article_id: string;
+}
+
+interface SubscribeToChannelParams {
+	type: "subscribe" | "unsubscribe";
+	channel_id: string;
 }
 
 // Define the pagination data structure
