@@ -4,7 +4,7 @@ import CustomFormField, {
 import FormWrapper from "@/components/forms/FormWrapper";
 import { Modal } from "@/components/ui/components/Modal";
 import { useFormik } from "formik";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { genders, religions } from "@/constants/data";
 import { SelectItem } from "@/components/ui/select";
 import { Box, Slider } from "@mui/material/";
@@ -32,6 +32,7 @@ import usePopoverActions from "@/hooks/usePopoverActions";
 import InfoModal from "./info-modal";
 import { selectStyles } from "@/constants";
 import { UserPreferenceType } from "@/types/api";
+import { wait } from "@/lib";
 
 const popoverList = [
 	{
@@ -219,27 +220,42 @@ export const PartnerPreferences = ({
 	const [selectedState, setSelectedState] = useState<IState | null>(null);
 	const [userPreference, setUserPreference] = useState<UserPreferenceType>();
 	const [value, setValue] = useState<number[]>([]);
+	const [isLoading, setIsLoading] = useState(false);
+
+	const hasLoaded = useRef(false);
 
 	useEffect(() => {
-		if (user_preference) {
-			const selected_country =
-				(countries.find(
-					(country) => country.name === user_preference.country
-				) as any) || null;
+		try {
+			if (!hasLoaded.current) setIsLoading(true);
+			if (user_preference) {
+				const selected_country =
+					(countries.find(
+						(country) => country.name === user_preference.country
+					) as any) || null;
 
-			const selected_state =
-				(states.find((state) => state.name === user_preference.state) as any) ||
-				null;
+				const selected_state =
+					(states.find(
+						(state) => state.name === user_preference.state
+					) as any) || null;
 
-			setUserPreference(user_preference);
-			setValue([user_preference.min_age || 25, user_preference.max_age || 60]);
-			setSelectedCountry(selected_country);
-			setSelectedState(selected_state);
+				setUserPreference(user_preference);
+				setValue([
+					user_preference.min_age || 25,
+					user_preference.max_age || 60,
+				]);
+				setSelectedCountry(selected_country);
+				setSelectedState(selected_state);
 
-			handleCountryChange(selected_country);
-			handleStateChange(selected_country, selected_state);
+				handleCountryChange(selected_country);
+				handleStateChange(selected_country, selected_state);
+				hasLoaded.current = true;
+			}
+		} catch (error: any) {
+			console.error(error);
+		} finally {
+			setIsLoading(false);
 		}
-	}, [user_preference]);
+	}, [user_preference, setSelectedCountry, setSelectedState]);
 
 	const handleChange = (
 		// @ts-ignore
@@ -328,7 +344,7 @@ export const PartnerPreferences = ({
 			enableReinitialize: true,
 		});
 
-	if (isLoadingPreference) {
+	if (isLoadingPreference || isLoading) {
 		return (
 			<div className="relative h-[500px] ">
 				<FallbackLoader />
@@ -454,6 +470,7 @@ export const PartnerPreferences = ({
 									value: item.label,
 									state: item.state,
 								};
+
 								setFieldValue("state", selected_state);
 								setSelectedState(item.state);
 								handleStateChange(selectedCountry!, item.state);

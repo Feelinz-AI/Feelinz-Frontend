@@ -137,7 +137,7 @@ export default function AuthProvider({
 				...user,
 				userId: user.id,
 				full_name: `${user.first_name} ${user.last_name}`,
-				is_email_verified: ssoAuth || Boolean(user.email_verified_at),
+				is_email_verified: ssoAuth || Boolean(user.is_verified),
 			};
 
 			setToken(authToken);
@@ -158,8 +158,7 @@ export default function AuthProvider({
 	const handleLogin = async (
 		email: string,
 		password: string,
-		// @ts-ignore
-		remember?: boolean,
+		_?: boolean,
 		returnTo?: string
 	) => {
 		if (!email || !password) return;

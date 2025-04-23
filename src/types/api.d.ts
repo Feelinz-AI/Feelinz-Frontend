@@ -78,6 +78,5 @@ interface UserType {
 
 	userId: string | null;
 	full_name: string | null;
-	is_email_yerified: string | null;
 	is_selfie_verified: string | null;
 }
