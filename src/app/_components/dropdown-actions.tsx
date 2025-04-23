@@ -32,7 +32,6 @@ import usePopoverActions from "@/hooks/usePopoverActions";
 import InfoModal from "./info-modal";
 import { selectStyles } from "@/constants";
 import { UserPreferenceType } from "@/types/api";
-import { wait } from "@/lib";
 
 const popoverList = [
 	{
