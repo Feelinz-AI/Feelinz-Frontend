@@ -7,6 +7,7 @@ interface User {
 	is_email_verified?: boolean;
 	is_selfie_verified?: boolean;
 	is_verified?: boolean;
+	[key: string]: any;
 }
 
 interface RouteCondition {
@@ -20,12 +21,15 @@ const PROTECTED_ROUTES: RouteCondition[] = [
 	{ path: "/verify_pin", shouldRedirect: (user) => !!user },
 	{ path: "/recover_password", shouldRedirect: (user) => !!user },
 	{ path: "/update_password", shouldRedirect: (user) => !!user },
-	{ path: "/verify-otp", shouldRedirect: (user) => !!user.is_email_verified },
+	{ path: "/verify-otp", shouldRedirect: (user) => !!user.is_verified },
 	{
 		path: "/verify_photo",
 		shouldRedirect: (user) => !!user.is_selfie_verified,
 	},
-	{ path: "/verification-fee", shouldRedirect: (user) => !!user.is_verified },
+	{
+		path: "/verification-fee",
+		shouldRedirect: (user) => !!user.is_selfie_verified,
+	},
 ];
 
 // Convert routes to Set for O(1) lookup
@@ -70,9 +74,9 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 	}
 
 	// If authenticated and on an auth route, show loader to prevent flash
-	if (user && AUTH_ROUTES_SET.has(pathname)) {
-		return <FallbackLoader />;
-	}
+	// if (user && AUTH_ROUTES_SET.has(pathname)) {
+	// 	return <FallbackLoader />;
+	// }
 
 	return children;
 }

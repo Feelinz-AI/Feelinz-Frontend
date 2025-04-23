@@ -372,6 +372,7 @@ export default function AuthProvider({
 			setIsAuthenticated(false);
 			sessionStorage.removeItem("feelingz-currentUser");
 			sessionStorage.removeItem("feelingz-token");
+			sessionStorage.clear();
 
 			showToast("success", "Logged out successfully");
 			navigate("/signin");

@@ -24,10 +24,9 @@ function PhotoUpload() {
 	const [file, setFile] = useState<File | null>(null);
 	const [imgSrc, setImgSrc] = useState<ImageSource | null>(null);
 	const [verifyPhotoType, setVerifyPhotoType] = useState<"selfie" | "profile">(
-		"selfie"
+		"profile"
 	);
 
-	// const { mutateAsync: createMedia, isPending } = useCreateMedia();
 	const { mutateAsync: verifySelfie, isPending } = useUploadImage();
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const webcamRef = useRef<Webcam>(null);
