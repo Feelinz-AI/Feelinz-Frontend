@@ -1,6 +1,6 @@
 import Hashids from "hashids";
 
-export const truncateText = (str: string, length: number = 131): string => {
+export const truncateText = (str: string, length: number = 140): string => {
 	return str.length > length ? `${str.substring(0, length - 2)}...` : str;
 };
 

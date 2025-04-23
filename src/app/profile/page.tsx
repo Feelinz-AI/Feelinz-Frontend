@@ -204,14 +204,14 @@ function Profile() {
 
 					{/* MEDIA */}
 					<TabsContent value="media">
-						<div className="flex-column gap-4 mt-7 md:mt-12">
+						<div className="flex-column mt-7 md:mt-12">
 							<Media />
 						</div>
 					</TabsContent>
 
 					{/* REACTIONS */}
 					<TabsContent value="reactions">
-						<div className="flex-column gap-4 mt-7">
+						<div className="flex-column mt-7">
 							<Reactions />
 						</div>
 					</TabsContent>

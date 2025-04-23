@@ -22,6 +22,10 @@ import CustomIcon from "@/components/reuseables/CustomIcon";
 import useEmptyState from "@/hooks/useEmptyState";
 import useUser from "@/hooks/useUser";
 import MediaActions from "./MediaActions";
+import dayjs from "dayjs";
+import advancedFormat from "dayjs/plugin/advancedFormat";
+
+dayjs.extend(advancedFormat);
 
 type Props = {
 	profileImage?: string;
@@ -218,14 +222,23 @@ function Media({}: Props) {
 							setActiveImage(null);
 							setCurrentIndex(0);
 						}}
-						// modalStyles="h-[480px] xl:h-[700px] !p-0 md:w-[480px] md:!p-[calc(2rem_*_-1)] overflow-hidden"
 						modalStyles="h-[480px] xl:h-[700px] !p-0 md:w-[480px] overflow-hidden"
 						showCloseIcon
 					>
 						<>
 							<div className="flex-column items-center p-3 bg-background">
-								<p className="text-center">January 5th, 2025</p>
-								<p className="text-xs text-foreground-100">8:18 AM</p>
+								{/* {dayjs(activeImage?.created_at).format("MMMM Do, YYYY\nh:mm A")} */}
+
+								<p className="text-center">
+									{activeImage?.created_at
+										? dayjs(activeImage?.created_at).format("MMMM Do, YYYY")
+										: ""}
+								</p>
+								{activeImage?.created_at && (
+									<p className="text-xs text-foreground-100">
+										{dayjs(activeImage.created_at).format("h:mm A")}
+									</p>
+								)}
 							</div>
 
 							<div className="w-full h-[420px] xl:h-[520px] relative">

@@ -3,7 +3,7 @@ import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import {
 	Dislike,
 	DotsVertical,
-	LikedIcon,
+	HeartFill,
 	LoadMoreIcon,
 } from "@/constants/icons";
 import { truncateText } from "@/lib";
@@ -15,8 +15,12 @@ import { Fragment, useEffect } from "react";
 import { ReactionSkeleton } from "@/components/fallback/SkeletonLoader";
 import useEmptyState from "@/hooks/useEmptyState";
 import useUser from "@/hooks/useUser";
+import usePopoverActions from "@/hooks/usePopoverActions";
 
-const popoverList = ["Change reaction", "Make Invisible"];
+const popoverList = [
+	{ label: "Change reaction", showLoader: true },
+	{ label: "Make Invisible", showLoader: true },
+];
 
 function Reactions() {
 	const { userInfo } = useUser();
@@ -56,6 +60,17 @@ function Reactions() {
 		noResultSubText: "Check back later for updates.",
 	});
 
+	const onClickHandlers: { [index: number]: () => any } = {
+		0: () => null,
+		1: () => null,
+		2: () => null,
+	};
+
+	const { handleItemClick } = usePopoverActions({
+		list: popoverList,
+		onClickHandlers,
+	});
+
 	if (isLoading) {
 		return (
 			<div className="flex-column gap-1 mt-4">
@@ -69,59 +84,73 @@ function Reactions() {
 	if (!flattenedReactions.length || isError) {
 		return emptyState;
 	}
+
 	return (
 		<>
 			<ul className="flex-column gap-5">
 				{data?.pages.map((page: any, pageIndex: number) => (
 					<Fragment key={pageIndex}>
-						{page.data.data.map((reaction: ReactionType) => (
-							<li
-								key={reaction.id}
-								className="flex-column gap-2.5 pb-3 border-b border-border rounded-sm last:border-none"
-							>
-								<p className="inline-flex items-center gap-1.5 px-1 mb-1">
-									<CustomIcon
-										icon={reaction.type === "like" ? LikedIcon : Dislike}
-										className="size-5"
-									/>
+						{page.data.data.map((reaction: ReactionType) => {
+							const isUserReaction = reaction.user_id === userInfo?.userId;
 
-									<span className="text-xs text-foreground-100 font-medium">
-										{`${
-											reaction.user_id === userInfo?.userId
-												? "You"
-												: reaction.user.first_name || "Unknown"
-										} liked this post`}
-									</span>
-								</p>
-
-								<div className="grid grid-cols-[max-content_2fr_max-content] items-center gap-3 mb-1">
-									<AvatarWrapper src={reaction?.channel_image} />
-
-									<h3 className="">{reaction.article.title}</h3>
-
-									<PopoverComponent
-										trigger={<CustomIcon icon={DotsVertical} />}
-										list={popoverList}
-										renderItem={(item) => (
-											<li className="popover-item">{item}</li>
-										)}
-									/>
-								</div>
-
-								<div className="inline-block pr-1 my-1">
-									{reaction.article.content
-										? truncateText(reaction.article.content)
-										: ""}
-								</div>
-
-								<Link
-									to={`/explore/${reaction.article_id}`}
-									className="link mr-2 ml-auto text-end text-sm"
+							return (
+								<li
+									key={reaction.id}
+									className="flex-column gap-2.5 border-b border-border rounded-sm last:border-none"
 								>
-									Read More
-								</Link>
-							</li>
-						))}
+									<div className="inline-flex items-center gap-1.5 px-1 mb-1">
+										<CustomIcon
+											icon={reaction.type === "like" ? HeartFill : Dislike}
+											className="size-5"
+										/>
+
+										<span className="text-xs text-foreground-100 font-medium">
+											{`${
+												isUserReaction
+													? "You"
+													: reaction.user.first_name || "Unknown"
+											} liked this post`}
+										</span>
+									</div>
+
+									<div className="grid grid-cols-[max-content_2fr_max-content] items-center gap-3 mb-1">
+										<AvatarWrapper src={reaction?.channel_image} />
+
+										<h3 className="">{reaction.article.title}</h3>
+
+										{isUserReaction && (
+											<PopoverComponent
+												trigger={<CustomIcon icon={DotsVertical} />}
+												list={popoverList}
+												renderItem={(item, index) => (
+													<li
+														className="popover-item"
+														onClick={() =>
+															handleItemClick(index, item?.showLoader)
+														}
+													>
+														{item.label}
+													</li>
+												)}
+											/>
+										)}
+									</div>
+
+									<div className="inline-block pr-1 my-1">
+										{reaction.article.content
+											? truncateText(reaction.article.content)
+											: ""}
+									</div>
+
+									<Link
+										to={`/explore/${reaction.article_id}`}
+										className="link mr-2 ml-auto text-end text-sm"
+									>
+										Read More
+									</Link>
+								</li>
+							);
+						})}
 					</Fragment>
 				))}
 			</ul>
@@ -129,12 +158,6 @@ function Reactions() {
 			<div ref={ref} className="w-full py-3 flex justify-center">
 				{isFetchingNextPage && <LoadMoreIcon className="size-6 animate-spin" />}
 			</div>
-
-			{hasNextPage && (
-				<button onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
-					{isFetchingNextPage ? "Loading more..." : "Load More"}
-				</button>
-			)}
 		</>
 	);
 }

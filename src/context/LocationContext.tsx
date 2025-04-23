@@ -42,7 +42,7 @@ export default function UserLocationProvider({
 	};
 
 	const handleStateChange = (country: ICountry, state: IState) => {
-		setCities(City.getCitiesOfState(country.isoCode, state.isoCode));
+		setCities(City.getCitiesOfState(country?.isoCode, state?.isoCode));
 	};
 
 	return (

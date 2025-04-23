@@ -12,7 +12,9 @@ import { Filter, FriendsIcon, Pause } from "@/constants/icons";
 import { DotsVertical } from "@/constants/icons";
 import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
 import { useNavigate } from "react-router-dom";
-import { BtnLoader } from "@/components/fallback/FallbackLoader";
+import FallbackLoader, {
+	BtnLoader,
+} from "@/components/fallback/FallbackLoader";
 import { showToast } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 import {
@@ -206,7 +208,6 @@ export const PartnerPreferences = ({
 }: {
 	closeModal: () => void;
 }) => {
-	// @ts-ignore
 	const { data: user_preference, isLoading: isLoadingPreference } =
 		useGetUserPreference();
 	const { mutateAsync: mutateUserPreference, isPending } =
@@ -219,29 +220,24 @@ export const PartnerPreferences = ({
 	const [userPreference, setUserPreference] = useState<UserPreferenceType>();
 	const [value, setValue] = useState<number[]>([]);
 
-	console.log(
-		"PROFILE",
-		userPreference,
-		countries.find((country) => country.name === userPreference?.country) as any
-	);
-
 	useEffect(() => {
 		if (user_preference) {
-			setUserPreference(user_preference);
-			setValue([user_preference.min_age || 25, user_preference.max_age || 60]);
-			setSelectedCountry(
+			const selected_country =
 				(countries.find(
 					(country) => country.name === user_preference.country
-				) as any) || null
-			);
-			setSelectedState(
+				) as any) || null;
+
+			const selected_state =
 				(states.find((state) => state.name === user_preference.state) as any) ||
-					null
-			);
-			setSelectedState(
-				(cities.find((city) => city.name === user_preference.city) as any) ||
-					null
-			);
+				null;
+
+			setUserPreference(user_preference);
+			setValue([user_preference.min_age || 25, user_preference.max_age || 60]);
+			setSelectedCountry(selected_country);
+			setSelectedState(selected_state);
+
+			handleCountryChange(selected_country);
+			handleStateChange(selected_country, selected_state);
 		}
 	}, [user_preference]);
 
@@ -332,6 +328,14 @@ export const PartnerPreferences = ({
 			enableReinitialize: true,
 		});
 
+	if (isLoadingPreference) {
+		return (
+			<div className="relative h-[500px] ">
+				<FallbackLoader />
+			</div>
+		);
+	}
+
 	return (
 		<FormWrapper
 			containerStyles="max-w-full px-1"
@@ -407,11 +411,14 @@ export const PartnerPreferences = ({
 							}}
 							placeholder={"Select Country"}
 							onChange={(item: any) => {
-								setFieldValue("country", item || "");
-								if (item) {
-									setSelectedCountry(item.country);
-									handleCountryChange(item.country);
-								}
+								const selected_country = {
+									label: item.label,
+									value: item.label,
+									country: item.country,
+								};
+								setFieldValue("country", selected_country);
+								setSelectedCountry(item.country);
+								handleCountryChange(item.country);
 							}}
 							options={countries.map((country) => ({
 								label: country.name,
@@ -442,8 +449,13 @@ export const PartnerPreferences = ({
 							isDisabled={!selectedCountry}
 							onChange={(item: any) => {
 								if (!selectedCountry) return;
-								setFieldValue("state", item.label);
-								setSelectedState(item?.state);
+								const selected_state = {
+									label: item.label,
+									value: item.label,
+									state: item.state,
+								};
+								setFieldValue("state", selected_state);
+								setSelectedState(item.state);
 								handleStateChange(selectedCountry!, item.state);
 							}}
 							options={states.map((state) => ({
@@ -474,7 +486,12 @@ export const PartnerPreferences = ({
 							placeholder={"Select city of residence"}
 							isDisabled={!selectedState}
 							onChange={(item: any) => {
-								setFieldValue("city", item.label);
+								const selected_city = {
+									label: item.label,
+									value: item.label,
+									city: item.city,
+								};
+								setFieldValue("city", selected_city);
 							}}
 							options={cities.map((city) => ({
 								label: city.name,
