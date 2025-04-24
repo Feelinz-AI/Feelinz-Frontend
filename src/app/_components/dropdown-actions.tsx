@@ -248,7 +248,6 @@ export const PartnerPreferences = ({
 		[cities]
 	);
 
-	console.log("STATES", states, selectedState);
 	useEffect(() => {
 		if (!userPreference || selectedCountry || selectedState) return;
 
@@ -262,7 +261,15 @@ export const PartnerPreferences = ({
 
 		if (country) handleCountryChange(country);
 		if (country && state) handleStateChange(country, state);
-	}, [userPreference, selectedCountry, selectedState, countries, states]);
+	}, [
+		userPreference,
+		selectedCountry,
+		selectedState,
+		countries,
+		states,
+		handleCountryChange,
+		handleStateChange,
+	]);
 
 	const handleChange = (
 		// @ts-ignore

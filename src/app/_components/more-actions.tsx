@@ -15,6 +15,7 @@ import useHandleClickOutside from "@/hooks/useHandleClickOutside";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import usePopoverActions from "@/hooks/usePopoverActions";
 import InfoModal from "./info-modal";
+import { useTheme } from "@/context/ThemeContext";
 
 function MoreActions({
 	triggerComp,
@@ -29,6 +30,7 @@ function MoreActions({
 	>(false);
 
 	const [openPopover, setOpenPopover] = useState(false);
+	const { toggleTheme } = useTheme();
 	const { contentRef, triggerRef } = useHandleClickOutside({
 		open: openPopover,
 		setOpen: setOpenPopover,
@@ -38,7 +40,7 @@ function MoreActions({
 		0: () => setOpenModal("help"),
 		1: () => navigate("/bookmarks"),
 		2: () => setOpenModal("invite"),
-		3: () => null,
+		3: () => toggleTheme(),
 		4: () => navigate("/settings"),
 	};
 
