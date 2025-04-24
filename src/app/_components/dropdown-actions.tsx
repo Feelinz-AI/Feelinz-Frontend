@@ -4,7 +4,7 @@ import CustomFormField, {
 import FormWrapper from "@/components/forms/FormWrapper";
 import { Modal } from "@/components/ui/components/Modal";
 import { useFormik } from "formik";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { genders, religions } from "@/constants/data";
 import { SelectItem } from "@/components/ui/select";
 import { Box, Slider } from "@mui/material/";
@@ -31,7 +31,6 @@ import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import usePopoverActions from "@/hooks/usePopoverActions";
 import InfoModal from "./info-modal";
 import { selectStyles } from "@/constants";
-import { UserPreferenceType } from "@/types/api";
 
 const popoverList = [
 	{
@@ -208,7 +207,7 @@ export const PartnerPreferences = ({
 }: {
 	closeModal: () => void;
 }) => {
-	const { data: user_preference, isLoading: isLoadingPreference } =
+	const { data: userPreference, isLoading: isLoadingPreference } =
 		useGetUserPreference();
 	const { mutateAsync: mutateUserPreference, isPending } =
 		useMutateUserPreference();
@@ -217,44 +216,53 @@ export const PartnerPreferences = ({
 
 	const [selectedCountry, setSelectedCountry] = useState<ICountry | null>(null);
 	const [selectedState, setSelectedState] = useState<IState | null>(null);
-	const [userPreference, setUserPreference] = useState<UserPreferenceType>();
-	const [value, setValue] = useState<number[]>([]);
-	const [isLoading, setIsLoading] = useState(false);
+	const [ageRange, setAgeRange] = useState<number[]>([]);
 
-	const hasLoaded = useRef(false);
+	const countryOptions = useMemo(
+		() =>
+			countries.map((country) => ({
+				label: country.name,
+				value: country.name,
+				country,
+			})),
+		[countries]
+	);
 
+	const stateOptions = useMemo(
+		() =>
+			states.map((state) => ({
+				label: state.name,
+				value: state.name,
+				state,
+			})),
+		[states]
+	);
+
+	const cityOptions = useMemo(
+		() =>
+			cities.map((city) => ({
+				label: city.name,
+				value: city.name,
+				city,
+			})),
+		[cities]
+	);
+
+	console.log("STATES", states, selectedState);
 	useEffect(() => {
-		try {
-			if (!hasLoaded.current) setIsLoading(true);
-			if (user_preference) {
-				const selected_country =
-					(countries.find(
-						(country) => country.name === user_preference.country
-					) as any) || null;
+		if (!userPreference || selectedCountry || selectedState) return;
 
-				const selected_state =
-					(states.find(
-						(state) => state.name === user_preference.state
-					) as any) || null;
+		const country =
+			countries.find((c) => c.name === userPreference.country) || null;
+		const state = states.find((s) => s.name === userPreference.state) || null;
 
-				setUserPreference(user_preference);
-				setValue([
-					user_preference.min_age || 25,
-					user_preference.max_age || 60,
-				]);
-				setSelectedCountry(selected_country);
-				setSelectedState(selected_state);
+		setSelectedCountry(country);
+		setSelectedState(state);
+		setAgeRange([userPreference.min_age || 25, userPreference.max_age || 60]);
 
-				handleCountryChange(selected_country);
-				handleStateChange(selected_country, selected_state);
-				hasLoaded.current = true;
-			}
-		} catch (error: any) {
-			console.error(error);
-		} finally {
-			setIsLoading(false);
-		}
-	}, [user_preference, setSelectedCountry, setSelectedState]);
+		if (country) handleCountryChange(country);
+		if (country && state) handleStateChange(country, state);
+	}, [userPreference, selectedCountry, selectedState, countries, states]);
 
 	const handleChange = (
 		// @ts-ignore
@@ -265,23 +273,27 @@ export const PartnerPreferences = ({
 		if (!Array.isArray(newValue)) return;
 
 		if (activeThumb === 0) {
-			setValue([Math.min(newValue[0], value[1] - minDistance), value[1]]);
+			setAgeRange([
+				Math.min(newValue[0], ageRange[1] - minDistance),
+				ageRange[1],
+			]);
 		} else {
-			setValue([value[0], Math.max(newValue[1], value[0] + minDistance)]);
+			setAgeRange([
+				ageRange[0],
+				Math.max(newValue[1], ageRange[0] + minDistance),
+			]);
 		}
 	};
 
-	function valuetext(value: number) {
-		return `${value}°C`;
-	}
+	const getAgeText = (value: number) => `${value} years`;
 
 	const onSubmit = async (values: InferType<typeof UserPreferenceSchema>) => {
 		const data = {
 			type: userPreference ? "update" : "create",
-			min_age: value[0],
-			max_age: value[1],
-			country: (values.country as any)?.value,
-			state: (values.state as any)?.value,
+			min_age: ageRange[0],
+			max_age: ageRange[1],
+			country: selectedCountry?.name,
+			state: selectedState?.name,
 			city: (values.city as any)?.value,
 			height: values.height,
 			size: values.size,
@@ -292,7 +304,6 @@ export const PartnerPreferences = ({
 
 		try {
 			const res = await mutateUserPreference(data);
-			console.log("RES", res, data);
 
 			if (res.status !== 200)
 				throw new Error(res?.message || "Something went wrong");
@@ -343,7 +354,7 @@ export const PartnerPreferences = ({
 			enableReinitialize: true,
 		});
 
-	if (isLoadingPreference || isLoading) {
+	if (isLoadingPreference) {
 		return (
 			<div className="relative h-[500px] ">
 				<FallbackLoader />
@@ -388,11 +399,11 @@ export const PartnerPreferences = ({
 								}}
 							>
 								<Slider
-									getAriaLabel={() => "Temperature range"}
-									value={value}
+									getAriaLabel={() => "Age range"}
+									value={ageRange}
 									onChange={handleChange}
 									valueLabelDisplay="auto"
-									getAriaValueText={valuetext}
+									getAriaValueText={getAgeText}
 									disableSwap
 									min={18}
 									max={80}
@@ -419,7 +430,7 @@ export const PartnerPreferences = ({
 							isSearchable
 							className="basic-multi-select"
 							styles={selectStyles}
-							value={values.country || null}
+							defaultValue={values.country || null}
 							classNames={{
 								control: (state) =>
 									state.isFocused ? "border-gray-400" : "border-gray-200",
@@ -431,15 +442,12 @@ export const PartnerPreferences = ({
 									value: item.label,
 									country: item.country,
 								};
+								console.log("selected_country", selected_country, item);
 								setFieldValue("country", selected_country);
 								setSelectedCountry(item.country);
 								handleCountryChange(item.country);
 							}}
-							options={countries.map((country) => ({
-								label: country.name,
-								value: country.name,
-								country,
-							}))}
+							options={countryOptions}
 						/>
 					</>
 				)}
@@ -459,7 +467,7 @@ export const PartnerPreferences = ({
 							isSearchable
 							className="basic-multi-select"
 							styles={selectStyles}
-							value={values.state || null}
+							defaultValue={values.state || null}
 							placeholder={"Select State/Region"}
 							isDisabled={!selectedCountry}
 							onChange={(item: any) => {
@@ -474,11 +482,7 @@ export const PartnerPreferences = ({
 								setSelectedState(item.state);
 								handleStateChange(selectedCountry!, item.state);
 							}}
-							options={states.map((state) => ({
-								label: state.name,
-								value: state.name,
-								state: state,
-							}))}
+							options={stateOptions}
 						/>
 					</>
 				)}
@@ -498,7 +502,7 @@ export const PartnerPreferences = ({
 							isSearchable
 							className="basic-multi-select"
 							styles={selectStyles}
-							value={values.city || null}
+							defaultValue={values.city || null}
 							placeholder={"Select city of residence"}
 							isDisabled={!selectedState}
 							onChange={(item: any) => {
@@ -509,11 +513,7 @@ export const PartnerPreferences = ({
 								};
 								setFieldValue("city", selected_city);
 							}}
-							options={cities.map((city) => ({
-								label: city.name,
-								value: city.name,
-								city: city,
-							}))}
+							options={cityOptions}
 						/>
 					</>
 				)}

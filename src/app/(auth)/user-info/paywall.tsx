@@ -7,7 +7,7 @@ function Paywall() {
 		<div className="flex-column items-center gap-8 md:gap-12 mt-1 md:mt-2">
 			<div className="flex-column mt-1 items-center gap-2">
 				<h2 className="text-center">Verification Fee</h2>
-				<p className="text-base">
+				<p className="text-base text-center">
 					A fee of <span className="font-semibold"> ₦1000 </span> is required to
 					verify this account
 				</p>

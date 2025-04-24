@@ -109,7 +109,9 @@ function Reactions() {
 												isUserReaction
 													? "You"
 													: reaction.user.first_name || "Unknown"
-											} liked this post`}
+											} ${
+												reaction.type === "unlike" ? "disliked" : "liked"
+											} this post`}
 										</span>
 									</div>
 

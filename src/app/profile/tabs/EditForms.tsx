@@ -19,7 +19,7 @@ import Select from "react-select";
 
 import { selectStyles } from "@/constants";
 import { useUserLocation } from "@/context/LocationContext";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ICountry, IState } from "country-state-city";
 import { DatePicker } from "@/components/ui/components/Calendar";
 import { InferType } from "yup";
@@ -230,18 +230,30 @@ export const EditPersonalModal = ({
 	const [selectedCountry, setSelectedCountry] = useState<ICountry | null>(null);
 	const [selectedState, setSelectedState] = useState<IState | null>(null);
 
+	useEffect(() => {
+		if (!profile || selectedCountry || selectedState) return;
+
+		const country = countries.find((c) => c.name === profile.country) || null;
+		const state = states.find((s) => s.name === profile.state) || null;
+
+		setSelectedCountry(country);
+		setSelectedState(state);
+
+		if (country) handleCountryChange(country);
+		if (country && state) handleStateChange(country, state);
+	}, [profile]);
+
 	const onSubmit = async (values: any, actions: any) => {
 		try {
 			const data = {
-				country: values.country,
-				state: values.state,
-				city: values.city,
+				country: selectedCountry?.name,
+				state: selectedState?.name,
+				city: values.city.value,
 				occupation: values.occupation,
 				education: values.education,
 			};
 			const res = await updateMutation(data);
 
-			console.log("RES", res);
 			if (res.status !== 200)
 				throw new Error(res?.message || "Something went wrong");
 
@@ -263,14 +275,36 @@ export const EditPersonalModal = ({
 		setFieldValue,
 	} = useFormik({
 		initialValues: {
-			country: profile.country || "",
-			state: profile.state || "",
-			city: profile.city || "",
+			// country: profile.country || "",
+			// state: profile.state || "",
+			// city: profile.city || "",
+			country: profile?.country
+				? ({
+						label: profile.country,
+						value: profile.country,
+						country: countries.find((c) => c.name === profile.country) || null,
+				  } as any)
+				: "",
+			state: profile?.state
+				? ({
+						label: profile.state,
+						value: profile.state,
+						states: states.find((s) => s.name === profile.state) || null,
+				  } as any)
+				: "",
+			city: profile?.city
+				? ({
+						label: profile.city,
+						value: profile.city,
+						cities: cities.find((c) => c.name === profile.city) || null,
+				  } as any)
+				: "",
 			occupation: profile.occupation || "",
 			education: profile.education || "",
 		},
 		validationSchema: "",
 		onSubmit,
+		enableReinitialize: true,
 	});
 
 	return (
@@ -313,25 +347,54 @@ export const EditPersonalModal = ({
 								isSearchable
 								className="basic-multi-select"
 								styles={selectStyles}
+								defaultValue={values.country || null}
 								classNames={{
 									control: (state) =>
 										state.isFocused ? "border-gray-400" : "border-gray-200",
 								}}
 								placeholder={"Select Country"}
 								onChange={(item: any) => {
-									setFieldValue("country", item.label);
+									const selected_country = {
+										label: item.label,
+										value: item.label,
+										country: item.country,
+									};
+									setFieldValue("country", selected_country);
 									setSelectedCountry(item.country);
 									handleCountryChange(item.country);
 								}}
 								options={countries.map((country) => ({
 									label: country.name,
-									value: country.isoCode,
-									country: country,
+									value: country.name,
+									country,
 								}))}
 							/>
 						</>
 					)}
 				/>
+
+				{/* <CustomFormField
+					fieldType={FormFieldType.SELECT}
+					name="country"
+					label="Country of residence"
+					onBlur={handleBlur}
+					errors={errors}
+					touched={touched}
+					field={{
+						value: values.country,
+						placeholder: "",
+					}}
+					onChange={(item: any) => {
+						setFieldValue("country", item.label);
+						setSelectedCountry(item.country);
+						handleCountryChange(item.country);
+					}}
+					selectList={countries.map((country) => ({
+						label: country.name,
+						value: country.isoCode,
+						country: country,
+					}))}
+				/> */}
 
 				<CustomFormField
 					fieldType={FormFieldType.SKELETON}
@@ -347,17 +410,24 @@ export const EditPersonalModal = ({
 								isSearchable
 								className="basic-multi-select"
 								styles={selectStyles}
+								defaultValue={values.state || null}
 								placeholder={"Select State/Region"}
 								isDisabled={!selectedCountry}
 								onChange={(item: any) => {
 									if (!selectedCountry) return;
-									setFieldValue("state", item.label);
-									setSelectedState(item?.state);
+									const selected_state = {
+										label: item.label,
+										value: item.label,
+										state: item.state,
+									};
+
+									setFieldValue("state", selected_state);
+									setSelectedState(item.state);
 									handleStateChange(selectedCountry!, item.state);
 								}}
 								options={states.map((state) => ({
 									label: state.name,
-									value: state.isoCode,
+									value: state.name,
 									state: state,
 								}))}
 							/>
@@ -379,10 +449,16 @@ export const EditPersonalModal = ({
 								isSearchable
 								className="basic-multi-select"
 								styles={selectStyles}
+								defaultValue={values.city || null}
 								placeholder={"Select city of residence"}
 								isDisabled={!selectedState}
 								onChange={(item: any) => {
-									setFieldValue("city", item.label);
+									const selected_city = {
+										label: item.label,
+										value: item.label,
+										city: item.city,
+									};
+									setFieldValue("city", selected_city);
 								}}
 								options={cities.map((city) => ({
 									label: city.name,
