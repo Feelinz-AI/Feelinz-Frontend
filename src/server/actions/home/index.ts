@@ -49,8 +49,23 @@ const createNewMatchSession = async (): Promise<AxiosResponse["data"]> => {
 	}
 };
 
+const knowMore = async ({
+	user_id,
+}: {
+	user_id: string;
+}): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await api.post(`/chat/know-more/${user_id}`);
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
 export const matchApi = {
 	getMatchingFive,
 	checkSessionStatus,
 	createNewMatchSession,
+	knowMore,
 };

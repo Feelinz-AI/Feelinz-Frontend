@@ -1,0 +1,52 @@
+import { AxiosResponse } from "axios";
+import { handleApiError } from "@/lib/utils";
+import api from "@/server/axios";
+
+//QUERIES
+const getUserChats = async ({
+	user_id,
+}: {
+	user_id: string;
+}): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await api.get(`/chat/${user_id}`);
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
+//MUTATIONS
+const acceptChat = async ({
+	user_id,
+}: {
+	user_id: string;
+}): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await api.post(`/chat/accept/${user_id}`);
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+const sendChat = async ({
+	user_id,
+}: {
+	user_id: string;
+}): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await api.post(`/chat/send/${user_id}`);
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
+export const chatSlice = {
+	getUserChats,
+	acceptChat,
+	sendChat,
+};
