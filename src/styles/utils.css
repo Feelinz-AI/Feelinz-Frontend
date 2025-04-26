@@ -254,7 +254,7 @@
 	border-color: var(--input) !important;
 }
 
-.css-vycme6-MuiPickersInputBase-root-MuiPickersOutlinedInput-root * {
+/* .css-vycme6-MuiPickersInputBase-root-MuiPickersOutlinedInput-root * {
 	outline: none auto 1px !important;
 	border: none !important;
-}
+} */
