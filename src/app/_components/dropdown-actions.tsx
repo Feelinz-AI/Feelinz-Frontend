@@ -25,12 +25,12 @@ import { InferType } from "yup";
 import { UserPreferenceSchema } from "@/schema/validation";
 import { ICountry, IState } from "country-state-city";
 import { useUserLocation } from "@/context/LocationContext";
+import { selectStyles } from "@/constants";
 import Select from "react-select";
 import useHandleClickOutside from "@/hooks/useHandleClickOutside";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import usePopoverActions from "@/hooks/usePopoverActions";
 import InfoModal from "./info-modal";
-import { selectStyles } from "@/constants";
 
 const popoverList = [
 	{
@@ -217,6 +217,7 @@ export const PartnerPreferences = ({
 	const [selectedCountry, setSelectedCountry] = useState<ICountry | null>(null);
 	const [selectedState, setSelectedState] = useState<IState | null>(null);
 	const [ageRange, setAgeRange] = useState<number[]>([]);
+	const [isLoading, setIsLoading] = useState(false);
 
 	const countryOptions = useMemo(
 		() =>
@@ -250,17 +251,23 @@ export const PartnerPreferences = ({
 
 	useEffect(() => {
 		if (!userPreference || selectedCountry || selectedState) return;
+		setIsLoading(true);
+		try {
+			const country =
+				countries.find((c) => c.name === userPreference.country) || null;
+			const state = states.find((s) => s.name === userPreference.state) || null;
 
-		const country =
-			countries.find((c) => c.name === userPreference.country) || null;
-		const state = states.find((s) => s.name === userPreference.state) || null;
+			setSelectedCountry(country);
+			setSelectedState(state);
+			setAgeRange([userPreference.min_age || 25, userPreference.max_age || 60]);
 
-		setSelectedCountry(country);
-		setSelectedState(state);
-		setAgeRange([userPreference.min_age || 25, userPreference.max_age || 60]);
-
-		if (country) handleCountryChange(country);
-		if (country && state) handleStateChange(country, state);
+			if (country) handleCountryChange(country);
+			if (country && state) handleStateChange(country, state);
+		} catch (error: any) {
+			console.log("Error", error);
+		} finally {
+			setIsLoading(false);
+		}
 	}, [
 		userPreference,
 		selectedCountry,
@@ -361,7 +368,7 @@ export const PartnerPreferences = ({
 			enableReinitialize: true,
 		});
 
-	if (isLoadingPreference) {
+	if (isLoadingPreference || isLoading) {
 		return (
 			<div className="relative h-[500px] ">
 				<FallbackLoader />

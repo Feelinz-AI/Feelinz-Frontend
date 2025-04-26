@@ -70,6 +70,7 @@ export const useReactToArticle = () => {
 			queryClient.invalidateQueries({
 				queryKey: ["articles", "infinite"],
 			});
+			queryClient.invalidateQueries({ queryKey: ["userReactions"] });
 		},
 
 		// @ts-ignore
@@ -102,6 +103,7 @@ export const useBookmarkArticle = () => {
 			queryClient.invalidateQueries({
 				queryKey: ["articles", variables.article_id],
 			});
+			queryClient.invalidateQueries({ queryKey: ["userBookmarks"] });
 		},
 	});
 };

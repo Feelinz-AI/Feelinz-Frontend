@@ -46,7 +46,7 @@ export const UserProfileSchema = yup.object().shape({
 	gender: yup
 		.string()
 		.oneOf(["male", "female", "other"], "Please select a valid gender")
-		.optional(),
+		.nullable(),
 	// .required("Gender is required")
 });
 

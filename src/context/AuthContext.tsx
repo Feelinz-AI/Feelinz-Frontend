@@ -9,7 +9,7 @@ import { authApi } from "@/server/actions/auth";
 import { NavigateFunction } from "react-router-dom";
 import { useCallback } from "react";
 import { axiosBaseUrl } from "@/server/axios";
-import { RegisterUserParams, UserType } from "@/types/api";
+import { RegisterUserParams, UserInfoParams, UserType } from "@/types/api";
 import { showToast } from "@/lib/utils";
 
 type AuthContextType = {
@@ -31,6 +31,7 @@ type AuthContextType = {
 		password_confirmation: string,
 		reset_token: string
 	) => Promise<void>;
+	handleUpdateUserProfile: (data: UserInfoParams) => Promise<void>;
 	handleLogout: () => Promise<void>;
 	handleGoogleLogin: () => void;
 	fetchGoogleAuthUser: (token: string) => Promise<void>;
@@ -251,8 +252,15 @@ export default function AuthProvider({
 				throw new Error(res?.message || "OTP verification failed");
 
 			const message = res?.data?.message || "OTP verified successfully.";
+
+			sessionStorage.setItem(
+				"user_info_token",
+				JSON.stringify(res?.data?.token)
+			);
 			showToast("success", message);
-			navigate("/user-info", { replace: true });
+			navigate("/user-info", {
+				replace: true,
+			});
 		} catch (error: any) {
 			const errorMessage =
 				error?.message || "Failed to verify OTP. Please try again.";
@@ -362,6 +370,30 @@ export default function AuthProvider({
 		}
 	};
 
+	const handleUpdateUserProfile = async (data: UserInfoParams) => {
+		setIsLoadingAuth(true);
+
+		let message;
+
+		try {
+			const res = await authApi.userInfoRegister(data);
+
+			if (res?.status !== 200)
+				throw new Error(res?.message || "Something went wrong");
+
+			navigate("/verify-photo");
+			message = res?.message || "User information updated successfully.";
+			showToast("success", message);
+		} catch (error: any) {
+			const errorMessage =
+				error?.message ||
+				"Failed to update user information. Please try again.";
+			showToast("error", errorMessage);
+		} finally {
+			setIsLoadingAuth(false);
+		}
+	};
+
 	const handleLogout = async () => {
 		setIsLoadingAuth(true);
 		try {
@@ -370,8 +402,7 @@ export default function AuthProvider({
 			setToken(null);
 			setUser(null);
 			setIsAuthenticated(false);
-			sessionStorage.removeItem("feelingz-currentUser");
-			sessionStorage.removeItem("feelingz-token");
+
 			sessionStorage.clear();
 
 			showToast("success", "Logged out successfully");
@@ -399,6 +430,7 @@ export default function AuthProvider({
 				handleVerifyPasswordPin,
 				handleResetPassword,
 				handleRegister,
+				handleUpdateUserProfile,
 				handleGoogleLogin,
 				fetchGoogleAuthUser,
 			}}

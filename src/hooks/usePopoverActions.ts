@@ -23,6 +23,8 @@ function usePopoverActions({ list, onClickHandlers }: Props) {
 
 		try {
 			await onClickHandlers[idx]();
+		} catch (error: any) {
+			console.log("Popover Error", error?.message);
 		} finally {
 			if (showLoader) {
 				setLoadingStates((prev) => {

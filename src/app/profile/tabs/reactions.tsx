@@ -1,29 +1,19 @@
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
-import {
-	Dislike,
-	DotsVertical,
-	HeartFill,
-	LoadMoreIcon,
-} from "@/constants/icons";
+import { Dislike, HeartFill, LoadMoreIcon } from "@/constants/icons";
 import { truncateText } from "@/lib";
-import { Link } from "react-router-dom";
-import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
+import { Link, useParams } from "react-router-dom";
 import { useGetUserReactions } from "@/server/actions/profile/useProfile";
 import { useInView } from "react-intersection-observer";
 import { Fragment, useEffect } from "react";
 import { ReactionSkeleton } from "@/components/fallback/SkeletonLoader";
 import useEmptyState from "@/hooks/useEmptyState";
 import useUser from "@/hooks/useUser";
-import usePopoverActions from "@/hooks/usePopoverActions";
-
-const popoverList = [
-	{ label: "Change reaction", showLoader: true },
-	{ label: "Make Invisible", showLoader: true },
-];
+import ReactionActions from "./ReactionActions";
 
 function Reactions() {
 	const { userInfo } = useUser();
+	const { user_id } = useParams<{ user_id?: string }>();
 	const { ref, inView } = useInView({
 		threshold: 0.1,
 		rootMargin: "100px",
@@ -37,7 +27,7 @@ function Reactions() {
 		isLoading,
 		isError,
 		error,
-	} = useGetUserReactions();
+	} = useGetUserReactions(user_id);
 
 	useEffect(() => {
 		const loadNextPage = async () => {
@@ -58,17 +48,6 @@ function Reactions() {
 		error,
 		noResultTitle: "No reactions yet",
 		noResultSubText: "Check back later for updates.",
-	});
-
-	const onClickHandlers: { [index: number]: () => any } = {
-		0: () => null,
-		1: () => null,
-		2: () => null,
-	};
-
-	const { handleItemClick } = usePopoverActions({
-		list: popoverList,
-		onClickHandlers,
 	});
 
 	if (isLoading) {
@@ -96,7 +75,7 @@ function Reactions() {
 							return (
 								<li
 									key={reaction.id}
-									className="flex-column gap-2.5 border-b border-border rounded-sm last:border-none"
+									className="flex-column gap-2.5 border-b border-border rounded-sm pb-2.5 last:pb-1  last:border-none"
 								>
 									<div className="inline-flex items-center gap-1.5 px-1 mb-1">
 										<CustomIcon
@@ -120,22 +99,7 @@ function Reactions() {
 
 										<h3 className="">{reaction.article.title}</h3>
 
-										{isUserReaction && (
-											<PopoverComponent
-												trigger={<CustomIcon icon={DotsVertical} />}
-												list={popoverList}
-												renderItem={(item, index) => (
-													<li
-														className="popover-item"
-														onClick={() =>
-															handleItemClick(index, item?.showLoader)
-														}
-													>
-														{item.label}
-													</li>
-												)}
-											/>
-										)}
+										{isUserReaction && <ReactionActions reaction={reaction} />}
 									</div>
 
 									<div className="inline-block pr-1 my-1">

@@ -27,7 +27,6 @@ import UpdatePassword from "@/app/(auth)/forgot-password/update-password";
 import VerifyPin from "@/app/(auth)/forgot-password/verify-pin";
 import ProtectedRoute from "./ProtectedRoute";
 import Paywall from "@/app/(auth)/user-info/paywall";
-import RegistrationProtectedRoute from "./RegistrationProtectedRoutes";
 
 const AppRouter = () => {
 	return (
@@ -51,15 +50,7 @@ const AppRouter = () => {
 							<Route path="/verify-pin" element={<VerifyPin />} />
 							<Route path="/recover-password" element={<ForgotPassword />} />
 							<Route path="/update-password" element={<UpdatePassword />} />
-						</Route>
 
-						<Route
-							element={
-								<RegistrationProtectedRoute>
-									<AuthLayout />
-								</RegistrationProtectedRoute>
-							}
-						>
 							<Route path="/user-info" element={<UserInfo />} />
 							<Route path="/verify-photo" element={<PhotoUpload />} />
 							<Route path="/verification-fee" element={<Paywall />} />
@@ -82,7 +73,7 @@ const AppRouter = () => {
 							<Route path="/settings" element={<Settings />} />
 							<Route path="/profile">
 								<Route index element={<Profile />} />
-								<Route path="*" element={<Profile />} />
+								<Route path=":user_id" element={<Profile />} />
 							</Route>
 						</Route>
 					</Route>

@@ -1,6 +1,7 @@
 import { AxiosResponse } from "axios";
 import { handleApiError } from "@/lib/utils";
 import api from "@/server/axios";
+import axiosInstance from "../../axios";
 
 //QUERIES
 const getUserProfile = async (): Promise<AxiosResponse["data"]> => {
@@ -15,7 +16,7 @@ const getUserProfile = async (): Promise<AxiosResponse["data"]> => {
 
 const getUserReactions = async ({
 	page,
-	per_page,
+	per_page = 10,
 }: {
 	page: number;
 	per_page?: number;
@@ -33,11 +34,17 @@ const getUserReactions = async ({
 // THIRD USER
 const getUserReactionsById = async ({
 	user_id,
+	page,
+	per_page = 10,
 }: {
 	user_id: string;
+	page: number;
+	per_page?: number;
 }): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await api.get(`/user/reactions/${user_id}`);
+		const response = await api.get(`/user/reactions/${user_id}`, {
+			params: { page, per_page },
+		});
 
 		return response.data;
 	} catch (error) {
@@ -110,11 +117,18 @@ const deleteMedia = async ({
 const uploadImage = async (
 	params: CreateMediaParams
 ): Promise<AxiosResponse["data"]> => {
+	const user_token = JSON.parse(
+		sessionStorage.getItem("user_info_token") || ""
+	);
 	try {
 		const formData = new FormData();
 		formData.append("file", params.file);
 		formData.append("type", params.type);
-		const response = await api.post(`/user/file`, formData);
+		const response = await axiosInstance.post(`/user/file`, formData, {
+			headers: {
+				Authorization: `Bearer ${user_token}`,
+			},
+		});
 
 		return response.data;
 	} catch (error) {
@@ -145,6 +159,20 @@ const makeProfilePicture = async (params: {
 	}
 };
 
+const makeReactionInvisible = async ({
+	reaction_id,
+}: {
+	reaction_id: string;
+}): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await api.post(`/user/reactions/${reaction_id}`);
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
 export const profileApi = {
 	getUserProfile,
 	getUserReactions,
@@ -157,4 +185,5 @@ export const profileApi = {
 	uploadImage,
 	updateUserProfileInfo,
 	makeProfilePicture,
+	makeReactionInvisible,
 };

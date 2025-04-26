@@ -1,11 +1,12 @@
 import { PostSkeleton } from "@/components/fallback/SkeletonLoader";
 import BackArrow from "@/components/reuseables/BackArrow";
-import { useEffect, useMemo } from "react";
+import { Fragment, useEffect, useMemo } from "react";
 import { useInView } from "react-intersection-observer";
 import { useGetAllBookmarks } from "@/server/actions/utils/useUtils";
 import { LoadMoreIcon } from "@/constants/icons";
 import useEmptyState from "@/hooks/useEmptyState";
 import { debounce } from "lodash";
+import BookmarkPost from "./BookmarkPost";
 
 const Bookmarks = () => {
 	const { ref, inView } = useInView({
@@ -70,15 +71,17 @@ const Bookmarks = () => {
 					emptyState
 				) : (
 					<>
-						{/* {data?.pages?.map((page: any, pageIndex: number) => (
+						{data?.pages?.map((page: any, pageIndex: number) => (
 							<Fragment key={pageIndex}>
 								<ul className="mt-4 flex-column gap-6 lg:gap-8">
-									{page?.data?.map((post: any) => (
-										<Post post={post} key={post.id} />
-									))}
+									{page?.data?.map((post: any) => {
+										console.log("POST", post);
+
+										return <BookmarkPost post={post} key={post.id} />;
+									})}
 								</ul>
 							</Fragment>
-						))} */}
+						))}
 
 						{isFetchingNextPage && (
 							<div ref={ref} className="w-full py-3 flex justify-center">

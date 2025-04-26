@@ -9,6 +9,7 @@ import { profileApi } from ".";
 import { showToast } from "@/lib/utils";
 import { AxiosResponse } from "axios";
 import { UserType } from "@/types/api";
+import useUser from "@/hooks/useUser";
 
 export const useGetUserProfile = () => {
 	return useQuery({
@@ -51,37 +52,41 @@ export const useGetUserMedia = () => {
 	});
 };
 
-export const useGetUserReactions = () => {
-	return useInfiniteQuery<
-		any,
-		Error,
-		any,
-		["userReactions", "infinite"],
-		number
-	>({
-		queryKey: ["userReactions", "infinite"],
-		queryFn: ({ pageParam = 1 }) =>
-			profileApi.getUserReactions({ page: pageParam as number }),
+export const useGetUserReactions = (targetUserId?: string) => {
+	const { userInfo } = useUser();
+	const isOwnProfile = !targetUserId || targetUserId === userInfo?.userId;
+
+	if (targetUserId && !isOwnProfile && !targetUserId.trim()) {
+		throw new Error("Invalid user ID provided");
+	}
+
+	return useInfiniteQuery<any, Error, any, ["userReactions"], number>({
+		// queryKey: ["userReactions", targetUserId || (userInfo?.userId ?? "")],
+		queryKey: ["userReactions"],
+		queryFn: ({ pageParam = 1 }) => {
+			if (isOwnProfile) {
+				return profileApi.getUserReactions({ page: pageParam as number });
+			} else {
+				return profileApi.getUserReactionsById({
+					user_id: targetUserId,
+					page: pageParam as number,
+				});
+			}
+		},
 		getNextPageParam: (lastPage: PaginatedResponse) => {
 			const currentPage = lastPage.data.current_page;
 			const lastPageNumber = lastPage.data.last_page;
 
-			if (currentPage < lastPageNumber) {
-				return currentPage + 1;
-			}
-			return undefined;
+			return currentPage < lastPageNumber ? currentPage + 1 : undefined;
 		},
 		getPreviousPageParam: (firstPage: PaginatedResponse) => {
 			const currentPage = firstPage.data.current_page;
-			if (currentPage > 1) {
-				// Prevent going below page 1
-				return currentPage - 1;
-			}
-			return undefined;
+			return currentPage > 1 ? currentPage - 1 : undefined;
 		},
 		initialPageParam: 1,
-		placeholderData: keepPreviousData, // Maintain previous data while fetching new pages
+		placeholderData: keepPreviousData,
 		refetchOnWindowFocus: false,
+		enabled: !!userInfo?.userId,
 	});
 };
 
@@ -175,6 +180,24 @@ export const useMakeProfilePicture = () => {
 		onError: (error: any) => {
 			console.error("[Make as Profile Picture Error]", error);
 			const message = error?.message || "Failed to update image";
+			showToast("error", message);
+		},
+	});
+};
+
+export const useMakeReactionInvisible = () => {
+	const queryClient = useQueryClient();
+
+	return useMutation<AxiosResponse["data"], unknown, { reaction_id: string }>({
+		mutationFn: async (params: { reaction_id: string }) =>
+			profileApi.makeReactionInvisible(params),
+		onSuccess: (data) => {
+			queryClient.invalidateQueries({ queryKey: ["userReactions"] });
+			const message = data?.message || "Reaction updated successfully";
+			showToast("info", message);
+		},
+		onError: (error: any) => {
+			const message = error?.message || "Failed to update reaction";
 			showToast("error", message);
 		},
 	});

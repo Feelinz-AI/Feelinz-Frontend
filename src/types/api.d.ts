@@ -80,3 +80,10 @@ interface UserType {
 	full_name: string | null;
 	is_selfie_verified: string | null;
 }
+
+interface UserInfoParams {
+	first_name: string;
+	last_name: string;
+	dob: string;
+	gender: string;
+}

@@ -28,7 +28,7 @@ function VerifyOTP() {
 	const userId = state?.userId ?? user?.userId ?? "";
 
 	useEffect(() => {
-		if (userEmail && userId && !hasSentInitialOtp.current) {
+		if (userEmail && userId) {
 			const sendInitialOtp = async () => {
 				try {
 					setIsResending(true);
@@ -41,7 +41,7 @@ function VerifyOTP() {
 					setIsResending(false);
 				}
 			};
-			sendInitialOtp();
+			!hasSentInitialOtp.current && sendInitialOtp();
 		}
 	}, [userEmail, userId]);
 

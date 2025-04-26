@@ -46,10 +46,10 @@ interface MediaType {
 }
 
 interface ReactionType {
-	id: number;
+	id: string;
 	channel_image: string;
 	user_id: string;
-	article_id: number;
+	article_id: string;
 	type: string;
 	created_at: string;
 	updated_at: string;

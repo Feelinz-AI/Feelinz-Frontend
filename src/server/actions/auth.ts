@@ -1,6 +1,6 @@
-import { AxiosResponse } from "axios";
 import axiosInstance, { axiosBaseUrl } from "../axios";
-import { RegisterUserParams } from "@/types/api";
+import { AxiosResponse } from "axios";
+import { RegisterUserParams, UserInfoParams } from "@/types/api";
 import { handleApiError } from "@/lib/utils";
 
 const login = async (params: {
@@ -131,6 +131,26 @@ const resetPassword = async (params: {
 	}
 };
 
+const userInfoRegister = async (
+	payload: UserInfoParams
+): Promise<AxiosResponse["data"]> => {
+	const user_token = JSON.parse(
+		sessionStorage.getItem("user_info_token") || ""
+	);
+
+	try {
+		const response = await axiosInstance.put(`/user`, payload, {
+			headers: {
+				Authorization: `Bearer ${user_token}`,
+			},
+		});
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
 const logout = async (): Promise<AxiosResponse["data"]> => {
 	try {
 		const response = await axiosInstance.post(`/logout`);
@@ -152,4 +172,5 @@ export const authApi = {
 	verifyResetPasswordOtp,
 	resetPassword,
 	loginWithGoogle,
+	userInfoRegister,
 };

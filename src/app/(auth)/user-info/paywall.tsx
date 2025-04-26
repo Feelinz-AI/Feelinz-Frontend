@@ -21,7 +21,7 @@ function Paywall() {
 			<CustomButton
 				title="Proceed to payment"
 				className="w-full"
-				onClick={() => navigate("/")}
+				onClick={() => navigate("/signin")}
 			/>
 		</div>
 	);

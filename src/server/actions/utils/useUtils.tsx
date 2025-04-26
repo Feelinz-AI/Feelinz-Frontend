@@ -11,7 +11,7 @@ import { UserPreferenceType } from "@/types/api";
 
 export const useGetAllBookmarks = () => {
 	return useInfiniteQuery<any, Error, any>({
-		queryKey: ["bookmarks", "infinite"],
+		queryKey: ["userBookmarks", "infinite"],
 		queryFn: ({ pageParam = 1 }) =>
 			utilsApi.getAllBookmarks({
 				page: pageParam as number,

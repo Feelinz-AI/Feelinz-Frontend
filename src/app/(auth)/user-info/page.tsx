@@ -4,32 +4,27 @@ import CustomFormField, {
 import CustomButton from "@/components/reuseables/CustomButton";
 import { genders } from "@/constants/data";
 import { UserProfileSchema } from "@/schema/validation";
-import { useUpdateUserInfo } from "@/server/actions/profile/useProfile";
 import { useFormik } from "formik";
 import { useNavigate } from "react-router-dom";
 import { InferType } from "yup";
-import dayjs from "dayjs";
-
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-
 import { Label } from "@/components/ui/label";
+import { useAuth } from "@/context/AuthContext";
+import dayjs from "dayjs";
 
 function UserInfo() {
 	const navigate = useNavigate();
-	const { mutateAsync, isPending } = useUpdateUserInfo();
+	const { handleUpdateUserProfile, isLoadingAuth } = useAuth();
 
 	const onSubmit = async (values: InferType<typeof UserProfileSchema>) => {
 		const data = {
 			first_name: values.firstName,
 			last_name: values.lastName,
 			dob: values.dob,
-			gender: values.gender,
+			gender: values.gender as string,
 		};
 
-		const res = await mutateAsync(data);
-
-		if (res.status !== 200) throw new Error("Something went wrong");
-		navigate("/verify-photo");
+		await handleUpdateUserProfile(data);
 	};
 
 	const {
@@ -45,7 +40,7 @@ function UserInfo() {
 			firstName: "",
 			lastName: "",
 			dob: "",
-			gender: undefined,
+			gender: null,
 		},
 		validationSchema: UserProfileSchema,
 		onSubmit,
@@ -125,7 +120,7 @@ function UserInfo() {
 						<CustomButton
 							type="submit"
 							title="Next"
-							isLoading={isPending}
+							isLoading={isLoadingAuth}
 							className="w-full"
 						/>
 

@@ -39,11 +39,10 @@ function Media({}: Props) {
 	const { userInfo } = useUser();
 	const [openModal, setOpenModal] = useState(false);
 	const [activeImage, setActiveImage] = useState<MediaType | null>(null);
-	const [_, setCurrentIndex] = useState(0);
+	const [currentIndex, setCurrentIndex] = useState(0);
 	const [file, setFile] = useState<File | null>(null);
 	const [uploadedImage, setUploadedImage] = useState<string | null>(null);
 	const [showCropperModal, setShowCropperModal] = useState(false);
-	const [imagesList, setImagesList] = useState<MediaType[]>([]);
 	const objectUrlRef = useRef<string | null>(null);
 
 	const {
@@ -124,25 +123,19 @@ function Media({}: Props) {
 		}
 	};
 
-	const loopThroughPostsUp = useCallback(() => {
-		setCurrentIndex((prevIndex) => {
-			const newIndex = prevIndex === 0 ? imagesList?.length - 1 : prevIndex - 1;
-			setActiveImage(imagesList[newIndex]);
-			return newIndex;
-		});
-	}, []);
+	const loopThroughPostsUp = useCallback(async () => {
+		const newIndex =
+			currentIndex == 0 ? flattenedUserMedia.length - 1 : currentIndex - 1;
+		setActiveImage(flattenedUserMedia[newIndex]);
+		setCurrentIndex(newIndex);
+	}, [currentIndex]);
 
 	const loopThroughPostsDown = useCallback(() => {
-		setCurrentIndex((prevIndex) => {
-			const newIndex = prevIndex === imagesList?.length - 1 ? 0 : prevIndex + 1;
-			setActiveImage(imagesList[newIndex]);
-			return newIndex;
-		});
-	}, []);
-
-	useEffect(() => {
-		setImagesList(flattenedUserMedia);
-	}, [flattenedUserMedia]);
+		const newIndex =
+			currentIndex === flattenedUserMedia?.length - 1 ? 0 : currentIndex + 1;
+		setActiveImage(flattenedUserMedia[newIndex]);
+		setCurrentIndex(newIndex);
+	}, [currentIndex]);
 
 	return (
 		<>
@@ -208,11 +201,11 @@ function Media({}: Props) {
 				</div>
 			)}
 
-			{openModal && (
+			{openModal && activeImage && (
 				<>
 					<img
 						className="fixed object-cover w-full z-[0] h-screen inset-0 md:left-[280px] bg-black/70"
-						src={activeImage?.path}
+						src={activeImage.path}
 					/>
 
 					<Modal
@@ -230,7 +223,7 @@ function Media({}: Props) {
 								{/* {dayjs(activeImage?.created_at).format("MMMM Do, YYYY\nh:mm A")} */}
 
 								<p className="text-center">
-									{activeImage?.created_at
+									{activeImage.created_at
 										? dayjs(activeImage?.created_at).format("MMMM Do, YYYY")
 										: ""}
 								</p>
@@ -243,7 +236,7 @@ function Media({}: Props) {
 
 							<div className="w-full h-[420px] xl:h-[520px] relative">
 								<img
-									src={activeImage?.path}
+									src={activeImage.path}
 									alt=""
 									className="size-full object-cover absolute inset-0"
 								/>

@@ -1,0 +1,173 @@
+import images from "@/constants/images";
+import {
+	BellFill,
+	BellOutline,
+	BookmarkFill,
+	BookmarkOutline,
+	Dislike,
+	DislikeFill,
+	Heart,
+	HeartFill,
+} from "@/constants/icons";
+import { truncateText } from "@/lib";
+import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import CustomIcon from "@/components/reuseables/CustomIcon";
+import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
+import useBookmarkToggle from "@/hooks/useBookmarkToggle";
+import dayjs from "dayjs";
+import useUser from "@/hooks/useUser";
+import useChannelSubscription from "@/hooks/useSubscribeToChannel";
+import CustomShare from "@/components/reuseables/CustomShare";
+
+type BookmarkArticleType = {
+	article: ArticleType;
+	article_id: string;
+	created_at: string;
+	id: string;
+	user_id: string;
+};
+
+function BookmarkPost({ post }: { post: BookmarkArticleType }) {
+	const { userInfo } = useUser();
+	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(true);
+	const [isSubscribedToChannel, setIsSubscribedToChannel] = useState<
+		boolean | null
+	>(null);
+	const [reaction, setReaction] = useState<ArticleReactionType>(null);
+	const { handleBookmarkToggle, element: bookmarkElement } = useBookmarkToggle({
+		isBookmarked,
+		setIsBookmarked,
+		article: post.article,
+	});
+	const { handleSubscribeToggle, element: subscribeElement } =
+		useChannelSubscription({
+			isSubscribedToChannel,
+			setIsSubscribedToChannel,
+			article: post.article,
+		});
+
+	useEffect(() => {
+		if (post.article.reactions?.length) {
+			const userReactionObject = post.article.reactions?.find(
+				(reaction) => reaction.user_id === userInfo?.userId
+			);
+			if (!userReactionObject) {
+				setReaction(null);
+				return;
+			}
+			const userReaction =
+				userReactionObject?.type === "like"
+					? "like"
+					: userReactionObject?.type === "unlike"
+					? "dislike"
+					: null;
+			setReaction(userReaction);
+		}
+	}, [post]);
+
+	const article = useMemo(() => {
+		const bookmarked_article = post.article;
+		return {
+			id: String(bookmarked_article.id),
+			channel: {
+				id: bookmarked_article.channel.id,
+				image: bookmarked_article.channel.image || images.default_channel,
+				name: bookmarked_article.channel.name,
+			},
+			content: bookmarked_article.content,
+			image: bookmarked_article.image,
+			is_bookmarked: bookmarked_article?.is_bookmarked ?? false,
+			title: bookmarked_article.title || "Unknown",
+			created_at: bookmarked_article.created_at
+				? dayjs(bookmarked_article.created_at).format("MMM DD, YYYY")
+				: "",
+			reactions: bookmarked_article.reactions,
+		};
+	}, [post]);
+
+	return (
+		<>
+			<li className="flex-column gap-2 pb-4 border-b border-border rounded-sm">
+				<div className="grid grid-cols-[max-content_2fr_max-content] items-center gap-4 mb-1">
+					<AvatarWrapper src={article.channel.image} />
+
+					<div className="flex-column">
+						<Link to={`/explore/${article.id}`} className="w-fit">
+							<h3 className="leading-5 break-all">{article.title}</h3>
+						</Link>
+						{article.channel.name && (
+							<span className="text-sm tracking-wide italic text-foreground-100 ">
+								@{article.channel.name}
+							</span>
+						)}
+					</div>
+
+					<div className="row-flex gap-2 md:gap-3">
+						<button
+							className="transition-all duration-300"
+							onClick={handleSubscribeToggle}
+						>
+							<CustomIcon
+								icon={isSubscribedToChannel ? BellFill : BellOutline}
+							/>
+						</button>
+
+						<CustomShare post={post.article} />
+					</div>
+				</div>
+
+				<p className="inline-block pr-1 my-1">
+					{article.content ? truncateText(article.content) : ""}
+
+					<Link to={`/explore/${article.id}`} className="link ml-1">
+						Read More
+					</Link>
+				</p>
+
+				<div className="w-full h-[340px] md:h-[420px]">
+					<img
+						src={article.image}
+						alt=""
+						className="size-full object-cover object-center"
+					/>
+				</div>
+
+				<div className="row-flex-btwn gap-5 px-2 my-0.5">
+					<div className="row-flex-start gap-3">
+						<CustomIcon
+							icon={reaction === "like" ? HeartFill : Heart}
+							iconBgVariant={"show-bg"}
+							iconBgColor={"grey"}
+							iconSize={"sm"}
+							containerClassName="!cursor-default"
+							className="!cursor-default"
+						/>
+						<CustomIcon
+							icon={reaction === "dislike" ? DislikeFill : Dislike}
+							iconBgVariant={"show-bg"}
+							iconBgColor={"grey"}
+							iconSize={"sm"}
+							containerClassName="!cursor-default"
+							className="!cursor-default"
+						/>
+						<CustomIcon
+							icon={isBookmarked ? BookmarkFill : BookmarkOutline}
+							iconBgVariant={"show-bg"}
+							iconBgColor={"grey"}
+							iconSize={"sm"}
+							action={handleBookmarkToggle}
+						/>
+					</div>
+
+					<p className="text-sm text-foreground-100">{article.created_at}</p>
+				</div>
+			</li>
+
+			{subscribeElement}
+			{bookmarkElement}
+		</>
+	);
+}
+
+export default BookmarkPost;

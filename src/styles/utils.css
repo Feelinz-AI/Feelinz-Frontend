@@ -131,7 +131,6 @@
 
 /* POPOVER CONTENT */
 [data-radix-popper-content-wrapper]:has(.popover) {
-	left: 1rem !important;
 	top: -1.1rem !important;
 	filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.01)) !important;
 	box-shadow: 1px 1px 100px 10vh rgba(0, 0, 0, 0.01) !important;
