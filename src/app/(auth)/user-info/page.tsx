@@ -86,14 +86,16 @@ function UserInfo() {
 							renderSkeleton={() => (
 								<div className="flex-column gap-0.5">
 									<Label className="labelStyles">Date of Birth</Label>
-									<DatePicker
-										defaultValue={dayjs(values.dob)}
-										format="DD-MM-YYYY"
-										onChange={(date: any) => {
-											const formattedDate = dayjs(date).format("DD-MM-YYYY");
-											setFieldValue("dob", formattedDate);
-										}}
-									/>
+									<div className="w-full overflow-hidden rounded-md border border-input bg-background shadow-sm">
+										<DatePicker
+											defaultValue={dayjs(values.dob)}
+											format="DD-MM-YYYY"
+											onChange={(date: any) => {
+												const formattedDate = dayjs(date).format("DD-MM-YYYY");
+												setFieldValue("dob", formattedDate);
+											}}
+										/>
+									</div>
 								</div>
 							)}
 						/>

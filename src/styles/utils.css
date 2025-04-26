@@ -204,7 +204,7 @@
 }
 
 .css-r64h58-MuiSlider-rail {
-	background-color: var(--input-200) !important;
+	background-color: var(--input-100) !important;
 	height: 2px !important;
 }
 .css-1asissc-MuiSlider-valueLabel {
@@ -230,6 +230,10 @@
 	padding: 12px !important;
 }
 
+.css-1wqp779-MuiFormControl-root-MuiPickersTextField-root {
+	width: 100% !important;
+}
+
 .css-vycme6-MuiPickersInputBase-root-MuiPickersOutlinedInput-root:hover
 	.MuiPickersOutlinedInput-notchedOutline {
 	border-color: var(--input) !important;
@@ -248,4 +252,9 @@
 .css-vycme6-MuiPickersInputBase-root-MuiPickersOutlinedInput-root.Mui-error
 	.MuiPickersOutlinedInput-notchedOutline {
 	border-color: var(--input) !important;
+}
+
+.css-vycme6-MuiPickersInputBase-root-MuiPickersOutlinedInput-root * {
+	outline: none auto 1px !important;
+	border: none !important;
 }
