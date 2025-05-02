@@ -19,12 +19,12 @@ const getUserChats = async ({
 
 //MUTATIONS
 const acceptChat = async ({
-	user_id,
+	chat_id,
 }: {
-	user_id: string;
+	chat_id: string;
 }): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await api.post(`/chat/accept/${user_id}`);
+		const response = await api.post(`/chat/accept/`, { chat_id: chat_id });
 
 		return response.data;
 	} catch (error) {
@@ -32,12 +32,14 @@ const acceptChat = async ({
 	}
 };
 const sendChat = async ({
-	user_id,
+	chat_id,
+	message,
 }: {
-	user_id: string;
+	chat_id: string;
+	message: string;
 }): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await api.post(`/chat/send/${user_id}`);
+		const response = await api.post(`/chat/send`, { chat_id, message });
 
 		return response.data;
 	} catch (error) {

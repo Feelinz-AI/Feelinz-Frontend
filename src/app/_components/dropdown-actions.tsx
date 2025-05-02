@@ -211,6 +211,7 @@ export const PartnerPreferences = ({
 	selectedState,
 	setSelectedCountry,
 	setSelectedState,
+	setSelectedCity,
 	handleCountryChange,
 	handleStateChange,
 }: {
@@ -220,17 +221,17 @@ export const PartnerPreferences = ({
 	cities: ICity[];
 	selectedCountry: ICountry | null;
 	selectedState: IState | null;
+	selectedCity: ICity | null;
 	closeModal: () => void;
 	handleCountryChange: (country: ICountry) => void;
 	handleStateChange: (country: ICountry, state: IState) => void;
 	setSelectedCountry: React.Dispatch<React.SetStateAction<ICountry | null>>;
 	setSelectedState: React.Dispatch<React.SetStateAction<IState | null>>;
+	setSelectedCity: React.Dispatch<React.SetStateAction<ICity | null>>;
 }) => {
 	const { mutateAsync: mutateUserPreference, isPending } =
 		useMutateUserPreference();
 	const [ageRange, setAgeRange] = useState<number[]>([]);
-
-	console.log("USER PREF", userPreference);
 
 	const countryOptions = useMemo(
 		() =>
@@ -354,7 +355,7 @@ export const PartnerPreferences = ({
 			},
 			validationSchema: UserPreferenceSchema,
 			onSubmit,
-			// enableReinitialize: true,
+			enableReinitialize: true,
 		});
 
 	return (
@@ -498,7 +499,7 @@ export const PartnerPreferences = ({
 							styles={selectStyles}
 							defaultValue={values.city || null}
 							placeholder={"Select city of residence"}
-							// isDisabled={!selectedState}
+							isDisabled={!selectedState && !userPreference}
 							onChange={(item: any) => {
 								const selected_city = {
 									label: item.label,
@@ -506,6 +507,7 @@ export const PartnerPreferences = ({
 									city: item.city,
 								};
 								setFieldValue("city", selected_city);
+								setSelectedCity(item.city);
 							}}
 							options={cityOptions}
 						/>

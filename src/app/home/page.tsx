@@ -7,7 +7,7 @@ import FabulousFive from "./FabulousFive";
 import CountdownToNextSession from "./CountdownToNextSession";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 import { useGetUserPreference } from "@/server/actions/utils/useUtils";
-import { ICountry, IState } from "country-state-city";
+import { ICity, ICountry, IState } from "country-state-city";
 import { useUserLocation } from "@/context/LocationContext";
 import DropdownActions, {
 	PartnerPreferences,
@@ -30,14 +30,25 @@ function Home() {
 
 	const [selectedCountry, setSelectedCountry] = useState<ICountry | null>(null);
 	const [selectedState, setSelectedState] = useState<IState | null>(null);
+	const [selectedCity, setSelectedCity] = useState<ICity | null>(null);
 
 	// Check session status on mount
 	useEffect(() => {
 		const checkSession = async () => {
 			try {
-				const status = await checkSessionStatus();
+				const res = await checkSessionStatus();
+
+				if (res?.status !== 200)
+					throw new Error(res?.message || "Something went wrong");
+				const sessionStatus = res?.data?.status;
+				// const countdown = res?.data?.countdown
+
 				const newState =
-					status === "active" ? "picks" : status === "ready" ? "ready" : "new";
+					sessionStatus === "active"
+						? "picks"
+						: sessionStatus === "ready"
+						? "ready"
+						: "new";
 				dispatch(setCurrentHomeScreen(newState));
 			} catch (error) {
 				console.error("Session check failed:", error);
@@ -62,9 +73,11 @@ function Home() {
 			const country =
 				countries.find((c) => c.name === userPreference.country) || null;
 			const state = states.find((s) => s.name === userPreference.state) || null;
+			const city = cities.find((s) => s.name === userPreference.city) || null;
 
 			setSelectedCountry(country);
 			setSelectedState(state);
+			setSelectedCity(city);
 
 			if (country) handleCountryChange(country);
 			if (country && state) handleStateChange(country, state);
@@ -77,6 +90,7 @@ function Home() {
 		selectedState,
 		countries,
 		states,
+		cities,
 		handleCountryChange,
 		handleStateChange,
 	]);
@@ -87,7 +101,6 @@ function Home() {
 				<FallbackLoader />
 			</div>
 		);
-	console.log("HOME USER PREF", userPreference);
 	return (
 		<>
 			<div
@@ -101,8 +114,10 @@ function Home() {
 						states={states}
 						selectedCountry={selectedCountry}
 						selectedState={selectedState}
+						selectedCity={selectedCity}
 						setSelectedCountry={setSelectedCountry}
 						setSelectedState={setSelectedState}
+						setSelectedCity={setSelectedCity}
 						handleCountryChange={handleCountryChange}
 						handleStateChange={handleStateChange}
 						closeModal={() => setOpenModal(false)}

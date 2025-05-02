@@ -12,13 +12,14 @@ import { pick } from "@/constants/data";
 import { usePersistedTimer } from "@/hooks/usePersistedTimer";
 import { FeaturedIcon, Star } from "@/constants/icons";
 import { Modal } from "@/components/ui/components/Modal";
+
 import useEmptyState from "@/hooks/useEmptyState";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import images from "@/constants/images";
 
 const FabulousFive = () => {
-	const activeChats = 3;
+	const activeChats = 1;
 	const dispatch = useAppDispatch();
 	const navigate = useNavigate();
 	const {
@@ -40,6 +41,7 @@ const FabulousFive = () => {
 		open: false,
 		profile: null,
 	});
+
 	// 40-second timer
 	const { timeLeft } = usePersistedTimer(40, "fabulousFiveTimer", () => {
 		if (activeChats >= 3) {
@@ -53,15 +55,14 @@ const FabulousFive = () => {
 				knowMoreMutation({ profile_id: profileToChat.id }).then((res) => {
 					const profile = res?.data;
 					if (profile) {
-						// setActiveChats((prev) => prev + 1);
 						navigate(`/chat/${profileToChat.id}`);
 					}
 				});
 			}
-			dispatch(setCurrentHomeScreen("new"));
 		}
 	});
 
+	console.log("profiles", profiles, timeLeft);
 	useEffect(() => {
 		localStorage.setItem("heartedProfiles", JSON.stringify(heartedProfiles));
 	}, [heartedProfiles]);
@@ -88,10 +89,12 @@ const FabulousFive = () => {
 		data: profiles,
 		isError,
 		error,
+		noResultTitle: "No profiles available!",
+		noResultSubText: "Try again later",
 	});
 
 	if (emptyState) {
-		return <div>No profiles available. Try again later.</div>;
+		return emptyState;
 	}
 
 	return (
@@ -118,7 +121,7 @@ const FabulousFive = () => {
 								>
 									<div className="grid grid-cols-[1fr,_max-content] items-center gap-4 py-2.5 px-3 md:px-3.5 border-b border-input">
 										<h3 className="max-sm:text-[0.9rem] max-sm:leading-[18px]">
-											{profile.about}, {profile.location}
+											{profile?.about}, {profile?.location}
 										</h3>
 										<div
 											className="badge md:text-[0.9rem] !font-medium"
@@ -135,7 +138,7 @@ const FabulousFive = () => {
 
 									<img
 										src={pick.images[0] || images.media_1}
-										alt={`${profile.username}'s profile`}
+										alt={`${profile?.username}'s profile`}
 										className="w-full h-[340px] md:h-[450px] object-center object-cover rounded-none overflow-hidden user-select-none"
 									/>
 
@@ -148,9 +151,9 @@ const FabulousFive = () => {
 										<CustomIcon
 											icon={Star}
 											iconSize={"md"}
-											action={() => handleHeartClick(profile.id)}
+											action={() => handleHeartClick(profile?.id)}
 											className={
-												heartedProfiles.includes(profile.id)
+												heartedProfiles.includes(profile?.id)
 													? "text-red-500"
 													: ""
 											}
@@ -160,6 +163,7 @@ const FabulousFive = () => {
 							))}
 						</ul>
 					</div>
+
 					<>
 						{openProfileModal && openProfileModal.profile && (
 							<Modal

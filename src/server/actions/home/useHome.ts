@@ -6,6 +6,9 @@ export const useGetMatchingFive = () => {
 	return useQuery({
 		queryKey: ["getMatchingFive"],
 		queryFn: () => matchApi.getMatchingFive(),
+		select: (data) => {
+			return data.data;
+		},
 	});
 };
 
