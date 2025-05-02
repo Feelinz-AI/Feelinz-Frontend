@@ -4,7 +4,7 @@ import CustomFormField, {
 import FormWrapper from "@/components/forms/FormWrapper";
 import { Modal } from "@/components/ui/components/Modal";
 import { useFormik } from "formik";
-import { useEffect, useMemo, useState } from "react";
+import { ReactNode, useEffect, useMemo, useState } from "react";
 import { genders, religions } from "@/constants/data";
 import { SelectItem } from "@/components/ui/select";
 import { Box, Slider } from "@mui/material/";
@@ -12,25 +12,20 @@ import { Filter, FriendsIcon, Pause } from "@/constants/icons";
 import { DotsVertical } from "@/constants/icons";
 import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
 import { useNavigate } from "react-router-dom";
-import FallbackLoader, {
-	BtnLoader,
-} from "@/components/fallback/FallbackLoader";
+import { BtnLoader } from "@/components/fallback/FallbackLoader";
 import { showToast } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
-import {
-	useGetUserPreference,
-	useMutateUserPreference,
-} from "@/server/actions/utils/useUtils";
+import { useMutateUserPreference } from "@/server/actions/utils/useUtils";
 import { InferType } from "yup";
 import { UserPreferenceSchema } from "@/schema/validation";
-import { ICountry, IState } from "country-state-city";
-import { useUserLocation } from "@/context/LocationContext";
+import { ICity, ICountry, IState } from "country-state-city";
 import { selectStyles } from "@/constants";
 import Select from "react-select";
 import useHandleClickOutside from "@/hooks/useHandleClickOutside";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import usePopoverActions from "@/hooks/usePopoverActions";
 import InfoModal from "./info-modal";
+import { UserPreferenceType } from "@/types/api";
 
 const popoverList = [
 	{
@@ -47,12 +42,16 @@ const popoverList = [
 	},
 ];
 
-function DropdownActions() {
+function DropdownActions({
+	children,
+	openModal,
+	setOpenModal,
+}: {
+	children: ReactNode;
+	openModal: false | "take-break" | "preference" | "confirm";
+	setOpenModal: (val: false | "take-break" | "preference" | "confirm") => void;
+}) {
 	const navigate = useNavigate();
-	const [openModal, setOpenModal] = useState<
-		"take-break" | "preference" | "confirm" | false
-	>(false);
-
 	const [openPopover, setOpenPopover] = useState(false);
 	const { contentRef, triggerRef } = useHandleClickOutside({
 		open: openPopover,
@@ -126,7 +125,7 @@ function DropdownActions() {
 						setOpenModal={() => setOpenModal(false)}
 						title="Partner Preferences"
 					>
-						<PartnerPreferences closeModal={() => setOpenModal(false)} />
+						{children}
 					</Modal>
 				)}
 
@@ -204,20 +203,34 @@ const TakeBreakModal = ({
 const minDistance = 10;
 export const PartnerPreferences = ({
 	closeModal,
+	userPreference,
+	countries,
+	states,
+	cities,
+	selectedCountry,
+	selectedState,
+	setSelectedCountry,
+	setSelectedState,
+	handleCountryChange,
+	handleStateChange,
 }: {
+	userPreference?: UserPreferenceType;
+	countries: ICountry[];
+	states: IState[];
+	cities: ICity[];
+	selectedCountry: ICountry | null;
+	selectedState: IState | null;
 	closeModal: () => void;
+	handleCountryChange: (country: ICountry) => void;
+	handleStateChange: (country: ICountry, state: IState) => void;
+	setSelectedCountry: React.Dispatch<React.SetStateAction<ICountry | null>>;
+	setSelectedState: React.Dispatch<React.SetStateAction<IState | null>>;
 }) => {
-	const { data: userPreference, isLoading: isLoadingPreference } =
-		useGetUserPreference();
 	const { mutateAsync: mutateUserPreference, isPending } =
 		useMutateUserPreference();
-	const { countries, states, cities, handleCountryChange, handleStateChange } =
-		useUserLocation();
-
-	const [selectedCountry, setSelectedCountry] = useState<ICountry | null>(null);
-	const [selectedState, setSelectedState] = useState<IState | null>(null);
 	const [ageRange, setAgeRange] = useState<number[]>([]);
-	const [isLoading, setIsLoading] = useState(false);
+
+	console.log("USER PREF", userPreference);
 
 	const countryOptions = useMemo(
 		() =>
@@ -250,33 +263,9 @@ export const PartnerPreferences = ({
 	);
 
 	useEffect(() => {
-		if (!userPreference || selectedCountry || selectedState) return;
-		setIsLoading(true);
-		try {
-			const country =
-				countries.find((c) => c.name === userPreference.country) || null;
-			const state = states.find((s) => s.name === userPreference.state) || null;
-
-			setSelectedCountry(country);
-			setSelectedState(state);
-			setAgeRange([userPreference.min_age || 25, userPreference.max_age || 60]);
-
-			if (country) handleCountryChange(country);
-			if (country && state) handleStateChange(country, state);
-		} catch (error: any) {
-			console.log("Error", error);
-		} finally {
-			setIsLoading(false);
-		}
-	}, [
-		userPreference,
-		selectedCountry,
-		selectedState,
-		countries,
-		states,
-		handleCountryChange,
-		handleStateChange,
-	]);
+		if (!userPreference) return;
+		setAgeRange([userPreference.min_age || 25, userPreference.max_age || 60]);
+	}, [userPreference]);
 
 	const handleChange = (
 		// @ts-ignore
@@ -365,16 +354,8 @@ export const PartnerPreferences = ({
 			},
 			validationSchema: UserPreferenceSchema,
 			onSubmit,
-			enableReinitialize: true,
+			// enableReinitialize: true,
 		});
-
-	if (isLoadingPreference || isLoading) {
-		return (
-			<div className="relative h-[500px] ">
-				<FallbackLoader />
-			</div>
-		);
-	}
 
 	return (
 		<FormWrapper
@@ -456,7 +437,6 @@ export const PartnerPreferences = ({
 									value: item.label,
 									country: item.country,
 								};
-								console.log("selected_country", selected_country, item);
 								setFieldValue("country", selected_country);
 								setSelectedCountry(item.country);
 								handleCountryChange(item.country);
@@ -518,7 +498,7 @@ export const PartnerPreferences = ({
 							styles={selectStyles}
 							defaultValue={values.city || null}
 							placeholder={"Select city of residence"}
-							isDisabled={!selectedState}
+							// isDisabled={!selectedState}
 							onChange={(item: any) => {
 								const selected_city = {
 									label: item.label,

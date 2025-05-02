@@ -5,6 +5,16 @@ import {
 	PersonAdd,
 	Settings,
 } from "./icons";
+import images from "@/constants/images";
+
+export const pick: any = {
+	id: "1",
+	username: "Blessing",
+	location: "Lagos",
+	about: "Back-end Engineer in Lagos",
+	is_heart: "heart",
+	images: [images.media_1, images.media_1, images.media_1],
+};
 
 export const POSTS = [
 	{

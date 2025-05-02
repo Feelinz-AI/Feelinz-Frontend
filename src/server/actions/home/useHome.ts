@@ -41,3 +41,40 @@ export const useCreateNewSession = () => {
 		},
 	});
 };
+
+export const useKnowMore = () => {
+	return useMutation({
+		mutationFn: ({ profile_id }: { profile_id: string }) =>
+			matchApi.knowMore({ profile_id }),
+		onError: (error: any) => {
+			console.error("[Know More Error]", error);
+			const message = error?.message || "Something went wrong";
+			showToast("error", message);
+		},
+		onSuccess: (data) => {
+			console.log("[Know More data]", data);
+			const message = data?.message || "";
+			showToast("success", message);
+		},
+	});
+};
+
+export const useHeartUser = () => {
+	return useMutation({
+		mutationFn: ({
+			profile_id,
+			type,
+		}: {
+			profile_id: string;
+			type: HeartUserType;
+		}) => matchApi.heartUser({ profile_id, type }),
+		onError: (error: any) => {
+			console.error("[Heart User Error]", error);
+			const message = error?.message || "Something went wrong";
+			showToast("error", message);
+		},
+		onSuccess: (data) => {
+			console.log("[Heart User data]", data);
+		},
+	});
+};

@@ -13,14 +13,18 @@ const getMatchingFive = async (): Promise<AxiosResponse["data"]> => {
 	}
 };
 
-// @ts-ignore
 const heartUser = async ({
-	id,
+	profile_id,
+	type,
 }: {
-	id: string;
+	profile_id: string;
+	type: HeartUserType;
 }): Promise<AxiosResponse["data"]> => {
+	const payload = {
+		type: type === "heart" ? "Heart" : type === "unheart" ? "Unheart" : "Clear",
+	};
 	try {
-		const response = await api.get(`/matching/${id}`);
+		const response = await api.post(`/matching/${profile_id}`, payload);
 
 		return response.data;
 	} catch (error) {
@@ -50,12 +54,12 @@ const createNewMatchSession = async (): Promise<AxiosResponse["data"]> => {
 };
 
 const knowMore = async ({
-	user_id,
+	profile_id,
 }: {
-	user_id: string;
+	profile_id: string;
 }): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await api.post(`/chat/know-more/${user_id}`);
+		const response = await api.post(`/chat/know-more/${profile_id}`);
 
 		return response.data;
 	} catch (error) {
@@ -68,4 +72,5 @@ export const matchApi = {
 	checkSessionStatus,
 	createNewMatchSession,
 	knowMore,
+	heartUser,
 };
