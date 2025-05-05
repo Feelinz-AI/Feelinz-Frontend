@@ -71,7 +71,6 @@ const FabulousFive = () => {
 						}
 						const chat_id = res?.data?.id;
 						navigate(`/chat/${chat_id}`, { replace: true });
-						dispatch(setCurrentHomeScreen("expired"));
 					} catch (err) {
 						console.error("Error navigating to chat:", err);
 						showToast("error", "Failed to start chat");
