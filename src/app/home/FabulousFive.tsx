@@ -43,43 +43,53 @@ const FabulousFive = () => {
 		profile: null,
 	});
 
-	const handleProfileNavigate = useCallback(async () => {
-		if (profiles.length === 0) {
-			dispatch(setCurrentHomeScreen("expired"));
-			return;
-		}
-
-		const profileToChat =
-			heartedProfiles.length > 0
-				? profiles.find((p: UserType) => heartedProfiles.includes(p.id))
-				: profiles[Math.floor(Math.random() * profiles.length)];
-		if (profileToChat) {
-			try {
-				const res = await knowMoreMutation({ profile_id: profileToChat.id });
-				if (res?.status !== 200)
-					throw new Error(res?.message || "Failed to initiate chat");
-
-				// setActiveChats((prev) => prev + 1);
-				const chat_id = res?.data?.id;
-				if (chat_id) {
-					navigate(`/chat/${chat_id}`, { replace: true });
-				}
-			} catch (err) {
-				console.error("Error navigating to chat:", err);
-				showToast("error", "Failed to start chat");
-			}
-		}
-		dispatch(setCurrentHomeScreen("expired"));
-	}, [profiles, heartedProfiles, knowMoreMutation, navigate, dispatch]);
-
 	// 40-second timer
-	const { timeLeft } = usePersistedTimer(40, "fabulousFiveTimer", () => {
-		if (activeChats >= 3) {
-			dispatch(setCurrentHomeScreen("expired"));
-		} else {
-			handleProfileNavigate();
-		}
-	});
+	const { timeLeft } = usePersistedTimer(40, "fabulousFiveTimer");
+
+	useEffect(() => {
+		if (timeLeft > 0) return;
+
+		const handleExpiration = async () => {
+			if (activeChats >= 3) {
+				dispatch(setCurrentHomeScreen("expired"));
+			} else {
+				if (profiles.length === 0) {
+					dispatch(setCurrentHomeScreen("expired"));
+					return;
+				}
+				const profileToChat =
+					heartedProfiles.length > 0
+						? profiles.find((p: UserType) => heartedProfiles.includes(p.id))
+						: profiles[Math.floor(Math.random() * profiles.length)];
+				if (profileToChat) {
+					try {
+						const res = await knowMoreMutation({
+							profile_id: profileToChat.id,
+						});
+						if (res?.status !== 200) {
+							throw new Error(res?.message || "Failed to initiate chat");
+						}
+						const chat_id = res?.data?.id;
+						navigate(`/chat/${chat_id}`, { replace: true });
+						dispatch(setCurrentHomeScreen("expired"));
+					} catch (err) {
+						console.error("Error navigating to chat:", err);
+						showToast("error", "Failed to start chat");
+					}
+				}
+			}
+		};
+
+		handleExpiration();
+	}, [
+		timeLeft,
+		activeChats,
+		profiles,
+		heartedProfiles,
+		knowMoreMutation,
+		navigate,
+		dispatch,
+	]);
 
 	console.log("profiles", profiles, timeLeft);
 	useEffect(() => {
@@ -157,12 +167,17 @@ const FabulousFive = () => {
 											? `${profile.occupation} in ${profile.state}`
 											: "Unknown"}
 									</h3>
-									<button
-										className="badge bg-black text-white font-medium"
-										onClick={() => setOpenProfileModal({ open: true, profile })}
+									<div
+										className="badge md:text-[0.9rem] !font-medium"
+										onClick={() =>
+											setOpenProfileModal({
+												open: true,
+												profile,
+											})
+										}
 									>
 										Know More
-									</button>
+									</div>
 								</div>
 								<img
 									src={

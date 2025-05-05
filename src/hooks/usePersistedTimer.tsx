@@ -1,10 +1,6 @@
 import { useEffect, useState } from "react";
 
-export const usePersistedTimer = (
-	initialTime: number,
-	key: string,
-	onZero: () => void
-) => {
+export const usePersistedTimer = (initialTime: number, key: string) => {
 	const [timeLeft, setTimeLeft] = useState(() => {
 		if (key === "fabulousFiveTimer") {
 			return initialTime;
@@ -15,7 +11,6 @@ export const usePersistedTimer = (
 
 	useEffect(() => {
 		if (timeLeft <= 0) {
-			onZero();
 			return;
 		}
 
@@ -23,15 +18,12 @@ export const usePersistedTimer = (
 			setTimeLeft((prev) => {
 				const newTime = prev - 1;
 				localStorage.setItem(key, newTime.toString());
-				if (newTime <= 0) {
-					onZero();
-				}
 				return newTime;
 			});
 		}, 1000);
 
 		return () => clearInterval(timer);
-	}, [timeLeft, key, onZero]);
+	}, [timeLeft, key]);
 
 	// Format time as HH:MM:SS
 	const formatTime = () => {

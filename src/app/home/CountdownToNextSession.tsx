@@ -18,14 +18,7 @@ const CountdownToNextSession = () => {
 	const { timeLeft, formatTime } = usePersistedTimer(
 		// 24-hour countdown timer
 		24 * 60 * 60,
-		"nextSessionTimer",
-		() => {
-			resetSession().then(() => {
-				dispatch(setCurrentHomeScreen("ready"));
-				localStorage.setItem("lastVisit", new Date().toDateString());
-				localStorage.setItem("nextSessionTimer", "0");
-			});
-		}
+		"nextSessionTimer"
 	);
 
 	useEffect(() => {
@@ -38,8 +31,14 @@ const CountdownToNextSession = () => {
 					localStorage.setItem("lastVisit", new Date().toDateString());
 				}
 			});
+
+			resetSession().then(() => {
+				dispatch(setCurrentHomeScreen("ready"));
+				localStorage.setItem("lastVisit", new Date().toDateString());
+				localStorage.setItem("nextSessionTimer", "0");
+			});
 		}
-	}, [timeLeft, checkSessionStatus, dispatch]);
+	}, [timeLeft, checkSessionStatus, resetSession, dispatch]);
 
 	return (
 		<>
