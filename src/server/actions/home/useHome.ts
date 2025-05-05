@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { matchApi } from ".";
 import { showToast } from "@/lib/utils";
+import { UserType } from "@/types/api";
 
 export const useGetMatchingFive = () => {
 	return useQuery({
 		queryKey: ["getMatchingFive"],
 		queryFn: () => matchApi.getMatchingFive(),
-		select: (data) => {
-			return data.data;
+		select(data) {
+			return data.data as UserType[];
 		},
 	});
 };
@@ -38,7 +39,7 @@ export const useCreateNewSession = () => {
 		},
 		onSuccess: (data) => {
 			console.log("[Create Session data]", data);
-			const message = data?.message || "New Session created successfully";
+			const message = data?.data?.message || "Matching session started";
 			showToast("success", message);
 			queryClient.invalidateQueries({ queryKey: ["getMatchingFive"] });
 		},
@@ -78,6 +79,19 @@ export const useHeartUser = () => {
 		},
 		onSuccess: (data) => {
 			console.log("[Heart User data]", data);
+		},
+	});
+};
+
+export const useResetDailySession = () => {
+	return useMutation({
+		mutationFn: () => matchApi.resetDailySession(),
+		onError: (error: any) => {
+			console.error("[Session Reset Error]", error);
+			showToast("error", error?.message || "Failed to reset session");
+		},
+		onSuccess: (data) => {
+			console.log("[Session Reset Success]", data);
 		},
 	});
 };

@@ -6,6 +6,9 @@ export const usePersistedTimer = (
 	onZero: () => void
 ) => {
 	const [timeLeft, setTimeLeft] = useState(() => {
+		if (key === "fabulousFiveTimer") {
+			return initialTime;
+		}
 		const saved = localStorage.getItem(key);
 		return saved ? parseInt(saved, 10) : initialTime;
 	});
@@ -32,6 +35,10 @@ export const usePersistedTimer = (
 
 	// Format time as HH:MM:SS
 	const formatTime = () => {
+		if (key === "fabulousFiveTimer") {
+			return `${timeLeft} s`;
+		}
+
 		const hours = Math.floor(timeLeft / 3600)
 			.toString()
 			.padStart(2, "0");

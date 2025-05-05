@@ -12,6 +12,7 @@ import {
 	IoHeart as HeartFill,
 	IoBookmark as BookmarkFill,
 	IoCameraOutline as CameraIcon,
+	IoStar as StarFilled,
 } from "react-icons/io5";
 import { AiFillDislike as DislikeFill } from "react-icons/ai";
 import { IoIosArrowBack as ArrowBack } from "react-icons/io";
@@ -97,6 +98,7 @@ export {
 	Emoji,
 	BookmarkFill,
 	FileIcon,
+	StarFilled,
 	ShareIcon,
 	DocumentIcon,
 	Camera,

@@ -24,7 +24,7 @@ const heartUser = async ({
 		type: type === "heart" ? "Heart" : type === "unheart" ? "Unheart" : "Clear",
 	};
 	try {
-		const response = await api.post(`/matching/${profile_id}`, payload);
+		const response = await api.post(`/matching/heart/${profile_id}`, payload);
 
 		return response.data;
 	} catch (error) {
@@ -67,10 +67,16 @@ const knowMore = async ({
 	}
 };
 
+const resetDailySession = async () => {
+	const response = await api.post("/session/reset");
+	return response.data;
+};
+
 export const matchApi = {
 	getMatchingFive,
 	checkSessionStatus,
 	createNewMatchSession,
 	knowMore,
 	heartUser,
+	resetDailySession,
 };

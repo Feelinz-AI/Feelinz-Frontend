@@ -112,24 +112,6 @@ function Post({ post }: { post: ArticleType }) {
 							/>
 						</button>
 
-						{/* <PopoverComponent
-							ref={triggerRef}
-							contentRef={contentRef}
-							containerStyles="z-[90] !w-36"
-							list={popoverList}
-							trigger={<CustomIcon icon={Ellipsis} />}
-							renderItem={(item) => {
-								const { label, icon: Icon } = item;
-
-								return (
-									<li className="popover-item row-flex-start gap-3.5">
-										{Icon && <Icon className="size-5" />}
-										<p className="flex-1">{label}</p>
-									</li>
-								);
-							}}
-						/> */}
-
 						<CustomShare post={post} />
 					</div>
 				</div>

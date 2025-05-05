@@ -2,23 +2,27 @@ import { useEffect, useState } from "react";
 import { useCheckSessionStatus } from "@/server/actions/home/useHome";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
 import { useAppDispatch, useAppSelector } from "@/types";
-import ReadyState from "./Ready";
-import FabulousFive from "./FabulousFive";
-import CountdownToNextSession from "./CountdownToNextSession";
-import FallbackLoader from "@/components/fallback/FallbackLoader";
-import { useGetUserPreference } from "@/server/actions/utils/useUtils";
 import { ICity, ICountry, IState } from "country-state-city";
 import { useUserLocation } from "@/context/LocationContext";
 import DropdownActions, {
 	PartnerPreferences,
 } from "../_components/dropdown-actions";
 import { cn } from "@/lib/utils";
+import ReadyState from "./Ready";
+import FabulousFive from "./FabulousFive";
+import CountdownToNextSession from "./CountdownToNextSession";
+import FallbackLoader from "@/components/fallback/FallbackLoader";
+import { useGetUserPreference } from "@/server/actions/utils/useUtils";
 
 function Home() {
 	const { mutateAsync: checkSessionStatus, isPending: isCheckingSession } =
 		useCheckSessionStatus();
 	const { currentHomeScreen } = useAppSelector((state) => state.appState);
 	const dispatch = useAppDispatch();
+
+	useEffect(() => {
+		localStorage.setItem("currentSessionState", currentHomeScreen);
+	}, [currentHomeScreen]);
 
 	const [openModal, setOpenModal] = useState<
 		"take-break" | "preference" | "confirm" | false
@@ -41,14 +45,13 @@ function Home() {
 				if (res?.status !== 200)
 					throw new Error(res?.message || "Something went wrong");
 				const sessionStatus = res?.data?.status;
-				// const countdown = res?.data?.countdown
 
 				const newState =
 					sessionStatus === "active"
-						? "picks"
+						? "active"
 						: sessionStatus === "ready"
 						? "ready"
-						: "new";
+						: "expired";
 				dispatch(setCurrentHomeScreen(newState));
 			} catch (error) {
 				console.error("Session check failed:", error);
@@ -59,6 +62,7 @@ function Home() {
 	}, [checkSessionStatus, dispatch]);
 
 	useEffect(() => {
+		// Initialize to "ready" for first daily visit
 		const lastVisit = localStorage.getItem("lastVisit");
 		const today = new Date().toDateString();
 		if (!lastVisit || lastVisit !== today) {
@@ -104,7 +108,7 @@ function Home() {
 	return (
 		<>
 			<div
-				className={cn("p-3 block", { hidden: currentHomeScreen === "picks" })}
+				className={cn("p-3 block", { hidden: currentHomeScreen === "active" })}
 			>
 				<DropdownActions openModal={openModal} setOpenModal={setOpenModal}>
 					<PartnerPreferences
@@ -126,8 +130,8 @@ function Home() {
 			</div>
 
 			{currentHomeScreen === "ready" && <ReadyState />}
-			{currentHomeScreen === "picks" && <FabulousFive />}
-			{currentHomeScreen === "new" && <CountdownToNextSession />}
+			{currentHomeScreen === "active" && <FabulousFive />}
+			{currentHomeScreen === "expired" && <CountdownToNextSession />}
 		</>
 	);
 }

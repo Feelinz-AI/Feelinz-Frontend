@@ -1,10 +1,26 @@
 import CustomButton from "@/components/reuseables/CustomButton";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
+import { useCreateNewSession } from "@/server/actions/home/useHome";
 import { useAppDispatch } from "@/types";
 
 // Countdown to Zero (Initial State)
 const ReadyState = () => {
 	const dispatch = useAppDispatch();
+
+	const { mutateAsync: createNewSession, isPending } = useCreateNewSession();
+
+	const handleEnter = async () => {
+		try {
+			const res = await createNewSession();
+
+			if (res?.status !== 200)
+				throw new Error(res?.message || "Failed to create session");
+			dispatch(setCurrentHomeScreen("active"));
+		} catch (error) {
+			console.error("Failed to create session:", error);
+		}
+	};
+
 	return (
 		<>
 			<div className="page-container h-[73vh] md:h-[80vh] !py-6">
@@ -24,7 +40,9 @@ const ReadyState = () => {
 
 						<CustomButton
 							title="Let's go"
-							onClick={() => dispatch(setCurrentHomeScreen("picks"))}
+							onClick={handleEnter}
+							isLoading={isPending}
+							disabled={isPending}
 							className="mt-4"
 						/>
 					</div>

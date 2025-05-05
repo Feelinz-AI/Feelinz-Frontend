@@ -6,7 +6,7 @@ type StateProp = {
 	isNetwork: boolean;
 	isHeaderVariant: boolean;
 	selectedTab: string;
-	currentHomeScreen: "new" | "ready" | "picks";
+	currentHomeScreen: "ready" | "active" | "expired";
 };
 
 const initialAppState: StateProp = {
@@ -15,7 +15,7 @@ const initialAppState: StateProp = {
 	isNetwork: true,
 	isHeaderVariant: false,
 	selectedTab: "explore",
-	currentHomeScreen: "new",
+	currentHomeScreen: "expired",
 };
 
 const appSlice = createSlice({

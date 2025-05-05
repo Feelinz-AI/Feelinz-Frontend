@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 
 import AuthProtectedRoute from "./AuthProtectedRoute";
@@ -63,18 +63,24 @@ const AppRouter = () => {
 								</ProtectedRoute>
 							}
 						>
-							<Route index element={<Home />} />
-							<Route path="/explore" element={<Explore />} />
-							<Route path="/explore/:id" element={<PostDetails />} />
-							<Route path="/chat" element={<ChatPage />} />
-							<Route path="/notifications" element={<Notifications />} />
-							<Route path="/friends" element={<Friends />} />
-							<Route path="/bookmarks" element={<Bookmarks />} />
-							<Route path="/settings" element={<Settings />} />
+							<Route index element={<Navigate to="/explore" />} />
+							<Route path="/home" element={<Home />} />
+							<Route path="/explore">
+								<Route index element={<Explore />} />
+								<Route path=":id" element={<PostDetails />} />
+							</Route>
+							<Route path="/chat">
+								<Route index element={<ChatPage />} />
+								<Route path=":chat_id" element={<ChatPage />} />
+							</Route>
 							<Route path="/profile">
 								<Route index element={<Profile />} />
 								<Route path=":user_id" element={<Profile />} />
 							</Route>
+							<Route path="/settings" element={<Settings />} />
+							<Route path="/notifications" element={<Notifications />} />
+							<Route path="/friends" element={<Friends />} />
+							<Route path="/bookmarks" element={<Bookmarks />} />
 						</Route>
 					</Route>
 				</Routes>

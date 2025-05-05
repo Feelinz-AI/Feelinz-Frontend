@@ -33,7 +33,7 @@ type AuthContextType = {
 	) => Promise<void>;
 	handleUpdateUserProfile: (data: UserInfoParams) => Promise<void>;
 	handleLogout: () => Promise<void>;
-	handleGoogleLogin: () => void;
+	handleGoogleResponse: (response: any) => void;
 	fetchGoogleAuthUser: (token: string) => Promise<void>;
 	isAuthenticated?: boolean;
 	isLoadingAuth?: boolean;
@@ -201,17 +201,23 @@ export default function AuthProvider({
 		}
 	};
 
-	const handleGoogleLogin = () => {
+	const handleGoogleResponse = async (response: any) => {
 		setIsLoadingAuth(true);
 		try {
-			// Redirect the user to the Google login endpoint
-			window.location.href = `https://api.feelingz.ng/auth/google`;
+			// Send the Google ID token to backend
+			const res = await axiosBaseUrl.post(`/auth/authenticate`, {
+				google_token: response.credential,
+			});
+			console.log("RES", res);
+
+			// if (!res.ok) {
+			// 	throw new Error(data.message || "Authentication failed");
+			// }
+
+			showToast("success", "Successfully logged in with Google!");
 		} catch (error: any) {
-			const errorMessage =
-				error?.message ||
-				error?.response?.data?.message ||
-				"Something went wrong. Please try again.";
-			showToast("error", errorMessage);
+			const message = error?.message || "Failed to authenticate with Google";
+			showToast("error", message);
 		} finally {
 			setIsLoadingAuth(false);
 		}
@@ -431,7 +437,7 @@ export default function AuthProvider({
 				handleResetPassword,
 				handleRegister,
 				handleUpdateUserProfile,
-				handleGoogleLogin,
+				handleGoogleResponse,
 				fetchGoogleAuthUser,
 			}}
 			{...props}

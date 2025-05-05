@@ -25,7 +25,7 @@ export const footerTabs = [
 	{
 		icon: Home,
 		value: "home",
-		href: "/",
+		href: "/home",
 	},
 	{
 		icon: ChatIcon,
@@ -38,7 +38,7 @@ export const sidebarLinks = [
 	{
 		icon: Home,
 		label: "Home",
-		href: "/",
+		href: "/home",
 		tag: "home",
 	},
 	{

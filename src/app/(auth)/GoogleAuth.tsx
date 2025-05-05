@@ -1,22 +1,81 @@
-import { Google } from "@/constants/icons";
 import { useAuth } from "@/context/AuthContext";
+import { showToast } from "@/lib/utils";
+import { useEffect, useRef, useState } from "react";
 
 function GoogleAuth() {
-	const { handleGoogleLogin } = useAuth();
+	const { handleGoogleResponse } = useAuth();
+	const [isLoading, setIsLoading] = useState(false);
+	const buttonRef = useRef<HTMLDivElement>(null);
 
-	const handleClick = async () => {
-		handleGoogleLogin();
+	const handleGoogleLogin = () => {
+		setIsLoading(true);
+		try {
+			window.google.accounts.id.prompt();
+		} catch (error) {
+			showToast("error", "Failed to initiate Google Sign-In");
+		} finally {
+			setIsLoading(false);
+		}
 	};
+
+	const initializeGoogleSignIn = () => {
+		window.google.accounts.id.initialize({
+			client_id: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
+			callback: (response: { credential: string }) => {
+				handleGoogleResponse(response);
+				setIsLoading(false);
+			},
+			auto_select: false,
+		});
+
+		if (buttonRef.current) {
+			window.google.accounts.id.renderButton(buttonRef.current, {
+				type: "standard",
+				theme: "outline",
+				// size: "large",
+				size: "medium",
+				// text: "continue_with",
+				text: "signin_with",
+				shape: "rectangular",
+				// logo_alignment: "left",
+				logo_alignment: "center",
+				width: 385,
+			});
+		}
+	};
+
+	useEffect(() => {
+		// Load Google Sign-In script
+		const script = document.createElement("script");
+		script.src = "https://accounts.google.com/gsi/client";
+		script.async = true;
+		script.onload = initializeGoogleSignIn;
+		document.body.appendChild(script);
+
+		return () => {
+			document.body.removeChild(script);
+		};
+	}, []);
 
 	return (
 		<div className="w-11/12 mx-auto mt-9">
-			<div
-				onClick={handleClick}
-				className="p-3 cursor-pointer text-sm row-flex gap-3 border border-border rounded-lg shadow-sm leading-4"
+			{/* <div
+				onClick={handleGoogleLogin}
+				className={`p-3 cursor-pointer text-sm row-flex gap-3 border border-border rounded-lg shadow-sm leading-4 ${
+					isLoading ? "opacity-50 cursor-not-allowed" : ""
+				}`}
+				aria-disabled={isLoading}
 			>
 				<Google className="size-4" />
-				Continue with Google
-			</div>
+				{isLoading ? "Processing..." : "Continue with Google"}
+			</div> */}
+
+			<div
+				ref={buttonRef}
+				className={`${isLoading ? "opacity-50 cursor-not-allowed" : ""}`}
+				aria-disabled={isLoading}
+				onClick={isLoading ? undefined : handleGoogleLogin}
+			/>
 		</div>
 	);
 }
