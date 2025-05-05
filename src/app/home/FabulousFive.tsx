@@ -94,10 +94,10 @@ const FabulousFive = () => {
 	useEffect(() => {
 		const timeout = setTimeout(() => {
 			localStorage.setItem("heartedProfiles", JSON.stringify(heartedProfiles));
-			localStorage.setItem("activeChats", activeChats.toString());
+			// localStorage.setItem("activeChats", activeChats.toString());
 		}, 500);
 		return () => clearTimeout(timeout);
-	}, [heartedProfiles, activeChats]);
+	}, [heartedProfiles]);
 
 	const handleHeartClick = useCallback(
 		async (profileId: string) => {
