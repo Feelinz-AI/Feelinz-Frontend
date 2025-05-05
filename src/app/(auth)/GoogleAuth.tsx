@@ -34,12 +34,12 @@ function GoogleAuth() {
 				theme: "outline",
 				// size: "large",
 				size: "medium",
-				// text: "continue_with",
-				text: "signin_with",
+				text: "continue_with",
+				// text: "signin_with",
 				shape: "rectangular",
 				// logo_alignment: "left",
 				logo_alignment: "center",
-				width: 385,
+				width: "100%",
 			});
 		}
 	};

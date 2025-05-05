@@ -1,5 +1,5 @@
 import { useAppDispatch, useAppSelector } from "@/types/";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useMemo } from "react";
 import {
 	setIsHeaderVariant,
 	setNetwork,
@@ -15,13 +15,17 @@ function LayoutProvider() {
 	const { screenSize } = useAppSelector((state) => state.appState);
 	const { pathname } = useLocation();
 	const path = pathname.split("/")[1];
-	const isHeaderVariant = [
+	const headerVariantPaths = [
 		"/chat",
 		"/friends",
 		"/notifications",
 		"/bookmarks",
-		"settings",
-	].includes(pathname);
+		"/settings",
+	];
+
+	const isHeaderVariant = useMemo(() => {
+		return headerVariantPaths.some((path) => pathname.startsWith(path));
+	}, [pathname]);
 
 	useEffect(() => {
 		dispatch(setIsHeaderVariant(isHeaderVariant));

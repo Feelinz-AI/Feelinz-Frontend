@@ -8,11 +8,11 @@ import DropdownActions, {
 	PartnerPreferences,
 } from "../_components/dropdown-actions";
 import { cn } from "@/lib/utils";
+import { useGetUserPreference } from "@/server/actions/utils/useUtils";
 import ReadyState from "./Ready";
 import FabulousFive from "./FabulousFive";
 import CountdownToNextSession from "./CountdownToNextSession";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
-import { useGetUserPreference } from "@/server/actions/utils/useUtils";
 
 function Home() {
 	const { mutateAsync: checkSessionStatus, isPending: isCheckingSession } =
