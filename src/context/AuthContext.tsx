@@ -33,7 +33,7 @@ type AuthContextType = {
 	) => Promise<void>;
 	handleUpdateUserProfile: (data: UserInfoParams) => Promise<void>;
 	handleLogout: () => Promise<void>;
-	handleGoogleResponse: (response: any) => void;
+	handleGoogleResponse: (response: any, returnTo?: string) => void;
 	fetchGoogleAuthUser: (token: string) => Promise<void>;
 	isAuthenticated?: boolean;
 	isLoadingAuth?: boolean;
@@ -201,20 +201,23 @@ export default function AuthProvider({
 		}
 	};
 
-	const handleGoogleResponse = async (response: any) => {
+	const handleGoogleResponse = async (response: any, returnTo?: string) => {
 		setIsLoadingAuth(true);
 		try {
 			// Send the Google ID token to backend
 			const res = await axiosBaseUrl.post(`/auth/authenticate`, {
 				google_token: response.credential,
 			});
-			console.log("RES", res);
+			if (res.data?.status !== 200) {
+				throw new Error(res?.data?.message || "Authentication failed");
+			}
 
-			// if (!res.ok) {
-			// 	throw new Error(data.message || "Authentication failed");
-			// }
+			const user = res.data?.data?.user;
+			const authToken = res.data?.data?.token;
 
+			if (user) setUserSession(user, authToken);
 			showToast("success", "Successfully logged in with Google!");
+			navigate(returnTo || "/", { replace: true });
 		} catch (error: any) {
 			const message = error?.message || "Failed to authenticate with Google";
 			showToast("error", message);

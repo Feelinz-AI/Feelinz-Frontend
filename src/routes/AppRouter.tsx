@@ -69,10 +69,10 @@ const AppRouter = () => {
 								<Route index element={<Explore />} />
 								<Route path=":id" element={<PostDetails />} />
 							</Route>
-							<Route path="/chat">
+							{/* <Route path="/chat">
 								<Route index element={<ChatPage />} />
 								<Route path=":chat_id" element={<ChatPage />} />
-							</Route>
+							</Route> */}
 							<Route path="/profile">
 								<Route index element={<Profile />} />
 								<Route path=":user_id" element={<Profile />} />

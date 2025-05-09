@@ -1,11 +1,13 @@
 import { useAuth } from "@/context/AuthContext";
 import { showToast } from "@/lib/utils";
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 
 function GoogleAuth() {
 	const { handleGoogleResponse } = useAuth();
 	const [isLoading, setIsLoading] = useState(false);
 	const buttonRef = useRef<HTMLDivElement>(null);
+	const location = useLocation();
 
 	const handleGoogleLogin = () => {
 		setIsLoading(true);
@@ -20,9 +22,12 @@ function GoogleAuth() {
 
 	const initializeGoogleSignIn = () => {
 		window.google.accounts.id.initialize({
-			client_id: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
+			// client_id: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
+			client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+
 			callback: (response: { credential: string }) => {
-				handleGoogleResponse(response);
+				const returnTo = location.state?.returnTo || "/";
+				handleGoogleResponse(response, returnTo);
 				setIsLoading(false);
 			},
 			auto_select: false,
