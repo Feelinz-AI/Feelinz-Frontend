@@ -20,7 +20,8 @@ function GoogleAuth() {
 
 	const initializeGoogleSignIn = () => {
 		window.google.accounts.id.initialize({
-			client_id: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
+			// client_id: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
+			client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
 			callback: (response: { credential: string }) => {
 				handleGoogleResponse(response);
 				setIsLoading(false);
