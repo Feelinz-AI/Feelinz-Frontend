@@ -18,7 +18,7 @@ import DashboardLayout from "../layouts/DashboardLayout";
 import Explore from "@/app/explore/page";
 import PostDetails from "@/app/explore/details";
 import Profile from "@/app/profile/page";
-// import ChatPage from "@/app/chats/page";
+import ChatPage from "@/app/chats/page";
 import Notifications from "@/app/notifications/page";
 import Friends from "@/app/friends/page";
 import Bookmarks from "@/app/bookmarks/page";
@@ -69,10 +69,10 @@ const AppRouter = () => {
 								<Route index element={<Explore />} />
 								<Route path=":id" element={<PostDetails />} />
 							</Route>
-							{/* <Route path="/chat">
+							<Route path="/chat">
 								<Route index element={<ChatPage />} />
 								<Route path=":chat_id" element={<ChatPage />} />
-							</Route> */}
+							</Route>
 							<Route path="/profile">
 								<Route index element={<Profile />} />
 								<Route path=":user_id" element={<Profile />} />
