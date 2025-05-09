@@ -8,6 +8,8 @@ function GoogleAuth() {
 	const [isLoading, setIsLoading] = useState(false);
 	const buttonRef = useRef<HTMLDivElement>(null);
 	const location = useLocation();
+				const returnTo = location.state?.returnTo || "/";
+
 
 	const handleGoogleLogin = () => {
 		setIsLoading(true);
@@ -26,7 +28,6 @@ function GoogleAuth() {
 			client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
 
 			callback: (response: { credential: string }) => {
-				const returnTo = location.state?.returnTo || "/";
 				handleGoogleResponse(response, returnTo);
 				setIsLoading(false);
 			},
