@@ -1,18 +1,12 @@
 import { PropsWithChildren, useEffect, useRef, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
+import { UserType } from "@/types/api";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
-
-interface User {
-	is_email_verified?: boolean;
-	is_selfie_verified?: boolean;
-	is_verified?: boolean;
-	[key: string]: any;
-}
 
 interface RouteCondition {
 	path: string;
-	shouldRedirect?: (user: User) => boolean;
+	shouldRedirect?: (user: Partial<UserType>) => boolean;
 }
 
 const PROTECTED_ROUTES: RouteCondition[] = [
@@ -24,11 +18,11 @@ const PROTECTED_ROUTES: RouteCondition[] = [
 	{ path: "/verify-otp", shouldRedirect: (user) => !!user.is_verified },
 	{
 		path: "/verify_photo",
-		shouldRedirect: (user) => !!user.is_selfie_verified,
+		shouldRedirect: (user) => !!user.selfie,
 	},
 	{
 		path: "/verification-fee",
-		shouldRedirect: (user) => !!user.is_selfie_verified,
+		shouldRedirect: (user) => !!user.is_verified,
 	},
 ];
 

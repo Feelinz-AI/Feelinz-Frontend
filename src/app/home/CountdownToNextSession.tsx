@@ -4,19 +4,14 @@ import { Link } from "react-router-dom";
 import { useAppDispatch } from "@/types";
 import { usePersistedTimer } from "@/hooks/usePersistedTimer";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
-import {
-	useCheckSessionStatus,
-	useResetDailySession,
-} from "@/server/actions/home/useHome";
+import { useCheckSessionStatus } from "@/server/actions/home/useHome";
 
 const CountdownToNextSession = () => {
 	const dispatch = useAppDispatch();
-	const { mutateAsync: resetSession } = useResetDailySession();
 	const { mutateAsync: checkSessionStatus } = useCheckSessionStatus();
 
 	// 24-hour countdown timer
 	const { timeLeft, formatTime } = usePersistedTimer(
-		// 24-hour countdown timer
 		24 * 60 * 60,
 		"nextSessionTimer"
 	);
@@ -29,16 +24,17 @@ const CountdownToNextSession = () => {
 				if (status === "ready") {
 					dispatch(setCurrentHomeScreen("ready"));
 					localStorage.setItem("lastVisit", new Date().toDateString());
+					localStorage.setItem("nextSessionTimer", "0");
 				}
 			});
 
-			resetSession().then(() => {
-				dispatch(setCurrentHomeScreen("ready"));
-				localStorage.setItem("lastVisit", new Date().toDateString());
-				localStorage.setItem("nextSessionTimer", "0");
-			});
+			// resetSession().then(() => {
+			// 	dispatch(setCurrentHomeScreen("ready"));
+			// 	localStorage.setItem("lastVisit", new Date().toDateString());
+			// 	localStorage.setItem("nextSessionTimer", "0");
+			// });
 		}
-	}, [timeLeft, checkSessionStatus, resetSession, dispatch]);
+	}, [timeLeft, checkSessionStatus, dispatch]);
 
 	return (
 		<>

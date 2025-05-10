@@ -34,7 +34,7 @@ function ChatBody({
 			return;
 		}
 
-		const channel = echo.private(`private-chat.${activeChat.id}`);
+		const channel = echo.private(`private-chat.${activeChat?.id}`);
 
 		channel.error((error: any) => {
 			console.error("Pusher subscription error:", error);
@@ -45,17 +45,17 @@ function ChatBody({
 			console.log("EVENT", event);
 			const newMessage: MessageType = {
 				id: event.id,
-				chat_id: activeChat.id,
+				chat_id: activeChat?.id,
 				message: event.message,
 				attachments: event?.attachments || [],
 				incoming: event.user_id !== user.userId,
 				outgoing: event.user_id === user.userId,
 				timestamp: event.updated_at,
-				status: activeChat.consented ? "sent" : "pending",
+				status: activeChat?.consented ? "sent" : "pending",
 			};
 
 			// Only add message if consented or outgoing
-			if (activeChat.consented || newMessage.outgoing) {
+			if (activeChat?.consented || newMessage.outgoing) {
 				dispatch(setChatLog([...chatLog, newMessage]));
 			}
 			// dispatch(setChatLog([...chatLog, newMessage]));
@@ -63,7 +63,7 @@ function ChatBody({
 
 		return () => {
 			channel.stopListening("MessageSent");
-			echo.leave(`chat.${activeChat.id}`);
+			echo.leave(`chat.${activeChat?.id}`);
 		};
 	}, [activeChat, user, chatLog, dispatch]);
 
@@ -138,11 +138,11 @@ function ChatBody({
 	useEffect(() => {
 		const introMessage = {
 			id: "intro",
-			chat_id: activeChat.id,
-			message: `This chat’s opened because you have indicated to learn more about ${activeChat?.user.first_name}. To learn more, send a message to request consent. If ${activeChat?.user.first_name} accepts within 24 hours, you can view their full profile and chat. Good luck! 🙂`,
+			chat_id: activeChat?.id,
+			message: `This chat’s opened because you have indicated to learn more about ${activeChat?.user?.first_name}. To learn more, send a message to request consent. If ${activeChat?.user?.first_name} accepts within 24 hours, you can view their full profile and chat. Good luck! 🙂`,
 			incoming: true,
 			outgoing: false,
-			timestamp: activeChat.createdAt,
+			timestamp: activeChat?.createdAt,
 			status: "sent",
 		};
 
@@ -152,23 +152,25 @@ function ChatBody({
 		// 	outgoing: msg.outgoing,
 		// }));
 
-		const chatMessages = activeChat?.messages
-			?.filter((chat: any) => chat.consented) // Only show consented or outgoing messages
-			?.map((chat: any) => ({
-				type: "msg",
-				chat_id: chat?.chat_id,
-				message: chat?.message,
-				attachments: chat?.attachments
-					? chat?.attachments?.map((i: any) => i?.url)
-					: null,
-				incoming: chat?.user_id !== user?.userId,
-				outgoing: chat?.user_id === user?.userId,
-				timestamp: chat?.updated_at,
-			}))
-			.sort(
-				(a: any, b: any) =>
-					new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-			);
+		const chatMessages = Array.isArray(activeChat?.messages)
+			? activeChat.messages
+					?.filter((chat: any) => chat.consented) // Only show consented or outgoing messages
+					?.map((chat: any) => ({
+						type: "msg",
+						chat_id: chat?.chat_id,
+						message: chat?.message,
+						attachments: chat?.attachments
+							? chat?.attachments?.map((i: any) => i?.url)
+							: null,
+						incoming: chat?.user_id !== user?.userId,
+						outgoing: chat?.user_id === user?.userId,
+						timestamp: chat?.updated_at,
+					}))
+					.sort(
+						(a: any, b: any) =>
+							new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+					)
+			: [];
 
 		dispatch(setChatLog([introMessage, ...chatMessages]));
 	}, [activeChat, dispatch, user?.userId]);
@@ -182,10 +184,10 @@ function ChatBody({
 	// useEffect(() => {
 	// 	if (
 	// 		activeChat &&
-	// 		!activeChat.consented &&
+	// 		!activeChat?.consented &&
 	// 		chatLog.some((msg) => msg.incoming)
 	// 	) {
-	// 		consentToChat({ chat_id: activeChat.id, consent: true });
+	// 		consentToChat({ chat_id: activeChat?.id, consent: true });
 	// 	}
 	// }, [activeChat, chatLog, consentToChat]);
 
@@ -205,14 +207,14 @@ function ChatBody({
 				{activeChat && (
 					<div className="row-flex mb-1.5 px-3">
 						<Link
-							to={`/profile/${activeChat?.user.id}`}
+							to={`/profile/${activeChat?.user?.id}`}
 							className={cn(
 								"badge",
-								!activeChat.consented && "pointer-events-none opacity-50"
+								!activeChat?.consented && "pointer-events-none opacity-50"
 							)}
 						>
 							<p className="font-medium mt-px">
-								{activeChat.user.first_name}'s Full Profile
+								{activeChat?.user?.first_name}'s Full Profile
 							</p>
 							<CustomIcon icon={Lock} iconSize="sm" />
 						</Link>

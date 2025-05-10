@@ -22,9 +22,14 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 		}
 
 		// Optional: Redirect if user needs verification
-		// if (user && !user.isVerified) {
-		//   hasRedirected.current = true;
-		//   navigate(routes.VERIFY_OTP, { replace: true });
+		if (user && !user.is_verified) {
+			hasRedirected.current = true;
+			navigate(routes.VERIFY_OTP, { replace: true });
+		}
+
+		// if (user && user.selfie === null) {
+		// 	hasRedirected.current = true;
+		// 	navigate("/verify-photo", { replace: true });
 		// }
 	}, [user, location.pathname, navigate]);
 
