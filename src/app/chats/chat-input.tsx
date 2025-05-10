@@ -1,7 +1,7 @@
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useAppDispatch, useAppSelector } from "@/types";
-import { CameraIcon, Emoji, Send } from "@/constants/icons";
+import { CameraIcon, Emoji, LoadMoreIcon, Send } from "@/constants/icons";
 import {
 	ChangeEvent,
 	FormEvent,
@@ -12,6 +12,9 @@ import {
 } from "react";
 import { setChatLog } from "@/redux/features/chatSlice";
 import { wait } from "@/lib";
+import { useSendMessage } from "@/server/actions/chat/useChat";
+import { v4 as uuidv4 } from "uuid";
+
 import data from "@emoji-mart/data";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import Picker from "@emoji-mart/react";
@@ -25,6 +28,10 @@ function ChatInput() {
 	const [files, setFiles] = useState<File[]>([]);
 	const [text, setText] = useState("");
 	const [showEmoji, setShowEmoji] = useState(false);
+
+	// @ts-ignore
+	const { mutateAsync: sendMessageMutation, isPending: isSending } =
+		useSendMessage();
 
 	const { contentRef, triggerRef } = useHandleClickOutside({
 		open: showEmoji,
@@ -95,9 +102,15 @@ function ChatInput() {
 		setText("");
 		setFiles([]);
 
-		// make http call
 		try {
-			// await sendMessageMutation(payload).unwrap();
+			const payload = {
+				id: uuidv4(),
+				chat_id: selectedChat.id,
+				message: msg,
+				attachments: files.map((file) => URL.createObjectURL(file)),
+			};
+			const res = await sendMessageMutation(payload);
+			console.log("RESPONSE", res);
 			await wait(1000);
 
 			// Create new array without loading field from the last message
@@ -112,7 +125,7 @@ function ChatInput() {
 
 			dispatch(setChatLog([...updatedChatLog]));
 		} catch (error: any) {
-			const errorMsg = error?.response?.data?.message;
+			const errorMsg = error?.message;
 
 			const responseError = {
 				type: "error",
@@ -239,14 +252,21 @@ function ChatInput() {
 					<button
 						type="submit"
 						title="Send"
-						// disabled={!selectedChat}
+						disabled={!selectedChat || isSending}
 						className="disabled:cursor-not-allowed self-end bg-secondary rounded-full size-8 grid place-items-center"
 					>
-						<CustomIcon
-							icon={Send}
-							iconColor={"white"}
-							className="size-4 ml-1"
-						/>
+						{isSending ? (
+							<LoadMoreIcon className="size-5 animate-spin" />
+						) : (
+							<CustomIcon
+								icon={Send}
+								iconColor={"white"}
+								className={cn(
+									"size-4 ml-1",
+									!selectedChat && "!cursor-not-allowed"
+								)}
+							/>
+						)}
 					</button>
 				</form>
 			</div>

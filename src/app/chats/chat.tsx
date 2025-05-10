@@ -7,8 +7,6 @@ import dayjs from "dayjs";
 
 function Chat({ chat }: { chat: any }) {
 	const you = chat?.outgoing;
-	// @ts-ignore
-	const other = chat?.incoming;
 	const isLoading = chat?.loading;
 	// @ts-ignore
 	const error = chat?.error;
@@ -60,6 +58,11 @@ function Chat({ chat }: { chat: any }) {
 			>
 				{chat?.timestamp && dayjs(chat.timestamp).format("h:mmA").toLowerCase()}
 			</div>
+
+			{/* <p className="text-xs mt-1 opacity-70">
+				{new Date(chat.timestamp).toLocaleTimeString()}
+				{chat.status === "pending" && " (Pending)"}
+			</p> */}
 		</div>
 	);
 }

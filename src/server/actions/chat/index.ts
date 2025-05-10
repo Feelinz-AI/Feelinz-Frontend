@@ -31,13 +31,11 @@ const acceptChat = async ({
 		handleApiError(error);
 	}
 };
-const sendChat = async ({
+
+const sendMessage = async ({
 	chat_id,
 	message,
-}: {
-	chat_id: string;
-	message: string;
-}): Promise<AxiosResponse["data"]> => {
+}: SendMessageParams): Promise<AxiosResponse["data"]> => {
 	try {
 		const response = await api.post(`/chat/send`, { chat_id, message });
 
@@ -47,8 +45,50 @@ const sendChat = async ({
 	}
 };
 
-export const chatSlice = {
+const blockUser = async ({
+	chat_id,
+	user_id,
+}: ChatParamsMutation): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await api.post(`/chat/block`, { chat_id, user_id });
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
+const reportUser = async ({
+	chat_id,
+	user_id,
+}: ChatParamsMutation): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await api.post(`/chat/report`, { chat_id, user_id });
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
+const deleteChat = async ({
+	chat_id,
+	user_id,
+}: ChatParamsMutation): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await api.delete(`/chat/delete/${chat_id}/${user_id}`);
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+export const chatApi = {
 	getUserChats,
 	acceptChat,
-	sendChat,
+	sendMessage,
+
+	blockUser,
+	reportUser,
+	deleteChat,
 };

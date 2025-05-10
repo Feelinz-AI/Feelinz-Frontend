@@ -1,0 +1,71 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { showToast } from "@/lib/utils";
+import { chatApi } from ".";
+
+// QUERIES ----------------------------------------------------------------
+export const useGetAllUserChats = (user_id: string) => {
+	return useQuery({
+		queryKey: ["user_chats", user_id],
+		queryFn: () => chatApi.getUserChats({ user_id }),
+		enabled: !!user_id,
+		select: (data) => {
+			return data.data;
+		},
+		refetchInterval: 60000,
+	});
+};
+
+// MUTATIONS
+
+export const useSendMessage = () => {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (data: SendMessageParams) => chatApi.sendMessage(data),
+		onError: (error) => {
+			const message = error?.message || "Something went wrong";
+			showToast("error", message);
+			console.error("[Send Message error]", error, message);
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: ["user_chats"],
+			});
+		},
+	});
+};
+export const useBlockUser = () => {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (data: ChatParamsMutation) => chatApi.blockUser(data),
+		onError: (error) => {
+			const message = error?.message || "Something went wrong";
+			showToast("error", message);
+			console.error("[Block user error]", error, message);
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: ["user_chats"],
+			});
+		},
+	});
+};
+
+export const useDeleteChat = () => {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (data: ChatParamsMutation) => chatApi.deleteChat(data),
+		onError: (error) => {
+			const message = error?.message || "Something went wrong";
+			showToast("error", message);
+			console.error("[Delete User error]", error, message);
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: ["user_chats"],
+			});
+		},
+	});
+};

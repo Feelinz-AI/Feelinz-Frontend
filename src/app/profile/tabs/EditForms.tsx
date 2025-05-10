@@ -14,9 +14,6 @@ import {
 } from "@/constants/data";
 import dayjs from "dayjs";
 import { Label } from "@/components/ui/label";
-
-import Select from "react-select";
-
 import { selectStyles } from "@/constants";
 import { useUserLocation } from "@/context/LocationContext";
 import { useEffect, useState } from "react";
@@ -25,7 +22,7 @@ import { DatePicker } from "@/components/ui/components/Calendar";
 import { InferType } from "yup";
 import { EditBioSchema } from "@/schema/validation";
 import { UserType } from "@/types/api";
-// import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import Select from "react-select";
 
 export const EditProfileModal = ({
 	closeModal,
@@ -275,9 +272,6 @@ export const EditPersonalModal = ({
 		setFieldValue,
 	} = useFormik({
 		initialValues: {
-			// country: profile.country || "",
-			// state: profile.state || "",
-			// city: profile.city || "",
 			country: profile?.country
 				? ({
 						label: profile.country,
@@ -373,29 +367,6 @@ export const EditPersonalModal = ({
 					)}
 				/>
 
-				{/* <CustomFormField
-					fieldType={FormFieldType.SELECT}
-					name="country"
-					label="Country of residence"
-					onBlur={handleBlur}
-					errors={errors}
-					touched={touched}
-					field={{
-						value: values.country,
-						placeholder: "",
-					}}
-					onChange={(item: any) => {
-						setFieldValue("country", item.label);
-						setSelectedCountry(item.country);
-						handleCountryChange(item.country);
-					}}
-					selectList={countries.map((country) => ({
-						label: country.name,
-						value: country.isoCode,
-						country: country,
-					}))}
-				/> */}
-
 				<CustomFormField
 					fieldType={FormFieldType.SKELETON}
 					name="state"
@@ -451,7 +422,7 @@ export const EditPersonalModal = ({
 								styles={selectStyles}
 								defaultValue={values.city || null}
 								placeholder={"Select city of residence"}
-								isDisabled={!selectedState}
+								// isDisabled={!selectedState}
 								onChange={(item: any) => {
 									const selected_city = {
 										label: item.label,

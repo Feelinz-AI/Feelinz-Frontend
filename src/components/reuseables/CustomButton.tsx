@@ -4,11 +4,12 @@ import { FC } from "react";
 import ClipLoader from "react-spinners/ClipLoader";
 
 const buttonVariants = cva(
-	"row-flex sm:min-w-[150px] max-[400px]:text-sm sm:whitespace-nowrap leading-4 rounded-md font-semibold capitalize tracking-wide subpixel-antialiased shadow-sm filter transition duration-150 active:translate-y-0.5 active:brightness-90 disabled:border-none disabled:cursor-not-allowed disabled:opacity-70 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+	"row-flex sm:min-w-[150px] max-[400px]:text-sm sm:whitespace-nowrap leading-4 rounded-md font-semibold capitalize tracking-wide subpixel-antialiased shadow-sm filter transition duration-150 active:translate-y-0.5 active:brightness-90 disabled:cursor-not-allowed  [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
 	{
 		variants: {
 			variant: {
-				default: "w-max bg-secondary text-white hover:brightness-75",
+				default:
+					"w-max bg-secondary text-white hover:brightness-75 disabled:border-none disabled:opacity-70",
 				outline:
 					"border border-input-100 text-foreground disabled:pointer-events-none",
 				accent: "bg-accent text-white w-max",
@@ -68,7 +69,10 @@ const CustomButton: FC<ButtonProps> = ({
 					color="white"
 					aria-label="Loading"
 					data-testid="loader"
-					className="row-flex text-white"
+					className={cn(
+						"row-flex text-white",
+						variant === "outline" && "invert"
+					)}
 				/>
 			) : (
 				<>

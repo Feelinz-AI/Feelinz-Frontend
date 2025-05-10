@@ -188,7 +188,7 @@ const NotificationsUpdate = () => {
 
 			<CustomButton
 				title="Log out"
-				className="w-max mb-4"
+				className="w-max mb-4 disabled:!border"
 				variant={"outline"}
 				isLoading={isLoadingAuth}
 				disabled={isLoadingAuth}

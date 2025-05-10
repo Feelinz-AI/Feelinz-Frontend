@@ -1,5 +1,6 @@
 import usePopoverActions from "@/hooks/usePopoverActions";
 import InfoModal from "@/app/_components/info-modal";
+import CustomIcon from "@/components/reuseables/CustomIcon";
 import { useMakeReactionInvisible } from "@/server/actions/profile/useProfile";
 import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
 import { DotsVertical } from "@/constants/icons";
@@ -7,7 +8,6 @@ import { Modal } from "@/components/ui/components/Modal";
 import { useState } from "react";
 import { useReactToArticle } from "@/server/actions/explore/useExplore";
 import { BtnLoader } from "@/components/fallback/FallbackLoader";
-import CustomIcon from "@/components/reuseables/CustomIcon";
 
 const popoverList = [
 	{ label: "Change reaction", showLoader: true },

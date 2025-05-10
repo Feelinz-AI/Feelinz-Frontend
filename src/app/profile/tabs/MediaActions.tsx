@@ -1,6 +1,4 @@
 import { Label } from "@/components/ui/label";
-import usePopoverActions from "@/hooks/usePopoverActions";
-import InfoModal from "@/app/_components/info-modal";
 import {
 	useDeleteMedia,
 	useMakeProfilePicture,
@@ -9,10 +7,12 @@ import {
 import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
 import { DotsVertical, EditProfileIcon } from "@/constants/icons";
 import { Modal } from "@/components/ui/components/Modal";
+import { Input } from "@/components/ui/input";
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import useCropperImage from "@/hooks/useCropperImage";
-import { Input } from "@/components/ui/input";
+import usePopoverActions from "@/hooks/usePopoverActions";
+import InfoModal from "@/app/_components/info-modal";
 
 const popoverList = [
 	{ label: "Make profile picture", showLoader: true },
