@@ -94,8 +94,9 @@ function ChatPage() {
 		data: chats,
 		isError,
 		error,
-		noResultTitle: "No Bookmarks",
-		noResultSubText: "You haven't bookmarked any article yet",
+		noResultTitle: "No Chats",
+		noResultSubText:
+			"You haven't started any chats yet. Start a chat to get started.",
 	});
 
 	if (isFetchingChats || isLoading) {
