@@ -1,11 +1,11 @@
 import { PostSkeleton } from "@/components/fallback/SkeletonLoader";
-import BackArrow from "@/components/reuseables/BackArrow";
+import { debounce } from "lodash";
 import { Fragment, useEffect, useMemo } from "react";
 import { useInView } from "react-intersection-observer";
 import { useGetAllBookmarks } from "@/server/actions/utils/useUtils";
 import { LoadMoreIcon } from "@/constants/icons";
+import BackArrow from "@/components/reuseables/BackArrow";
 import useEmptyState from "@/hooks/useEmptyState";
-import { debounce } from "lodash";
 import BookmarkPost from "./BookmarkPost";
 
 const Bookmarks = () => {
@@ -48,12 +48,10 @@ const Bookmarks = () => {
 		noResultSubText: "You haven't bookmarked any article yet",
 	});
 
-	console.log("PAGES", data, flattenedArticles);
-
 	return (
 		<>
 			<section className="flex-column gap-8 md:gap-12 page-container">
-				<div className="hidden sm:grid grid-cols-[max-content,_1fr] gap-5 items-center">
+				<div className="hidden md:grid grid-cols-[max-content,_1fr] gap-5 items-center">
 					<BackArrow />
 
 					<h2 className="text-center">Bookmarks</h2>
@@ -65,9 +63,7 @@ const Bookmarks = () => {
 							<PostSkeleton key={idx} />
 						))}
 					</div>
-				) : isError ? (
-					emptyState
-				) : flattenedArticles.length === 0 ? (
+				) : isError || flattenedArticles.length === 0 ? (
 					emptyState
 				) : (
 					<>
@@ -75,8 +71,6 @@ const Bookmarks = () => {
 							<Fragment key={pageIndex}>
 								<ul className="mt-4 flex-column gap-6 lg:gap-8">
 									{page?.data?.map((post: any) => {
-										console.log("POST", post);
-
 										return <BookmarkPost post={post} key={post.id} />;
 									})}
 								</ul>

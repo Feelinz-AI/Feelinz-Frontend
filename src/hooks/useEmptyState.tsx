@@ -32,7 +32,7 @@ function useEmptyState({
 			const message = error.message || "Something went wrong";
 			showToast("info", message, "Please try again.");
 		}
-	}, [isError, showToastPopup, error]);
+	}, [isError, showToastPopup]);
 
 	const emptyState: ReactNode = useMemo(() => {
 		// const isEmpty = !data || (Array.isArray(data) && data.length === 0);

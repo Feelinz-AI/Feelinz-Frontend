@@ -1,5 +1,4 @@
 import * as yup from "yup";
-// import { isValidPhoneNumber } from "libphonenumber-js";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import {
@@ -94,8 +93,15 @@ export const EditBioSchema = yup.object().shape({
 		.string()
 		.required("Gender is required")
 		.oneOf(["male", "female", "other"], "Invalid gender selection"),
-	// age: yup.date().nullable().required("Date of birth is required"),
-	age: yup.date().nullable().typeError("Invalid date format"),
+	age: yup
+		.string()
+		.test("valid-date", "Invalid date format (use DD-MM-YYYY)", (value) => {
+			if (!value) return false;
+			// Check if the date matches d-m-Y or dd-mm-yyyy
+			const isValidFormat = dayjs(value, "DD-MM-YYYY", true).isValid();
+			return isValidFormat;
+		}),
+	// age: yup.date().nullable().typeError("Invalid date format").required("Date of birth is required")
 	// .test("min-age", "You must be at least 18 years old", (value) => {
 	// 	return value ? dayjs().diff(dayjs(value), "year") >= 18 : false;
 	// })

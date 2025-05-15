@@ -27,7 +27,6 @@ type BookmarkArticleType = {
 	created_at: string;
 	id: string;
 	user_id: string;
-	channel: Channel;
 };
 
 function BookmarkPost({ post }: { post: BookmarkArticleType }) {
@@ -44,7 +43,7 @@ function BookmarkPost({ post }: { post: BookmarkArticleType }) {
 	const { mutateAsync: toggleChannelSubscription } = useSubscribeToChannel();
 
 	useEffect(() => {
-		setIsSubscribedToChannel(post.channel.is_favorited ?? false);
+		setIsSubscribedToChannel(post.article.channel?.is_favorited ?? false);
 		if (post.article.reactions?.length) {
 			const userReactionObject = post.article.reactions?.find(
 				(reaction) => reaction.user_id === userInfo?.userId

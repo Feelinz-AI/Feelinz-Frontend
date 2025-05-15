@@ -146,8 +146,10 @@
 	.loader-container {
 		@apply w-full h-[250px] grid place-items-center relative;
 	}
-
 	.loader-full {
+		@apply w-full h-[calc(100vh-50px)] grid place-items-center relative;
+	}
+	.loader-screen {
 		@apply w-full h-svh overflow-hidden grid place-items-center relative;
 	}
 

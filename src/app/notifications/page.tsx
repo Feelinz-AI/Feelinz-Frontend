@@ -14,7 +14,7 @@ const item = {
 function Notifications() {
 	return (
 		<section className="flex-column gap-8 md:gap-12 page-container">
-			<div className="hidden sm:grid grid-cols-[max-content,_1fr] gap-5 items-center">
+			<div className="hidden md:grid grid-cols-[max-content,_1fr] gap-5 items-center">
 				<BackArrow />
 
 				<h2 className="text-center md:text-2xl max-sm:ml-[-1.5rem]">

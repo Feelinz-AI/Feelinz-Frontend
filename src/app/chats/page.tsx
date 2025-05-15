@@ -20,6 +20,7 @@ import InfoModal from "../_components/info-modal";
 import usePopoverActions from "@/hooks/usePopoverActions";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
+import useEmptyState from "@/hooks/useEmptyState";
 
 function ChatPage() {
 	const { chat_id } = useParams();
@@ -27,7 +28,12 @@ function ChatPage() {
 	const [activeChatIndex, setActiveChatIndex] = useState<number | null>(null);
 
 	const [isLoading, setIsLoading] = useState(true);
-	const { data: chats = [], isLoading: isFetchingChats } = useGetAllUserChats();
+	const {
+		data: chats = [],
+		isLoading: isFetchingChats,
+		isError,
+		error,
+	} = useGetAllUserChats();
 	const { data: chatMessages = [], isLoading: isFetchingChatMsgs } =
 		useGetUserChatMessages(chats[activeChatIndex as number]?.id || "");
 
@@ -84,7 +90,13 @@ function ChatPage() {
 		}
 	}, [activeChatIndex, chats, dispatch]);
 
-	console.log("CHATS", chats, chatMessages);
+	const { emptyState } = useEmptyState({
+		data: chats,
+		isError,
+		error,
+		noResultTitle: "No Bookmarks",
+		noResultSubText: "You haven't bookmarked any article yet",
+	});
 
 	if (isFetchingChats || isLoading) {
 		return (
@@ -94,12 +106,14 @@ function ChatPage() {
 		);
 	}
 
+	console.log("CHATS", chats, chatMessages);
+
 	return (
 		<div className={cn("size-full bg-background overflow-hidden flex-column")}>
 			{isFetchingChatMsgs ? (
-				<>
-					<ChatSkeletonLoader />
-				</>
+				<ChatSkeletonLoader />
+			) : isError || chats.length === 0 ? (
+				emptyState
 			) : (
 				<>
 					<ChatHeader
