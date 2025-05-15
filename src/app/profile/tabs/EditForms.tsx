@@ -40,7 +40,7 @@ export const EditProfileModal = ({
 			const data: any = {
 				first_name: values.first_name,
 				gender: values.gender,
-				dob: values.age ? dayjs(values.age).format("DD-MM-YYYY") : "",
+				dob: values.age,
 				height: values.height,
 				size: values.size,
 				faith: values.faith,
