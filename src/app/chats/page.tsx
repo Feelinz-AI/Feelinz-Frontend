@@ -1,28 +1,35 @@
-import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
 import { useCallback, useEffect, useState } from "react";
 import { cn, showToast } from "@/lib/utils";
 import { ChatSkeletonLoader } from "@/components/fallback/SkeletonLoader";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Modal } from "@/components/ui/components/Modal";
 import {
 	useBlockUser,
 	useDeleteChat,
 	useGetAllUserChats,
+	useGetUserChatMessages,
 } from "@/server/actions/chat/useChat";
 import { setChatLog, setSelectedChat } from "@/redux/features/chatSlice";
 import { useAppDispatch } from "@/types";
 import { debounce } from "lodash";
+
 import ChatBody from "./chat-body";
 import ChatInput from "./chat-input";
 import InfoModal from "../_components/info-modal";
 import usePopoverActions from "@/hooks/usePopoverActions";
+import FallbackLoader from "@/components/fallback/FallbackLoader";
+import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 
 function ChatPage() {
-	const [activeChatIndex, setActiveChatIndex] = useState(0);
-	const { data: chats = [], isLoading: isFetchingChatMsgs } =
-		useGetAllUserChats("47c6cebb-8be0-45cb-bb58-e8771e4069b7");
+	const { chat_id } = useParams();
 	const dispatch = useAppDispatch();
+	const [activeChatIndex, setActiveChatIndex] = useState<number | null>(null);
+
+	const [isLoading, setIsLoading] = useState(true);
+	const { data: chats = [], isLoading: isFetchingChats } = useGetAllUserChats();
+	const { data: chatMessages = [], isLoading: isFetchingChatMsgs } =
+		useGetUserChatMessages(chats[activeChatIndex as number]?.id || "");
 
 	const adjustBodyHeight = useCallback(
 		debounce(() => {
@@ -42,6 +49,23 @@ function ChatPage() {
 	);
 
 	useEffect(() => {
+		try {
+			if (chat_id && chats) {
+				chats.find((chat: any) => chat.id === chat_id) &&
+					setActiveChatIndex(
+						chats.findIndex((chat: any) => chat.id === chat_id)
+					);
+			} else {
+				setActiveChatIndex(0);
+			}
+		} catch (error) {
+			console.log("ERROR", error);
+		} finally {
+			setIsLoading(false);
+		}
+	}, [chat_id, chats, setActiveChatIndex]);
+
+	useEffect(() => {
 		// Adjust on page load and when resizing
 		window.addEventListener("load", adjustBodyHeight);
 		window.addEventListener("resize", adjustBodyHeight);
@@ -55,10 +79,20 @@ function ChatPage() {
 
 	// Reset chat log when no chat is selected
 	useEffect(() => {
-		if (!chats[activeChatIndex]) {
+		if (!chats[activeChatIndex as number]) {
 			dispatch(setChatLog([]));
 		}
 	}, [activeChatIndex, chats, dispatch]);
+
+	console.log("CHATS", chats, chatMessages);
+
+	if (isFetchingChats || isLoading) {
+		return (
+			<div className="loader-full">
+				<FallbackLoader />
+			</div>
+		);
+	}
 
 	return (
 		<div className={cn("size-full bg-background overflow-hidden flex-column")}>
@@ -69,11 +103,11 @@ function ChatPage() {
 			) : (
 				<>
 					<ChatHeader
-						activeChatIndex={activeChatIndex}
+						activeChatIndex={activeChatIndex as number}
 						chats={[]}
 						setActiveChatIndex={(index: number) => setActiveChatIndex(index)}
 					/>
-					<ChatBody chats={chats} activeChatIndex={activeChatIndex} />
+					<ChatBody chats={chats} activeChatIndex={activeChatIndex as number} />
 					<ChatInput />
 				</>
 			)}

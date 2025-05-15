@@ -10,14 +10,16 @@ import {
 	BookmarkOutline,
 } from "@/constants/icons";
 import { useEffect, useMemo, useState } from "react";
-import useBookmarkToggle from "@/hooks/useBookmarkToggle";
 import { cn, showToast } from "@/lib/utils";
 import { useAppSelector } from "@/types";
-import { useGetArticleById } from "@/server/actions/explore/useExplore";
+import {
+	useGetArticleById,
+	useSubscribeToChannel,
+} from "@/server/actions/explore/useExplore";
 import { useParams } from "react-router-dom";
 import { PostDetailsSkeleton } from "@/components/fallback/SkeletonLoader";
 import dayjs from "dayjs";
-import useChannelSubscription from "@/hooks/useSubscribeToChannel";
+import useBookmarkToggle from "@/hooks/useBookmarkToggle";
 
 function PostDetails() {
 	const { id: article_id } = useParams();
@@ -25,9 +27,10 @@ function PostDetails() {
 
 	const { data, isLoading, isError, error } = useGetArticleById(article_id!);
 	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
-	const [isSubscribedToChannel, setIsSubscribedToChannel] = useState<
-		boolean | null
-	>(null);
+	const [isSubscribedToChannel, setIsSubscribedToChannel] =
+		useState<boolean>(false);
+
+	const { mutateAsync: toggleChannelSubscription } = useSubscribeToChannel();
 
 	const post = useMemo(() => {
 		if (!data) return null;
@@ -36,6 +39,7 @@ function PostDetails() {
 			channel: {
 				id: data.channel.id,
 				image: data.channel.image || images.default_channel,
+				is_favorited: data.channel.is_favorited ?? false,
 				name: data.channel.name || "All the Single Ladies",
 			},
 			content: data.content,
@@ -55,13 +59,6 @@ function PostDetails() {
 		article: post!,
 	});
 
-	const { handleSubscribeToggle, element: subscribeElement } =
-		useChannelSubscription({
-			isSubscribedToChannel,
-			setIsSubscribedToChannel,
-			article: data,
-		});
-
 	useEffect(() => {
 		if (isError) {
 			showToast(
@@ -75,8 +72,19 @@ function PostDetails() {
 	useEffect(() => {
 		if (post) {
 			setIsBookmarked(post.is_bookmarked);
+			setIsSubscribedToChannel(post.channel.is_favorited);
 		}
 	}, [post]);
+
+	const handleSubscribeToggle = async () => {
+		try {
+			await toggleChannelSubscription({
+				channel_id: String(post?.channel.id),
+			});
+		} catch (error: any) {
+			console.log("ERROR", error);
+		}
+	};
 
 	const paragraphs = useMemo(() => {
 		if (!post?.content) return [];
@@ -178,7 +186,6 @@ function PostDetails() {
 			</div>
 
 			{bookmarkElement}
-			{subscribeElement}
 		</>
 	);
 }

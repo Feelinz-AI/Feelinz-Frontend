@@ -94,8 +94,8 @@ export const EditBioSchema = yup.object().shape({
 		.string()
 		.required("Gender is required")
 		.oneOf(["male", "female", "other"], "Invalid gender selection"),
-	age: yup.date().nullable().required("Date of birth is required"),
-	// .typeError("Invalid date format")
+	// age: yup.date().nullable().required("Date of birth is required"),
+	age: yup.date().nullable().typeError("Invalid date format"),
 	// .test("min-age", "You must be at least 18 years old", (value) => {
 	// 	return value ? dayjs().diff(dayjs(value), "year") >= 18 : false;
 	// })

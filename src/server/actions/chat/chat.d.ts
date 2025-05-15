@@ -25,7 +25,6 @@ interface ChatParamsMutation {
 }
 
 interface SendMessageParams {
-	id: string;
 	chat_id: string;
 	message: string;
 	attachments?: string[];

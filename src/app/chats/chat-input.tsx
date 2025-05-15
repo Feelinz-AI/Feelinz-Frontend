@@ -13,7 +13,6 @@ import {
 import { setChatLog } from "@/redux/features/chatSlice";
 import { wait } from "@/lib";
 import { useSendMessage } from "@/server/actions/chat/useChat";
-import { v4 as uuidv4 } from "uuid";
 
 import data from "@emoji-mart/data";
 import CustomIcon from "@/components/reuseables/CustomIcon";
@@ -104,10 +103,9 @@ function ChatInput() {
 
 		try {
 			const payload = {
-				id: uuidv4(),
 				chat_id: selectedChat.id,
 				message: msg,
-				attachments: files.map((file) => URL.createObjectURL(file)),
+				// attachments: files.map((file) => URL.createObjectURL(file)),
 			};
 			const res = await sendMessageMutation(payload);
 			console.log("RESPONSE", res);

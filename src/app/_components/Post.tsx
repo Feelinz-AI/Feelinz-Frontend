@@ -12,41 +12,38 @@ import {
 import { truncateText } from "@/lib";
 import { Link } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
+import { useSubscribeToChannel } from "@/server/actions/explore/useExplore";
+
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import useBookmarkToggle from "@/hooks/useBookmarkToggle";
 import useReactToggle from "@/hooks/useReactToggle";
 import dayjs from "dayjs";
 import useUser from "@/hooks/useUser";
-import useChannelSubscription from "@/hooks/useSubscribeToChannel";
 import CustomShare from "@/components/reuseables/CustomShare";
 
 function Post({ post }: { post: ArticleType }) {
 	const { userInfo } = useUser();
 	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
-	const [isSubscribedToChannel, setIsSubscribedToChannel] = useState<
-		boolean | null
-	>(null);
+	const [isSubscribedToChannel, setIsSubscribedToChannel] = useState(false);
 	const [reaction, setReaction] = useState<ArticleReactionType>(null);
 	const { handleBookmarkToggle, element: bookmarkElement } = useBookmarkToggle({
 		isBookmarked,
 		setIsBookmarked,
 		article: post,
 	});
-	const { handleSubscribeToggle, element: subscribeElement } =
-		useChannelSubscription({
-			isSubscribedToChannel,
-			setIsSubscribedToChannel,
-			article: post,
-		});
 	const { handleReaction } = useReactToggle({
 		reaction,
 		setReaction,
 		article: post,
 	});
 
+	const { mutateAsync: toggleChannelSubscription } = useSubscribeToChannel();
+
 	useEffect(() => {
 		setIsBookmarked(post.is_bookmarked ?? false);
+		setIsSubscribedToChannel(post.channel.is_favorited ?? false);
+
 		if (post.reactions?.length) {
 			const userReactionObject = post.reactions?.find(
 				(reaction) => reaction.user_id === userInfo?.userId
@@ -84,6 +81,16 @@ function Post({ post }: { post: ArticleType }) {
 			reactions: post.reactions,
 		};
 	}, [post]);
+
+	const handleSubscribeToggle = async () => {
+		try {
+			await toggleChannelSubscription({
+				channel_id: String(article.channel.id),
+			});
+		} catch (error: any) {
+			console.log("ERROR", error);
+		}
+	};
 
 	return (
 		<>
@@ -164,7 +171,6 @@ function Post({ post }: { post: ArticleType }) {
 			</li>
 
 			{bookmarkElement}
-			{subscribeElement}
 		</>
 	);
 }

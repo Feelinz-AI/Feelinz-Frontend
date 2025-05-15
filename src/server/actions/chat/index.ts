@@ -3,13 +3,23 @@ import { handleApiError } from "@/lib/utils";
 import api from "@/server/axios";
 
 //QUERIES
-const getUserChats = async ({
-	user_id,
+const getUserChats = async (): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await api.get(`/chat`);
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
+const getUserChatMessages = async ({
+	chat_id,
 }: {
-	user_id: string;
+	chat_id: string;
 }): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await api.get(`/chat/${user_id}`);
+		const response = await api.get(`/chat/messages/${chat_id}`);
 
 		return response.data;
 	} catch (error) {
@@ -85,6 +95,8 @@ const deleteChat = async ({
 };
 export const chatApi = {
 	getUserChats,
+	getUserChatMessages,
+
 	acceptChat,
 	sendMessage,
 

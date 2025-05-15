@@ -112,23 +112,20 @@ export const useSubscribeToChannel = () => {
 	const queryClient = useQueryClient();
 
 	return useMutation({
-		mutationFn: (data: SubscribeToChannelParams) =>
-			exploreApi.subscribeToChannel(data),
+		mutationFn: ({ channel_id }: { channel_id: string }) =>
+			exploreApi.addChannelToFavorite({ channel_id }),
 		onError: (error, variables) => {
-			const type = variables.type;
 			const message =
 				error?.message ||
-				`Error ${
-					type === "subscribe" ? "subscribing to" : "unsubscribing from"
-				} bookmarks`;
+				`Error subscribing to channel ${variables.channel_id}`;
 			console.error("[Subscribe to channel error]", error, message);
 		},
-		// @ts-ignore
-		onSuccess: (data, variables, context) => {
-			console.log("[Subscribe to channel data]", data);
+		onSuccess: (data) => {
+			const message = data?.message || "";
 			queryClient.invalidateQueries({
 				queryKey: ["articles"],
 			});
+			showToast("success", message);
 		},
 	});
 };

@@ -21,7 +21,7 @@ const heartUser = async ({
 	type: HeartUserType;
 }): Promise<AxiosResponse["data"]> => {
 	const payload = {
-		type: type === "heart" ? "Heart" : type === "unheart" ? "Unheart" : "Clear",
+		type: type === "heart" ? "Heart" : "Unheart",
 	};
 	try {
 		const response = await api.post(`/matching/heart/${profile_id}`, payload);

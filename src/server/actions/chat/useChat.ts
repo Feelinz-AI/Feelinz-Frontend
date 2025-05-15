@@ -3,11 +3,22 @@ import { showToast } from "@/lib/utils";
 import { chatApi } from ".";
 
 // QUERIES ----------------------------------------------------------------
-export const useGetAllUserChats = (user_id: string) => {
+export const useGetAllUserChats = () => {
 	return useQuery({
-		queryKey: ["user_chats", user_id],
-		queryFn: () => chatApi.getUserChats({ user_id }),
-		enabled: !!user_id,
+		queryKey: ["user_chats"],
+		queryFn: () => chatApi.getUserChats(),
+		select: (data) => {
+			return data.data;
+		},
+		refetchInterval: 60000,
+	});
+};
+
+export const useGetUserChatMessages = (chat_id: string) => {
+	return useQuery({
+		queryKey: ["user_chats", chat_id],
+		queryFn: () => chatApi.getUserChatMessages({ chat_id }),
+		enabled: !!chat_id,
 		select: (data) => {
 			return data.data;
 		},

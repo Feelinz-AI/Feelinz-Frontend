@@ -76,14 +76,13 @@ const bookmarkArticle = async ({
 	}
 };
 
-const subscribeToChannel = async ({
+const addChannelToFavorite = async ({
 	channel_id,
-	type,
-}: SubscribeToChannelParams): Promise<AxiosResponse["data"]> => {
-	const method = type === "unsubscribe" ? api.delete : api.post;
-
+}: {
+	channel_id: string;
+}): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await method(`/explore/subscribe/${channel_id}`);
+		const response = await api.post(`/channel/favorite/${channel_id}`);
 
 		return response.data;
 	} catch (error) {
@@ -110,6 +109,6 @@ export const exploreApi = {
 	getArticleById,
 	deleteArticle,
 	bookmarkArticle,
-	subscribeToChannel,
+	addChannelToFavorite,
 	reactToArticle,
 };
