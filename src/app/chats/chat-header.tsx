@@ -30,12 +30,12 @@ const ChatHeader = ({
 }: {
 	activeChatIndex: number;
 	setActiveChatIndex: (index: number) => void;
-	chats: ChatType[];
+	chats: UserChats[];
 }) => {
 	const navigate = useNavigate();
 	const dispatch = useAppDispatch();
 	const [openModal, setOpenModal] = useState<
-		false | "block" | "report" | "delete"
+		false | "block" | "report" | "delete" | "unblock"
 	>(false);
 
 	const { mutateAsync: deleteChat, isPending: isDeleting } = useDeleteChat();
@@ -51,15 +51,16 @@ const ChatHeader = ({
 	const popoverList = useMemo(() => {
 		return [
 			"View Profile",
-			activeChat.is_blocked ? "Unblock" : "Block",
+			activeChat?.is_blocked ? "Unblock" : "Block",
 			"Report",
 			"Delete",
 		];
 	}, []);
 
 	const onClickHandlers: { [index: number]: () => any } = {
-		0: () => navigate(`/profile/${activeChat.user.id}`),
-		1: () => setOpenModal("block"),
+		0: () => navigate(`/profile/${activeChat?.other_user.id}`),
+		1: () =>
+			activeChat?.is_blocked ? setOpenModal("unblock") : setOpenModal("block"),
 		2: () => setOpenModal("report"),
 		3: () => setOpenModal("delete"),
 	};
@@ -80,13 +81,13 @@ const ChatHeader = ({
 							const isActive = activeChatIndex === idx;
 							const timeLeft = Math.max(
 								0,
-								(new Date(chat.expiresAt).getTime() - Date.now()) /
+								(new Date(chat.expires_at || "").getTime() - Date.now()) /
 									(1000 * 60 * 60)
 							);
 
 							return (
 								<li
-									key={chat.id}
+									key={chat.chat_id}
 									onClick={() => setActiveChatIndex(idx)}
 									className={cn(
 										"py-2 md:py-3 flex-1 flex-shrink-0 min-w-[130px] xl:min-w-[150px] w-full border-r border-input-100 last:border-none first:px-2.5 px-3 row-flex-start gap-2.5 cursor-pointer user-select-none transition",
@@ -94,12 +95,12 @@ const ChatHeader = ({
 									)}
 								>
 									<AvatarWrapper
-										src={chat.user.avatar || images.default_avatar}
+										src={chat.other_user.avatar || images.default_avatar}
 										containerClassName="size-9"
 									/>
 
 									<div className="flex-column">
-										<p className="sm:text-base">{chat.user.first_name}</p>
+										<p className="sm:text-base">{chat.other_user.first_name}</p>
 										<p className="text-xs text-grey">
 											{timeLeft > 0
 												? `${Math.floor(timeLeft)} hrs left`
@@ -131,8 +132,11 @@ const ChatHeader = ({
 						</p> */}
 
 						<p className="text-center text-base font-light tracking-tight">
-							{activeChat?.user.first_name}, {activeChat?.user.occupation},{" "}
-							{activeChat?.user.location}
+							{activeChat?.other_user.first_name
+								? `${activeChat?.other_user.first_name} ${
+										activeChat?.other_user.occupation || ""
+								  } ${activeChat?.other_user.location || ""}`
+								: "No Name"}
 						</p>
 					</div>
 				)}
@@ -148,18 +152,20 @@ const ChatHeader = ({
 					<InfoModal
 						description={
 							openModal === "delete"
-								? `Are you sure you want to delete your chat with ${activeChat?.user.first_name}?`
+								? `Are you sure you want to delete your chat with ${activeChat?.other_user.first_name}?`
 								: openModal === "block"
-								? `Are you sure you want to block ${activeChat?.user.first_name}? They will not appear in your Fabulous Five again.`
-								: `Are you sure you want to report ${activeChat?.user.first_name}?`
+								? `Are you sure you want to block ${activeChat?.other_user.first_name}? They will not appear in your Fabulous Five again.`
+								: `Are you sure you want to unblock ${activeChat?.other_user.first_name}?`
 						}
 						action={() => {
 							const data = {
-								chat_id: activeChat.id,
+								chat_id: activeChat.chat_id,
 							};
 							if (openModal === "delete") {
 								deleteChat(data);
 							} else if (openModal === "block") {
+								blockUser(data);
+							} else if (openModal === "unblock") {
 								blockUser(data);
 							}
 							setOpenModal(false);
@@ -169,7 +175,7 @@ const ChatHeader = ({
 								? "Delete"
 								: openModal === "block"
 								? "Block"
-								: "Report"
+								: "Unblock"
 						}
 						cancelText="Cancel"
 						closeModal={() => setOpenModal(false)}
@@ -187,14 +193,14 @@ const ReportForm = ({
 	activeChat,
 	closeModal,
 }: {
-	activeChat: ChatType;
+	activeChat: UserChats;
 	closeModal: () => void;
 }) => {
 	const { mutateAsync: reportUser, isPending: isReporting } = useReportUser();
 
 	const onSubmit = async (values: any) => {
 		try {
-			await reportUser({ chat_id: activeChat.id, reason: values.reason });
+			await reportUser({ chat_id: activeChat.chat_id, reason: values.reason });
 		} catch (error: any) {
 			console.error("Error", error);
 		}
@@ -214,7 +220,7 @@ const ReportForm = ({
 	return (
 		<div className="flex-column gap-1.5">
 			<h3 className="text-base font-semibold">
-				Report {activeChat?.user?.first_name || "User"}
+				Report {activeChat?.other_user?.first_name}
 			</h3>
 			<p className="pr-2 text-foreground-100 leading-5 text-sm">
 				Reporting this user will prevent them from appearing in your Fabulous

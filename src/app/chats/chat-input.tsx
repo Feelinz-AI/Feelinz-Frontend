@@ -11,7 +11,6 @@ import {
 	useState,
 } from "react";
 import { setChatLog } from "@/redux/features/chatSlice";
-import { wait } from "@/lib";
 import { useSendMessage } from "@/server/actions/chat/useChat";
 
 import data from "@emoji-mart/data";
@@ -20,7 +19,7 @@ import Picker from "@emoji-mart/react";
 import useHandleClickOutside from "@/hooks/useHandleClickOutside";
 import PreviewMedia from "./previews";
 
-function ChatInput() {
+function ChatInput({ activeChat }: { activeChat: UserChats }) {
 	// @ts-ignore
 	const { chatLog, selectedChat } = useAppSelector((state) => state.chat);
 	const { screenSize } = useAppSelector((state) => state.appState);
@@ -28,7 +27,6 @@ function ChatInput() {
 	const [text, setText] = useState("");
 	const [showEmoji, setShowEmoji] = useState(false);
 
-	// @ts-ignore
 	const { mutateAsync: sendMessageMutation, isPending: isSending } =
 		useSendMessage();
 
@@ -103,13 +101,15 @@ function ChatInput() {
 
 		try {
 			const payload = {
-				chat_id: selectedChat.id,
+				chat_id: activeChat.chat_id,
 				message: msg,
 				// attachments: files.map((file) => URL.createObjectURL(file)),
 			};
 			const res = await sendMessageMutation(payload);
 			console.log("RESPONSE", res);
-			await wait(1000);
+
+			if (res?.status !== 200)
+				throw new Error(res?.message || "Error sending message");
 
 			// Create new array without loading field from the last message
 			const updatedChatLog = newChatLog.map((msg: any, index: number) => {
@@ -250,7 +250,7 @@ function ChatInput() {
 					<button
 						type="submit"
 						title="Send"
-						disabled={!selectedChat || isSending}
+						disabled={!activeChat || isSending}
 						className="disabled:cursor-not-allowed self-end bg-secondary rounded-full size-8 grid place-items-center"
 					>
 						{isSending ? (
@@ -261,7 +261,7 @@ function ChatInput() {
 								iconColor={"white"}
 								className={cn(
 									"size-4 ml-1",
-									!selectedChat && "!cursor-not-allowed"
+									!activeChat && "!cursor-not-allowed"
 								)}
 							/>
 						)}

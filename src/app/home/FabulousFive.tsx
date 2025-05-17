@@ -62,6 +62,7 @@ const FabulousFive = () => {
 						? profiles.find((p: UserType) => heartedProfiles.includes(p.id))
 						: profiles[Math.floor(Math.random() * profiles.length)];
 				if (profileToChat) {
+					console.log("Profile to chat:", profileToChat);
 					try {
 						const res = await knowMoreMutation({
 							profile_id: profileToChat.id,

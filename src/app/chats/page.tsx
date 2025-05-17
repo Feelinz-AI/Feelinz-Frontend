@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ChatSkeletonLoader } from "@/components/fallback/SkeletonLoader";
-import { useParams } from "react-router-dom";
 import {
 	useGetAllUserChats,
 	useGetUserChatMessages,
@@ -17,7 +16,8 @@ import useEmptyState from "@/hooks/useEmptyState";
 import ChatHeader from "./chat-header";
 
 function ChatPage() {
-	const { chat_id } = useParams();
+	// const { chat_id } = useParams();
+	const chat_id = "bb593f71-9c82-468c-87ac-bbacc50e2c4a";
 	const dispatch = useAppDispatch();
 	const [activeChatIndex, setActiveChatIndex] = useState<number | null>(null);
 
@@ -29,7 +29,7 @@ function ChatPage() {
 		error,
 	} = useGetAllUserChats();
 	const { data: chatMessages = [], isLoading: isFetchingChatMsgs } =
-		useGetUserChatMessages(chats[activeChatIndex as number]?.id || "");
+		useGetUserChatMessages(chats[activeChatIndex as number]?.chat_id || "");
 
 	const adjustBodyHeight = useCallback(
 		debounce(() => {
@@ -51,9 +51,9 @@ function ChatPage() {
 	useEffect(() => {
 		try {
 			if (chat_id && chats) {
-				chats.find((chat: any) => chat.id === chat_id) &&
+				chats.find((chat) => chat.chat_id === chat_id) &&
 					setActiveChatIndex(
-						chats.findIndex((chat: any) => chat.id === chat_id)
+						chats.findIndex((chat) => chat.chat_id === chat_id)
 					);
 			} else {
 				setActiveChatIndex(0);
@@ -113,11 +113,15 @@ function ChatPage() {
 				<>
 					<ChatHeader
 						activeChatIndex={activeChatIndex as number}
-						chats={[]}
+						chats={chats}
 						setActiveChatIndex={(index: number) => setActiveChatIndex(index)}
 					/>
-					<ChatBody chats={chats} activeChatIndex={activeChatIndex as number} />
-					<ChatInput />
+					<ChatBody
+						chats={chats}
+						chatMessages={chatMessages}
+						activeChatIndex={activeChatIndex as number}
+					/>
+					<ChatInput activeChat={chats[activeChatIndex as number]} />
 				</>
 			)}
 		</div>

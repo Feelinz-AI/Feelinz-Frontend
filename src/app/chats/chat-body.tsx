@@ -13,9 +13,11 @@ import echo from "@/lib/pusher";
 
 function ChatBody({
 	chats,
+	chatMessages,
 	activeChatIndex,
 }: {
-	chats: any;
+	chats: UserChats[];
+	chatMessages: any;
 	activeChatIndex: number;
 }) {
 	const { chatLog } = useAppSelector((state) => state.chat);
@@ -34,37 +36,44 @@ function ChatBody({
 			return;
 		}
 
-		const channel = echo.private(`private-chat.${activeChat?.id}`);
+		let channel: any;
 
-		channel.error((error: any) => {
-			console.error("Pusher subscription error:", error);
-			showToast("error", "Failed to connect to chat channel");
-		});
+		try {
+			channel = echo.private(`private-chat.${activeChat?.chat_id}`);
 
-		channel.listen(".MessageSent", (event: any) => {
-			console.log("EVENT", event);
-			const newMessage: MessageType = {
-				id: event.id,
-				chat_id: activeChat?.id,
-				message: event.message,
-				attachments: event?.attachments || [],
-				incoming: event.user_id !== user.userId,
-				outgoing: event.user_id === user.userId,
-				timestamp: event.updated_at,
-				status: activeChat?.consented ? "sent" : "pending",
+			channel.error((error: any) => {
+				const message = error?.message || "Failed to connect to chat channel";
+				console.error("Pusher subscription error:", error, message);
+			});
+
+			channel.listen(".MessageSent", (event: any) => {
+				console.log("EVENT", event);
+				const newMessage: MessageType = {
+					id: event.id,
+					chat_id: activeChat?.chat_id,
+					message: event.message,
+					// attachments: event?.attachments || [],
+					// incoming: event.user_id !== user.userId,
+					// outgoing: event.user_id === user.userId,
+					// timestamp: event.updated_at,
+					// status: activeChat?.is_consented ? "sent" : "pending",
+				};
+
+				// Only add message if consented or outgoing
+				// if (activeChat?.is_consented || newMessage.outgoing) {
+				if (activeChat?.is_consented) {
+					dispatch(setChatLog([...chatLog, newMessage]));
+				}
+			});
+
+			return () => {
+				channel.stopListening("MessageSent");
+				echo.leave(`chat.${activeChat?.chat_id}`);
 			};
-
-			// Only add message if consented or outgoing
-			if (activeChat?.consented || newMessage.outgoing) {
-				dispatch(setChatLog([...chatLog, newMessage]));
-			}
-			// dispatch(setChatLog([...chatLog, newMessage]));
-		});
-
-		return () => {
-			channel.stopListening("MessageSent");
-			echo.leave(`chat.${activeChat?.id}`);
-		};
+		} catch (error: any) {
+			const message = error?.message || "Failed to connect to chat channel";
+			console.error("Pusher subscription error:", error, message);
+		}
 	}, [activeChat, user, chatLog, dispatch]);
 
 	// useEffect(() => {
@@ -138,11 +147,11 @@ function ChatBody({
 	useEffect(() => {
 		const introMessage = {
 			id: "intro",
-			chat_id: activeChat?.id,
-			message: `This chat’s opened because you have indicated to learn more about ${activeChat?.user?.first_name}. To learn more, send a message to request consent. If ${activeChat?.user?.first_name} accepts within 24 hours, you can view their full profile and chat. Good luck! 🙂`,
+			chat_id: activeChat?.chat_id,
+			message: `This chat’s opened because you have indicated to learn more about ${activeChat?.other_user?.first_name}. To learn more, send a message to request consent. If ${activeChat?.other_user?.first_name} accepts within 24 hours, you can view their full profile and chat. Good luck! 🙂`,
 			incoming: true,
 			outgoing: false,
-			timestamp: activeChat?.createdAt,
+			timestamp: activeChat?.created_at,
 			status: "sent",
 		};
 
@@ -152,19 +161,20 @@ function ChatBody({
 		// 	outgoing: msg.outgoing,
 		// }));
 
-		const chatMessages = Array.isArray(activeChat?.messages)
-			? activeChat.messages
-					?.filter((chat: any) => chat.consented) // Only show consented or outgoing messages
+		// const chatMessages = Array.isArray(activeChat?.messages)
+		const chat_messages = Array.isArray(chatMessages)
+			? chatMessages
+					?.filter((chat: any) => chat?.consented) // Only show consented or outgoing messages
 					?.map((chat: any) => ({
 						type: "msg",
 						chat_id: chat?.chat_id,
 						message: chat?.message,
-						attachments: chat?.attachments
-							? chat?.attachments?.map((i: any) => i?.url)
-							: null,
-						incoming: chat?.user_id !== user?.userId,
-						outgoing: chat?.user_id === user?.userId,
 						timestamp: chat?.updated_at,
+						// attachments: chat?.attachments
+						// 	? chat?.attachments?.map((i: any) => i?.url)
+						// 	: null,
+						// incoming: chat?.user_id !== user?.userId,
+						// outgoing: chat?.user_id === user?.userId,
 					}))
 					.sort(
 						(a: any, b: any) =>
@@ -172,7 +182,7 @@ function ChatBody({
 					)
 			: [];
 
-		dispatch(setChatLog([introMessage, ...chatMessages]));
+		dispatch(setChatLog([introMessage, ...chat_messages]));
 	}, [activeChat, dispatch, user?.userId]);
 
 	useEffect(() => {
@@ -194,27 +204,19 @@ function ChatBody({
 	return (
 		<>
 			<div className="relative pt-3 flex w-full flex-1 flex-col overflow-hidden bg-background shadow-inner">
-				{/* {!selectedChat && (
-					<div className="row-flex mb-1.5">
-						<Link to={`/profile/${selectedChat?.username}`} className="badge">
-							<p className="font-medium mt-px">Blessing's Full Profile</p>
-
-							<CustomIcon icon={Lock} iconSize={"sm"} />
-						</Link>
-					</div>
-				)} */}
-
 				{activeChat && (
 					<div className="row-flex mb-1.5 px-3">
 						<Link
-							to={`/profile/${activeChat?.user?.id}`}
+							to={`/profile/${activeChat?.other_user?.id}`}
 							className={cn(
 								"badge",
-								!activeChat?.consented && "pointer-events-none opacity-50"
+								!activeChat?.is_consented && "pointer-events-none opacity-50"
 							)}
 						>
 							<p className="font-medium mt-px">
-								{activeChat?.user?.first_name}'s Full Profile
+								{activeChat?.other_user?.first_name
+									? `${activeChat?.other_user?.first_name}'s Full Profile`
+									: "Unknown"}
 							</p>
 							<CustomIcon icon={Lock} iconSize="sm" />
 						</Link>
@@ -222,7 +224,6 @@ function ChatBody({
 				)}
 
 				<div className="size-full overflow-y-auto px-3 pb-2 chat-container pt-3">
-					{/* {selectedChat && */}
 					{chatLog?.length > 0 &&
 						chatLog.map((chat: any, idx: number) => {
 							if ("timestamp" in chat) {

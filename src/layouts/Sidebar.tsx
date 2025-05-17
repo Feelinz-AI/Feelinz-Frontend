@@ -10,14 +10,10 @@ import CustomIcon from "@/components/reuseables/CustomIcon";
 import MoreActions from "@/app/_components/more-actions";
 import { useAuth } from "@/context/AuthContext";
 import { BtnLoader } from "@/components/fallback/FallbackLoader";
-
-const authUser: any = {
-	username: "John Omoseni",
-	fullName: "John Omoseni",
-};
+import images from "@/constants/images";
 
 function Sidebar() {
-	const { handleLogout, isLoadingAuth } = useAuth();
+	const { handleLogout, isLoadingAuth, user } = useAuth();
 	return (
 		<>
 			<nav className="flex-column mx-auto justify-center gap-10 px-[max(4rem,_15%)] mt-[max(4.4rem,env(safe-area-inset-top))] mb-6 text-base">
@@ -26,23 +22,28 @@ function Sidebar() {
 				))}
 			</nav>
 
-			{authUser && (
+			{user && (
 				<div className="absolute inset-x-0 bottom-6 mx-4">
 					<div className="row-flex-start gap-4 transition-all">
 						<Link
-							to={`/profile/${replaceSpaceWithUnderscore(authUser.username)}`}
+							to={`/profile/${replaceSpaceWithUnderscore(
+								user.full_name || ""
+							)}`}
 						>
-							<AvatarWrapper containerClassName="size-9" />
+							<AvatarWrapper
+								src={user?.cover_pic || images.default_avatar}
+								containerClassName="size-9"
+							/>
 						</Link>
 
 						<div className="row-flex-btwn flex-1">
 							<div className="hidden md:block">
 								<h3 className="font-semibold text-base truncate">
-									{authUser?.fullName}
+									{user?.full_name}
 								</h3>
-								{authUser?.username && (
+								{user?.first_name && (
 									<p className="text-foreground-100 text-xs italic truncate">
-										@{authUser?.username}
+										@{user?.first_name}
 									</p>
 								)}
 							</div>

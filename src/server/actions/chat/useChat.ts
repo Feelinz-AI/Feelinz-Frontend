@@ -8,7 +8,19 @@ export const useGetAllUserChats = () => {
 		queryKey: ["user_chats"],
 		queryFn: () => chatApi.getUserChats(),
 		select: (data) => {
-			return data.data;
+			const response = data.data?.map((chat: any) => {
+				return {
+					...chat,
+					other_user: {
+						...chat.other_user,
+						name:
+							chat.other_user.name + " " + chat.other_user.last_name ||
+							"Unknown",
+						first_name: chat.other_user.name || "Unknown",
+					},
+				};
+			});
+			return response as UserChats[];
 		},
 		refetchInterval: 60000,
 	});
@@ -22,15 +34,13 @@ export const useGetUserChatMessages = (chat_id: string) => {
 		select: (data) => {
 			return data.data;
 		},
-		refetchInterval: 60000,
+		// refetchInterval: 60000, // 1 minute
 	});
 };
 
 // MUTATIONS
 
 export const useSendMessage = () => {
-	const queryClient = useQueryClient();
-
 	return useMutation({
 		mutationFn: (data: SendMessageParams) => chatApi.sendMessage(data),
 		onError: (error) => {
@@ -39,9 +49,9 @@ export const useSendMessage = () => {
 			console.error("[Send Message error]", error, message);
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries({
-				queryKey: ["user_chats"],
-			});
+			// queryClient.invalidateQueries({
+			// 	queryKey: ["user_chats", variables.chat_id],
+			// });
 		},
 	});
 };

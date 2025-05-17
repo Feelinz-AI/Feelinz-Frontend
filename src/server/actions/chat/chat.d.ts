@@ -3,10 +3,10 @@ interface MessageType {
 	chat_id: string;
 	message: string;
 	attachments?: string[];
-	incoming: boolean;
-	outgoing: boolean;
-	timestamp: string;
-	status: "pending" | "sent";
+	incoming?: boolean;
+	outgoing?: boolean;
+	timestamp?: string;
+	status?: "pending" | "sent";
 }
 
 interface ChatType {
@@ -29,4 +29,47 @@ interface SendMessageParams {
 	chat_id: string;
 	message: string;
 	attachments?: string[];
+}
+
+////
+interface UserChats {
+	chat_id: string;
+	other_user: {
+		id: string;
+		name: string;
+
+		//
+		first_name: string;
+		last_name: string;
+		avatar: string;
+		occupation: string;
+		location: string;
+	};
+	last_message: string | null;
+	status: string;
+	expires_at: string | null;
+
+	//
+	is_blocked: boolean;
+	is_reported: boolean;
+	is_consented: boolean;
+	created_at: string;
+}
+
+interface MessageResponseType {
+	chat_id: string;
+	message: string;
+	sender_id: string;
+	updated_at: string;
+	created_at: string;
+	id: number;
+	chat: {
+		id: string;
+		user_one: string;
+		user_two: string;
+		status: string;
+		expires_at: string | null;
+		created_at: string;
+		updated_at: string;
+	};
 }
