@@ -35,6 +35,7 @@ export const useGetUserChatMessages = (chat_id: string) => {
 			return data.data;
 		},
 		// refetchInterval: 60000, // 1 minute
+		retry: 2,
 	});
 };
 

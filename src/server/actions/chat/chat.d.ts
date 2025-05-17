@@ -20,15 +20,14 @@ interface ChatType {
 	is_blocked: boolean;
 	is_reported: boolean;
 }
-
-interface ChatParamsMutation {
-	chat_id: string;
-}
-
 interface SendMessageParams {
 	chat_id: string;
 	message: string;
 	attachments?: string[];
+}
+
+interface ChatParamsMutation {
+	chat_id: string;
 }
 
 ////
