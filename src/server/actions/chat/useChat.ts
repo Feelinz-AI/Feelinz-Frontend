@@ -62,6 +62,24 @@ export const useBlockUser = () => {
 		},
 	});
 };
+export const useReportUser = () => {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (data: ChatParamsMutation & { reason: string }) =>
+			chatApi.reportUser(data),
+		onError: (error) => {
+			const message = error?.message || "Something went wrong";
+			showToast("error", message);
+			console.error("[Report user error]", error, message);
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: ["user_chats"],
+			});
+		},
+	});
+};
 
 export const useDeleteChat = () => {
 	const queryClient = useQueryClient();

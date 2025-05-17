@@ -57,10 +57,9 @@ const sendMessage = async ({
 
 const blockUser = async ({
 	chat_id,
-	user_id,
 }: ChatParamsMutation): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await api.post(`/chat/block`, { chat_id, user_id });
+		const response = await api.post(`/chat/block`, { chat_id });
 
 		return response.data;
 	} catch (error) {
@@ -70,10 +69,13 @@ const blockUser = async ({
 
 const reportUser = async ({
 	chat_id,
-	user_id,
-}: ChatParamsMutation): Promise<AxiosResponse["data"]> => {
+	reason,
+}: {
+	chat_id: string;
+	reason: string;
+}): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await api.post(`/chat/report`, { chat_id, user_id });
+		const response = await api.post(`/chat/report`, { chat_id, reason });
 
 		return response.data;
 	} catch (error) {
@@ -83,10 +85,9 @@ const reportUser = async ({
 
 const deleteChat = async ({
 	chat_id,
-	user_id,
 }: ChatParamsMutation): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await api.delete(`/chat/delete/${chat_id}/${user_id}`);
+		const response = await api.delete(`/chat/delete/${chat_id}`);
 
 		return response.data;
 	} catch (error) {

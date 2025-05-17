@@ -17,11 +17,12 @@ interface ChatType {
 	expiresAt: string;
 	consented: boolean;
 	pendingConsent: boolean;
+	is_blocked: boolean;
+	is_reported: boolean;
 }
 
 interface ChatParamsMutation {
 	chat_id: string;
-	user_id: string;
 }
 
 interface SendMessageParams {

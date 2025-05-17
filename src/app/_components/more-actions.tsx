@@ -7,15 +7,17 @@ import { useFormik } from "formik";
 import { ReactNode, useState } from "react";
 import { genders, morePopoverList } from "@/constants/data";
 import { SelectItem } from "@/components/ui/select";
+import { useTheme } from "@/context/ThemeContext";
 import { MenuIcon } from "@/constants/icons";
 import { cn } from "@/lib/utils";
 import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
 import { useNavigate } from "react-router-dom";
+import * as yup from "yup";
+
 import useHandleClickOutside from "@/hooks/useHandleClickOutside";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import usePopoverActions from "@/hooks/usePopoverActions";
 import InfoModal from "./info-modal";
-import { useTheme } from "@/context/ThemeContext";
 
 function MoreActions({
 	triggerComp,
@@ -153,7 +155,9 @@ const Help = ({ closeModal }: { closeModal: () => void }) => {
 			initialValues: {
 				message: "",
 			},
-			validationSchema: "",
+			validationSchema: yup.object().shape({
+				message: yup.string().required("Message is required"),
+			}),
 			onSubmit,
 		});
 
@@ -171,11 +175,10 @@ const Help = ({ closeModal }: { closeModal: () => void }) => {
 					<CustomSubmit
 						actionText="Send"
 						cancelText="Cancel"
-						handleSubmit={() => null}
+						handleSubmit={handleSubmit}
 						handleClose={closeModal}
 					/>
 				}
-				onSubmit={handleSubmit}
 			>
 				<CustomFormField
 					fieldType={FormFieldType.TEXTAREA}
