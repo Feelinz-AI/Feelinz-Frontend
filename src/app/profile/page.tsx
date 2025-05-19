@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { ChangeEvent, useCallback, useEffect, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useLocation } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { EditIcon, VerifiedIcon } from "@/constants/icons";
 import { ProfileHeaderSkeleton } from "@/components/fallback/SkeletonLoader";
 
@@ -14,6 +14,7 @@ import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import useCropperImage from "@/hooks/useCropperImage";
 import "react-advanced-cropper/dist/style.css";
 import {
+	useGetThirdUserProfile,
 	useGetUserProfile,
 	useUploadImage,
 } from "@/server/actions/profile/useProfile";
@@ -21,7 +22,13 @@ import useUser from "@/hooks/useUser";
 import useEmptyState from "@/hooks/useEmptyState";
 
 function Profile() {
-	const { data: userProfile, isLoading, isError, error } = useGetUserProfile();
+	const { user_id } = useParams();
+	const {
+		data: userProfile,
+		isLoading,
+		isError,
+		error,
+	} = user_id ? useGetThirdUserProfile(user_id) : useGetUserProfile();
 	const { userInfo } = useUser();
 
 	const isMyProfile =

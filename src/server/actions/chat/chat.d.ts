@@ -1,4 +1,5 @@
 interface MessageType {
+	type: "msg" | "error" | "intro-msg";
 	id: string;
 	chat_id: string;
 	message: string;
@@ -7,19 +8,11 @@ interface MessageType {
 	outgoing?: boolean;
 	timestamp?: string;
 	status?: "pending" | "sent";
+
+	error?: boolean;
+	loading?: boolean;
 }
 
-interface ChatType {
-	id: string;
-	user: UserType;
-	messages: MessageType[];
-	createdAt: string;
-	expiresAt: string;
-	consented: boolean;
-	pendingConsent: boolean;
-	is_blocked: boolean;
-	is_reported: boolean;
-}
 interface SendMessageParams {
 	chat_id: string;
 	message: string;
@@ -49,8 +42,6 @@ interface UserChats {
 	expires_at: string | null;
 
 	//
-	is_blocked: boolean;
-	is_reported: boolean;
 	is_consented: boolean;
 	created_at: string;
 }
@@ -71,4 +62,17 @@ interface MessageResponseType {
 		created_at: string;
 		updated_at: string;
 	};
+}
+
+interface MessageResponseType {
+	id: string;
+	chat_id: string;
+	message: string;
+	type: "text";
+	sender: {
+		id: string;
+		first_name: string | null;
+	};
+	created_at: string;
+	updated_at: string;
 }

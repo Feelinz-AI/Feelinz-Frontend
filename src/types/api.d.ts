@@ -5,19 +5,6 @@ interface RegisterUserParams {
 	password_confirmation: string;
 }
 
-// MESSAGING
-export type ChatProps = {
-	chat_id?: string;
-	type: "msg" | "error" | "intro-msg";
-	message?: string;
-	images?: string[];
-	incoming?: boolean | string;
-	outgoing?: boolean | string;
-	timestamp?: number;
-	error?: boolean;
-	loading?: boolean;
-};
-
 interface Role {
 	id: number;
 	name: string;

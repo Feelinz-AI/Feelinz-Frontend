@@ -4,11 +4,12 @@ import CustomFormField, {
 	FormFieldType,
 } from "@/components/forms/CustomFormField";
 import { Switch } from "@mui/material";
-import { Lock } from "@/constants/icons";
+import { LoadMoreIcon, Lock } from "@/constants/icons";
 import { ChangePasswordSchema } from "@/schema/validation";
 import { useChangePassword } from "@/server/actions/utils/useUtils";
 import { InferType } from "yup";
 import { useAuth } from "@/context/AuthContext";
+import { useState } from "react";
 import BackArrow from "@/components/reuseables/BackArrow";
 import FormWrapper from "@/components/forms/FormWrapper";
 
@@ -129,7 +130,9 @@ function PasswordUpdate() {
 }
 
 const NotificationsUpdate = () => {
-	const { handleLogout, isLoadingAuth } = useAuth();
+	const { handleLogout, isLoadingAuth, handleDeleteAccount } = useAuth();
+	const [isDeleting, setIsDeleting] = useState(false);
+
 	// @ts-ignore
 	const isDarkMode = false;
 	const alerts: Record<string, boolean> = {
@@ -140,6 +143,13 @@ const NotificationsUpdate = () => {
 	const label = { inputProps: { "aria-label": "Size switch demo" } };
 
 	const handleChange = () => {};
+
+	const onDelete = async () => {
+		setIsDeleting(true);
+		await handleDeleteAccount();
+
+		setIsDeleting(false);
+	};
 
 	return (
 		<div className="flex-column gap-5 w-full">
@@ -182,8 +192,11 @@ const NotificationsUpdate = () => {
 				</div>
 			</div>
 
-			<p className="cursor-pointer mt-1 mb-3 text-red-600 font-medium">
-				Delete Account
+			<p
+				onClick={onDelete}
+				className="cursor-pointer mt-1 mb-3 text-red-600 font-medium"
+			>
+				{isDeleting ? <LoadMoreIcon className="" /> : "Delete Account"}
 			</p>
 
 			<CustomButton

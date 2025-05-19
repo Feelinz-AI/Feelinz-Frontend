@@ -8,7 +8,6 @@ import {
 import { profileApi } from ".";
 import { showToast } from "@/lib/utils";
 import { AxiosResponse } from "axios";
-import { UserType } from "@/types/api";
 import useUser from "@/hooks/useUser";
 
 export const useGetUserProfile = () => {
@@ -18,6 +17,17 @@ export const useGetUserProfile = () => {
 		select(data) {
 			return data.data as UserType;
 		},
+	});
+};
+
+export const useGetThirdUserProfile = (userId: string) => {
+	return useQuery({
+		queryKey: ["thirdUserProfile", userId],
+		queryFn: () => profileApi.getThirdUserProfile({ user_id: userId }),
+		select(data) {
+			return data.data as UserType;
+		},
+		enabled: !!userId,
 	});
 };
 

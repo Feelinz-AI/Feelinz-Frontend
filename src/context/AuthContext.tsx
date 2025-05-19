@@ -33,6 +33,7 @@ type AuthContextType = {
 	) => Promise<void>;
 	handleUpdateUserProfile: (data: UserInfoParams) => Promise<void>;
 	handleLogout: () => Promise<void>;
+	handleDeleteAccount: () => Promise<void>;
 	handleGoogleResponse: (response: any, returnTo?: string) => void;
 	fetchGoogleAuthUser: (token: string) => Promise<void>;
 	isAuthenticated?: boolean;
@@ -424,6 +425,24 @@ export default function AuthProvider({
 		}
 	};
 
+	const handleDeleteAccount = async () => {
+		try {
+			await authApi.deleteAccount();
+
+			setToken(null);
+			setUser(null);
+			setIsAuthenticated(false);
+
+			sessionStorage.clear();
+
+			showToast("success", "Account deleted successfully");
+			navigate("/signin");
+		} catch {
+			const message = "Something went wrong!";
+			showToast("error", message, "Please try again.");
+		}
+	};
+
 	return (
 		<AuthContext.Provider
 			value={{
@@ -433,6 +452,7 @@ export default function AuthProvider({
 				isLoadingAuth,
 				handleLogin,
 				handleLogout,
+				handleDeleteAccount,
 				handleVerifyOtp,
 				handleResendOtp,
 				handleForgotPassword,

@@ -14,6 +14,20 @@ const getUserProfile = async (): Promise<AxiosResponse["data"]> => {
 	}
 };
 
+const getThirdUserProfile = async ({
+	user_id,
+}: {
+	user_id: string;
+}): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await api.get("/user", { params: { user_id } });
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
 const getUserReactions = async ({
 	page,
 	per_page = 10,
@@ -175,6 +189,7 @@ const makeReactionInvisible = async ({
 
 export const profileApi = {
 	getUserProfile,
+	getThirdUserProfile,
 	getUserReactions,
 	getUserReactionsById,
 	getUserMedia,

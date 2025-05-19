@@ -22,6 +22,7 @@ import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import CustomFormField, {
 	FormFieldType,
 } from "@/components/forms/CustomFormField";
+import { useGetThirdUserProfile } from "@/server/actions/profile/useProfile";
 
 const ChatHeader = ({
 	activeChatIndex,
@@ -44,23 +45,21 @@ const ChatHeader = ({
 	const activeChat = chats[activeChatIndex];
 	const isLoading = isBlocking || isDeleting;
 
+	const { data: userProfile } = useGetThirdUserProfile(
+		activeChat?.other_user.id
+	);
+
 	useEffect(() => {
 		activeChat && dispatch(setSelectedChat(activeChat));
 	}, [activeChat]);
 
 	const popoverList = useMemo(() => {
-		return [
-			"View Profile",
-			activeChat?.is_blocked ? "Unblock" : "Block",
-			"Report",
-			"Delete",
-		];
+		return ["View Profile", "Block", "Report", "Delete"];
 	}, []);
 
 	const onClickHandlers: { [index: number]: () => any } = {
 		0: () => navigate(`/profile/${activeChat?.other_user.id}`),
-		1: () =>
-			activeChat?.is_blocked ? setOpenModal("unblock") : setOpenModal("block"),
+		1: () => setOpenModal("block"),
 		2: () => setOpenModal("report"),
 		3: () => setOpenModal("delete"),
 	};
@@ -70,13 +69,24 @@ const ChatHeader = ({
 		onClickHandlers,
 	});
 
+	const user_info = useMemo(
+		() => ({
+			info: `${userProfile?.first_name}${
+				userProfile?.occupation ? `, ${userProfile?.occupation}` : ""
+			}${userProfile?.city ? `, ${userProfile?.city}` : ""}${
+				userProfile?.country ? `, ${userProfile?.country}.` : ""
+			}`,
+			avatar: userProfile?.avatar,
+			first_name: userProfile?.first_name || "No Name",
+		}),
+		[userProfile]
+	);
+
 	return (
 		<>
 			<div className="chat-header">
 				<div className="w-full bg-chat-background">
 					<ul className="row-flex-start w-full overflow-x-auto overflow-y-clip remove-scrollbar">
-						{/* {Array.from({ length: 3 }).map((_, idx) => { */}
-
 						{chats.map((chat, idx) => {
 							const isActive = activeChatIndex === idx;
 							const timeLeft = Math.max(
@@ -95,12 +105,12 @@ const ChatHeader = ({
 									)}
 								>
 									<AvatarWrapper
-										src={chat.other_user.avatar || images.default_avatar}
+										src={user_info.avatar || images.default_avatar}
 										containerClassName="size-9"
 									/>
 
 									<div className="flex-column">
-										<p className="sm:text-base">{chat.other_user.first_name}</p>
+										<p className="sm:text-base">{user_info.first_name}</p>
 										<p className="text-xs text-grey">
 											{timeLeft > 0
 												? `${Math.floor(timeLeft)} hrs left`
@@ -132,11 +142,7 @@ const ChatHeader = ({
 						</p> */}
 
 						<p className="text-center text-base font-light tracking-tight">
-							{activeChat?.other_user.first_name
-								? `${activeChat?.other_user.first_name} ${
-										activeChat?.other_user.occupation || ""
-								  } ${activeChat?.other_user.location || ""}`
-								: "No Name"}
+							{user_info.info}
 						</p>
 					</div>
 				)}
@@ -152,10 +158,10 @@ const ChatHeader = ({
 					<InfoModal
 						description={
 							openModal === "delete"
-								? `Are you sure you want to delete your chat with ${activeChat?.other_user.first_name}?`
+								? `Are you sure you want to delete your chat with ${user_info.first_name}?`
 								: openModal === "block"
-								? `Are you sure you want to block ${activeChat?.other_user.first_name}? They will not appear in your Fabulous Five again.`
-								: `Are you sure you want to unblock ${activeChat?.other_user.first_name}?`
+								? `Are you sure you want to block ${user_info.first_name}? They will not appear in your Fabulous Five again.`
+								: ``
 						}
 						action={() => {
 							const data = {
@@ -165,18 +171,10 @@ const ChatHeader = ({
 								deleteChat(data);
 							} else if (openModal === "block") {
 								blockUser(data);
-							} else if (openModal === "unblock") {
-								blockUser(data);
 							}
 							setOpenModal(false);
 						}}
-						actionText={
-							openModal === "delete"
-								? "Delete"
-								: openModal === "block"
-								? "Block"
-								: "Unblock"
-						}
+						actionText={openModal === "delete" ? "Delete" : "Block"}
 						cancelText="Cancel"
 						closeModal={() => setOpenModal(false)}
 						isLoading={isLoading}

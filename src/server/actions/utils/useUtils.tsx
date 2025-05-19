@@ -87,20 +87,3 @@ export const useChangePassword = () => {
 		},
 	});
 };
-
-export const useDeleteUserAccount = () => {
-	return useMutation({
-		mutationFn: () => utilsApi.deleteAccount(),
-		onError: (error: any) => {
-			console.error("[Delete User Account Error]", error);
-			const message = error?.message || "Failed to delete account";
-
-			showToast("error", message);
-		},
-		onSuccess: (data) => {
-			console.log("[Delete User Account Data]", data);
-			const message = data?.message || "Account deleted successfully";
-			showToast("success", message);
-		},
-	});
-};

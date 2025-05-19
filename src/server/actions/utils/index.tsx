@@ -69,21 +69,10 @@ const changePassword = async (
 	}
 };
 
-const deleteAccount = async (): Promise<AxiosResponse["data"]> => {
-	try {
-		const response = await api.delete("/user");
-
-		return response.data;
-	} catch (error) {
-		handleApiError(error);
-	}
-};
-
 export const utilsApi = {
 	getAllBookmarks,
 	getUserPreference,
 
 	mutateUserPreference,
 	changePassword,
-	deleteAccount,
 };

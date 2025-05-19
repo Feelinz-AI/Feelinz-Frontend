@@ -1,8 +1,7 @@
-import { ChatProps } from "@/types/api";
 import { createSlice } from "@reduxjs/toolkit";
 
 type ChatState = {
-	chatLog: ChatProps[];
+	chatLog: MessageType[];
 	selectedChat: any | null;
 };
 

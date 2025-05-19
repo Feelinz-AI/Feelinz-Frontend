@@ -1,8 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useAppSelector, useAppDispatch } from "@/types";
-
 import { useAuth } from "@/context/AuthContext";
-import { ChatProps } from "@/types/api";
 import { setChatLog } from "@/redux/features/chatSlice";
 import { Lock } from "@/constants/icons";
 import { Link } from "react-router-dom";
@@ -17,7 +15,7 @@ function ChatBody({
 	activeChatIndex,
 }: {
 	chats: UserChats[];
-	chatMessages: any;
+	chatMessages: MessageResponseType[];
 	activeChatIndex: number;
 }) {
 	const { chatLog } = useAppSelector((state) => state.chat);
@@ -27,43 +25,46 @@ function ChatBody({
 	const dispatch = useAppDispatch();
 	const elemRef = useRef<HTMLDivElement>(null);
 
-	// Real-time messaging with Pusher
+	// Real-time messaging with Reverb
 	useEffect(() => {
 		if (!activeChat || !user || !sessionStorage.getItem("feelingz-token")) {
 			if (!sessionStorage.getItem("feelingz-token")) {
-				showToast("error", "Authentication token missing");
+				showToast(
+					"error",
+					"Authentication token missing. Please log in again."
+				);
 			}
 			return;
 		}
 
 		let channel: any;
-
 		try {
-			channel = echo.private(`private-chat.${activeChat?.chat_id}`);
+			channel = echo.private(`chat.${activeChat?.chat_id}`);
+
+			console.log("CHANNEL", channel);
 
 			channel.error((error: any) => {
 				const message = error?.message || "Failed to connect to chat channel";
-				console.error("Pusher subscription error:", error, message);
+				console.error("Reverb subscription error:", error, message);
 			});
 
 			channel.listen(".MessageSent", (event: any) => {
 				console.log("EVENT", event);
+				if (!event) return;
+
 				const newMessage: MessageType = {
+					type: "msg",
 					id: event.id,
-					chat_id: activeChat?.chat_id,
+					chat_id: event.chat_id,
 					message: event.message,
+					incoming: event.sender.id !== user.userId,
+					outgoing: event.sender.id === user.userId,
+					timestamp: event.updated_at,
 					// attachments: event?.attachments || [],
-					// incoming: event.user_id !== user.userId,
-					// outgoing: event.user_id === user.userId,
-					// timestamp: event.updated_at,
-					// status: activeChat?.is_consented ? "sent" : "pending",
 				};
 
-				// Only add message if consented or outgoing
-				// if (activeChat?.is_consented || newMessage.outgoing) {
-				if (activeChat?.is_consented) {
-					dispatch(setChatLog([...chatLog, newMessage]));
-				}
+				// Only add message if consented or outgoing - if (activeChat?.is_consented)
+				dispatch(setChatLog([...chatLog, newMessage]));
 			});
 
 			return () => {
@@ -72,76 +73,9 @@ function ChatBody({
 			};
 		} catch (error: any) {
 			const message = error?.message || "Failed to connect to chat channel";
-			console.error("Pusher subscription error:", error, message);
+			console.error("Reverb subscription error:", error, message);
 		}
 	}, [activeChat, user, chatLog, dispatch]);
-
-	// useEffect(() => {
-	// 	if (!selectedChat) return;
-
-	// 	const channel = echo.private(`chat.${selectedChat.id}`);
-
-	// 	channel.listen("MessageSent", (event: any) => {
-	// 		const newMessage = {
-	// 			type: "msg",
-	// 			message: event.message,
-	// 			attachments: event?.attachments
-	// 				? event?.attachments?.map((i: any) => i?.url)
-	// 				: null,
-	// 			incoming: event?.user_id !== user?.userId,
-	// 			outgoing: event?.user_id === user?.userId,
-	// 			timestamp: event?.updated_at,
-	// 		};
-	// 		dispatch(setChatLog((prev: any) => [...prev, newMessage]));
-	// 	});
-
-	// 	return () => {
-	// 		channel.stopListening("MessageSent");
-	// 	};
-	// }, [selectedChat]);
-
-	// useEffect(() => {
-	// 	if (chats && chats.length > 0) {
-	// 		// @ts-ignore
-	// 		const chatArray = chats
-	// 			?.map((chat: any) => ({
-	// 				type: "msg",
-	// 				chat_id: chat?.chat_id,
-	// 				message: chat?.message,
-	// 				attachments: chat?.attachments
-	// 					? chat?.attachments?.map((i: any) => i?.url)
-	// 					: null,
-	// 				incoming: chat?.user_id !== user?.userId,
-	// 				outgoing: chat?.user_id === user?.userId,
-	// 				timestamp: chat?.updated_at,
-	// 			}))
-	// 			.sort(
-	// 				(a: any, b: any) =>
-	// 					new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-	// 			);
-
-	// 		// dispatch(setChatLog(chatArray));
-	// 	}
-	// }, [chats, user?.userId]);
-
-	// useEffect(() => {
-	// 	const introMessage = `This chat’s opened because you have indicated to learn more about ${
-	// 		selectedChat?.username || "Blessing"
-	// 	}. To learn much more about ${
-	// 		selectedChat?.username || "Blessing"
-	// 	}, you will have to go through her full profile & by chatting with her, you will have to get consent from her as a demure gentlemen😉. You can make this request by simply sending her a message below which she will receive if she is online within the next 24 hours to see your request to chat and she accepts. Good luck! 🙂`;
-
-	// 	const chat = {
-	// 		type: "intro-msg",
-	// 		message: introMessage,
-	// 		incoming: "true",
-	// 		timestamp: Date.now(),
-	// 	};
-
-	// 	const chatArray = [{ ...chat, loading: false }];
-
-	// 	!selectedChat && dispatch(setChatLog(chatArray));
-	// }, [selectedChat]);
 
 	// Initialize chat log and intro message
 	useEffect(() => {
@@ -155,32 +89,23 @@ function ChatBody({
 			status: "sent",
 		};
 
-		// const chatMessages = activeChat?.messages?.map((msg: any) => ({
-		// 	...msg,
-		// 	incoming: msg.outgoing ? false : true,
-		// 	outgoing: msg.outgoing,
-		// }));
-
-		// const chatMessages = Array.isArray(activeChat?.messages)
-		const chat_messages = Array.isArray(chatMessages)
-			? chatMessages
-					?.filter((chat: any) => chat?.consented) // Only show consented or outgoing messages
-					?.map((chat: any) => ({
-						type: "msg",
-						chat_id: chat?.chat_id,
-						message: chat?.message,
-						timestamp: chat?.updated_at,
-						// attachments: chat?.attachments
-						// 	? chat?.attachments?.map((i: any) => i?.url)
-						// 	: null,
-						// incoming: chat?.user_id !== user?.userId,
-						// outgoing: chat?.user_id === user?.userId,
-					}))
-					.sort(
-						(a: any, b: any) =>
-							new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-					)
-			: [];
+		const chat_messages =
+			Array.isArray(chatMessages) && chatMessages?.length > 0
+				? chatMessages
+						?.map((chat: any) => ({
+							type: "msg",
+							chat_id: chat?.chat_id,
+							message: chat?.message,
+							timestamp: chat?.updated_at,
+							incoming: chat.sender.id !== user?.userId,
+							outgoing: chat.sender.id === user?.userId,
+						}))
+						.sort(
+							(a: any, b: any) =>
+								new Date(a.timestamp).getTime() -
+								new Date(b.timestamp).getTime()
+						)
+				: [];
 
 		dispatch(setChatLog([introMessage, ...chat_messages]));
 	}, [activeChat, dispatch, user?.userId]);
@@ -230,7 +155,7 @@ function ChatBody({
 								return <Chat key={chat.timestamp} chat={chat} />;
 							} else if (!("loading" in chat) || !chat.loading) {
 								// Handle other cases or return null if necessary
-								return <Chat key={idx} chat={chat as ChatProps} />;
+								return <Chat key={idx} chat={chat as MessageType} />;
 							}
 						})}
 

@@ -1,6 +1,5 @@
 import axiosInstance, { axiosBaseUrl } from "../axios";
 import { AxiosResponse } from "axios";
-import { RegisterUserParams, UserInfoParams } from "@/types/api";
 import { handleApiError } from "@/lib/utils";
 
 const login = async (params: {
@@ -161,6 +160,16 @@ const logout = async (): Promise<AxiosResponse["data"]> => {
 	}
 };
 
+const deleteAccount = async (): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await axiosInstance.delete(`/user`);
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
 export const authApi = {
 	login,
 	register,
@@ -173,4 +182,5 @@ export const authApi = {
 	resetPassword,
 	loginWithGoogle,
 	userInfoRegister,
+	deleteAccount,
 };

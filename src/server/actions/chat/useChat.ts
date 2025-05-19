@@ -32,7 +32,7 @@ export const useGetUserChatMessages = (chat_id: string) => {
 		queryFn: () => chatApi.getUserChatMessages({ chat_id }),
 		enabled: !!chat_id,
 		select: (data) => {
-			return data.data;
+			return data.data?.data as MessageResponseType[];
 		},
 		// refetchInterval: 60000, // 1 minute
 		retry: 2,
