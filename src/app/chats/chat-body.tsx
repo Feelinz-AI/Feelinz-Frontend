@@ -37,20 +37,31 @@ function ChatBody({
 			return;
 		}
 
+		const channelName = `chat.${activeChat.chat_id}`;
 		let channel: any;
 		try {
-			channel = echo.private(`chat.${activeChat?.chat_id}`);
-
+			channel = echo.private(channelName);
 			console.log("CHANNEL", channel);
 
 			channel.error((error: any) => {
 				const message = error?.message || "Failed to connect to chat channel";
+				if (error.status === 401 || error.status === 403) {
+					showToast("error", "Authentication failed. Please log in again.");
+				} else {
+					showToast(
+						"error",
+						"Failed to connect to chat channel. Please try again."
+					);
+				}
 				console.error("Reverb subscription error:", error, message);
 			});
 
+			channel.subscribed(() => {
+				console.log(`Successfully subscribed to ${channelName}`);
+			});
+
 			channel.listen(".MessageSent", (event: any) => {
-				console.log("EVENT", event);
-				if (!event) return;
+				console.log("Received MessageSent event:", event);
 
 				const newMessage: MessageType = {
 					type: "msg",
@@ -66,15 +77,16 @@ function ChatBody({
 				// Only add message if consented or outgoing - if (activeChat?.is_consented)
 				dispatch(setChatLog([...chatLog, newMessage]));
 			});
-
-			return () => {
-				channel.stopListening("MessageSent");
-				echo.leave(`chat.${activeChat?.chat_id}`);
-			};
 		} catch (error: any) {
 			const message = error?.message || "Failed to connect to chat channel";
 			console.error("Reverb subscription error:", error, message);
 		}
+
+		return () => {
+			console.log(`Unsubscribing from ${channelName}`);
+			channel.stopListening("MessageSent");
+			echo.leave(channelName);
+		};
 	}, [activeChat, user, chatLog, dispatch]);
 
 	// Initialize chat log and intro message
@@ -119,10 +131,10 @@ function ChatBody({
 	// useEffect(() => {
 	// 	if (
 	// 		activeChat &&
-	// 		!activeChat?.consented &&
+	// 		!activeChat.consented &&
 	// 		chatLog.some((msg) => msg.incoming)
 	// 	) {
-	// 		consentToChat({ chat_id: activeChat?.id, consent: true });
+	// 		consentToChat({ chat_id: activeChat.id, consent: true });
 	// 	}
 	// }, [activeChat, chatLog, consentToChat]);
 
