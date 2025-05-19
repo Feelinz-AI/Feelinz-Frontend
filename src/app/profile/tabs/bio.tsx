@@ -5,7 +5,6 @@ import { Label } from "@/components/ui/label";
 import { useMemo, useState } from "react";
 import { EditPersonalModal, EditProfileModal } from "./EditForms";
 import { calculateAge } from "@/lib";
-import { UserType } from "@/types/api";
 
 function Bio({ userProfile }: { userProfile: UserType }) {
 	const [openModal, setOpenModal] = useState<

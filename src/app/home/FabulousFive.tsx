@@ -11,7 +11,6 @@ import { useNavigate } from "react-router-dom";
 import { usePersistedTimer } from "@/hooks/usePersistedTimer";
 import { FeaturedIcon, Star, StarFilled } from "@/constants/icons";
 import { Modal } from "@/components/ui/components/Modal";
-import { UserType } from "@/types/api";
 import { showToast } from "@/lib/utils";
 
 import useEmptyState from "@/hooks/useEmptyState";

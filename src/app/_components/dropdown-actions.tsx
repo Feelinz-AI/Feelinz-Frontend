@@ -25,7 +25,6 @@ import useHandleClickOutside from "@/hooks/useHandleClickOutside";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import usePopoverActions from "@/hooks/usePopoverActions";
 import InfoModal from "./info-modal";
-import { UserPreferenceType } from "@/types/api";
 
 const popoverList = [
 	{

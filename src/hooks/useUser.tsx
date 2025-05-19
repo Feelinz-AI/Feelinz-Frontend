@@ -1,4 +1,3 @@
-import { UserType } from "@/types/api";
 import { useMemo } from "react";
 import { useAuth } from "../context/AuthContext";
 

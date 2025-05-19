@@ -21,7 +21,6 @@ import { ICountry, IState } from "country-state-city";
 import { DatePicker } from "@/components/ui/components/Calendar";
 import { InferType } from "yup";
 import { EditBioSchema } from "@/schema/validation";
-import { UserType } from "@/types/api";
 import Select from "react-select";
 
 export const EditProfileModal = ({

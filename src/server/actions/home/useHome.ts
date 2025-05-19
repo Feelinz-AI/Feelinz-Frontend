@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { matchApi } from ".";
 import { showToast } from "@/lib/utils";
-import { UserType } from "@/types/api";
 
 export const useGetMatchingFive = () => {
 	return useQuery({

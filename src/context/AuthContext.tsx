@@ -9,7 +9,6 @@ import { authApi } from "@/server/actions/auth";
 import { NavigateFunction } from "react-router-dom";
 import { useCallback } from "react";
 import { axiosBaseUrl } from "@/server/axios";
-import { RegisterUserParams, UserInfoParams, UserType } from "@/types/api";
 import { showToast } from "@/lib/utils";
 
 type AuthContextType = {

@@ -1,7 +1,6 @@
 import { PropsWithChildren, useEffect, useRef, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
-import { UserType } from "@/types/api";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 
 interface RouteCondition {
