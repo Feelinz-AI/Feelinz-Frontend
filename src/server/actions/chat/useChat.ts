@@ -22,7 +22,8 @@ export const useGetAllUserChats = () => {
 			});
 			return response as UserChats[];
 		},
-		refetchInterval: 60000,
+		refetchOnMount: false,
+		refetchOnWindowFocus: false,
 	});
 };
 
@@ -36,6 +37,8 @@ export const useGetUserChatMessages = (chat_id: string) => {
 		},
 		// refetchInterval: 60000, // 1 minute
 		retry: 2,
+		refetchOnMount: false,
+		refetchOnWindowFocus: false,
 	});
 };
 

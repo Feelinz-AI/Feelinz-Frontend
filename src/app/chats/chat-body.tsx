@@ -46,12 +46,9 @@ function ChatBody({
 			channel.error((error: any) => {
 				const message = error?.message || "Failed to connect to chat channel";
 				if (error.status === 401 || error.status === 403) {
-					showToast("error", "Authentication failed. Please log in again.");
+					console.error("Authentication failed. Please log in again.");
 				} else {
-					showToast(
-						"error",
-						"Failed to connect to chat channel. Please try again."
-					);
+					console.error("Failed to connect to chat channel. Please try again.");
 				}
 				console.error("Reverb subscription error:", error, message);
 			});
@@ -84,8 +81,8 @@ function ChatBody({
 
 		return () => {
 			console.log(`Unsubscribing from ${channelName}`);
-			channel && channel.stopListening("ChatMessageSent");
-			echo.leave(channelName);
+			// channel && channel.stopListening("ChatMessageSent");
+			// echo.leave(channelName);
 		};
 	}, [activeChat, user, chatLog, dispatch]);
 
