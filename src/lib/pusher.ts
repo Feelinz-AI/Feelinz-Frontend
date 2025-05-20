@@ -14,7 +14,7 @@ const echo = new Echo({
 	wssPort: import.meta.env.VITE_REVERB_PORT,
 	forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? "https") === "https",
 	enabledTransports: ["ws"],
-	authEndpoint: `${import.meta.env.VITE_API_ENDPOINT}/broadcasting/auth`,
+	authEndpoint: `${import.meta.env.VITE_API_ENDPOINT}/api/broadcasting/auth`,
 	auth: {
 		headers: {
 			Authorization: `Bearer ${token ? JSON.parse(token) : ""}`,
