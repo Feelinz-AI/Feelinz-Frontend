@@ -60,7 +60,7 @@ function ChatBody({
 				console.log(`Successfully subscribed to ${channelName}`);
 			});
 
-			channel.listen(".MessageSent", (event: any) => {
+			channel.listen(".ChatMessageSent", (event: any) => {
 				console.log("Received MessageSent event:", event);
 
 				const newMessage: MessageType = {
@@ -84,7 +84,7 @@ function ChatBody({
 
 		return () => {
 			console.log(`Unsubscribing from ${channelName}`);
-			channel.stopListening("MessageSent");
+			channel && channel.stopListening("ChatMessageSent");
 			echo.leave(channelName);
 		};
 	}, [activeChat, user, chatLog, dispatch]);

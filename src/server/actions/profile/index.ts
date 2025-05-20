@@ -20,7 +20,7 @@ const getThirdUserProfile = async ({
 	user_id: string;
 }): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await api.get("/user", { params: { user_id } });
+		const response = await api.get(`/user/${user_id}/users`);
 
 		return response.data;
 	} catch (error) {
