@@ -4,6 +4,7 @@ import Pusher from "pusher-js";
 window.Pusher = Pusher;
 
 Pusher.logToConsole = true;
+const token = sessionStorage.getItem("feelingz-token") || "";
 
 const echo = new Echo({
 	broadcaster: "reverb",
@@ -16,9 +17,7 @@ const echo = new Echo({
 	authEndpoint: `${import.meta.env.VITE_API_ENDPOINT}/api/broadcasting/auth`,
 	auth: {
 		headers: {
-			Authorization: `Bearer ${JSON.parse(
-				sessionStorage.getItem("feelingz-token") || ""
-			)}`,
+			Authorization: `Bearer ${token ? JSON.parse(token) : ""}`,
 		},
 	},
 });
