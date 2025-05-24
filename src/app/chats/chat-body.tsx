@@ -164,7 +164,7 @@ function ChatBody({
 					{chatLog?.length > 0 &&
 						chatLog.map((chat: any, idx: number) => {
 							if ("timestamp" in chat) {
-								return <Chat key={chat.timestamp} chat={chat} />;
+								return <Chat key={`${chat.timestamp}-${idx}`} chat={chat} />;
 							} else if (!("loading" in chat) || !chat.loading) {
 								// Handle other cases or return null if necessary
 								return <Chat key={idx} chat={chat as MessageType} />;
