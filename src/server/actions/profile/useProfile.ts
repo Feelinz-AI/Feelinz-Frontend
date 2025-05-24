@@ -31,16 +31,30 @@ export const useGetThirdUserProfile = (userId: string) => {
 	});
 };
 
-export const useGetUserMedia = () => {
-	return useInfiniteQuery<any, Error, any>({
+export const useGetUserMedia = (targetUserId: string) => {
+	const { userInfo } = useUser();
+	const isOwnProfile = !targetUserId || targetUserId === userInfo?.userId;
+
+	if (targetUserId && !isOwnProfile && !targetUserId.trim()) {
+		throw new Error("Invalid user ID provided");
+	}
+	return useInfiniteQuery<any, Error, any, ["userMedia", "infinite"], number>({
 		queryKey: ["userMedia", "infinite"],
-		queryFn: ({ pageParam = 1 }) =>
-			profileApi.getUserMedia({
-				page: pageParam as number,
-			}),
+		queryFn: ({ pageParam = 1 }) => {
+			if (isOwnProfile) {
+				return profileApi.getUserMedia({
+					page: pageParam as number,
+				});
+			} else {
+				profileApi.getThirdUserMedia({
+					user_id: targetUserId,
+					page: pageParam as number,
+				});
+			}
+		},
 		getNextPageParam: (lastPage: PaginatedResponse) => {
-			const currentPage = lastPage.data.current_page;
-			const lastPageNumber = lastPage.data.last_page;
+			const currentPage = lastPage?.data?.current_page;
+			const lastPageNumber = lastPage?.data?.last_page;
 
 			if (currentPage < lastPageNumber) {
 				return currentPage + 1;
@@ -48,7 +62,7 @@ export const useGetUserMedia = () => {
 			return undefined;
 		},
 		getPreviousPageParam: (firstPage: PaginatedResponse) => {
-			const currentPage = firstPage.data.current_page;
+			const currentPage = firstPage?.data?.current_page;
 			if (currentPage > 1) {
 				// Prevent going below page 1
 				return currentPage - 1;
@@ -84,13 +98,13 @@ export const useGetUserReactions = (targetUserId?: string) => {
 			}
 		},
 		getNextPageParam: (lastPage: PaginatedResponse) => {
-			const currentPage = lastPage.data.current_page;
-			const lastPageNumber = lastPage.data.last_page;
+			const currentPage = lastPage?.data?.current_page;
+			const lastPageNumber = lastPage?.data?.last_page;
 
 			return currentPage < lastPageNumber ? currentPage + 1 : undefined;
 		},
 		getPreviousPageParam: (firstPage: PaginatedResponse) => {
-			const currentPage = firstPage.data.current_page;
+			const currentPage = firstPage?.data?.current_page;
 			return currentPage > 1 ? currentPage - 1 : undefined;
 		},
 		initialPageParam: 1,

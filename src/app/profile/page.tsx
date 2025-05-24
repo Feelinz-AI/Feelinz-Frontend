@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { ChangeEvent, useCallback, useEffect, useState } from "react";
+import { ChangeEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLocation, useParams } from "react-router-dom";
 import { EditIcon, VerifiedIcon } from "@/constants/icons";
@@ -31,10 +31,13 @@ function Profile() {
 	} = user_id ? useGetThirdUserProfile(user_id) : useGetUserProfile();
 	const { userInfo } = useUser();
 
-	const isMyProfile =
-		userProfile?.id != null &&
-		userInfo?.userId != null &&
-		userProfile.id === userInfo.userId;
+	const isMyProfile = useMemo(
+		() =>
+			userProfile?.id != null &&
+			userInfo?.userId != null &&
+			userProfile.id === userInfo.userId,
+		[userProfile, userInfo]
+	);
 
 	const { state } = useLocation();
 	const { currentTab } = state || { currentTab: isMyProfile ? "bio" : "media" };
@@ -203,7 +206,7 @@ function Profile() {
 								emptyState
 							) : (
 								<div className="flex-column gap-4 mt-7">
-									<Bio userProfile={userProfile} />
+									<Bio userProfile={userProfile!} />
 								</div>
 							)}
 						</TabsContent>
@@ -212,14 +215,14 @@ function Profile() {
 					{/* MEDIA */}
 					<TabsContent value="media">
 						<div className="flex-column mt-7 md:mt-12">
-							<Media />
+							<Media isMyProfile={isMyProfile} />
 						</div>
 					</TabsContent>
 
 					{/* REACTIONS */}
 					<TabsContent value="reactions">
 						<div className="flex-column mt-7">
-							<Reactions />
+							<Reactions isMyProfile={isMyProfile} />
 						</div>
 					</TabsContent>
 				</Tabs>

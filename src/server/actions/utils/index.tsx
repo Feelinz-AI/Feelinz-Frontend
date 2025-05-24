@@ -32,6 +32,26 @@ const getUserPreference = async (): Promise<AxiosResponse["data"]> => {
 	}
 };
 
+const getAllNotifications = async ({
+	page,
+}: {
+	page: number;
+}): Promise<PaginatedResponse> => {
+	try {
+		const response: AxiosResponse<PaginatedResponse> = await api.get(
+			"/user/notifications",
+			{
+				params: { page },
+			}
+		);
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+		throw error;
+	}
+};
+
 //MUTATIONS
 const mutateUserPreference = async (
 	params: CreatePreferenceParams & { type: "create" | "update" }
@@ -72,6 +92,7 @@ const changePassword = async (
 export const utilsApi = {
 	getAllBookmarks,
 	getUserPreference,
+	getAllNotifications,
 
 	mutateUserPreference,
 	changePassword,

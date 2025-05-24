@@ -11,7 +11,7 @@ import useEmptyState from "@/hooks/useEmptyState";
 import useUser from "@/hooks/useUser";
 import ReactionActions from "./ReactionActions";
 
-function Reactions() {
+function Reactions({ isMyProfile }: { isMyProfile: boolean }) {
 	const { userInfo } = useUser();
 	const { user_id } = useParams<{ user_id?: string }>();
 	const { ref, inView } = useInView({
@@ -47,7 +47,9 @@ function Reactions() {
 		isError,
 		error,
 		noResultTitle: "No reactions yet",
-		noResultSubText: "Check back later for updates.",
+		noResultSubText: isMyProfile
+			? "Check back later for updates."
+			: "Check back later for updates.",
 	});
 
 	if (isLoading) {

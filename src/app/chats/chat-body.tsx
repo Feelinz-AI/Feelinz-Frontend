@@ -57,9 +57,7 @@ function ChatBody({
 				console.log(`Successfully subscribed to ${channelName}`);
 			});
 
-			channel.listen(".ChatMessageSent", (event: any) => {
-				console.log("Received MessageSent event:", event);
-
+			channel.listen(".App.Events.ChatMessageSent", (event: any) => {
 				const newMessage: MessageType = {
 					type: "msg",
 					id: event.id,
@@ -70,9 +68,14 @@ function ChatBody({
 					timestamp: event.updated_at,
 					// attachments: event?.attachments || [],
 				};
+				console.log("Received MessageSent event:", event, newMessage);
 
 				// Only add message if consented or outgoing - if (activeChat?.is_consented)
 				dispatch(setChatLog([...chatLog, newMessage]));
+			});
+
+			channel.listenToAll((event: string, data: any) => {
+				console.log("All events:", event, data);
 			});
 		} catch (error: any) {
 			const message = error?.message || "Failed to connect to chat channel";
@@ -81,10 +84,10 @@ function ChatBody({
 
 		return () => {
 			console.log(`Unsubscribing from ${channelName}`);
-			// channel && channel.stopListening("ChatMessageSent");
-			// echo.leave(channelName);
+			channel && channel.stopListening(".App.Events.ChatMessageSent");
+			echo.leave(channelName);
 		};
-	}, [activeChat, user, chatLog, dispatch]);
+	}, [activeChat, user]);
 
 	// Initialize chat log and intro message
 	useEffect(() => {

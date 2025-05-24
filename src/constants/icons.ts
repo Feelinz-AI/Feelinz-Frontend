@@ -73,6 +73,11 @@ export { default as ExpiredChat } from "@/assets/svgs/expired-chat.svg?react";
 export { default as AcceptLove } from "@/assets/svgs/accept-love.svg?react";
 export { default as VerifiedIcon } from "@/assets/svgs/verified-logo.svg?react";
 
+export { default as LoveIcon } from "../assets/svgs/love-icon.svg?react";
+export { default as NewPostIcon } from "../assets/svgs/new-post.svg?react";
+export { default as ExpiredIcon } from "../assets/svgs/expired-icon.svg?react";
+export { default as VerifiedBgIcon } from "../assets/svgs/verify-bg-icon.svg?react";
+
 export {
 	MenuIcon,
 	Close,

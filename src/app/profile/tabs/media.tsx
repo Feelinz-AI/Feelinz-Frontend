@@ -24,14 +24,17 @@ import useUser from "@/hooks/useUser";
 import MediaActions from "./MediaActions";
 import dayjs from "dayjs";
 import advancedFormat from "dayjs/plugin/advancedFormat";
+import { useParams } from "react-router-dom";
 
 dayjs.extend(advancedFormat);
 
 type Props = {
 	profileImage?: string;
+	isMyProfile?: boolean;
 };
 
-function Media({}: Props) {
+function Media({ isMyProfile }: Props) {
+	const { user_id } = useParams();
 	const { ref, inView } = useInView({
 		threshold: 0.1,
 		rootMargin: "200px",
@@ -53,7 +56,7 @@ function Media({}: Props) {
 		isLoading,
 		isError,
 		error,
-	} = useGetUserMedia();
+	} = useGetUserMedia(user_id!);
 	const { mutateAsync: createMedia } = useCreateMedia();
 
 	const { element: cropperModal } = useCropperImage({
@@ -67,7 +70,13 @@ function Media({}: Props) {
 	});
 
 	const flattenedUserMedia = useMemo(
-		() => userMedia?.pages.flatMap((page: any) => page?.data) || [],
+		() =>
+			userMedia?.pages
+				?.filter(
+					(page: any) =>
+						page !== undefined && page !== null && page?.data !== undefined
+				)
+				.flatMap((page: any) => page.data) || [],
 		[userMedia]
 	);
 
@@ -96,7 +105,9 @@ function Media({}: Props) {
 		isError,
 		error,
 		noResultTitle: "No media found",
-		noResultSubText: "Upload a media to see it here",
+		noResultSubText: isMyProfile
+			? "Upload a media to see it here"
+			: "This user has not uploaded any media yet",
 	});
 
 	const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -137,6 +148,8 @@ function Media({}: Props) {
 		setCurrentIndex(newIndex);
 	}, [currentIndex]);
 
+	console.log("USERMEIDA", userMedia, flattenedUserMedia);
+
 	return (
 		<>
 			{isLoading ? (
@@ -148,48 +161,50 @@ function Media({}: Props) {
 						/>
 					))}
 				</div>
-			) : isError ? (
-				emptyState
-			) : flattenedUserMedia.length === 0 ? (
+			) : isError || flattenedUserMedia.length === 0 ? (
 				emptyState
 			) : (
 				<div className="media-container grid  gap-x-3 gap-y-4 grid-cols-2 sm:grid-cols-[repeat(auto-fit,_minmax(190px,_1fr)] [grid-auto-rows:_minmax(190px,_250px)]">
-					<div className="w-full bg-input grid place-items-center cursor-pointer">
-						<label htmlFor={"add-media"} className="">
-							<CustomIcon icon={PlusIcon} iconSize={"lg"} />
-						</label>
+					{isMyProfile && (
+						<div className="w-full bg-input grid place-items-center cursor-pointer">
+							<label htmlFor={"add-media"} className="">
+								<CustomIcon icon={PlusIcon} iconSize={"lg"} />
+							</label>
 
-						<Input
-							id={"add-media"}
-							type="file"
-							accept="image/png, image/jpeg, image/jpg, video/mp4"
-							onChange={(event) => handleFileChange(event)}
-							className="hidden"
-						/>
-					</div>
+							<Input
+								id={"add-media"}
+								type="file"
+								accept="image/png, image/jpeg, image/jpg, video/mp4"
+								onChange={(event) => handleFileChange(event)}
+								className="hidden"
+							/>
+						</div>
+					)}
 
 					{userMedia?.pages?.map((page: any, pageIndex: number) => (
 						<Fragment key={pageIndex}>
-							{page?.data?.map((media: any, idx: number) => (
-								<div
-									key={idx}
-									className="relative overflow-hidden user-select-none pointer-events-auto"
-								>
-									<img
-										src={media?.path}
-										className="object-cover size-full"
-										onClick={() => {
-											setActiveImage(media);
-											setCurrentIndex(idx);
-											setOpenModal(true);
-										}}
-									/>
+							{page?.data?.map((media: any, idx: number) => {
+								const isUserMedia = media?.user_id === userInfo?.userId;
 
-									{media?.user_id === userInfo?.userId && (
-										<MediaActions media={media} />
-									)}
-								</div>
-							))}
+								return (
+									<div
+										key={idx}
+										className="relative overflow-hidden user-select-none pointer-events-auto"
+									>
+										<img
+											src={media?.path}
+											className="object-cover size-full"
+											onClick={() => {
+												setActiveImage(media);
+												setCurrentIndex(idx);
+												setOpenModal(true);
+											}}
+										/>
+
+										{isUserMedia && <MediaActions media={media} />}
+									</div>
+								);
+							})}
 						</Fragment>
 					))}
 

@@ -106,7 +106,7 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 				// attachments: files.map((file) => URL.createObjectURL(file)),
 			};
 			const res = await sendMessageMutation(payload);
-			console.log("RESPONSE", res);
+			// console.log("RESPONSE", res);
 
 			if (res?.status !== 200)
 				throw new Error(res?.message || "Error sending message");

@@ -83,6 +83,25 @@ const getUserMedia = async ({
 	}
 };
 
+const getThirdUserMedia = async ({
+	user_id,
+	page,
+	per_page,
+}: {
+	user_id: string;
+	page: number;
+	per_page?: number;
+}): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await api.get(`/user/${user_id}/users/media`, {
+			params: { page, per_page },
+		});
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
 //MUTATIONS
 const createMedia = async (
 	params: CreateMediaParams
@@ -193,6 +212,7 @@ export const profileApi = {
 	getUserReactions,
 	getUserReactionsById,
 	getUserMedia,
+	getThirdUserMedia,
 
 	createMedia,
 	updateMedia,

@@ -2,7 +2,20 @@ import CustomButton from "@/components/reuseables/CustomButton";
 import { useNavigate } from "react-router-dom";
 
 function Paywall() {
+	// @ts-ignore
 	const navigate = useNavigate();
+
+	const payment_info: any = {};
+
+	const handlePayment = () => {
+		try {
+			if (payment_info?.payment_link?.original?.payment_link) {
+				window.location.href = payment_info.payment_link.original.payment_link;
+			}
+		} catch (error: any) {
+			console.log("ERROR", error);
+		}
+	};
 	return (
 		<div className="flex-column items-center gap-8 md:gap-12 mt-1 md:mt-2">
 			<div className="flex-column mt-1 items-center gap-2">
@@ -21,7 +34,7 @@ function Paywall() {
 			<CustomButton
 				title="Proceed to payment"
 				className="w-full"
-				onClick={() => navigate("/signin")}
+				onClick={handlePayment}
 			/>
 		</div>
 	);

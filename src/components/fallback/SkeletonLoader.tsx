@@ -202,3 +202,18 @@ export const ReactionSkeleton = () => {
 		</div>
 	);
 };
+
+export const NotificationSkeleton = () => {
+	return (
+		<div className="w-full py-1.5">
+			<div className="flex gap-3 items-center">
+				<div className="skeleton size-9 rounded-full shrink-0"></div>
+
+				<div className="flex flex-1 flex-col gap-2">
+					<div className="skeleton h-2 w-[80%] rounded-full"></div>
+					<div className="skeleton h-2 w-12 rounded-full"></div>
+				</div>
+			</div>
+		</div>
+	);
+};

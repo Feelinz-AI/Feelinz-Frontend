@@ -16,8 +16,8 @@ export const useGetAllBookmarks = () => {
 				page: pageParam as number,
 			}),
 		getNextPageParam: (lastPage: PaginatedResponse) => {
-			const currentPage = lastPage.data.current_page;
-			const lastPageNumber = lastPage.data.last_page;
+			const currentPage = lastPage?.data?.current_page;
+			const lastPageNumber = lastPage?.data?.last_page;
 
 			if (currentPage < lastPageNumber) {
 				return currentPage + 1;
@@ -25,7 +25,7 @@ export const useGetAllBookmarks = () => {
 			return undefined;
 		},
 		getPreviousPageParam: (firstPage: PaginatedResponse) => {
-			const currentPage = firstPage.data.current_page;
+			const currentPage = firstPage?.data?.current_page;
 			if (currentPage > 1) {
 				// Prevent going below page 1
 				return currentPage - 1;
@@ -39,6 +39,35 @@ export const useGetAllBookmarks = () => {
 		retry: 2, // Retry failed requests twice
 	});
 };
+
+export const useGetAllNotifications = () => {
+	return useInfiniteQuery<any, Error, any>({
+		queryKey: ["userNotifications", "infinite"],
+		queryFn: ({ pageParam = 1 }) =>
+			utilsApi.getAllNotifications({
+				page: pageParam as number,
+			}),
+		getNextPageParam: (lastPage: PaginatedResponse) => {
+			const currentPage = lastPage?.data?.current_page;
+			const lastPageNumber = lastPage?.data?.last_page;
+
+			if (currentPage < lastPageNumber) {
+				return currentPage + 1;
+			}
+			return undefined;
+		},
+		getPreviousPageParam: (firstPage: PaginatedResponse) => {
+			const currentPage = firstPage?.data?.current_page;
+			if (currentPage > 1) {
+				// Prevent going below page 1
+				return currentPage - 1;
+			}
+			return undefined;
+		},
+		initialPageParam: 1,
+	});
+};
+
 export const useGetUserPreference = () => {
 	return useQuery({
 		queryKey: ["userPreference"],
