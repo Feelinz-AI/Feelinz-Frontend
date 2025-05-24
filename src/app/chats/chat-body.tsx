@@ -57,18 +57,18 @@ function ChatBody({
 				console.log(`Successfully subscribed to ${channelName}`);
 			});
 
-			channel.listen(".App.Events.ChatMessageSent", (event: any) => {
+			channel.listen("ChatMessageSent", (event: any) => {
+				console.log("Received MessageSent event:", event);
 				const newMessage: MessageType = {
 					type: "msg",
 					id: event.id,
 					chat_id: event.chat_id,
-					message: event.message,
-					incoming: event.sender.id !== user.userId,
-					outgoing: event.sender.id === user.userId,
-					timestamp: event.updated_at,
+					message: event.content,
+					incoming: event.user_id !== user.userId,
+					outgoing: event.user_id === user.userId,
+					timestamp: event.created_at,
 					// attachments: event?.attachments || [],
 				};
-				console.log("Received MessageSent event:", event, newMessage);
 
 				// Only add message if consented or outgoing - if (activeChat?.is_consented)
 				dispatch(setChatLog([...chatLog, newMessage]));
@@ -84,7 +84,7 @@ function ChatBody({
 
 		return () => {
 			console.log(`Unsubscribing from ${channelName}`);
-			channel && channel.stopListening(".App.Events.ChatMessageSent");
+			channel && channel.stopListening("ChatMessageSent");
 			echo.leave(channelName);
 		};
 	}, [activeChat, user]);
