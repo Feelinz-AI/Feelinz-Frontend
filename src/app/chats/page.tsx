@@ -8,6 +8,7 @@ import {
 import { setChatLog } from "@/redux/features/chatSlice";
 import { useAppDispatch } from "@/types";
 import { debounce } from "lodash";
+import { useParams } from "react-router-dom";
 
 import ChatBody from "./chat-body";
 import ChatInput from "./chat-input";
@@ -16,10 +17,10 @@ import useEmptyState from "@/hooks/useEmptyState";
 import ChatHeader from "./chat-header";
 
 function ChatPage() {
-	// const { chat_id } = useParams();
-	const chat_id = "bb593f71-9c82-468c-87ac-bbacc50e2c4a";
+	const { chat_id } = useParams();
+	// const chat_id = "bb593f71-9c82-468c-87ac-bbacc50e2c4a";
 	const dispatch = useAppDispatch();
-	const [activeChatIndex, setActiveChatIndex] = useState<number | null>(null);
+	const [activeChatIndex, setActiveChatIndex] = useState<number | null>(0);
 
 	const [isLoading, setIsLoading] = useState(true);
 	const {

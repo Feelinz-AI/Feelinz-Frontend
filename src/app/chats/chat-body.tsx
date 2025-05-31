@@ -106,6 +106,7 @@ function ChatBody({
 				? chatMessages
 						?.map((chat: any) => ({
 							type: "msg",
+							id: chat?.id,
 							chat_id: chat?.chat_id,
 							message: chat?.message,
 							timestamp: chat?.updated_at,
@@ -120,7 +121,7 @@ function ChatBody({
 				: [];
 
 		dispatch(setChatLog([introMessage, ...chat_messages]));
-	}, [activeChat, dispatch, user?.userId]);
+	}, [activeChat, chatMessages, user?.userId]);
 
 	useEffect(() => {
 		elemRef?.current &&
@@ -137,6 +138,8 @@ function ChatBody({
 	// 		consentToChat({ chat_id: activeChat.id, consent: true });
 	// 	}
 	// }, [activeChat, chatLog, consentToChat]);
+
+	console.log("CHAT LOG", chatLog);
 
 	return (
 		<>
