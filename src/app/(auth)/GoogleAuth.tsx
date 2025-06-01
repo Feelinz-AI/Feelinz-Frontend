@@ -8,8 +8,7 @@ function GoogleAuth() {
 	const [isLoading, setIsLoading] = useState(false);
 	const buttonRef = useRef<HTMLDivElement>(null);
 	const location = useLocation();
-				const returnTo = location.state?.returnTo || "/";
-
+	const returnTo = location.state?.returnTo || "/";
 
 	const handleGoogleLogin = () => {
 		setIsLoading(true);

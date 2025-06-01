@@ -17,6 +17,8 @@ interface ChangePasswordParams {
 }
 
 interface NotificationData {
+	article_id: string;
+	chat_id: string;
 	sender_id: string;
 	sender_name: string;
 	message: string;

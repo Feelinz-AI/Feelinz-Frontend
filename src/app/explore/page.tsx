@@ -54,8 +54,6 @@ function Explore() {
 		dispatch(setPosts(flattenedArticles));
 	}, [flattenedArticles]);
 
-	console.log("ARTICLES", flattenedArticles);
-
 	return (
 		<div className="page-container">
 			<div className="flex-column gap-4">

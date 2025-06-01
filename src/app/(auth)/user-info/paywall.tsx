@@ -18,6 +18,10 @@ function Paywall() {
 	const isPaymentSuccess = pathname === "/payment/success";
 	const isPaymentFailed = pathname === "/payment/failed";
 
+	const tempMail = sessionStorage.getItem("feelingz-tempEmail");
+	const parsedTempEmail = tempMail ? JSON.parse(tempMail) : "";
+	const user_mail = user?.email || parsedTempEmail;
+
 	useEffect(() => {
 		// Handle callback logic
 		if (isCallback) {
@@ -50,15 +54,16 @@ function Paywall() {
 	}, [pathname, isPaymentSuccess, isPaymentFailed, user, navigate]);
 
 	const handlePayment = async () => {
-		if (!user?.email) {
+		if (!user_mail) {
 			showToast("info", "Please log in to proceed with payment");
+			navigate("/signin");
 			return;
 		}
 
 		setIsLoading(true);
 
 		try {
-			await handleVerificationPayment(user.email, 1000);
+			await handleVerificationPayment(user_mail, 1000);
 		} catch (error: any) {
 			console.log("ERROR", error);
 		} finally {

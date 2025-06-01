@@ -27,11 +27,13 @@ type PostType = keyof typeof PostTypeIcon;
 
 const PostTypeIcon = {
 	new_chat_request: LoveIcon,
+	new_chat_request_accept: LoveIcon,
+	new_channel_post: NewPostIcon,
+	new_message: NewSessionIcon,
+
 	expired_chat: ExpiredIcon,
 	new_session: NewSessionIcon,
 	verify_account: VerifiedBgIcon,
-	new_post: NewPostIcon,
-	chat_request_accept: LoveIcon,
 } as const;
 
 function Notifications() {
@@ -81,20 +83,19 @@ function Notifications() {
 		(post: NotificationType) => {
 			const postType = post.data.type as PostType;
 			switch (postType) {
-				case "new_post":
-					navigate(`/post/${post.id}`);
+				case "new_channel_post":
+					navigate(`/post/${post.data?.article_id}`);
 					break;
 				case "new_chat_request":
-					acceptChatMutation({ chat_id: post.id }).catch((err) => {
+					acceptChatMutation({ chat_id: post.data?.chat_id }).catch((err) => {
 						console.error("Failed to accept chat:", err);
-						window.alert("Failed to accept chat request");
 					});
 					break;
-				case "chat_request_accept":
+				case "new_chat_request_accept":
 					navigate(`/profile/${post.id}`);
 					break;
 				case "expired_chat":
-					navigate(`/chat/${post.id}`);
+					// navigate(`/chat/${post.id}`);
 					break;
 				case "new_session":
 					navigate(`/home`);
@@ -134,19 +135,21 @@ function Notifications() {
 						<Fragment key={pageIndex}>
 							<ul className="gap-6 lg:gap-8 flex-column sm:px-3">
 								{page?.notifications?.map((post: NotificationType) => {
-									// const postType = post.data.type as PostType;
-									const postType = "expired_chat" as PostType;
+									const postType = post.data.type as PostType;
 									const Icon = PostTypeIcon[postType] || NewPostIcon; // Fallback icon
 									const description = `${
 										post.data.message ? `${post.data.message}. ` : ""
 									} ${post.data.content ? `${post.data.content}. ` : ""}`;
 									const time = dayjs.utc(post.updated_at).from(dayjs.utc());
 									const linkTitle = {
-										new_post: "Check it out",
-										new_chat_request: "Check him out",
-										chat_request_accept: "Check out their full profile",
-										expired_chat: "",
+										new_channel_post: "Check it out",
+										new_chat_request: `Click to accept ${
+											post.data.sender_name || ""
+										} chat request`,
+										new_chat_request_accept: "Check out their full profile",
+										new_message: "Check it out",
 										new_session: "Go Home",
+										expired_chat: null,
 										verify_account: null,
 									}[postType];
 

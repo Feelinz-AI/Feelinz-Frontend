@@ -1,4 +1,4 @@
-import { PropsWithChildren, useEffect, useRef, useMemo } from "react";
+import { PropsWithChildren, useRef, useMemo, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
@@ -11,18 +11,16 @@ interface RouteCondition {
 const PROTECTED_ROUTES: RouteCondition[] = [
 	{ path: "/signin", shouldRedirect: (user) => !!user },
 	{ path: "/signup", shouldRedirect: (user) => !!user },
-	{ path: "/verif-pin", shouldRedirect: (user) => !!user },
+	{ path: "/verify-pin", shouldRedirect: (user) => !!user },
 	{ path: "/recover-password", shouldRedirect: (user) => !!user },
 	{ path: "/update-password", shouldRedirect: (user) => !!user },
-	{ path: "/verify-otp", shouldRedirect: (user) => !!user.is_verified },
+	{ path: "/verify-otp", shouldRedirect: (user) => !!user.is_email_verified },
 	{
 		path: "/verify-photo",
 		shouldRedirect: (user) => !!user.selfie,
 	},
-	{
-		path: "/payment",
-		shouldRedirect: (user) => !!user.paid,
-	},
+	{ path: "/user-info", shouldRedirect: (_user) => false },
+	{ path: "/payment", shouldRedirect: (user) => !!user.paid },
 ];
 
 // Convert routes to Set for O(1) lookup
@@ -51,7 +49,8 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 		if (user && AUTH_ROUTES_SET.has(pathname)) {
 			if (routeConfig?.shouldRedirect?.(user)) {
 				hasRedirected.current = true;
-				navigate("/", { replace: true });
+				// navigate("/explore", { replace: true });
+				navigate("/");
 			}
 		}
 
@@ -59,7 +58,7 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 		return () => {
 			hasRedirected.current = false;
 		};
-	}, [user, pathname, routeConfig]);
+	}, [user, pathname, routeConfig, navigate]);
 
 	// Show loader while user data is loading
 	if (user === undefined) {
@@ -67,9 +66,9 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 	}
 
 	// If authenticated and on an auth route, show loader to prevent flash
-	if (user === undefined && AUTH_ROUTES_SET.has(pathname)) {
-		return <FallbackLoader />;
-	}
+	// if (user === undefined && AUTH_ROUTES_SET.has(pathname)) {
+	// 	return <FallbackLoader />;
+	// }
 
 	return children;
 }

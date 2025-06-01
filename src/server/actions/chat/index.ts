@@ -34,7 +34,7 @@ const acceptChat = async ({
 	chat_id: string;
 }): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await api.post(`/chat/accept/`, { chat_id: chat_id });
+		const response = await api.post(`/chat/accept`, { chat_id: chat_id });
 
 		return response.data;
 	} catch (error) {

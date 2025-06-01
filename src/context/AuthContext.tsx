@@ -10,6 +10,7 @@ import { NavigateFunction } from "react-router-dom";
 import { useCallback } from "react";
 import { axiosBaseUrl } from "@/server/axios";
 import { showToast } from "@/lib/utils";
+import { extractErrorMessage } from "@/lib/errorUtils";
 
 type AuthContextType = {
 	user?: UserType | null;
@@ -69,7 +70,10 @@ export default function AuthProvider({
 			const user = res.data?.data;
 			const currentUser = setUserSession(user, token, true);
 
-			if (!currentUser.isVerified && !window.location.search.includes("sso")) {
+			if (
+				!currentUser.is_email_verified &&
+				!window.location.search.includes("sso")
+			) {
 				navigate("/verify-otp");
 			} else if (window.location.pathname === "/verify-otp") {
 				navigate("/");
@@ -99,12 +103,18 @@ export default function AuthProvider({
 				if (res?.status !== 200)
 					throw new Error(res?.message || "Error getting authenticated user");
 
-				const token = sessionStorage.getItem("feelingz-token") || "";
-				const parsedToken = token ? JSON.parse(token) : "";
+				const token = sessionStorage.getItem("feelingz-token");
+				let parsedToken = "";
+				try {
+					parsedToken = token ? JSON.parse(token) : "";
+				} catch (parseError) {
+					console.error("Token parsing error:", parseError);
+					throw new Error("Invalid session token");
+				}
 				const currentUser = setUserSession(res.data, parsedToken);
 
 				if (
-					!currentUser.isVerified &&
+					!currentUser.is_email_verified &&
 					!window.location.search.includes("sso")
 				) {
 					navigate("/verify-otp");
@@ -116,15 +126,24 @@ export default function AuthProvider({
 				const storedUser = sessionStorage.getItem("feelingz-currentUser");
 				const token = sessionStorage.getItem("feelingz-token");
 
-				if (storedUser && token) {
-					const currentUser = JSON.parse(storedUser);
-					setToken(JSON.parse(token));
-					setUser(currentUser);
-					setIsAuthenticated(true);
-				} else {
+				try {
+					if (storedUser && token) {
+						const currentUser = JSON.parse(storedUser);
+						setToken(JSON.parse(token));
+						setUser(currentUser);
+						setIsAuthenticated(true);
+					} else {
+						setToken(null);
+						setUser(null);
+						setIsAuthenticated(false);
+						navigate("/signin");
+					}
+				} catch (parseError) {
+					console.error("Session storage parsing error:", parseError);
 					setToken(null);
 					setUser(null);
 					setIsAuthenticated(false);
+					navigate("/signin");
 				}
 			}
 		};
@@ -132,23 +151,23 @@ export default function AuthProvider({
 	}, []);
 
 	const setUserSession = useCallback(
-		(user: any, authToken: string, ssoAuth?: boolean) => {
+		(user: any, authToken: string, ssoAuth?: boolean): UserType => {
 			const currentUser = {
 				...user,
 				userId: user.id,
-				full_name: `${user.first_name} ${user.last_name}`,
+				full_name: `${user.first_name || "Unknown"} ${user.last_name}`,
 				is_email_verified: ssoAuth || Boolean(user.is_verified),
 			};
 
-			setToken(authToken);
 			setUser(currentUser);
+			setToken(authToken);
 			setIsAuthenticated(true);
 
+			sessionStorage.setItem("feelingz-token", JSON.stringify(authToken));
 			sessionStorage.setItem(
 				"feelingz-currentUser",
 				JSON.stringify(currentUser)
 			);
-			sessionStorage.setItem("feelingz-token", JSON.stringify(authToken));
 
 			return currentUser;
 		},
@@ -174,21 +193,26 @@ export default function AuthProvider({
 			const authToken = res.data?.token;
 			const message = "Logged In successfully";
 
-			if (user) setUserSession(user, authToken);
+			if (!user) throw new Error("Error signing in");
+
+			setUserSession(user, authToken);
+
 			showToast("success", message);
 			navigate(returnTo || "/", { replace: true });
 		} catch (error: any) {
 			// null - request made and it failed
-			const errorMessage = error?.message || "Something went wrong";
 			let message = "Error signing in";
+			console.log("Login error", error);
+
+			message = extractErrorMessage(error);
 
 			if (
-				errorMessage?.includes(
+				message?.includes(
 					"Email not verified. Please verify your email before logging in."
 				)
 			) {
-				navigate("/verify-otp", { state: { email: email, resendOtp: true } });
-			} else if (errorMessage?.includes("incorrect credentials")) {
+				// navigate("/verify-otp", { state: { email: email, resendOtp: true } });
+			} else if (message?.includes("incorrect credentials")) {
 				message = "Invalid credentials. Please check your email and password";
 			}
 
@@ -235,15 +259,17 @@ export default function AuthProvider({
 				throw new Error(res?.message || "User registration failed");
 			const user = res.data;
 
+			sessionStorage.setItem("feelingz-tempEmail", JSON.stringify(user?.email));
 			const message = res?.message || "User created successfully";
 			showToast("success", message);
 			navigate("/verify-otp", {
 				state: { email: user?.email, userId: user?.id },
 			});
 		} catch (error: any) {
-			const errorMessage =
-				error?.message || "Registration failed. Please try again.";
-			showToast("error", errorMessage);
+			let message = error?.message || "Registration failed. Please try again.";
+
+			message = extractErrorMessage(error);
+			showToast("error", message);
 		} finally {
 			setIsLoadingAuth(false);
 		}

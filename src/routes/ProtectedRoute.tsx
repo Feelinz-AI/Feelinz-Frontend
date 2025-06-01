@@ -2,48 +2,38 @@ import FallbackLoader from "@/components/fallback/FallbackLoader";
 import { routes } from "@/constants";
 import { useAuth } from "@/context/AuthContext";
 import { PropsWithChildren, useEffect, useRef } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 
 function ProtectedRoute({ children }: PropsWithChildren) {
 	const { user } = useAuth();
 	const navigate = useNavigate();
-	const location = useLocation();
+	const { pathname } = useLocation();
 	const hasRedirected = useRef(false);
 
 	useEffect(() => {
 		if (hasRedirected.current) return;
 
-		if (user === null) {
-			hasRedirected.current = true;
-			navigate(routes.LOGIN, {
-				replace: true,
-				state: { returnTo: location.pathname },
-			});
-		}
-
-		// Optional: Redirect if user needs verification
-		if (user && !user.is_verified) {
+		if (user && !user.is_email_verified) {
 			hasRedirected.current = true;
 			navigate(routes.VERIFY_OTP, { replace: true });
 		}
-
-		if (user && user.selfie === null) {
-			hasRedirected.current = true;
-			navigate(routes.VERIFY_PAYMENT, { replace: true });
-		}
-
-		if (user && !user.paid) {
-			hasRedirected.current = true;
-			navigate(routes.VERIFY_PAYMENT, { replace: true });
-		}
-	}, [user, location.pathname, navigate]);
+		// else if (user && user.selfie === null) {
+		// 	hasRedirected.current = true;
+		// 	navigate(routes.VERIFY_PHOTO, { replace: true });
+		// } else if (user && user.paid === false) {
+		// 	hasRedirected.current = true;
+		// 	navigate(routes.VERIFY_PAYMENT, { replace: true });
+		// }
+	}, [user, pathname]);
 
 	if (user === undefined) {
 		return <FallbackLoader />;
 	}
 
 	if (user === null) {
-		return null; // Prevent children render; redirect is handled
+		return (
+			<Navigate to={routes.LOGIN} replace state={{ returnTo: pathname }} />
+		);
 	}
 
 	return <>{children}</>;

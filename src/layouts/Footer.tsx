@@ -44,7 +44,7 @@ const Footer = ({ isVisible }: { isVisible: boolean }) => {
 				{footerTabs.map(({ icon: Icon, href, value }, index) => {
 					const isHomeTab = pathname === "/" && value === "home";
 					const isActive = isHomeTab || selectedTab.includes(value);
-					const isNewChat = value === "chat";
+					const isNewChat = value === "chat" && false;
 
 					return (
 						<div

@@ -151,9 +151,8 @@ const deleteMedia = async ({
 const uploadImage = async (
 	params: CreateMediaParams
 ): Promise<AxiosResponse["data"]> => {
-	const user_token = JSON.parse(
-		sessionStorage.getItem("user_info_token") || ""
-	);
+	const user_info_token = sessionStorage.getItem("user_info_token");
+	const user_token = user_info_token ? JSON.parse(user_info_token) : "";
 	try {
 		const formData = new FormData();
 		formData.append("file", params.file);

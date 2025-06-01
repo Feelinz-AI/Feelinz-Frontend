@@ -11,6 +11,7 @@ import MoreActions from "@/app/_components/more-actions";
 import { useAuth } from "@/context/AuthContext";
 import { BtnLoader } from "@/components/fallback/FallbackLoader";
 import images from "@/constants/images";
+import CustomAvatars from "@/components/reuseables/CustomAvatars";
 
 function Sidebar() {
 	const { handleLogout, isLoadingAuth, user } = useAuth();
@@ -30,16 +31,24 @@ function Sidebar() {
 								user.full_name || ""
 							)}`}
 						>
-							<AvatarWrapper
-								src={user?.cover_pic || images.default_avatar}
-								containerClassName="size-9"
-							/>
+							{user?.cover_pic ? (
+								<AvatarWrapper
+									src={user?.cover_pic || images.default_avatar}
+									containerClassName="size-9"
+								/>
+							) : (
+								<CustomAvatars
+									seed={user?.full_name || ""}
+									variant="initials"
+									className="size-9"
+								/>
+							)}
 						</Link>
 
 						<div className="row-flex-btwn flex-1">
 							<div className="hidden md:block">
 								<h3 className="font-semibold text-base truncate">
-									{user?.full_name}
+									{user?.first_name || "Unknown"}
 								</h3>
 								{user?.first_name && (
 									<p className="text-foreground-100 text-xs italic truncate">
@@ -78,7 +87,7 @@ function NavLinks({ href, label, icon: Icon, idx, tag }: NavLinkProps) {
 		pathname === href ||
 		(pathname.includes(tag!) && pathname.startsWith(`${href}/`));
 	const isSelectDropdown = tag === "more";
-	const isNewChat = tag === "chat";
+	const isNewChat = tag === "chat" && false;
 
 	return isSelectDropdown ? (
 		<MoreActions isActive={isActive} />
