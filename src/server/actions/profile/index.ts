@@ -93,9 +93,10 @@ const getThirdUserMedia = async ({
 	per_page?: number;
 }): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await api.get(`/user/${user_id}/users/media`, {
+		const response = await api.get(`/user/media/${user_id}`, {
 			params: { page, per_page },
 		});
+
 		return response.data;
 	} catch (error) {
 		handleApiError(error);

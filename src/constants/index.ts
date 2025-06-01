@@ -5,9 +5,10 @@ export const routes = {
 	ROOT: "/",
 	LOGIN: "/signin",
 	SIGNUP: "/signup",
-	VERIFY_OTP: "/verify-otp",
-	FORGOT_PASSWORD: "/forgot-password",
-	UNAUTH: "/unauthorized",
+	VERIFY_OTP: "/verify-pin",
+	RECOVER_PASSWORD: "/recover-password",
+	VERIFY_PAYMENT: "/payment",
+	VERIFY_PHOTO: "/verify-photo",
 	DASHBOARD: "/dashboard",
 };
 

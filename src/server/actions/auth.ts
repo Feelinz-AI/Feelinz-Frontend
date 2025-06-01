@@ -150,6 +150,19 @@ const userInfoRegister = async (
 	}
 };
 
+const makePayment = async (payload: {
+	email: string;
+	amount: number;
+}): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await axiosInstance.post(`/payment/init`, payload);
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
 const logout = async (): Promise<AxiosResponse["data"]> => {
 	try {
 		const response = await axiosInstance.post(`/logout`);
@@ -162,7 +175,7 @@ const logout = async (): Promise<AxiosResponse["data"]> => {
 
 const deleteAccount = async (): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await axiosInstance.delete(`/user`);
+		const response = await axiosInstance.delete(`/user/delete`);
 
 		return response.data;
 	} catch (error) {
@@ -171,16 +184,17 @@ const deleteAccount = async (): Promise<AxiosResponse["data"]> => {
 };
 
 export const authApi = {
+	getAuthUser,
 	login,
 	register,
-	logout,
-	getAuthUser,
+	loginWithGoogle,
+	userInfoRegister,
 	verifyEmailOtp,
 	resendOtp,
 	forgotPassword,
 	verifyResetPasswordOtp,
 	resetPassword,
-	loginWithGoogle,
-	userInfoRegister,
+	makePayment,
+	logout,
 	deleteAccount,
 };

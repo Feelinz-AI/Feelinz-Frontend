@@ -133,8 +133,6 @@ const NotificationsUpdate = () => {
 	const { handleLogout, isLoadingAuth, handleDeleteAccount } = useAuth();
 	const [isDeleting, setIsDeleting] = useState(false);
 
-	// @ts-ignore
-	const isDarkMode = false;
 	const alerts: Record<string, boolean> = {
 		receive_match_alert: false,
 		receive_post_alert: false,

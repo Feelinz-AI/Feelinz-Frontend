@@ -11,17 +11,17 @@ interface RouteCondition {
 const PROTECTED_ROUTES: RouteCondition[] = [
 	{ path: "/signin", shouldRedirect: (user) => !!user },
 	{ path: "/signup", shouldRedirect: (user) => !!user },
-	{ path: "/verify_pin", shouldRedirect: (user) => !!user },
-	{ path: "/recover_password", shouldRedirect: (user) => !!user },
-	{ path: "/update_password", shouldRedirect: (user) => !!user },
+	{ path: "/verif-pin", shouldRedirect: (user) => !!user },
+	{ path: "/recover-password", shouldRedirect: (user) => !!user },
+	{ path: "/update-password", shouldRedirect: (user) => !!user },
 	{ path: "/verify-otp", shouldRedirect: (user) => !!user.is_verified },
 	{
-		path: "/verify_photo",
+		path: "/verify-photo",
 		shouldRedirect: (user) => !!user.selfie,
 	},
 	{
-		path: "/verification-fee",
-		shouldRedirect: (user) => !!user.is_verified,
+		path: "/payment",
+		shouldRedirect: (user) => !!user.paid,
 	},
 ];
 
@@ -49,7 +49,7 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 
 		// Check if the current path requires a redirect
 		if (user && AUTH_ROUTES_SET.has(pathname)) {
-			if (routeConfig?.shouldRedirect?.(user as any)) {
+			if (routeConfig?.shouldRedirect?.(user)) {
 				hasRedirected.current = true;
 				navigate("/", { replace: true });
 			}
@@ -67,9 +67,9 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 	}
 
 	// If authenticated and on an auth route, show loader to prevent flash
-	// if (user && AUTH_ROUTES_SET.has(pathname)) {
-	// 	return <FallbackLoader />;
-	// }
+	if (user === undefined && AUTH_ROUTES_SET.has(pathname)) {
+		return <FallbackLoader />;
+	}
 
 	return children;
 }

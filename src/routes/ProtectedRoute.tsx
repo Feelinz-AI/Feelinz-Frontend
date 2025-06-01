@@ -27,10 +27,15 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 			navigate(routes.VERIFY_OTP, { replace: true });
 		}
 
-		// if (user && user.selfie === null) {
-		// 	hasRedirected.current = true;
-		// 	navigate("/verify-photo", { replace: true });
-		// }
+		if (user && user.selfie === null) {
+			hasRedirected.current = true;
+			navigate(routes.VERIFY_PAYMENT, { replace: true });
+		}
+
+		if (user && !user.paid) {
+			hasRedirected.current = true;
+			navigate(routes.VERIFY_PAYMENT, { replace: true });
+		}
 	}, [user, location.pathname, navigate]);
 
 	if (user === undefined) {

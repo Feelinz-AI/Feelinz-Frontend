@@ -182,7 +182,7 @@ function Profile() {
 
 				<div className="row-flex-start w-max gap-1 md:ml-4 ml-3">
 					<h2 className="font-bold">{userProfile?.first_name || "Unknown"}</h2>
-					{userProfile?.is_verified === 1 && <CustomIcon icon={VerifiedIcon} />}
+					{userProfile?.paid && <CustomIcon icon={VerifiedIcon} />}
 				</div>
 			</div>
 

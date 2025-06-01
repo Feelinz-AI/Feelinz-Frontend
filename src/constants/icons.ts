@@ -67,14 +67,12 @@ export { default as BookmarkOutline } from "@/assets/svgs/bookmark-outline.svg?r
 export { default as DarkMode } from "@/assets/svgs/dark-mode.svg?react";
 export { default as Settings } from "@/assets/svgs/settings.svg?react";
 export { default as PersonAdd } from "@/assets/svgs/person-add.svg?react";
+export { default as NotFoundIcon } from "../assets/svgs/not-found-icon.svg?react";
 
-export { default as ChannelNotification } from "@/assets/svgs/channel-notification.svg?react";
-export { default as ExpiredChat } from "@/assets/svgs/expired-chat.svg?react";
-export { default as AcceptLove } from "@/assets/svgs/accept-love.svg?react";
 export { default as VerifiedIcon } from "@/assets/svgs/verified-logo.svg?react";
-
 export { default as LoveIcon } from "../assets/svgs/love-icon.svg?react";
 export { default as NewPostIcon } from "../assets/svgs/new-post.svg?react";
+export { default as NewSessionIcon } from "../assets/svgs/new-session.svg?react";
 export { default as ExpiredIcon } from "../assets/svgs/expired-icon.svg?react";
 export { default as VerifiedBgIcon } from "../assets/svgs/verify-bg-icon.svg?react";
 

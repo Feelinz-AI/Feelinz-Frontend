@@ -1,21 +1,75 @@
+import FallbackLoader from "@/components/fallback/FallbackLoader";
 import CustomButton from "@/components/reuseables/CustomButton";
-import { useNavigate } from "react-router-dom";
+import { routes } from "@/constants";
+import { useAuth } from "@/context/AuthContext";
+import { showToast } from "@/lib/utils";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 function Paywall() {
-	// @ts-ignore
+	const { handleVerificationPayment, user } = useAuth();
 	const navigate = useNavigate();
+	const [isLoading, setIsLoading] = useState(false);
+	const [isCheckingPaymentStatus, setIsCheckingPaymentStatus] = useState(true);
 
-	const payment_info: any = {};
+	const { pathname } = useLocation();
+	const isCallback =
+		pathname === "/payment/success" || pathname === "/payment/failed";
+	const isPaymentSuccess = pathname === "/payment/success";
+	const isPaymentFailed = pathname === "/payment/failed";
 
-	const handlePayment = () => {
+	useEffect(() => {
+		// Handle callback logic
+		if (isCallback) {
+			const checkPaymentStatus = async () => {
+				try {
+					if (isPaymentSuccess) {
+						// Verify payment status with user data
+						if (user?.paid === true) {
+							// showToast("success", "Payment successful");
+							navigate("/", { replace: true });
+						} else {
+							// showToast("error", "Payment failed, please try again");
+							navigate(routes.VERIFY_PAYMENT, { replace: true });
+						}
+					} else if (isPaymentFailed) {
+						navigate(routes.VERIFY_PAYMENT, { replace: true });
+					}
+				} catch (error) {
+					console.error("Error processing payment callback:", error);
+					showToast("error", "An error occurred while processing payment");
+					navigate(routes.VERIFY_PAYMENT, { replace: true });
+				} finally {
+					setIsCheckingPaymentStatus(false);
+				}
+			};
+			checkPaymentStatus();
+		} else {
+			setIsCheckingPaymentStatus(false);
+		}
+	}, [pathname, isPaymentSuccess, isPaymentFailed, user, navigate]);
+
+	const handlePayment = async () => {
+		if (!user?.email) {
+			showToast("info", "Please log in to proceed with payment");
+			return;
+		}
+
+		setIsLoading(true);
+
 		try {
-			if (payment_info?.payment_link?.original?.payment_link) {
-				window.location.href = payment_info.payment_link.original.payment_link;
-			}
+			await handleVerificationPayment(user.email, 1000);
 		} catch (error: any) {
 			console.log("ERROR", error);
+		} finally {
+			setIsLoading(false);
 		}
 	};
+
+	if (isCheckingPaymentStatus) {
+		return <FallbackLoader loading />;
+	}
+
 	return (
 		<div className="flex-column items-center gap-8 md:gap-12 mt-1 md:mt-2">
 			<div className="flex-column mt-1 items-center gap-2">
@@ -33,6 +87,8 @@ function Paywall() {
 
 			<CustomButton
 				title="Proceed to payment"
+				isLoading={isLoading}
+				disabled={isLoading}
 				className="w-full"
 				onClick={handlePayment}
 			/>

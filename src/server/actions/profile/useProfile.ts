@@ -38,15 +38,21 @@ export const useGetUserMedia = (targetUserId: string) => {
 	if (targetUserId && !isOwnProfile && !targetUserId.trim()) {
 		throw new Error("Invalid user ID provided");
 	}
-	return useInfiniteQuery<any, Error, any, ["userMedia", "infinite"], number>({
-		queryKey: ["userMedia", "infinite"],
+	return useInfiniteQuery<
+		any,
+		Error,
+		any,
+		["userMedia", "infinite", string],
+		number
+	>({
+		queryKey: ["userMedia", "infinite", targetUserId],
 		queryFn: ({ pageParam = 1 }) => {
 			if (isOwnProfile) {
 				return profileApi.getUserMedia({
 					page: pageParam as number,
 				});
 			} else {
-				profileApi.getThirdUserMedia({
+				return profileApi.getThirdUserMedia({
 					user_id: targetUserId,
 					page: pageParam as number,
 				});
@@ -71,8 +77,8 @@ export const useGetUserMedia = (targetUserId: string) => {
 		},
 		initialPageParam: 1,
 		refetchOnWindowFocus: false,
-		staleTime: 5 * 60 * 1000, // Cache for 5 minutes
 		retry: 2, // Retry failed requests twice
+		enabled: !!userInfo?.userId,
 	});
 };
 

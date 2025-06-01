@@ -31,6 +31,7 @@ type AuthContextType = {
 		reset_token: string
 	) => Promise<void>;
 	handleUpdateUserProfile: (data: UserInfoParams) => Promise<void>;
+	handleVerificationPayment: (email: string, amount: number) => Promise<void>;
 	handleLogout: () => Promise<void>;
 	handleDeleteAccount: () => Promise<void>;
 	handleGoogleResponse: (response: any, returnTo?: string) => void;
@@ -68,10 +69,6 @@ export default function AuthProvider({
 			const user = res.data?.data;
 			const currentUser = setUserSession(user, token, true);
 
-			setToken(token);
-			setUser(currentUser);
-			setIsAuthenticated(true);
-
 			if (!currentUser.isVerified && !window.location.search.includes("sso")) {
 				navigate("/verify-otp");
 			} else if (window.location.pathname === "/verify-otp") {
@@ -99,11 +96,12 @@ export default function AuthProvider({
 			try {
 				const res = await authApi.getAuthUser();
 
-				if (!res?.status)
+				if (res?.status !== 200)
 					throw new Error(res?.message || "Error getting authenticated user");
 
-				const { user, token: authToken } = res.data;
-				const currentUser = setUserSession(user, authToken);
+				const token = sessionStorage.getItem("feelingz-token") || "";
+				const parsedToken = token ? JSON.parse(token) : "";
+				const currentUser = setUserSession(res.data, parsedToken);
 
 				if (
 					!currentUser.isVerified &&
@@ -113,7 +111,8 @@ export default function AuthProvider({
 				} else if (window.location.pathname === "/verify-otp") {
 					navigate("/");
 				}
-			} catch (error) {
+			} catch (error: any) {
+				console.log("error", error?.message);
 				const storedUser = sessionStorage.getItem("feelingz-currentUser");
 				const token = sessionStorage.getItem("feelingz-token");
 
@@ -416,8 +415,8 @@ export default function AuthProvider({
 
 			showToast("success", "Logged out successfully");
 			navigate("/signin");
-		} catch {
-			const message = "Something went wrong!";
+		} catch (error: any) {
+			const message = error?.message || "Something went wrong!";
 			showToast("error", message, "Please try again.");
 		} finally {
 			setIsLoadingAuth(false);
@@ -436,8 +435,27 @@ export default function AuthProvider({
 
 			showToast("success", "Account deleted successfully");
 			navigate("/signin");
-		} catch {
-			const message = "Something went wrong!";
+		} catch (error: any) {
+			const message = error?.message || "Something went wrong!";
+			showToast("error", message, "Please try again.");
+		}
+	};
+
+	const handleVerificationPayment = async (email: string, amount: number) => {
+		try {
+			const res = await authApi.makePayment({ email, amount });
+
+			if (res?.status !== 200)
+				throw new Error(res?.message || "Something went wrong");
+			const payment_link = res?.data?.authorization_url;
+
+			if (payment_link && res?.data?.status) {
+				window.location.href = payment_link;
+			} else {
+				showToast("info", "No payment link found");
+			}
+		} catch (error: any) {
+			const message = error?.message || "Payment initiation failed!";
 			showToast("error", message, "Please try again.");
 		}
 	};
@@ -450,17 +468,18 @@ export default function AuthProvider({
 				isAuthenticated,
 				isLoadingAuth,
 				handleLogin,
-				handleLogout,
-				handleDeleteAccount,
+				handleRegister,
 				handleVerifyOtp,
 				handleResendOtp,
 				handleForgotPassword,
 				handleVerifyPasswordPin,
 				handleResetPassword,
-				handleRegister,
-				handleUpdateUserProfile,
 				handleGoogleResponse,
 				fetchGoogleAuthUser,
+				handleUpdateUserProfile,
+				handleVerificationPayment,
+				handleDeleteAccount,
+				handleLogout,
 			}}
 			{...props}
 		>

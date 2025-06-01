@@ -17,6 +17,7 @@ import {
 } from "@/server/actions/profile/useProfile";
 import { useInView } from "react-intersection-observer";
 import { debounce } from "lodash";
+import { useParams } from "react-router-dom";
 import useCropperImage from "@/hooks/useCropperImage";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import useEmptyState from "@/hooks/useEmptyState";
@@ -24,7 +25,6 @@ import useUser from "@/hooks/useUser";
 import MediaActions from "./MediaActions";
 import dayjs from "dayjs";
 import advancedFormat from "dayjs/plugin/advancedFormat";
-import { useParams } from "react-router-dom";
 
 dayjs.extend(advancedFormat);
 
@@ -148,8 +148,6 @@ function Media({ isMyProfile }: Props) {
 		setCurrentIndex(newIndex);
 	}, [currentIndex]);
 
-	console.log("USERMEIDA", userMedia, flattenedUserMedia);
-
 	return (
 		<>
 			{isLoading ? (
@@ -189,7 +187,7 @@ function Media({ isMyProfile }: Props) {
 								return (
 									<div
 										key={idx}
-										className="relative overflow-hidden user-select-none pointer-events-auto"
+										className="relative overflow-hidden user-select-none pointer-events-auto border border-neutral-100"
 									>
 										<img
 											src={media?.path}

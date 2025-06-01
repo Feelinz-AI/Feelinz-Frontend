@@ -5,22 +5,6 @@ import {
 	PersonAdd,
 	Settings,
 } from "./icons";
-import {
-	ExpiredIcon,
-	LoveIcon,
-	NewPostIcon,
-	VerifiedBgIcon,
-} from "@/constants/icons";
-
-export const NotificationData = {
-	id: "",
-	from: {
-		id: "",
-		username: "",
-		profileImage: "",
-	},
-	type: "follow",
-};
 
 export const morePopoverList = [
 	{
@@ -118,70 +102,4 @@ export const religions = [
 	{ label: "Christianity", value: "christianity" },
 	{ label: "Muslim", value: "muslim" },
 	{ label: "Other", value: "other" },
-];
-
-export const notifications = [
-	{
-		id: 1,
-		icon: ExpiredIcon,
-		description:
-			"Hey, your chat session with Agnes has just expired and has been automatically deleted. \n No action required",
-		time: "1hr ago",
-		date: new Date(),
-	},
-	{
-		id: 2,
-		icon: LoveIcon,
-		description:
-			"Yaaay!! Hassan just accepted you chat request. This could be the beginning of something special. You can now view their full profile and your message can now get through to them. Check out their full profile",
-		time: "1hr ago",
-		date: new Date(),
-	},
-	{
-		id: 3,
-		icon: ExpiredIcon,
-		description: "Hey! Your chat with Bayo would expire in 12 hours",
-		time: "10mins ago",
-		date: new Date(),
-	},
-	{
-		id: 4,
-		icon: ExpiredIcon,
-		description:
-			"A new Home session with Today’s Fabulous Five is ready for you. Go Home",
-		time: "2 days ago",
-		date: new Date(),
-	},
-	{
-		id: 5,
-		icon: NewPostIcon,
-		description:
-			"Yo! One of your favourite Explore channels has a new post. Check it out",
-		time: "10mins ago",
-		date: new Date(),
-	},
-	{
-		id: 6,
-		icon: LoveIcon,
-		description:
-			"Boom!!! Mike is interested in learning more about you, and just sent you a chat request. Check him out.",
-		time: "10mins ago",
-		date: new Date(),
-	},
-	{
-		id: 7,
-		icon: LoveIcon,
-		description:
-			"Boom!!! John is interested in learning more about you, and just sent you a chat request. Check him out.",
-		time: "10mins ago",
-		date: new Date(),
-	},
-	{
-		id: 8,
-		icon: VerifiedBgIcon,
-		description:
-			"Congrats! Your account has been successfully verified. You would now get a verification badge that lets others know they can feel safe connecting with you",
-		time: "3 weeks ago",
-		date: new Date(),
-	},
 ];

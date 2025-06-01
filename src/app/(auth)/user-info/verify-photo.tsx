@@ -5,6 +5,7 @@ import CustomButton from "@/components/reuseables/CustomButton";
 import Webcam from "react-webcam";
 import { useUploadImage } from "@/server/actions/profile/useProfile";
 import { useNavigate } from "react-router-dom";
+import { routes } from "@/constants";
 
 interface ImageSource {
 	source: string;
@@ -96,7 +97,7 @@ function PhotoUpload() {
 				setVerifyPhotoType("selfie");
 				retake();
 			} else {
-				navigate("/verification-fee", { replace: true });
+				navigate(routes.VERIFY_PAYMENT, { replace: true });
 			}
 		} catch (error: any) {
 			console.log(error);

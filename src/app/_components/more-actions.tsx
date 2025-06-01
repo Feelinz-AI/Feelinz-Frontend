@@ -32,6 +32,7 @@ function MoreActions({
 	>(false);
 
 	const [openPopover, setOpenPopover] = useState(false);
+	// @ts-ignore
 	const { toggleTheme } = useTheme();
 	const { contentRef, triggerRef } = useHandleClickOutside({
 		open: openPopover,
@@ -42,7 +43,7 @@ function MoreActions({
 		0: () => setOpenModal("help"),
 		1: () => navigate("/bookmarks"),
 		2: () => setOpenModal("invite"),
-		3: () => toggleTheme(),
+		3: () => null,
 		4: () => navigate("/settings"),
 	};
 

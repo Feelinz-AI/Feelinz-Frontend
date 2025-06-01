@@ -43,7 +43,6 @@ export const useGetUserChatMessages = (chat_id: string) => {
 };
 
 // MUTATIONS
-
 export const useSendMessage = () => {
 	return useMutation({
 		mutationFn: (data: SendMessageParams) => chatApi.sendMessage(data),
@@ -52,10 +51,21 @@ export const useSendMessage = () => {
 			showToast("error", message);
 			console.error("[Send Message error]", error, message);
 		},
-		onSuccess: () => {
-			// queryClient.invalidateQueries({
-			// 	queryKey: ["user_chats", variables.chat_id],
-			// });
+	});
+};
+
+export const useAcceptChat = () => {
+	return useMutation({
+		mutationFn: (data: { chat_id: string }) => chatApi.acceptChat(data),
+		onError: (error) => {
+			const message = error?.message || "Something went wrong";
+			showToast("error", message);
+			console.error("[Accept Chat error]", error, message);
+		},
+		onSuccess: (data) => {
+			console.log("[Accept Chat data]", data);
+			const message = data?.data?.message || "Chat request accepted";
+			showToast("success", message);
 		},
 	});
 };

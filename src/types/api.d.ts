@@ -37,6 +37,7 @@ interface UserType {
 	first_name: string;
 	last_name: string;
 	email: string;
+	paid: boolean;
 	phone: string | null;
 	avatar: string | null;
 	cover_pic: string | null;

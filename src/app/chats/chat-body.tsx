@@ -64,8 +64,8 @@ function ChatBody({
 					id: event.id,
 					chat_id: event.chat_id,
 					message: event.content,
-					incoming: event.user_id !== user.userId,
-					outgoing: event.user_id === user.userId,
+					incoming: event.sender_id !== user.userId,
+					outgoing: event.sender_id === user.userId,
 					timestamp: event.created_at,
 					// attachments: event?.attachments || [],
 				};

@@ -53,7 +53,10 @@ const AppRouter = () => {
 
 							<Route path="/user-info" element={<UserInfo />} />
 							<Route path="/verify-photo" element={<PhotoUpload />} />
-							<Route path="/verification-fee" element={<Paywall />} />
+							<Route path="/payment">
+								<Route index element={<Paywall />} />
+								<Route path="*" element={<Paywall />} />
+							</Route>
 						</Route>
 
 						<Route

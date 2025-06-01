@@ -15,3 +15,22 @@ interface ChangePasswordParams {
 	password: string;
 	password_confirmation: string;
 }
+
+interface NotificationData {
+	sender_id: string;
+	sender_name: string;
+	message: string;
+	content: string;
+	type: string;
+}
+
+interface NotificationType {
+	id: string;
+	type: string;
+	notifiable_type: string;
+	notifiable_id: string;
+	data: NotificationData;
+	read_at: string | null;
+	created_at: string;
+	updated_at: string;
+}
