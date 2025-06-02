@@ -23,28 +23,20 @@ function Paywall() {
 	const user_mail = user?.email || parsedTempEmail;
 
 	useEffect(() => {
-		// Handle callback logic
 		if (isCallback) {
 			const checkPaymentStatus = async () => {
-				console.log("CHECK PAYMENT STATUS RUNNING");
 				try {
 					if (isPaymentSuccess) {
-						console.log("CHECK PAYMENT STATUS SUCCESS");
-						// Verify payment status with user data
-						if (user?.paid === true) {
-							showToast("success", "Payment successful");
-							navigate("/", { replace: true });
-						} else {
-							showToast("info", "Payment failed, please try again");
-							// navigate(routes.VERIFY_PAYMENT, { replace: true });
-						}
+						// Verify payment status with user data - if (user?.paid === true) {
+						showToast("success", "Payment successful");
+						navigate("/", { replace: true });
 					} else if (isPaymentFailed) {
+						showToast("info", "Payment failed, please try again");
 						// navigate(routes.VERIFY_PAYMENT, { replace: true });
 					}
 				} catch (error) {
 					console.error("Error processing payment callback:", error);
 					showToast("error", "An error occurred while processing payment");
-					// navigate(routes.VERIFY_PAYMENT, { replace: true });
 				} finally {
 					setIsCheckingPaymentStatus(false);
 				}
@@ -92,7 +84,7 @@ function Paywall() {
 				</p>
 			</div>
 
-			<div className="flex-column gap-3 w-full">
+			<div className="flex-column gap-3 w-full mt-3">
 				<CustomButton
 					title="Proceed to payment"
 					isLoading={isLoading}

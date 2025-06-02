@@ -7,8 +7,8 @@ import {
 	InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { useCallback, useEffect, useRef, useState } from "react";
-import CustomButton from "@/components/reuseables/CustomButton";
 import { useLocation } from "react-router-dom";
+import CustomButton from "@/components/reuseables/CustomButton";
 
 const OTP_LENGTH = 6;
 const COUNTDOWN_DURATION = 180;
@@ -34,12 +34,13 @@ function VerifyOTP() {
 
 			try {
 				setIsResending(true);
+				// await handleResendOtp(userEmail, userId, { signal: controller.signal });
 				await handleResendOtp(userEmail, userId);
 				setCountdown(COUNTDOWN_DURATION); // Start countdown after sending
 				hasSentInitialOtp.current = true;
 				setError(null);
 			} catch (err: any) {
-				if (err.name === "AbortError") return;
+				if (err.name === "AbortError" || err.name === "CanceledError") return;
 				const message = err?.message || "Failed to send OTP. Please try again.";
 				setError(message);
 			} finally {

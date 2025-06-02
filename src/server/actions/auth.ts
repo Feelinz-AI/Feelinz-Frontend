@@ -82,14 +82,19 @@ const verifyResetPasswordOtp = async (params: {
 	}
 };
 
-const resendOtp = async (params: {
-	email: string;
-	user_id: string;
-}): Promise<AxiosResponse["data"]> => {
+const resendOtp = async (
+	params: {
+		email: string;
+		user_id: string;
+	},
+	signal?: AbortSignal
+): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await axiosBaseUrl.post(`/auth/email/resend`, params);
+		const response = await axiosBaseUrl.post(`/auth/email/resend`, params, {
+			signal,
+		});
 		return response.data;
-	} catch (error) {
+	} catch (error: any) {
 		handleApiError(error);
 	}
 };

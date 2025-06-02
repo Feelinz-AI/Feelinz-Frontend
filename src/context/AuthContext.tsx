@@ -23,7 +23,11 @@ type AuthContextType = {
 	) => Promise<void>;
 	handleRegister: (data: RegisterUserParams) => Promise<void>;
 	handleVerifyOtp: (userId: string, otp: number) => Promise<void>;
-	handleResendOtp: (email: string, user_id: string) => Promise<void>;
+	handleResendOtp: (
+		email: string,
+		user_id: string,
+		options?: { signal?: AbortSignal }
+	) => Promise<void>;
 	handleForgotPassword: (email: string) => Promise<void>;
 	handleVerifyPasswordPin: (pin: number, email: string) => Promise<void>;
 	handleResetPassword: (
@@ -103,9 +107,7 @@ export default function AuthProvider({
 				if (res?.status !== 200)
 					throw new Error(res?.message || "Error getting authenticated user");
 
-				const token =
-					sessionStorage.getItem("feelingz-token") ||
-					sessionStorage.getItem("verify_user_token");
+				const token = sessionStorage.getItem("feelingz-token");
 				let parsedToken = "";
 				try {
 					parsedToken = token ? JSON.parse(token) : "";
@@ -307,16 +309,24 @@ export default function AuthProvider({
 		}
 	};
 
-	const handleResendOtp = async (email: string, user_id: string) => {
+	const handleResendOtp = async (
+		email: string,
+		user_id: string,
+		options?: { signal?: AbortSignal }
+	) => {
 		if (!email || !user_id) return;
 		try {
-			const res = await authApi.resendOtp({ email, user_id });
+			const res = await authApi.resendOtp({ email, user_id }, options?.signal);
 			if (res?.status !== 200)
 				throw new Error(res?.message || "Failed to resend OTP");
 
 			const message = res?.message || "OTP resent successfully.";
 			showToast("success", message);
 		} catch (error: any) {
+			if (error.name === "AbortError" || error.name === "CanceledError") {
+				console.log("OTP resend request canceled");
+				return;
+			}
 			const errorMessage = error?.message || "Failed to resend OTP";
 			showToast("error", errorMessage);
 		}
