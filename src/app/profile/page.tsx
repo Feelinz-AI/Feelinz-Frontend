@@ -20,6 +20,7 @@ import {
 } from "@/server/actions/profile/useProfile";
 import useUser from "@/hooks/useUser";
 import useEmptyState from "@/hooks/useEmptyState";
+import CustomAvatars from "@/components/reuseables/CustomAvatars";
 
 function Profile() {
 	const { user_id } = useParams();
@@ -126,12 +127,13 @@ function Profile() {
 	return (
 		<>
 			{/* BANNER */}
-			<div className="relative h-[40vh] md:h-[45vh] max-h-[360px] flex overflow-hidden">
+			<div className="relative h-[35vh] md:h-[40vh] max-h-[320px] flex overflow-hidden">
 				<div
 					className="flex w-full flex-grow bg-background-100 bg-origin-content bg-cover bg-blend-normal bg-no-repeat"
 					style={{
 						backgroundImage: `url('${
-							bannerImage || images.default_cover_image
+							// bannerImage || images.default_cover_image
+							bannerImage
 						}')`,
 					}}
 				/>
@@ -164,10 +166,22 @@ function Profile() {
 			<div className="relative mx-3 md:ml-5 md:mr-5 flex-column gap-4">
 				<div className="relative -mt-14 w-max pointer-events-auto">
 					<label htmlFor="profile_image" className="">
-						<AvatarWrapper
-							src={profileImage || images.default_avatar}
-							containerClassName="relative size-28 md:size-[140px] border border-2"
-						/>
+						{profileImage ? (
+							<AvatarWrapper
+								src={profileImage}
+								containerClassName="relative size-28 md:size-[140px] border"
+							/>
+						) : (
+							<CustomAvatars
+								seed={
+									userProfile?.first_name
+										? `${userProfile?.first_name} ${userProfile?.last_name}`
+										: ""
+								}
+								variant="initials"
+								className="relative size-28 md:size-[140px] border"
+							/>
+						)}
 
 						<input
 							type="file"
