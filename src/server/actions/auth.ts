@@ -133,14 +133,15 @@ const resetPassword = async (params: {
 const userInfoRegister = async (
 	payload: UserInfoParams
 ): Promise<AxiosResponse["data"]> => {
-	const user_token = JSON.parse(
-		sessionStorage.getItem("user_info_token") || ""
-	);
+	const verify_user_token =
+		sessionStorage.getItem("verify_user_token") ||
+		sessionStorage.getItem("feelingz-token");
+	const verify_token = verify_user_token ? JSON.parse(verify_user_token) : "";
 
 	try {
 		const response = await axiosInstance.put(`/user`, payload, {
 			headers: {
-				Authorization: `Bearer ${user_token}`,
+				Authorization: `Bearer ${verify_token}`,
 			},
 		});
 
@@ -154,8 +155,17 @@ const makePayment = async (payload: {
 	email: string;
 	amount: number;
 }): Promise<AxiosResponse["data"]> => {
+	const verify_user_token =
+		sessionStorage.getItem("verify_user_token") ||
+		sessionStorage.getItem("feelingz-token");
+	const verify_token = verify_user_token ? JSON.parse(verify_user_token) : "";
+
 	try {
-		const response = await axiosInstance.post(`/payment/init`, payload);
+		const response = await axiosInstance.post(`/payment/init`, payload, {
+			headers: {
+				Authorization: `Bearer ${verify_token}`,
+			},
+		});
 
 		return response.data;
 	} catch (error) {

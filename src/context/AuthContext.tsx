@@ -288,7 +288,7 @@ export default function AuthProvider({
 			const message = res?.data?.message || "OTP verified successfully.";
 
 			sessionStorage.setItem(
-				"user_info_token",
+				"verify_user_token",
 				JSON.stringify(res?.data?.token)
 			);
 			showToast("success", message);

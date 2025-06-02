@@ -12,7 +12,7 @@ interface ImageSource {
 	type: "selfie" | "profile";
 }
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_FILE_SIZE = 1 * 1024 * 1024; // 1MB
 
 const videoConstraints = {
 	width: { ideal: 720 },

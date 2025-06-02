@@ -1,4 +1,4 @@
-import { PropsWithChildren, useRef, useMemo, useEffect } from "react";
+import { PropsWithChildren, useRef, useMemo, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
@@ -9,7 +9,10 @@ interface RouteCondition {
 }
 
 const PROTECTED_ROUTES: RouteCondition[] = [
-	{ path: "/signin", shouldRedirect: (user) => !!user },
+	{
+		path: "/signin",
+		shouldRedirect: (user) => !!user && !!user.is_verified,
+	},
 	{ path: "/signup", shouldRedirect: (user) => !!user },
 	{ path: "/verify-pin", shouldRedirect: (user) => !!user },
 	{ path: "/recover-password", shouldRedirect: (user) => !!user },
@@ -31,6 +34,7 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 	const { pathname } = useLocation();
 	const navigate = useNavigate();
 	const hasRedirected = useRef(false);
+	const [isLoading, setIsLoading] = useState(true);
 
 	// Memoize route conditions to avoid recalculating
 	const routeConfig = useMemo(
@@ -40,19 +44,23 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 
 	useEffect(() => {
 		// Skip if already redirected or no user data
-		if (hasRedirected.current || user === undefined) return;
+		if (hasRedirected.current || user === undefined) {
+			return;
+		}
 
 		// Reset ref on pathname change to allow future redirects
-		hasRedirected.current = false;
+		// hasRedirected.current = false;
 
 		// Check if the current path requires a redirect
 		if (user && AUTH_ROUTES_SET.has(pathname)) {
 			if (routeConfig?.shouldRedirect?.(user)) {
 				hasRedirected.current = true;
-				// navigate("/explore", { replace: true });
-				navigate("/");
+				navigate("/explore", { replace: true });
+				// navigate("/");
 			}
 		}
+
+		setIsLoading(false);
 
 		// Cleanup to prevent stale redirects
 		return () => {
@@ -61,14 +69,9 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 	}, [user, pathname, routeConfig, navigate]);
 
 	// Show loader while user data is loading
-	if (user === undefined) {
+	if (user === undefined || isLoading) {
 		return <FallbackLoader />;
 	}
-
-	// If authenticated and on an auth route, show loader to prevent flash
-	// if (user === undefined && AUTH_ROUTES_SET.has(pathname)) {
-	// 	return <FallbackLoader />;
-	// }
 
 	return children;
 }

@@ -28,21 +28,30 @@ function VerifyOTP() {
 	const userId = state?.userId ?? user?.userId ?? "";
 
 	useEffect(() => {
-		if (hasSentInitialOtp.current || !userEmail || !userId) return;
+		const controller = new AbortController();
 		const sendInitialOtp = async () => {
+			if (hasSentInitialOtp.current || !userEmail || !userId) return;
+
 			try {
 				setIsResending(true);
 				await handleResendOtp(userEmail, userId);
 				setCountdown(COUNTDOWN_DURATION); // Start countdown after sending
 				hasSentInitialOtp.current = true;
-			} catch (err) {
-				setError("Failed to send OTP. Please try again.");
+				setError(null);
+			} catch (err: any) {
+				if (err.name === "AbortError") return;
+				const message = err?.message || "Failed to send OTP. Please try again.";
+				setError(message);
 			} finally {
 				setIsResending(false);
 			}
-			sendInitialOtp();
 		};
-	}, []);
+		sendInitialOtp();
+
+		return () => {
+			controller.abort();
+		};
+	}, [userEmail, userId]);
 
 	// Handle countdown timer
 	useEffect(() => {
