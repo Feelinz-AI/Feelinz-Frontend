@@ -103,7 +103,9 @@ export default function AuthProvider({
 				if (res?.status !== 200)
 					throw new Error(res?.message || "Error getting authenticated user");
 
-				const token = sessionStorage.getItem("feelingz-token");
+				const token =
+					sessionStorage.getItem("feelingz-token") ||
+					sessionStorage.getItem("verify_user_token");
 				let parsedToken = "";
 				try {
 					parsedToken = token ? JSON.parse(token) : "";

@@ -51,7 +51,7 @@ function VerifyOTP() {
 		return () => {
 			controller.abort();
 		};
-	}, [userEmail, userId]);
+	}, []);
 
 	// Handle countdown timer
 	useEffect(() => {
