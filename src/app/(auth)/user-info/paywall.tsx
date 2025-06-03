@@ -18,9 +18,7 @@ function Paywall() {
 	const isPaymentSuccess = pathname === "/payment/success";
 	const isPaymentFailed = pathname === "/payment/failed";
 
-	const tempMail = sessionStorage.getItem("feelingz-tempEmail");
-	const parsedTempEmail = tempMail ? JSON.parse(tempMail) : "";
-	const user_mail = user?.email || parsedTempEmail;
+	const user_mail = user?.email || "";
 
 	useEffect(() => {
 		if (isCallback) {

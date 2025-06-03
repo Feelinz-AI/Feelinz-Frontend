@@ -206,8 +206,6 @@ export default function AuthProvider({
 		} catch (error: any) {
 			// null - request made and it failed
 			let message = "Error signing in";
-			console.log("Login error", error);
-
 			message = extractErrorMessage(error);
 
 			if (
@@ -263,7 +261,7 @@ export default function AuthProvider({
 				throw new Error(res?.message || "User registration failed");
 			const user = res.data;
 
-			sessionStorage.setItem("feelingz-tempEmail", JSON.stringify(user?.email));
+			// sessionStorage.setItem("feelingz-tempEmail", JSON.stringify(user?.email));
 			const message = res?.message || "User created successfully";
 			showToast("success", message);
 			navigate("/verify-otp", {
@@ -432,9 +430,9 @@ export default function AuthProvider({
 			message = res?.message || "User information updated successfully.";
 			showToast("success", message);
 		} catch (error: any) {
-			const errorMessage =
-				error?.message ||
-				"Failed to update user information. Please try again.";
+			let errorMessage = "Failed to update user information. Please try again.";
+			message = extractErrorMessage(error);
+
 			showToast("error", errorMessage);
 		} finally {
 			setIsLoadingAuth(false);
