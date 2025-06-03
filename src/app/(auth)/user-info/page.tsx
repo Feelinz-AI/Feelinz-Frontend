@@ -77,7 +77,7 @@ function UserInfo() {
 								<div className="flex-column gap-0.5">
 									<Label className="labelStyles">Date of Birth</Label>
 									<DatePicker
-										value={dayjs(values.dob).toDate()}
+										value={values.dob ? dayjs(values.dob).toDate() : null}
 										onChange={(date: any) => {
 											const formattedDate = dayjs(date).format("DD-MM-YYYY");
 											setFieldValue("dob", formattedDate);
