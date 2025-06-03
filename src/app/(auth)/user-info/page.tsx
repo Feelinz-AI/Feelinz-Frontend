@@ -96,7 +96,7 @@ function UserInfo() {
 							touched={touched}
 							field={{
 								value: values.gender,
-								placeholder: "Male",
+								placeholder: "Select Gender",
 							}}
 							onChange={(value: any) => {
 								setFieldValue("gender", value);
