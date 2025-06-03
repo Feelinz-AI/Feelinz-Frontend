@@ -289,13 +289,14 @@ export default function AuthProvider({
 			if (res?.status !== 200)
 				throw new Error(res?.message || "OTP verification failed");
 
-			const message = res?.data?.message || "OTP verified successfully.";
+			// const message = res?.data?.message || "OTP verified successfully.";
+			const user = res.data?.user;
+			const authToken = res.data?.token;
 
-			sessionStorage.setItem(
-				"verify_user_token",
-				JSON.stringify(res?.data?.token)
-			);
-			showToast("success", message);
+			if (!user) throw new Error("Error signing in");
+
+			setUserSession(user, authToken);
+			// showToast("success", message);
 			navigate("/user-info", {
 				replace: true,
 			});

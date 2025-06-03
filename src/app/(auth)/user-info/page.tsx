@@ -14,7 +14,7 @@ import dayjs from "dayjs";
 interface ProfileFormValues {
 	firstName: string;
 	dob: string;
-	gender: "male" | "female" | "other" | null; // Allow null initially
+	gender: "male" | "female" | "other" | undefined; // Allow null initially
 }
 
 function UserInfo() {
@@ -43,7 +43,7 @@ function UserInfo() {
 		initialValues: {
 			firstName: "",
 			dob: "",
-			gender: null,
+			gender: undefined,
 		},
 		validationSchema: UserProfileSchema,
 		onSubmit,

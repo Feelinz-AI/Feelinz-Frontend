@@ -84,7 +84,7 @@ function Paywall() {
 				</p>
 			</div>
 
-			<div className="flex-column gap-3 w-full mt-3">
+			<div className="flex-column gap-3 w-full mt-4">
 				<CustomButton
 					title="Proceed to payment"
 					isLoading={isLoading}

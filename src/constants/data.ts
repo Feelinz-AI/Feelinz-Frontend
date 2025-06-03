@@ -38,6 +38,10 @@ export const genders = [
 		label: "Female",
 		value: "female",
 	},
+	{
+		label: "Other",
+		value: "other",
+	},
 ];
 
 export const heights = [

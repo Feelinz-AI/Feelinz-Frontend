@@ -151,19 +151,11 @@ const deleteMedia = async ({
 const uploadImage = async (
 	params: CreateMediaParams
 ): Promise<AxiosResponse["data"]> => {
-	const verify_user_token =
-		sessionStorage.getItem("verify_user_token") ||
-		sessionStorage.getItem("feelingz-token");
-	const verify_token = verify_user_token ? JSON.parse(verify_user_token) : "";
 	try {
 		const formData = new FormData();
 		formData.append("file", params.file);
 		formData.append("type", params.type);
-		const response = await axiosInstance.post(`/user/file`, formData, {
-			headers: {
-				Authorization: `Bearer ${verify_token}`,
-			},
-		});
+		const response = await axiosInstance.post(`/user/file`, formData);
 
 		return response.data;
 	} catch (error) {

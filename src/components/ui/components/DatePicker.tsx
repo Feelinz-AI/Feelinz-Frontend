@@ -50,6 +50,12 @@ export function DatePicker({
 		(_, i) => startYear + i
 	);
 
+	React.useEffect(() => {
+		if (date) {
+			onChange(date);
+		}
+	}, [date]);
+
 	const handleMonthChange = (month: string) => {
 		const newDate = setMonth(date, months.indexOf(month));
 		setDate(newDate);
@@ -63,8 +69,6 @@ export function DatePicker({
 	const handleSelect = (selectedDate: Date | undefined) => {
 		if (selectedDate) {
 			setDate(selectedDate);
-
-			onChange(date);
 		}
 	};
 

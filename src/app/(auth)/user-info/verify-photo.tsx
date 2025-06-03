@@ -12,7 +12,7 @@ interface ImageSource {
 	type: "selfie" | "profile";
 }
 
-const MAX_FILE_SIZE = 1 * 1024 * 1024; // 1MB
+const MAX_FILE_SIZE = 3 * 1024 * 1024; // 1MB
 
 const videoConstraints = {
 	width: { ideal: 720 },
@@ -62,7 +62,7 @@ function PhotoUpload() {
 				.then((res) => res.blob())
 				.then((blob) => {
 					if (blob.size > MAX_FILE_SIZE) {
-						alert("Image size exceeds 5MB limit.");
+						alert("Image size exceeds 3MB limit.");
 						return;
 					}
 					const file = new File([blob], "selfie.jpg", { type: "image/jpeg" });
@@ -115,7 +115,7 @@ function PhotoUpload() {
 		}
 
 		if (selectedFile.size > MAX_FILE_SIZE) {
-			alert("File size exceeds 5MB limit.");
+			alert("File size exceeds ${}MB limit.");
 			return;
 		}
 
@@ -252,9 +252,9 @@ function PhotoUpload() {
 								/>
 								<button
 									onClick={capture}
-									className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-white rounded-full p-3"
+									className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-white rounded-full p-3 cursor-pointer"
 								>
-									<Camera className="size-6" />
+									<Camera className="size-6" title="Take Photo" />
 								</button>
 							</>
 						)}
@@ -271,7 +271,7 @@ function PhotoUpload() {
 							: "Verifying..."
 						: isUploadPhoto
 						? "Upload Photo"
-						: "Take Selfie"
+						: "Upload Selfie"
 				}
 				className="w-full mt-4"
 				disabled={isPending || !file}
