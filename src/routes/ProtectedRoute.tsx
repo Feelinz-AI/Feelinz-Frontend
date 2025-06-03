@@ -43,11 +43,11 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 		// 	hasRedirected.current = true;
 		// 	navigate(routes.VERIFY_PHOTO, { replace: true });
 		// return;
-		// } else if (user && user.paid === false) {
-		// 	hasRedirected.current = true;
-		// 	navigate(routes.VERIFY_PAYMENT, { replace: true });
-		// return;
-		// }
+		else if (user && user.paid === false) {
+			hasRedirected.current = true;
+			navigate(routes.VERIFY_PAYMENT, { replace: true });
+			return;
+		}
 
 		setIsLoading(false);
 
