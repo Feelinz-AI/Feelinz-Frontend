@@ -1,7 +1,7 @@
 import images from "@/constants/images";
 import {
-	BellFill,
-	BellOutline,
+	Star,
+	StarFilled,
 	BookmarkFill,
 	BookmarkOutline,
 	Dislike,
@@ -115,7 +115,10 @@ function Post({ post }: { post: ArticleType }) {
 							onClick={handleSubscribeToggle}
 						>
 							<CustomIcon
-								icon={isSubscribedToChannel ? BellFill : BellOutline}
+								icon={isSubscribedToChannel ? StarFilled : Star}
+								className={
+									isSubscribedToChannel ? "fill-yellow-400 size-7" : "size-7"
+								}
 							/>
 						</button>
 

@@ -8,8 +8,8 @@ import CustomFormField, {
 	FormFieldType,
 } from "@/components/forms/CustomFormField";
 import { Envelope, Lock } from "@/constants/icons";
-import GoogleAuth from "../GoogleAuth";
 import { SignInSchema } from "@/schema/authSchema";
+import GoogleAuth from "../GoogleAuth";
 
 function SignIn() {
 	const location = useLocation();

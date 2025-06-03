@@ -19,12 +19,6 @@ export const UserProfileSchema = yup.object().shape({
 		.max(50, "First name cannot exceed 50 characters")
 		.matches(/^[A-Za-z\s]+$/, "First name can only contain letters and spaces")
 		.required("First name is required"),
-	lastName: yup
-		.string()
-		.min(2, "Last name must be at least 2 characters")
-		.max(50, "Last name cannot exceed 50 characters")
-		.matches(/^[A-Za-z\s]+$/, "Last name can only contain letters and spaces")
-		.required("Last name is required"),
 	dob: yup
 		.string()
 		.required("Date of birth is required")
@@ -45,8 +39,8 @@ export const UserProfileSchema = yup.object().shape({
 	gender: yup
 		.string()
 		.oneOf(["male", "female", "other"], "Please select a valid gender")
-		.nullable(),
-	// .required("Gender is required")
+		.nullable()
+		.required("Gender is required"),
 });
 
 export const UserPreferenceSchema = yup.object().shape({

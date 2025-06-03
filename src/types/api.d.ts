@@ -71,7 +71,6 @@ interface UserType {
 
 interface UserInfoParams {
 	first_name: string;
-	last_name: string;
 	dob: string;
 	gender: string;
 }

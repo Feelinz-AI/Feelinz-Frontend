@@ -6,20 +6,24 @@ import { genders } from "@/constants/data";
 import { UserProfileSchema } from "@/schema/validation";
 import { useFormik } from "formik";
 import { useNavigate } from "react-router-dom";
-import { InferType } from "yup";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/AuthContext";
+import { DatePicker } from "@/components/ui/components/DatePicker";
 import dayjs from "dayjs";
+
+interface ProfileFormValues {
+	firstName: string;
+	dob: string;
+	gender: "male" | "female" | "other" | null; // Allow null initially
+}
 
 function UserInfo() {
 	const navigate = useNavigate();
 	const { handleUpdateUserProfile, isLoadingAuth } = useAuth();
 
-	const onSubmit = async (values: InferType<typeof UserProfileSchema>) => {
+	const onSubmit = async (values: ProfileFormValues) => {
 		const data = {
 			first_name: values.firstName,
-			last_name: values.lastName,
 			dob: values.dob,
 			gender: values.gender as string,
 		};
@@ -35,10 +39,9 @@ function UserInfo() {
 		handleChange,
 		handleSubmit,
 		setFieldValue,
-	} = useFormik({
+	} = useFormik<ProfileFormValues>({
 		initialValues: {
 			firstName: "",
-			lastName: "",
 			dob: "",
 			gender: null,
 		},
@@ -65,19 +68,6 @@ function UserInfo() {
 						/>
 
 						<CustomFormField
-							fieldType={FormFieldType.INPUT}
-							name="lastName"
-							label="Last Name"
-							field={{
-								value: values.lastName,
-							}}
-							onChange={handleChange}
-							onBlur={handleBlur}
-							errors={errors}
-							touched={touched}
-						/>
-
-						<CustomFormField
 							fieldType={FormFieldType.SKELETON}
 							name="dob"
 							errors={errors}
@@ -86,16 +76,13 @@ function UserInfo() {
 							renderSkeleton={() => (
 								<div className="flex-column gap-0.5">
 									<Label className="labelStyles">Date of Birth</Label>
-									{/* <div className="w-full overflow-hidden rounded-md border border-input bg-background shadow-sm"> */}
 									<DatePicker
-										defaultValue={dayjs(values.dob)}
-										format="DD-MM-YYYY"
+										value={dayjs(values.dob).toDate()}
 										onChange={(date: any) => {
 											const formattedDate = dayjs(date).format("DD-MM-YYYY");
 											setFieldValue("dob", formattedDate);
 										}}
 									/>
-									{/* </div> */}
 								</div>
 							)}
 						/>
@@ -109,7 +96,7 @@ function UserInfo() {
 							touched={touched}
 							field={{
 								value: values.gender,
-								placeholder: "",
+								placeholder: "Male",
 							}}
 							onChange={(value: any) => {
 								setFieldValue("gender", value);

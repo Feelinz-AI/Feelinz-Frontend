@@ -1,7 +1,6 @@
 import CustomFormField, {
 	FormFieldType,
 } from "@/components/forms/CustomFormField";
-import CustomButton from "@/components/reuseables/CustomButton";
 import { cn } from "@/lib/utils";
 import { useFormik } from "formik";
 import { InferType } from "yup";
@@ -9,6 +8,8 @@ import { useAuth } from "@/context/AuthContext";
 import { Link } from "react-router-dom";
 import { Checkbox } from "@/components/ui/checkbox";
 import { SignUpSchema } from "@/schema/authSchema";
+import GoogleAuth from "../GoogleAuth";
+import CustomButton from "@/components/reuseables/CustomButton";
 
 function SignUp() {
 	const { isLoadingAuth, handleRegister } = useAuth();
@@ -175,6 +176,8 @@ function SignUp() {
 						Sign in
 					</Link>
 				</p>
+
+				<GoogleAuth />
 			</div>
 		</>
 	);

@@ -54,7 +54,7 @@ export { default as PlusIcon } from "@/assets/svgs/add-icon.svg?react";
 export { default as CloudUpload } from "@/assets/svgs/cloud-upload.svg?react";
 export { default as BellFill } from "@/assets/svgs/bell-fill.svg?react";
 export { default as BellOutline } from "@/assets/svgs/bell-outline.svg?react";
-export { default as Star } from "@/assets/svgs/star.svg?react";
+export { default as Star } from "@/assets/svgs/star-outline.svg?react";
 export { default as LogoIcon } from "@/assets/svgs/app-icon.svg?react";
 export { default as AlertTriangle } from "@/assets/svgs/alert-triangle.svg?react";
 

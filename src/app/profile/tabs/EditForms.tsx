@@ -18,7 +18,7 @@ import { selectStyles } from "@/constants";
 import { useUserLocation } from "@/context/LocationContext";
 import { useEffect, useState } from "react";
 import { ICountry, IState } from "country-state-city";
-import { DatePicker } from "@/components/ui/components/Calendar";
+import { DatePicker } from "@/components/ui/components/DatePicker";
 import { InferType } from "yup";
 import { EditBioSchema } from "@/schema/validation";
 import Select from "react-select";

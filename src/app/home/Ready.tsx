@@ -1,4 +1,5 @@
 import CustomButton from "@/components/reuseables/CustomButton";
+import { useAuth } from "@/context/AuthContext";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
 import { useCreateNewSession } from "@/server/actions/home/useHome";
 import { useAppDispatch } from "@/types";
@@ -6,6 +7,7 @@ import { useAppDispatch } from "@/types";
 // Countdown to Zero (Initial State)
 const ReadyState = () => {
 	const dispatch = useAppDispatch();
+	const { user } = useAuth();
 
 	const { mutateAsync: createNewSession, isPending } = useCreateNewSession();
 
@@ -34,8 +36,13 @@ const ReadyState = () => {
 
 						<p className="leading-5 max-w-[50ch] text-center px-1">
 							Based on your partner preferences, our algorithm has carefully
-							selected 5 amazing guys for you to bump into today... make mama
-							proud
+							selected 5 amazing{" "}
+							{user?.gender === "male"
+								? "ladies"
+								: user?.gender === "female"
+								? "guys"
+								: "people"}{" "}
+							for you to bump into today... make mama proud
 						</p>
 
 						<CustomButton

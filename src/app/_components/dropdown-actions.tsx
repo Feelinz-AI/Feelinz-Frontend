@@ -8,12 +8,10 @@ import { ReactNode, useEffect, useMemo, useState } from "react";
 import { genders, religions } from "@/constants/data";
 import { SelectItem } from "@/components/ui/select";
 import { Box, Slider } from "@mui/material/";
-import { Filter, FriendsIcon, Pause } from "@/constants/icons";
+import { Filter } from "@/constants/icons";
 import { DotsVertical } from "@/constants/icons";
 import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
-import { useNavigate } from "react-router-dom";
 import { BtnLoader } from "@/components/fallback/FallbackLoader";
-import { showToast } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 import { useMutateUserPreference } from "@/server/actions/utils/useUtils";
 import { InferType } from "yup";
@@ -28,17 +26,17 @@ import InfoModal from "./info-modal";
 
 const popoverList = [
 	{
-		label: "Take a break",
-		icon: Pause,
-	},
-	{
 		label: "Preference",
 		icon: Filter,
 	},
-	{
-		label: "Friends(Coming soon)",
-		icon: FriendsIcon,
-	},
+	// {
+	// 	label: "Take a break",
+	// 	icon: Pause,
+	// },
+	// {
+	// 	label: "Friends(Coming soon)",
+	// 	icon: FriendsIcon,
+	// },
 ];
 
 function DropdownActions({
@@ -50,7 +48,6 @@ function DropdownActions({
 	openModal: false | "take-break" | "preference" | "confirm";
 	setOpenModal: (val: false | "take-break" | "preference" | "confirm") => void;
 }) {
-	const navigate = useNavigate();
 	const [openPopover, setOpenPopover] = useState(false);
 	const { contentRef, triggerRef } = useHandleClickOutside({
 		open: openPopover,
@@ -58,12 +55,12 @@ function DropdownActions({
 	});
 
 	const onClickHandlers: { [index: number]: () => any } = {
-		0: () => setOpenModal("take-break"),
-		1: () => setOpenModal("preference"),
-		2: () => {
-			navigate("/friends");
-			showToast("info", "Coming Soon!");
-		},
+		0: () => setOpenModal("preference"),
+		// 1: () => setOpenModal("take-break"),
+		// 2: () => {
+		// 	navigate("/friends");
+		// 	showToast("info", "Coming Soon!");
+		// },
 	};
 
 	const { loadingStates, handleItemClick } = usePopoverActions({
@@ -263,8 +260,7 @@ export const PartnerPreferences = ({
 	);
 
 	useEffect(() => {
-		if (!userPreference) return;
-		setAgeRange([userPreference.min_age || 25, userPreference.max_age || 60]);
+		setAgeRange([userPreference?.min_age || 25, userPreference?.max_age || 60]);
 	}, [userPreference]);
 
 	const handleChange = (
