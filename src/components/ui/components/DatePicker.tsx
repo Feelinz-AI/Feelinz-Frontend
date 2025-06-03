@@ -29,7 +29,8 @@ export function DatePicker({
 	startYear = getYear(new Date()) - 100,
 	endYear = getYear(new Date()),
 }: DatePickerProps) {
-	const [date, setDate] = React.useState<Date>(value || new Date());
+	console.log("VALUE", value);
+	const [date, setDate] = React.useState<Date>(new Date());
 
 	const months = [
 		"January",
