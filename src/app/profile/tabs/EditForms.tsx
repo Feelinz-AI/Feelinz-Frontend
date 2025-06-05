@@ -165,7 +165,7 @@ export const EditProfileModal = ({
 					touched={touched}
 					field={{
 						value: values.height,
-						placeholder: "",
+						placeholder: "Select Height",
 					}}
 					onChange={(value: any) => {
 						setFieldValue("height", value);
