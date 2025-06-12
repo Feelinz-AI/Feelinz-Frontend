@@ -5,12 +5,12 @@ import { cn } from "@/lib/utils";
 import { SidebarLinksProp } from "@/types";
 import { LogOut } from "@/constants/icons";
 import { replaceSpaceWithUnderscore } from "@/lib";
-import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
-import CustomIcon from "@/components/reuseables/CustomIcon";
-import MoreActions from "@/app/_components/more-actions";
 import { useAuth } from "@/context/AuthContext";
 import { BtnLoader } from "@/components/fallback/FallbackLoader";
 import images from "@/constants/images";
+import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
+import CustomIcon from "@/components/reuseables/CustomIcon";
+import MoreActions from "@/app/_components/more-actions";
 import CustomAvatars from "@/components/reuseables/CustomAvatars";
 
 function Sidebar() {
