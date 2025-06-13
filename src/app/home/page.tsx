@@ -13,6 +13,7 @@ import ReadyState from "./Ready";
 import FabulousFive from "./FabulousFive";
 import CountdownToNextSession from "./CountdownToNextSession";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
+import withHomeSessionProtection from "@/hocs/withHomeSessionProtection";
 
 function Home() {
 	const { mutateAsync: checkSessionStatus, isPending: isCheckingSession } =
@@ -136,4 +137,4 @@ function Home() {
 	);
 }
 
-export default Home;
+export default withHomeSessionProtection(Home);

@@ -6,8 +6,8 @@ import { Navigate, useLocation, useNavigate } from "react-router-dom";
 
 function ProtectedRoute({ children }: PropsWithChildren) {
 	const { user } = useAuth();
-	const navigate = useNavigate();
 	const { pathname } = useLocation();
+	const navigate = useNavigate();
 	const hasRedirected = useRef(false);
 	const [isLoading, setIsLoading] = useState(true);
 	const prevUserVerified = useRef<boolean | null>(null);

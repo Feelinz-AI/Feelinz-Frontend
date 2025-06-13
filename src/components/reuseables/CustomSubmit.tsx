@@ -21,18 +21,23 @@ function CustomSubmit({
 	return (
 		<div
 			className={cn(
-				"w-full flex flex-col-reverse min-[500px]:grid grid-cols-[1fr_1fr] gap-x-3 gap-y-2 mt-8",
-				containerStyles
+				"gap-x-3 gap-y-2 mt-8",
+				containerStyles,
+				!handleClose
+					? "row-flex w-4/5 mx-auto"
+					: "w-full flex flex-col-reverse min-[500px]:grid grid-cols-[1fr_1fr] "
 			)}
 		>
-			<CustomButton
-				title={cancelText}
-				disabled={isLoading}
-				type="button"
-				variant="outline"
-				onClick={handleClose}
-				className="flex-1 max-[500px]:order-2 w-full text-foreground-100"
-			/>
+			{handleClose && (
+				<CustomButton
+					title={cancelText}
+					disabled={isLoading}
+					type="button"
+					variant="outline"
+					onClick={handleClose}
+					className="flex-1 max-[500px]:order-2 w-full text-foreground-100"
+				/>
+			)}
 
 			<CustomButton
 				title={actionText}
