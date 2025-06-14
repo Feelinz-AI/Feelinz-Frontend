@@ -19,6 +19,7 @@ import images from "@/constants/images";
 
 const FabulousFive = () => {
 	const activeChats = 1;
+	// localStorage.getItem("activeChats");
 	const dispatch = useAppDispatch();
 	const navigate = useNavigate();
 	const {
@@ -75,6 +76,9 @@ const FabulousFive = () => {
 					dispatch(setCurrentHomeScreen("expired"));
 				}
 			}
+
+			const resetTimer = 24 * 60 * 60; // 24 hours in seconds
+			localStorage.setItem("nextSessionTimer", String(resetTimer));
 		};
 		handleExpiration();
 	}, [

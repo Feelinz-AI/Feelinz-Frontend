@@ -17,6 +17,7 @@ const ReadyState = () => {
 
 			if (res?.status !== 200)
 				throw new Error(res?.message || "Failed to create session");
+			// localStorage.setItem("activeChats", activeChats.toString());
 			dispatch(setCurrentHomeScreen("active"));
 		} catch (error) {
 			console.error("Failed to create session:", error);
