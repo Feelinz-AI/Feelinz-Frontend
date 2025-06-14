@@ -63,7 +63,7 @@ function Home() {
 		};
 
 		checkSession();
-		const timer = setInterval(() => checkSession(), 30000); // Check every 30 seconds
+		const timer = setInterval(() => checkSession(), 60000); // Check every 60 seconds
 
 		return () => clearInterval(timer);
 	}, [checkSessionStatus, dispatch]);

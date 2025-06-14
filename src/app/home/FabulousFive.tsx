@@ -12,8 +12,6 @@ import { usePersistedTimer } from "@/hooks/usePersistedTimer";
 import { FeaturedIcon, Star, StarFilled } from "@/constants/icons";
 import { Modal } from "@/components/ui/components/Modal";
 import { showToast } from "@/lib/utils";
-import { extractErrorMessage } from "@/lib/errorUtils";
-
 import useEmptyState from "@/hooks/useEmptyState";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
@@ -73,10 +71,7 @@ const FabulousFive = () => {
 						}
 						const chat_id = res?.data?.id;
 						navigate(`/chat/${chat_id}`, { replace: true });
-					} catch (err) {
-						const message = extractErrorMessage(err, "Failed to start chat");
-						showToast("info", message);
-					}
+					} catch (err) {}
 					dispatch(setCurrentHomeScreen("expired"));
 				}
 			}
@@ -92,7 +87,6 @@ const FabulousFive = () => {
 		dispatch,
 	]);
 
-	console.log("profiles", profiles, timeLeft);
 	useEffect(() => {
 		const timeout = setTimeout(() => {
 			localStorage.setItem("heartedProfiles", JSON.stringify(heartedProfiles));

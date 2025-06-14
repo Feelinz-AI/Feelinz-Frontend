@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { matchApi } from ".";
 import { showToast } from "@/lib/utils";
+import { extractErrorMessage } from "@/lib/errorUtils";
 
 export const useGetMatchingFive = () => {
 	return useQuery({
@@ -51,7 +52,7 @@ export const useKnowMore = () => {
 			matchApi.knowMore({ profile_id }),
 		onError: (error: any) => {
 			console.error("[Know More Error]", error);
-			const message = error?.message || "Something went wrong";
+			const message = extractErrorMessage(error, "Failed to start chat");
 			showToast("error", message);
 		},
 		onSuccess: (data) => {
