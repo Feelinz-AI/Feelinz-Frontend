@@ -15,6 +15,7 @@ import ChatInput from "./chat-input";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 import useEmptyState from "@/hooks/useEmptyState";
 import ChatHeader from "./chat-header";
+import withActiveStatusProtection from "@/hocs/withActiveStatusProtection";
 
 function ChatPage() {
 	const { chat_id } = useParams();
@@ -129,4 +130,4 @@ function ChatPage() {
 	);
 }
 
-export default ChatPage;
+export default withActiveStatusProtection(ChatPage);

@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 import InfoModal from "@/app/_components/info-modal";
 
-const withHomeSessionProtection = <P extends object>(
+const withActiveStatusProtection = <P extends object>(
 	WrappedComponent: React.ComponentType<P>
 ) => {
 	const ProtectedComponent = (props: P) => {
@@ -39,4 +39,4 @@ const withHomeSessionProtection = <P extends object>(
 	return ProtectedComponent;
 };
 
-export default withHomeSessionProtection;
+export default withActiveStatusProtection;

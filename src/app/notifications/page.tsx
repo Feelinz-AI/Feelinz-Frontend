@@ -94,8 +94,11 @@ function Notifications() {
 				case "new_chat_request_accept":
 					navigate(`/profile/${post.id}`);
 					break;
+				case "new_message":
+					navigate(`/chat/${post.data?.chat_id}`);
+					break;
 				case "expired_chat":
-					// navigate(`/chat/${post.id}`);
+					// navigate(`/chat/${post.data?.chat_id}`);
 					break;
 				case "new_session":
 					navigate(`/home`);

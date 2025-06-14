@@ -12,6 +12,7 @@ import { usePersistedTimer } from "@/hooks/usePersistedTimer";
 import { FeaturedIcon, Star, StarFilled } from "@/constants/icons";
 import { Modal } from "@/components/ui/components/Modal";
 import { showToast } from "@/lib/utils";
+import { extractErrorMessage } from "@/lib/errorUtils";
 
 import useEmptyState from "@/hooks/useEmptyState";
 import CustomIcon from "@/components/reuseables/CustomIcon";
@@ -43,7 +44,7 @@ const FabulousFive = () => {
 	});
 
 	// 40-second timer
-	const { timeLeft } = usePersistedTimer(40, "fabulousFiveTimer");
+	const { timeLeft } = usePersistedTimer(15, "fabulousFiveTimer");
 
 	useEffect(() => {
 		if (timeLeft > 0) return;
@@ -60,6 +61,7 @@ const FabulousFive = () => {
 					heartedProfiles.length > 0
 						? profiles.find((p: UserType) => heartedProfiles.includes(p.id))
 						: profiles[Math.floor(Math.random() * profiles.length)];
+
 				if (profileToChat) {
 					console.log("Profile to chat:", profileToChat);
 					try {
@@ -72,13 +74,13 @@ const FabulousFive = () => {
 						const chat_id = res?.data?.id;
 						navigate(`/chat/${chat_id}`, { replace: true });
 					} catch (err) {
-						console.error("Error navigating to chat:", err);
-						showToast("error", "Failed to start chat");
+						const message = extractErrorMessage(err, "Failed to start chat");
+						showToast("info", message);
 					}
+					dispatch(setCurrentHomeScreen("expired"));
 				}
 			}
 		};
-
 		handleExpiration();
 	}, [
 		timeLeft,
@@ -184,7 +186,7 @@ const FabulousFive = () => {
 										profile.cover_pic ||
 										images.fallback_profile
 									}
-									alt={`${profile?.first_name || "User"}'s profile`}
+									alt={"User's profile"}
 									className="w-full h-[340px] md:h-[450px] object-center object-cover rounded-none overflow-hidden"
 								/>
 								<div className="flex justify-between gap-4 py-2.5 px-3">

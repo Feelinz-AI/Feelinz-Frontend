@@ -43,6 +43,16 @@ export const useGetUserChatMessages = (chat_id: string) => {
 };
 
 // MUTATIONS
+export const useRetrieveRandomChat = () => {
+	return useMutation({
+		mutationFn: () => chatApi.retrieveRandomChat(),
+		onError: (error) => {
+			const message = error?.message || "Something went wrong";
+			showToast("error", message);
+		},
+	});
+};
+
 export const useSendMessage = () => {
 	return useMutation({
 		mutationFn: (data: SendMessageParams) => chatApi.sendMessage(data),
@@ -59,8 +69,7 @@ export const useAcceptChat = () => {
 		mutationFn: (data: { chat_id: string }) => chatApi.acceptChat(data),
 		onError: (error) => {
 			const message = error?.message || "Something went wrong";
-			showToast("error", message);
-			console.error("[Accept Chat error]", error, message);
+			showToast("info", message);
 		},
 		onSuccess: (data) => {
 			console.log("[Accept Chat data]", data);

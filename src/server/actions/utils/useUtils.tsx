@@ -75,6 +75,7 @@ export const useGetUserPreference = () => {
 		select: (data) => {
 			return data.data as UserPreferenceType;
 		},
+		retry: 1,
 	});
 };
 

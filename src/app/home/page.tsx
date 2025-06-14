@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCheckSessionStatus } from "@/server/actions/home/useHome";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
 import { useAppDispatch, useAppSelector } from "@/types";
@@ -13,13 +13,14 @@ import ReadyState from "./Ready";
 import FabulousFive from "./FabulousFive";
 import CountdownToNextSession from "./CountdownToNextSession";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
-import withHomeSessionProtection from "@/hocs/withHomeSessionProtection";
+import withActiveStatusProtection from "@/hocs/withActiveStatusProtection";
 
 function Home() {
 	const { mutateAsync: checkSessionStatus, isPending: isCheckingSession } =
 		useCheckSessionStatus();
 	const { currentHomeScreen } = useAppSelector((state) => state.appState);
 	const dispatch = useAppDispatch();
+	const isLoadingRef = useRef(true);
 
 	useEffect(() => {
 		localStorage.setItem("currentSessionState", currentHomeScreen);
@@ -54,12 +55,17 @@ function Home() {
 						? "ready"
 						: "expired";
 				dispatch(setCurrentHomeScreen(newState));
+				isLoadingRef.current = false;
 			} catch (error) {
 				console.error("Session check failed:", error);
 				dispatch(setCurrentHomeScreen("new"));
 			}
 		};
+
 		checkSession();
+		const timer = setInterval(() => checkSession(), 30000); // Check every 30 seconds
+
+		return () => clearInterval(timer);
 	}, [checkSessionStatus, dispatch]);
 
 	useEffect(() => {
@@ -100,7 +106,7 @@ function Home() {
 		handleStateChange,
 	]);
 
-	if (isCheckingSession)
+	if (isCheckingSession && isLoadingRef.current)
 		return (
 			<div className="loader-full">
 				<FallbackLoader />
@@ -137,4 +143,4 @@ function Home() {
 	);
 }
 
-export default withHomeSessionProtection(Home);
+export default withActiveStatusProtection(Home);

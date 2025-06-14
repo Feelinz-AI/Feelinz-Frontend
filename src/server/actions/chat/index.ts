@@ -55,6 +55,16 @@ const sendMessage = async ({
 	}
 };
 
+const retrieveRandomChat = async (): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await api.post(`/chat/random-chat`);
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
 const blockUser = async ({
 	chat_id,
 }: ChatParamsMutation): Promise<AxiosResponse["data"]> => {
@@ -100,6 +110,7 @@ export const chatApi = {
 
 	acceptChat,
 	sendMessage,
+	retrieveRandomChat,
 
 	blockUser,
 	reportUser,
