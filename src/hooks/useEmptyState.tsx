@@ -12,7 +12,7 @@ interface Props {
 	noResultSubText?: string;
 	errorSubText?: string;
 	icon?: any;
-	footerSection?: ReactNode;
+	footerSection?: any;
 }
 
 function useEmptyState({

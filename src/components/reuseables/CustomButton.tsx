@@ -4,18 +4,20 @@ import { FC } from "react";
 import ClipLoader from "react-spinners/ClipLoader";
 
 const buttonVariants = cva(
-	"row-flex sm:min-w-[150px] max-[400px]:text-sm sm:whitespace-nowrap leading-4 rounded-md font-semibold capitalize tracking-wide subpixel-antialiased shadow-sm filter transition duration-150 active:translate-y-0.5 active:brightness-90 disabled:cursor-not-allowed  [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+	"row-flex max-[400px]:text-sm sm:whitespace-nowrap leading-4 rounded-md font-semibold capitalize tracking-wide subpixel-antialiased shadow-sm filter transition duration-150 active:translate-y-0.5 active:brightness-90 disabled:cursor-not-allowed  [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
 	{
 		variants: {
 			variant: {
 				default:
-					"w-max bg-secondary text-white hover:brightness-75 disabled:border-none disabled:opacity-70",
+					"w-max sm:min-w-[150px] bg-secondary text-white hover:brightness-75 disabled:border-none disabled:opacity-70",
 				outline:
 					"border border-input-100 text-foreground disabled:pointer-events-none",
 				accent: "bg-accent text-white w-max",
+				badge: "bg-secondary rounded-full text-white w-max",
 			},
 			size: {
 				default: "max-h-11 py-2.5 sm:py-3 px-6",
+				badge: "py-2.5 px-6",
 				sm: "px-3 px-2.5",
 				lg: "md:py-4 2xl:h-12",
 			},

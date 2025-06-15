@@ -160,7 +160,7 @@ const NotificationsUpdate = () => {
 					{Object.keys(alerts).map((key, idx) => {
 						const checked = alerts?.[key];
 						const labelText =
-							idx === 0 ? "New match alert" : "Receie new post alert";
+							idx === 0 ? "New match alert" : "Receive new post alert";
 
 						return (
 							<div key={idx} className="row-flex-btwn">

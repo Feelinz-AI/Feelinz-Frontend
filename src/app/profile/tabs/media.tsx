@@ -25,6 +25,7 @@ import useUser from "@/hooks/useUser";
 import MediaActions from "./MediaActions";
 import dayjs from "dayjs";
 import advancedFormat from "dayjs/plugin/advancedFormat";
+import CustomButton from "@/components/reuseables/CustomButton";
 
 dayjs.extend(advancedFormat);
 
@@ -100,6 +101,7 @@ function Media({ isMyProfile }: Props) {
 		};
 	}, []);
 
+	const fileInputRef = useRef<HTMLInputElement>(null);
 	const { emptyState } = useEmptyState({
 		data: flattenedUserMedia,
 		isError,
@@ -108,6 +110,27 @@ function Media({ isMyProfile }: Props) {
 		noResultSubText: isMyProfile
 			? "Upload a media to see it here"
 			: "This user has not uploaded any media yet",
+		...(isMyProfile && {
+			footerSection: (
+				<>
+					<label htmlFor={"add-media"} className="">
+						<CustomButton
+							title="Upload Media"
+							onClick={() => fileInputRef.current?.click()}
+						/>
+					</label>
+
+					<Input
+						id={"add-media"}
+						type="file"
+						accept="image/png, image/jpeg, image/jpg, video/mp4"
+						onChange={(event) => handleFileChange(event)}
+						className="hidden"
+						ref={fileInputRef}
+					/>
+				</>
+			),
+		}),
 	});
 
 	const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {

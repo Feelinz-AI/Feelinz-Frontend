@@ -449,6 +449,7 @@ export default function AuthProvider({
 			setIsAuthenticated(false);
 
 			sessionStorage.clear();
+			localStorage.clear();
 
 			showToast("success", "Logged out successfully");
 			navigate("/signin");

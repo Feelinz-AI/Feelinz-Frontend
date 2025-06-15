@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { ChangeEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { EditIcon, VerifiedIcon } from "@/constants/icons";
 import { ProfileHeaderSkeleton } from "@/components/fallback/SkeletonLoader";
 
@@ -21,6 +21,7 @@ import {
 import useUser from "@/hooks/useUser";
 import useEmptyState from "@/hooks/useEmptyState";
 import CustomAvatars from "@/components/reuseables/CustomAvatars";
+import CustomButton from "@/components/reuseables/CustomButton";
 
 function Profile() {
 	const { user_id } = useParams();
@@ -127,7 +128,7 @@ function Profile() {
 	return (
 		<>
 			{/* BANNER */}
-			<div className="relative h-[35vh] md:h-[40vh] max-h-[320px] flex overflow-hidden">
+			<div className="relative h-[35vh] md:h-[35vh] max-h-[300px] flex overflow-hidden">
 				<div
 					className="flex w-full flex-grow bg-background-100 bg-origin-content bg-cover bg-blend-normal bg-no-repeat"
 					style={{
@@ -164,34 +165,45 @@ function Profile() {
 
 			{/* CONTENT */}
 			<div className="relative mx-3 md:ml-5 md:mr-5 flex-column gap-4">
-				<div className="relative -mt-14 w-max pointer-events-auto">
-					<label htmlFor="profile_image" className="">
-						{profileImage ? (
-							<AvatarWrapper
-								src={profileImage}
-								containerClassName="relative size-28 md:size-[140px] border"
-							/>
-						) : (
-							<CustomAvatars
-								seed={
-									userProfile?.first_name
-										? `${userProfile?.first_name} ${userProfile?.last_name}`
-										: ""
-								}
-								variant="initials"
-								className="relative size-28 md:size-[140px] border"
-							/>
-						)}
+				<div className="row-flex-btwn relative">
+					<div className="w-max pointer-events-auto -mt-12 md:-mt-14">
+						<label htmlFor="profile_image" className="cursor-pointer">
+							{profileImage ? (
+								<AvatarWrapper
+									src={profileImage}
+									containerClassName="relative size-24 md:size-[140px] border"
+								/>
+							) : (
+								<CustomAvatars
+									seed={
+										userProfile?.first_name
+											? `${userProfile?.first_name} ${userProfile?.last_name}`
+											: ""
+									}
+									variant="initials"
+									className="relative size-24 md:size-[140px] border"
+								/>
+							)}
 
-						<input
-							type="file"
-							id="profile_image"
-							hidden
-							className="hidden"
-							accept="image/*"
-							onChange={(e) => handleFileChange(e, "profileImage")}
-						/>
-					</label>
+							<input
+								type="file"
+								id="profile_image"
+								hidden
+								className="hidden"
+								accept="image/*"
+								onChange={(e) => handleFileChange(e, "profileImage")}
+							/>
+						</label>
+					</div>
+
+					{!isMyProfile && (
+						<Link
+							to={`/chat/${userProfile?.id}`}
+							className="-mt-[3rem] md:-mt-[5rem]"
+						>
+							<CustomButton title="Chat" variant={"badge"} size={"badge"} />
+						</Link>
+					)}
 				</div>
 
 				<div className="row-flex-start w-max gap-1 md:ml-4 ml-3">

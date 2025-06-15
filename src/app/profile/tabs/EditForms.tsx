@@ -51,10 +51,7 @@ export const EditProfileModal = ({
 
 			actions?.resetForm();
 			closeModal();
-		} catch (error: any) {
-			const message = error?.message || "Error updating profile";
-			console.log("Error", message);
-		}
+		} catch (error: any) {}
 	};
 
 	const {
@@ -67,14 +64,14 @@ export const EditProfileModal = ({
 		setFieldValue,
 	} = useFormik({
 		initialValues: {
-			first_name: profile.first_name || "",
-			gender: profile.gender || "",
-			age: profile.dob
-				? dayjs(profile.dob, "YYYY-MM-DD").toDate()
+			first_name: profile?.first_name || "",
+			gender: profile?.gender || "",
+			age: profile?.dob
+				? dayjs(profile?.dob, "YYYY-MM-DD").toDate()
 				: (undefined as any),
-			height: profile.height || "average",
-			size: profile.size || "",
-			faith: profile.faith || "",
+			height: profile?.height || "average",
+			size: profile?.size || "",
+			faith: profile?.faith || "",
 		},
 		validationSchema: EditBioSchema,
 		onSubmit,
@@ -200,7 +197,7 @@ export const EditProfileModal = ({
 						touched={touched}
 						field={{
 							value: values.faith,
-							placeholder: "",
+							placeholder: "Select",
 						}}
 						onChange={(value: any) => {
 							setFieldValue("faith", value);
