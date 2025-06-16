@@ -21,7 +21,7 @@ import useUser from "@/hooks/useUser";
 
 const FabulousFive = () => {
 	const { userInfo } = useUser();
-	const activeChats = userInfo?.active_chats || 1;
+	const activeChats = userInfo?.active_chats || 0;
 	const dispatch = useAppDispatch();
 	const navigate = useNavigate();
 	const {

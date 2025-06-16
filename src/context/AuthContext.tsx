@@ -199,7 +199,10 @@ export default function AuthProvider({
 
 			if (!user) throw new Error("Error signing in");
 
-			setUserSession(user, authToken);
+			setUserSession(
+				{ ...user, active_chats: res?.data?.active_chats },
+				authToken
+			);
 
 			showToast("success", message);
 			navigate(returnTo || "/", { replace: true });
@@ -430,10 +433,12 @@ export default function AuthProvider({
 			message = res?.message || "User information updated successfully.";
 			showToast("success", message);
 		} catch (error: any) {
-			let errorMessage = "Failed to update user information. Please try again.";
-			message = extractErrorMessage(error);
+			const message = extractErrorMessage(
+				error,
+				"Failed to update user information. Please try again."
+			);
 
-			showToast("error", errorMessage);
+			showToast("error", message);
 		} finally {
 			setIsLoadingAuth(false);
 		}
