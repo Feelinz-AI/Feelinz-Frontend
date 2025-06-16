@@ -53,7 +53,7 @@ export const useKnowMore = () => {
 		onError: (error: any) => {
 			console.error("[Know More Error]", error);
 			const message = extractErrorMessage(error, "Failed to start chat");
-			showToast("error", message);
+			showToast("info", message);
 		},
 		onSuccess: (data) => {
 			console.log("[Know More data]", data);
@@ -75,7 +75,7 @@ export const useHeartUser = () => {
 		onError: (error: any) => {
 			console.error("[Heart User Error]", error);
 			const message = error?.message || "Something went wrong";
-			showToast("error", message);
+			showToast("info", message);
 		},
 		onSuccess: (data) => {
 			console.log("[Heart User data]", data);

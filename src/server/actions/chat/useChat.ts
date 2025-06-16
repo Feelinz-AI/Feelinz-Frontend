@@ -48,7 +48,7 @@ export const useRetrieveRandomChat = () => {
 		mutationFn: () => chatApi.retrieveRandomChat(),
 		onError: (error) => {
 			const message = error?.message || "Something went wrong";
-			showToast("error", message);
+			showToast("info", message);
 		},
 	});
 };

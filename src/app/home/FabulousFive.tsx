@@ -11,15 +11,17 @@ import { useNavigate } from "react-router-dom";
 import { usePersistedTimer } from "@/hooks/usePersistedTimer";
 import { FeaturedIcon, Star, StarFilled } from "@/constants/icons";
 import { Modal } from "@/components/ui/components/Modal";
-import { showToast } from "@/lib/utils";
+import { useRetrieveRandomChat } from "@/server/actions/chat/useChat";
 import useEmptyState from "@/hooks/useEmptyState";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
+import useCheckActiveChats from "@/hooks/useCheckActiveChats";
 import images from "@/constants/images";
+import useUser from "@/hooks/useUser";
 
 const FabulousFive = () => {
-	const activeChats = 1;
-	// localStorage.getItem("activeChats");
+	const { userInfo } = useUser();
+	const activeChats = userInfo?.active_chats || 1;
 	const dispatch = useAppDispatch();
 	const navigate = useNavigate();
 	const {
@@ -30,55 +32,52 @@ const FabulousFive = () => {
 	} = useGetMatchingFive();
 	const { mutateAsync: knowMoreMutation } = useKnowMore();
 	const { mutateAsync: heartUserMutation } = useHeartUser();
+	const { mutateAsync: retrieveRandomChat } = useRetrieveRandomChat();
 	const [heartedProfiles, setHeartedProfiles] = useState<string[]>(() => {
 		const saved = localStorage.getItem("heartedProfiles");
 		return saved ? JSON.parse(saved) : [];
 	});
-	const [openProfileModal, setOpenProfileModal] = useState<{
-		open: boolean;
-		profile: UserType | null;
-	}>({
-		open: false,
-		profile: null,
-	});
 
-	// 40-second timer
-	const { timeLeft } = usePersistedTimer(15, "fabulousFiveTimer");
+	// 15-second timer
+	const { timeLeft } = usePersistedTimer(30, "fabulousFiveTimer");
+	const [openProfileModal, setOpenProfileModal] = useState(false);
+	const [selectedProfile, setSelectedProfile] = useState<UserType | null>(null);
+
+	const { handleCheck, element } = useCheckActiveChats({
+		callback: () => {
+			setOpenProfileModal(true);
+		},
+	});
 
 	useEffect(() => {
 		if (timeLeft > 0) return;
 
 		const handleExpiration = async () => {
+			localStorage.setItem("nextSessionTimer", String(24 * 60 * 60));
+
 			if (activeChats >= 3) {
 				dispatch(setCurrentHomeScreen("expired"));
-			} else {
-				if (profiles.length === 0) {
-					dispatch(setCurrentHomeScreen("expired"));
-					return;
-				}
-				const profileToChat =
-					heartedProfiles.length > 0
-						? profiles.find((p: UserType) => heartedProfiles.includes(p.id))
-						: profiles[Math.floor(Math.random() * profiles.length)];
-
-				if (profileToChat) {
-					console.log("Profile to chat:", profileToChat);
-					try {
-						const res = await knowMoreMutation({
-							profile_id: profileToChat.id,
-						});
-						if (res?.status !== 200) {
-							throw new Error(res?.message || "Failed to initiate chat");
-						}
-						const chat_id = res?.data?.id;
-						navigate(`/chat/${chat_id}`, { replace: true });
-					} catch (err) {}
-					dispatch(setCurrentHomeScreen("expired"));
-				}
+				return;
 			}
 
-			const resetTimer = 24 * 60 * 60; // 24 hours in seconds
-			localStorage.setItem("nextSessionTimer", String(resetTimer));
+			if (selectedProfile) {
+				dispatch(setCurrentHomeScreen("expired"));
+				return;
+			}
+
+			// No hearted profiles, fetch random chat if activeChats < 3
+			try {
+				const res = await retrieveRandomChat();
+				console.log("RETRIEVE", res);
+
+				if (res?.status !== 200) {
+					throw new Error(res?.message || "Failed to retrieve random chat");
+				}
+				navigate(`/chat/${res.data.id}`, { replace: true });
+			} catch (err) {
+				console.error("Failed to retrieve random chat:", err);
+				dispatch(setCurrentHomeScreen("expired"));
+			}
 		};
 		handleExpiration();
 	}, [
@@ -87,6 +86,7 @@ const FabulousFive = () => {
 		profiles,
 		heartedProfiles,
 		knowMoreMutation,
+		retrieveRandomChat,
 		navigate,
 		dispatch,
 	]);
@@ -168,12 +168,10 @@ const FabulousFive = () => {
 									</h3>
 									<div
 										className="badge md:text-[0.9rem] !font-medium"
-										onClick={() =>
-											setOpenProfileModal({
-												open: true,
-												profile,
-											})
-										}
+										onClick={() => {
+											setSelectedProfile(profile);
+											handleCheck();
+										}}
 									>
 										Chat
 									</div>
@@ -213,61 +211,77 @@ const FabulousFive = () => {
 			)}
 
 			<>
-				{openProfileModal && openProfileModal.profile && (
-					<Modal
-						openModal={openProfileModal.open}
-						setOpenModal={() =>
-							setOpenProfileModal({
-								open: false,
-								profile: null,
-							})
-						}
-						modalStyles=""
-					>
-						<div className="mt-3 mb-1 min-[500px]:px-3">
-							<div className="flex-column items-center gap-5">
-								<CustomIcon icon={FeaturedIcon} className="h-fit w-16" />
+				<Modal
+					openModal={openProfileModal}
+					setOpenModal={() => setOpenProfileModal(false)}
+					modalStyles=""
+				>
+					<div className="mt-3 mb-1 min-[500px]:px-3">
+						<div className="flex-column items-center gap-5">
+							<CustomIcon icon={FeaturedIcon} className="h-fit w-16" />
 
-								<p className="max-w-[38ch] text-base text-center text-foreground-100 leading-6">
-									Please note that you can only Learn more about one person per
-									session. <br /> Are you sure you want to proceed to learn more
-									about
-								</p>
-							</div>
-
-							<CustomSubmit
-								handleSubmit={async () => {
-									try {
-										const res = await knowMoreMutation({
-											profile_id: openProfileModal.profile!.id,
-										});
-										if (res?.status !== 200) {
-											throw new Error(
-												res?.message || "Failed to initiate chat"
-											);
-										}
-										const chat_id = res?.data?.id;
-										if (chat_id) {
-											navigate(`/chat/${chat_id}`, { replace: true });
-										}
-
-										setOpenProfileModal({ open: false, profile: null });
-										dispatch(setCurrentHomeScreen("expired"));
-									} catch (err) {
-										console.error("Error initiating chat:", err);
-										showToast("error", "Failed to start chat");
-									}
-								}}
-								handleClose={() =>
-									setOpenProfileModal({ open: false, profile: null })
-								}
-							/>
+							<p className="max-w-[38ch] text-base text-center text-foreground-100 leading-6">
+								Please note that you can only Learn more about one person per
+								session. <br /> Are you sure you want to proceed to learn more
+								about
+							</p>
 						</div>
-					</Modal>
-				)}
+
+						<CustomSubmit
+							handleSubmit={async () => {
+								try {
+									const res = await knowMoreMutation({
+										profile_id: selectedProfile?.id!,
+									});
+									if (res?.status !== 200) {
+										throw new Error(res?.message || "Failed to initiate chat");
+									}
+									const chat_id = res?.data?.id;
+									if (chat_id) {
+										navigate(`/chat/${chat_id}`, { replace: true });
+									}
+
+									setOpenProfileModal(false);
+									dispatch(setCurrentHomeScreen("expired"));
+								} catch (err) {
+									console.error("Error initiating chat:", err);
+								}
+							}}
+							handleClose={() => setOpenProfileModal(false)}
+						/>
+					</div>
+				</Modal>
+
+				{element}
 			</>
 		</div>
 	);
 };
 
 export default FabulousFive;
+
+// const profileToChat =
+// 	heartedProfiles.length > 0
+// 		? profiles.find((p: UserType) => heartedProfiles.includes(p.id))
+// 		: profiles[Math.floor(Math.random() * profiles.length)];
+
+// if (heartedProfiles.length > 0) {
+// 	const profileToChat = profiles.find((p: UserType) =>
+// 		heartedProfiles.includes(p.id)
+// 	);
+
+// 	if (profileToChat) {
+// 		console.log("Profile to chat:", profileToChat);
+// 		try {
+// 			const res = await knowMoreMutation({
+// 				profile_id: profileToChat.id,
+// 			});
+// 			if (res?.status !== 200) {
+// 				throw new Error(res?.message || "Failed to initiate chat");
+// 			}
+// 			const chat_id = res?.data?.id;
+// 			navigate(`/chat/${chat_id}`, { replace: true });
+// 			return;
+// 		} catch (err) {}
+// 	}
+// }
