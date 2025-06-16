@@ -39,14 +39,12 @@ const FabulousFive = () => {
 	});
 
 	// 15-second timer
-	const { timeLeft } = usePersistedTimer(30, "fabulousFiveTimer");
+	const { timeLeft } = usePersistedTimer(15, "fabulousFiveTimer");
 	const [openProfileModal, setOpenProfileModal] = useState(false);
 	const [selectedProfile, setSelectedProfile] = useState<UserType | null>(null);
 
 	const { handleCheck, element } = useCheckActiveChats({
-		callback: () => {
-			setOpenProfileModal(true);
-		},
+		callback: () => setOpenProfileModal(true),
 	});
 
 	useEffect(() => {
@@ -55,18 +53,11 @@ const FabulousFive = () => {
 		const handleExpiration = async () => {
 			localStorage.setItem("nextSessionTimer", String(24 * 60 * 60));
 
-			if (activeChats >= 3) {
+			if (activeChats >= 3 || profiles?.length === 0) {
 				dispatch(setCurrentHomeScreen("expired"));
 				return;
 			}
-
-			if (profiles.length === 0) {
-				dispatch(setCurrentHomeScreen("expired"));
-				return;
-			}
-
 			if (selectedProfile) {
-				dispatch(setCurrentHomeScreen("expired"));
 				return;
 			}
 
@@ -247,12 +238,16 @@ const FabulousFive = () => {
 									}
 
 									setOpenProfileModal(false);
+									setSelectedProfile(null);
 									dispatch(setCurrentHomeScreen("expired"));
 								} catch (err) {
 									console.error("Error initiating chat:", err);
 								}
 							}}
-							handleClose={() => setOpenProfileModal(false)}
+							handleClose={() => {
+								setOpenProfileModal(false);
+								setSelectedProfile(null);
+							}}
 						/>
 					</div>
 				</Modal>
