@@ -1,9 +1,14 @@
 import { cn } from "@/lib/utils";
 import { ChangeEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Link, useLocation, useParams } from "react-router-dom";
-import { EditIcon, VerifiedIcon } from "@/constants/icons";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { ChatIcon, EditIcon, VerifiedIcon } from "@/constants/icons";
 import { ProfileHeaderSkeleton } from "@/components/fallback/SkeletonLoader";
+import {
+	useGetThirdUserProfile,
+	useGetUserProfile,
+	useUploadImage,
+} from "@/server/actions/profile/useProfile";
 
 import images from "@/constants/images";
 import Bio from "./tabs/bio";
@@ -12,19 +17,23 @@ import Reactions from "./tabs/reactions";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import useCropperImage from "@/hooks/useCropperImage";
-import "react-advanced-cropper/dist/style.css";
-import {
-	useGetThirdUserProfile,
-	useGetUserProfile,
-	useUploadImage,
-} from "@/server/actions/profile/useProfile";
 import useUser from "@/hooks/useUser";
 import useEmptyState from "@/hooks/useEmptyState";
 import CustomAvatars from "@/components/reuseables/CustomAvatars";
 import CustomButton from "@/components/reuseables/CustomButton";
+import useCheckActiveChats from "@/hooks/useCheckActiveChats";
+import "react-advanced-cropper/dist/style.css";
 
 function Profile() {
-	const { user_id } = useParams();
+	const {
+		user_id,
+		chat_id,
+		"*": _extraPath,
+	} = useParams<{
+		user_id?: string;
+		chat_id?: string;
+		"*"?: string;
+	}>();
 	const {
 		data: userProfile,
 		isLoading,
@@ -32,6 +41,7 @@ function Profile() {
 		error,
 	} = user_id ? useGetThirdUserProfile(user_id) : useGetUserProfile();
 	const { userInfo } = useUser();
+	const navigate = useNavigate();
 
 	const isMyProfile = useMemo(
 		() =>
@@ -58,6 +68,11 @@ function Profile() {
 	>(null);
 
 	const { mutateAsync: uploadImage } = useUploadImage();
+	const { handleCheck, element } = useCheckActiveChats({
+		callback: () => {
+			navigate(`/chat/${chat_id}`);
+		},
+	});
 
 	useEffect(() => {
 		if (userProfile) {
@@ -196,13 +211,15 @@ function Profile() {
 						</label>
 					</div>
 
-					{false && (
-						<Link
-							to={`/chat/${userProfile?.id}`}
+					{!isMyProfile && chat_id && !isError && (
+						<CustomButton
+							icon={ChatIcon}
+							title="Chat"
+							variant={"badge"}
+							size={"badge"}
 							className="-mt-[3rem] md:-mt-[5rem]"
-						>
-							<CustomButton title="Chat" variant={"badge"} size={"badge"} />
-						</Link>
+							onClick={handleCheck}
+						/>
 					)}
 				</div>
 
@@ -255,6 +272,8 @@ function Profile() {
 			</div>
 
 			{cropperModal}
+
+			{element}
 		</>
 	);
 }

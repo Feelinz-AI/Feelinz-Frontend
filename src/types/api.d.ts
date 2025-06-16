@@ -61,6 +61,7 @@ interface UserType {
 	is_verified: number;
 	created_at: string;
 	updated_at: string;
+	active_chats: number | null;
 	roles: Role[];
 	user_preference: UserPreferenceType;
 

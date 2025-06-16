@@ -175,7 +175,7 @@ const FabulousFive = () => {
 											})
 										}
 									>
-										Know More
+										Chat
 									</div>
 								</div>
 								<img

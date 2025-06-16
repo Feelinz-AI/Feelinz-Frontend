@@ -7,24 +7,30 @@ import {
 	setSelectedTab,
 } from "@/redux/features/appSlice";
 import { Outlet, useLocation } from "react-router-dom";
-import FallbackLoader from "@/components/fallback/FallbackLoader";
 import { Toaster } from "@/components/ui/sonner";
+import { matchPath } from "react-router-dom";
+import FallbackLoader from "@/components/fallback/FallbackLoader";
+
+const headerVariantPaths = [
+	"/chat",
+	"/friends",
+	"/notifications",
+	"/bookmarks",
+	"/settings",
+	"/profile/:user_id",
+	"/profile/:user_id/:chat_id",
+];
 
 function LayoutProvider() {
 	const dispatch = useAppDispatch();
 	const { screenSize } = useAppSelector((state) => state.appState);
 	const { pathname } = useLocation();
 	const path = pathname.split("/")[1];
-	const headerVariantPaths = [
-		"/chat",
-		"/friends",
-		"/notifications",
-		"/bookmarks",
-		"/settings",
-	];
 
 	const isHeaderVariant = useMemo(() => {
-		return headerVariantPaths.some((path) => pathname.startsWith(path));
+		return headerVariantPaths.some(
+			(path) => !!matchPath({ path, end: false }, pathname)
+		);
 	}, [pathname]);
 
 	useEffect(() => {

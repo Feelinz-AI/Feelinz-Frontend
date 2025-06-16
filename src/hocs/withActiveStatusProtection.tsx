@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Modal } from "@/components/ui/components/Modal";
 import { useNavigate } from "react-router-dom";
@@ -17,6 +17,25 @@ const withActiveStatusProtection = <P extends object>(
 			if (user?.status !== "active") setOpenModal(true);
 		}, [user]);
 
+		const { description } = useMemo(() => {
+			let description = "";
+			switch (user?.status) {
+				case "banned":
+					description =
+						"Your account is suspended. You cam only access the explore page.";
+					break;
+				case "inactive":
+					description =
+						"Your account is currently under review and is yet to be activated. You cam only access the explore page.";
+					break;
+				default:
+					description =
+						"Your account is yet to be activated. You cam only access the explore page.";
+			}
+
+			return { description };
+		}, [user]);
+
 		if (user === undefined) {
 			return <FallbackLoader />;
 		}
@@ -25,7 +44,7 @@ const withActiveStatusProtection = <P extends object>(
 			return (
 				<Modal openModal={openModal}>
 					<InfoModal
-						description="Your account is yet to be activated. You cam only access the explore page."
+						description={description}
 						action={() => navigate("/explore", { replace: true })}
 						actionText="Ok"
 					/>

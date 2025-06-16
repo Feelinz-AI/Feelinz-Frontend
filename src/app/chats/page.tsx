@@ -103,8 +103,6 @@ function ChatPage() {
 		);
 	}
 
-	console.log("CHATS", chats, chatMessages);
-
 	return (
 		<div className={cn("size-full bg-background overflow-hidden flex-column")}>
 			{isFetchingChatMsgs ? (

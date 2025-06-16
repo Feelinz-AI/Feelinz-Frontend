@@ -74,11 +74,12 @@ const AppRouter = () => {
 							</Route>
 							<Route path="/chat">
 								<Route index element={<ChatPage />} />
-								<Route path=":chat_id" element={<ChatPage />} />
+								<Route path=":chat_id/*" element={<ChatPage />} />
 							</Route>
 							<Route path="/profile">
 								<Route index element={<Profile />} />
-								<Route path=":user_id" element={<Profile />} />
+								<Route path=":user_id/:chat_id" element={<Profile />} />
+								<Route path=":user_id/:chat_id/*" element={<Profile />} />
 							</Route>
 							<Route path="/settings" element={<Settings />} />
 							<Route path="/notifications" element={<Notifications />} />
