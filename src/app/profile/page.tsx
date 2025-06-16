@@ -196,7 +196,7 @@ function Profile() {
 						</label>
 					</div>
 
-					{!isMyProfile && (
+					{false && (
 						<Link
 							to={`/chat/${userProfile?.id}`}
 							className="-mt-[3rem] md:-mt-[5rem]"
