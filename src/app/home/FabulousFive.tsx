@@ -60,6 +60,11 @@ const FabulousFive = () => {
 				return;
 			}
 
+			if (profiles.length === 0) {
+				dispatch(setCurrentHomeScreen("expired"));
+				return;
+			}
+
 			if (selectedProfile) {
 				dispatch(setCurrentHomeScreen("expired"));
 				return;
