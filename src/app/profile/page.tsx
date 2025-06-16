@@ -130,7 +130,7 @@ function Profile() {
 			{/* BANNER */}
 			<div className="relative h-[35vh] md:h-[35vh] max-h-[300px] flex overflow-hidden">
 				<div
-					className="flex w-full flex-grow bg-background-100 bg-origin-content bg-cover bg-blend-normal bg-no-repeat"
+					className="flex w-full flex-grow bg-background-100 bg-origin-content bg-cover bg-no-repeat"
 					style={{
 						backgroundImage: `url('${
 							// bannerImage || images.default_cover_image

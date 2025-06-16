@@ -1,7 +1,7 @@
 import default_channel from "/images/asl.png";
-import default_cover_image from "/images/profile.png";
-import default_avatar from "/images/avatar.png";
-import fallback_profile from "/images/avatar.png";
+import default_cover_image from "/images/cover-image.png";
+import default_avatar from "/images/profile.png";
+import fallback_profile from "/images/profile.png";
 import post_1 from "/images/post-1.png";
 
 export default {

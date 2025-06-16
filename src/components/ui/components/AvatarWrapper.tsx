@@ -1,6 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
-import images from "@/constants/images";
 
 type AvatarProps = {
 	src?: string;
@@ -21,7 +20,7 @@ function AvatarWrapper({
 			)}
 		>
 			<AvatarImage
-				src={src || images.default_channel}
+				src={src}
 				className="group-hover:scale-105 object-cover user-select-none"
 			/>
 			<AvatarFallback className="leading-none mt-px tracking-wider">

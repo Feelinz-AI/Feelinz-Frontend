@@ -38,12 +38,11 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 			hasRedirected.current = true;
 			navigate(routes.VERIFY_OTP, { replace: true });
 			return;
-		}
-		// else if (user && user.selfie === null) {
-		// 	hasRedirected.current = true;
-		// 	navigate(routes.VERIFY_PHOTO, { replace: true });
-		// return;
-		else if (user && user.paid === false) {
+		} else if (user && user.selfie === null) {
+			hasRedirected.current = true;
+			navigate(routes.VERIFY_PHOTO, { replace: true });
+			return;
+		} else if (user && user.paid === false) {
 			hasRedirected.current = true;
 			navigate(routes.VERIFY_PAYMENT, { replace: true });
 			return;
