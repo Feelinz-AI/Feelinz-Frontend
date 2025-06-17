@@ -9,6 +9,7 @@ import { profileApi } from ".";
 import { showToast } from "@/lib/utils";
 import { AxiosResponse } from "axios";
 import useUser from "@/hooks/useUser";
+import { extractErrorMessage } from "@/lib/errorUtils";
 
 export const useGetUserProfile = () => {
 	return useQuery({
@@ -259,8 +260,7 @@ export const useUpdateUserInfo = () => {
 		mutationFn: (data: Partial<UpdateAllUserProfileParams>) =>
 			profileApi.updateUserProfileInfo(data),
 		onError: (error: any) => {
-			console.error("[Update Info Error]", error);
-			const message = error?.message || "Something went wrong";
+			const message = extractErrorMessage(error, "Something went wrong");
 			showToast("error", message);
 		},
 		onSuccess: (data) => {
