@@ -71,8 +71,7 @@ function Post({ post }: { post: ArticleType }) {
 				name: post.channel.name,
 			},
 			content: post.content,
-			// image: post.image,
-			image: images.post_1,
+			image: post.image || images.fallback_post_image,
 			is_bookmarked: post?.is_bookmarked ?? false,
 			title: post.title || "Unknown",
 			created_at: post.created_at
@@ -87,9 +86,7 @@ function Post({ post }: { post: ArticleType }) {
 			await toggleChannelSubscription({
 				channel_id: String(article.channel.id),
 			});
-		} catch (error: any) {
-			console.log("ERROR", error);
-		}
+		} catch (error: any) {}
 	};
 
 	return (

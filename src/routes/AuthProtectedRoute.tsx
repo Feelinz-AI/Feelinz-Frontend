@@ -20,7 +20,7 @@ const PROTECTED_ROUTES: RouteCondition[] = [
 	{ path: "/verify-otp", shouldRedirect: (user) => !!user.is_email_verified },
 	{
 		path: "/verify-photo",
-		shouldRedirect: (user) => !!user.selfie,
+		shouldRedirect: (_user) => false,
 	},
 	{ path: "/user-info", shouldRedirect: (_user) => false },
 	{ path: "/payment", shouldRedirect: (user) => !!user.paid },

@@ -1,7 +1,7 @@
 import { StylesConfig } from "react-select";
 import { ChatIcon, Home, MenuIcon, SearchIcon, UserIcon } from "./icons";
 
-export const routes = {
+export const authRoutes = {
 	ROOT: "/",
 	LOGIN: "/signin",
 	SIGNUP: "/signup",
@@ -10,6 +10,7 @@ export const routes = {
 	VERIFY_PASSWORD_PIN: "/verify-pin",
 	RECOVER_PASSWORD: "/recover-password",
 	UPDATE_PASSWORD: "/update-password",
+	UPDATE_USER_INFO: "/user-info",
 	VERIFY_PAYMENT: "/payment",
 	DASHBOARD: "/dashboard",
 };

@@ -205,7 +205,7 @@ export default function AuthProvider({
 			);
 
 			showToast("success", message);
-			navigate(returnTo || "/", { replace: true });
+			navigate(returnTo || "/");
 		} catch (error: any) {
 			// null - request made and it failed
 			let message = "Error signing in";
@@ -245,7 +245,7 @@ export default function AuthProvider({
 
 			if (user) setUserSession(user, authToken);
 			showToast("success", "Successfully logged in with Google!");
-			navigate(returnTo || "/", { replace: true });
+			navigate(returnTo || "/user-info");
 		} catch (error: any) {
 			const message = error?.message || "Failed to authenticate with Google";
 			showToast("error", message);

@@ -64,7 +64,6 @@ const FabulousFive = () => {
 			// No hearted profiles, fetch random chat if activeChats < 3
 			try {
 				const res = await retrieveRandomChat();
-				console.log("RETRIEVE", res);
 
 				if (res?.status !== 200) {
 					throw new Error(res?.message || "Failed to retrieve random chat");
@@ -138,19 +137,17 @@ const FabulousFive = () => {
 		);
 	}
 
-	if (emptyState) {
-		return emptyState;
-	}
-
 	return (
 		<div className="page-container h-full !py-6">
-			{profiles.length > 0 && (
-				<div className="w-full flex-column gap-8 md:gap-12 pb-6">
-					<h1 className="text-center">{timeLeft} s</h1>
+			<div className="w-full flex-column gap-8 md:gap-12 pb-6">
+				<h1 className="text-center">{timeLeft} s</h1>
 
-					{/* TOP-5 PICKS */}
+				{/* TOP-5 PICKS */}
+
+				{emptyState ? (
+					emptyState
+				) : (
 					<ul className="flex-column gap-6">
-						{" "}
 						{profiles?.map((profile: UserType) => (
 							<li
 								key={profile.id}
@@ -203,8 +200,8 @@ const FabulousFive = () => {
 							</li>
 						))}
 					</ul>
-				</div>
-			)}
+				)}
+			</div>
 
 			<>
 				<Modal

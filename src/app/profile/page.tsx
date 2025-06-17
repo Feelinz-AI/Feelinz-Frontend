@@ -51,8 +51,10 @@ function Profile() {
 		[userProfile, userInfo]
 	);
 
-	const { state } = useLocation();
+	const { state, search } = useLocation();
 	const { currentTab } = state || { currentTab: isMyProfile ? "bio" : "media" };
+
+	console.log("search", search);
 
 	const [file, setFile] = useState<File | null>(null);
 	const [showCropperModal, setShowCropperModal] = useState(false);
@@ -182,11 +184,14 @@ function Profile() {
 			<div className="relative mx-3 md:ml-5 md:mr-5 flex-column gap-4">
 				<div className="row-flex-btwn relative">
 					<div className="w-max pointer-events-auto -mt-12 md:-mt-14">
-						<label htmlFor="profile_image" className="cursor-pointer">
+						<label htmlFor="profile_image">
 							{profileImage ? (
 								<AvatarWrapper
 									src={profileImage}
-									containerClassName="relative size-24 md:size-[140px] border"
+									containerClassName={cn(
+										"relative size-24 md:size-[140px] border",
+										!isMyProfile && "!cursor-auto"
+									)}
 								/>
 							) : (
 								<CustomAvatars
@@ -200,14 +205,16 @@ function Profile() {
 								/>
 							)}
 
-							<input
-								type="file"
-								id="profile_image"
-								hidden
-								className="hidden"
-								accept="image/*"
-								onChange={(e) => handleFileChange(e, "profileImage")}
-							/>
+							{isMyProfile && (
+								<input
+									type="file"
+									id="profile_image"
+									hidden
+									className="hidden"
+									accept="image/*"
+									onChange={(e) => handleFileChange(e, "profileImage")}
+								/>
+							)}
 						</label>
 					</div>
 
@@ -257,7 +264,7 @@ function Profile() {
 
 					{/* MEDIA */}
 					<TabsContent value="media">
-						<div className="flex-column mt-7 md:mt-12">
+						<div className="mt-6">
 							<Media isMyProfile={isMyProfile} />
 						</div>
 					</TabsContent>

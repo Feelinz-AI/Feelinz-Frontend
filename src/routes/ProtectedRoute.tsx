@@ -1,5 +1,5 @@
 import FallbackLoader from "@/components/fallback/FallbackLoader";
-import { routes } from "@/constants";
+import { authRoutes } from "@/constants";
 import { useAuth } from "@/context/AuthContext";
 import { PropsWithChildren, useEffect, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
@@ -36,17 +36,15 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 
 		if (user && !user.is_verified) {
 			hasRedirected.current = true;
-			navigate(routes.VERIFY_OTP, { replace: true });
+			navigate(authRoutes.VERIFY_OTP, { replace: true });
 			return;
-		}
-		//  else if (user && user.selfie === null) {
-		// 	hasRedirected.current = true;
-		// 	navigate(routes.VERIFY_PHOTO, { replace: true });
-		// 	return;
-		// }
-		else if (user && user.paid === false) {
+		} else if (user && user.selfie === null) {
 			hasRedirected.current = true;
-			navigate(routes.VERIFY_PAYMENT, { replace: true });
+			navigate(authRoutes.VERIFY_PHOTO, { replace: true });
+			return;
+		} else if (user && user.paid === false) {
+			hasRedirected.current = true;
+			navigate(authRoutes.VERIFY_PAYMENT, { replace: true });
 			return;
 		}
 
@@ -55,7 +53,7 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 		return () => {
 			hasRedirected.current = false;
 		};
-	}, [user, pathname, routes]);
+	}, [user, pathname, authRoutes]);
 
 	if (user === undefined || isLoading) {
 		return <FallbackLoader />;
@@ -63,7 +61,7 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 
 	if (user === null) {
 		return (
-			<Navigate to={routes.LOGIN} replace state={{ returnTo: pathname }} />
+			<Navigate to={authRoutes.LOGIN} replace state={{ returnTo: pathname }} />
 		);
 	}
 

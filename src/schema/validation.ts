@@ -1,16 +1,25 @@
 import * as yup from "yup";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
-import {
-	education_levels,
-	heights,
-	religions,
-	sizes,
-	zodiac_signs,
-} from "@/constants/data";
+import { education_levels, religions, zodiac_signs } from "@/constants/data";
 dayjs.extend(customParseFormat);
 
 const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/;
+
+// Schema for select-like fields (country, state, city)
+const selectSchema = yup.mixed().optional();
+// .test(
+//   "is-valid-select",
+//   "Invalid selection format",
+//   (value) =>
+//     value === "" ||
+//     value == null ||
+//     (typeof value === "string" && value.length > 0) ||
+//     (typeof value === "object" &&
+//       value != null &&
+//       "value" in value &&
+//       typeof value.value === "string")
+// );
 
 export const UserProfileSchema = yup.object().shape({
 	firstName: yup
@@ -99,20 +108,16 @@ export const EditBioSchema = yup.object().shape({
 	// .test("min-age", "You must be at least 18 years old", (value) => {
 	// 	return value ? dayjs().diff(dayjs(value), "year") >= 18 : false;
 	// })
-	// .test("max-age", "Date of birth cannot be in the future", (value) => {
-	// 	return value ? dayjs(value).isBefore(dayjs()) : false;
+	//  .test("max-age", "Date of birth cannot be in the future", (value) => {
+	// return value ? dayjs(value).isBefore(dayjs()) || dayjs(value).isSame(dayjs(), "day") : false;
 	// }),
-	height: yup
+	country: selectSchema,
+	state: selectSchema,
+	city: selectSchema,
+	occupation: yup
 		.string()
-		.oneOf(
-			heights.map((level) => level.value),
-			"Invalid height selection"
-		)
-		.default("Average"),
-	size: yup.string().oneOf(
-		sizes.map((level) => level.value),
-		"Invalid size selection"
-	),
+		.optional()
+		.max(100, "Occupation cannot exceed 100 characters"),
 	faith: yup
 		.string()
 		.optional()

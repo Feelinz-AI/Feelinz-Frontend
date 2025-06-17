@@ -22,15 +22,15 @@ const withActiveStatusProtection = <P extends object>(
 			switch (user?.status) {
 				case "banned":
 					description =
-						"Your account is suspended. You cam only access the explore page.";
+						"Your account is suspended. You can only access the explore page.";
 					break;
 				case "inactive":
 					description =
-						"Your account is currently under review and is yet to be activated. You cam only access the explore page.";
+						"Your account is currently under review and is yet to be activated. You can only access the explore page.";
 					break;
 				default:
 					description =
-						"Your account is yet to be activated. You cam only access the explore page.";
+						"Your account is yet to be activated. You can only access the explore page.";
 			}
 
 			return { description };

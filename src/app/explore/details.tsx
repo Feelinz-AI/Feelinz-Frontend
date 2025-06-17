@@ -4,10 +4,10 @@ import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import images from "@/constants/images";
 import {
 	ArrowBack,
-	BellFill,
-	BellOutline,
 	BookmarkFill,
 	BookmarkOutline,
+	Star,
+	StarFilled,
 } from "@/constants/icons";
 import { useEffect, useMemo, useState } from "react";
 import { cn, showToast } from "@/lib/utils";
@@ -140,20 +140,6 @@ function PostDetails() {
 								className="hover:opacity-100"
 							/>
 						</BackArrow>
-
-						<CustomIcon
-							icon={isBookmarked ? BookmarkFill : BookmarkOutline}
-							iconBgVariant={"show-bg"}
-							containerClassName={cn(
-								"transition transition-colors duration-200 size-8",
-								isBookmarked ? "bg-black/30" : "bg-white/40"
-							)}
-							className={cn(
-								isBookmarked ? "fill-accent" : "stroke-accent",
-								"size-[22px]"
-							)}
-							action={handleBookmarkToggle}
-						/>
 					</div>
 
 					<div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/30 via-30% pointer-events-none" />
@@ -168,11 +154,23 @@ function PostDetails() {
 					<div className="grid grid-cols-[max-content_1fr_max-content] items-center gap-3.5 py-3 px-4 border-b border-border">
 						<AvatarWrapper src={post.channel.image} />
 						<h3 className="flex-1">{post.channel.name}</h3>
-						<CustomIcon
-							icon={isSubscribedToChannel ? BellFill : BellOutline}
-							className="size-6 md:size-7"
-							action={handleSubscribeToggle}
-						/>
+
+						<div className="row-flex gap-2 md:gap-3">
+							<CustomIcon
+								action={handleSubscribeToggle}
+								icon={isSubscribedToChannel ? StarFilled : Star}
+								className={cn(
+									"size-6",
+									isSubscribedToChannel ? "fill-yellow-400" : ""
+								)}
+							/>
+
+							<CustomIcon
+								icon={isBookmarked ? BookmarkFill : BookmarkOutline}
+								action={handleBookmarkToggle}
+								className={cn(isBookmarked && "fill-accent", "size-6")}
+							/>
+						</div>
 					</div>
 
 					<div className="flex flex-col gap-6 mt-4 pb-6 max-lg:px-3">

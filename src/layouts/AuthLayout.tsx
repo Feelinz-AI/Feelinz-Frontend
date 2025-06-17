@@ -29,11 +29,13 @@ export default function AuthLayout() {
 				)}
 			>
 				<div className="relative min-w-[280px] flex-1 grid place-items-center w-full max-w-[420px] lg:max-w-[410px]">
-					<div className="flex-column !items-center gap-4 md:gap-6 w-full">
+					<div className="flex-column items-center gap-4 md:gap-6 w-full">
 						{!isVerifyPhotoPage && (
 							<CustomIcon icon={Logo} className="w-[100px] md:h-[34px]" />
 						)}
-						<Outlet />
+						<div className="w-full flex-column min-h-[max(300px,_50vh)] gap-4 md:gap-5  items-center">
+							<Outlet />
+						</div>
 					</div>
 				</div>
 			</div>

@@ -125,7 +125,7 @@ const MediaActions = ({ media }: { media: any }) => {
 							iconBgVariant={"show-bg"}
 							iconColor={"white"}
 							className="size-7"
-							containerClassName="bg-[#E7E7E74D] opacity-90 absolute top-2 right-2 size-8"
+							containerClassName="bg-[#E7E7E7] opacity-80 absolute top-2 right-2 size-8"
 						/>
 					</div>
 				}
@@ -145,7 +145,21 @@ const MediaActions = ({ media }: { media: any }) => {
 				{openModal && (
 					<Modal openModal={openModal === "make-profile"}>
 						<InfoModal
-							description="Are you sure you want to use this as your profile picture"
+							description={
+								<>
+									<span>
+										Please note that to avoid catfishing and keep the community
+										safe, you account will be suspended until admin verifies
+										that your selfie picture and your profile picture still
+										match. This process will be completed within 12 hours and
+										your account.
+									</span>
+									<span className="block mt-2.5">
+										Are you sure you want to proceed with the profile picture
+										update?
+									</span>
+								</>
+							}
 							action={() => onClick("make-profile")}
 							isLoading={isUpdatingProfilePicture}
 							closeModal={() => setOpenModal(false)}

@@ -1,49 +1,15 @@
-import FallbackLoader from "@/components/fallback/FallbackLoader";
 import CustomButton from "@/components/reuseables/CustomButton";
-import { routes } from "@/constants";
+import { authRoutes } from "@/constants";
 import { useAuth } from "@/context/AuthContext";
 import { showToast } from "@/lib/utils";
-import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 function Paywall() {
 	const { handleVerificationPayment, user } = useAuth();
 	const navigate = useNavigate();
 	const [isLoading, setIsLoading] = useState(false);
-	const [isCheckingPaymentStatus, setIsCheckingPaymentStatus] = useState(true);
-
-	const { pathname } = useLocation();
-	const isCallback =
-		pathname === "/payment/success" || pathname === "/payment/failed";
-	const isPaymentSuccess = pathname === "/payment/success";
-	const isPaymentFailed = pathname === "/payment/failed";
-
 	const user_mail = user?.email || "";
-
-	useEffect(() => {
-		if (isCallback) {
-			const checkPaymentStatus = async () => {
-				try {
-					if (isPaymentSuccess) {
-						// Verify payment status with user data - if (user?.paid === true) {
-						showToast("success", "Payment successful");
-						navigate("/", { replace: true });
-					} else if (isPaymentFailed) {
-						showToast("info", "Payment failed, please try again");
-						// navigate(routes.VERIFY_PAYMENT, { replace: true });
-					}
-				} catch (error) {
-					console.error("Error processing payment callback:", error);
-					showToast("error", "An error occurred while processing payment");
-				} finally {
-					setIsCheckingPaymentStatus(false);
-				}
-			};
-			checkPaymentStatus();
-		} else {
-			setIsCheckingPaymentStatus(false);
-		}
-	}, [pathname, isPaymentSuccess, isPaymentFailed, user, navigate]);
 
 	const handlePayment = async () => {
 		if (!user_mail) {
@@ -62,10 +28,6 @@ function Paywall() {
 			setIsLoading(false);
 		}
 	};
-
-	if (isCheckingPaymentStatus) {
-		return <FallbackLoader loading />;
-	}
 
 	return (
 		<div className="flex-column items-center gap-8 md:gap-12 mt-1 md:mt-2">
@@ -95,7 +57,7 @@ function Paywall() {
 					variant={"outline"}
 					disabled={isLoading}
 					className="w-full"
-					onClick={() => navigate(routes.LOGIN)}
+					onClick={() => navigate(authRoutes.LOGIN)}
 				/>
 			</div>
 		</div>

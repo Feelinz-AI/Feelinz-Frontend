@@ -27,6 +27,9 @@ import UpdatePassword from "@/app/(auth)/forgot-password/update-password";
 import VerifyPin from "@/app/(auth)/forgot-password/verify-pin";
 import ProtectedRoute from "./ProtectedRoute";
 import Paywall from "@/app/(auth)/user-info/paywall";
+import withPaymentCallback from "@/hocs/withPaymentCallback";
+
+const ProtectedPaywall = withPaymentCallback(Paywall);
 
 const AppRouter = () => {
 	return (
@@ -53,10 +56,7 @@ const AppRouter = () => {
 
 							<Route path="/user-info" element={<UserInfo />} />
 							<Route path="/verify-photo" element={<PhotoUpload />} />
-							<Route path="/payment">
-								<Route index element={<Paywall />} />
-								<Route path="*" element={<Paywall />} />
-							</Route>
+							<Route path="/payment/*" element={<ProtectedPaywall />} />
 						</Route>
 
 						<Route

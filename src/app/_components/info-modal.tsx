@@ -1,13 +1,13 @@
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import { AlertTriangle } from "@/constants/icons";
-import { useMemo } from "react";
+import { ReactNode, useMemo } from "react";
 
 type Props = {
 	type?: "confirm" | "alert";
 	title?: string;
 	isLoading?: boolean;
-	description?: string;
+	description?: ReactNode;
 	actionText?: string;
 	cancelText?: string;
 	action?: () => void;

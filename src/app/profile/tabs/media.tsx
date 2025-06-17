@@ -17,7 +17,7 @@ import {
 } from "@/server/actions/profile/useProfile";
 import { useInView } from "react-intersection-observer";
 import { debounce } from "lodash";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import useCropperImage from "@/hooks/useCropperImage";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import useEmptyState from "@/hooks/useEmptyState";
@@ -26,6 +26,8 @@ import MediaActions from "./MediaActions";
 import dayjs from "dayjs";
 import advancedFormat from "dayjs/plugin/advancedFormat";
 import CustomButton from "@/components/reuseables/CustomButton";
+import { useAppSelector } from "@/types";
+import { authRoutes } from "@/constants";
 
 dayjs.extend(advancedFormat);
 
@@ -36,6 +38,7 @@ type Props = {
 
 function Media({ isMyProfile }: Props) {
 	const { user_id } = useParams();
+	const { screenSize } = useAppSelector((state) => state.appState);
 	const { ref, inView } = useInView({
 		threshold: 0.1,
 		rootMargin: "200px",
@@ -175,63 +178,74 @@ function Media({ isMyProfile }: Props) {
 		<>
 			{isLoading ? (
 				<div className="grid gap-x-3 gap-y-4 grid-cols-2 sm:grid-cols-[repeat(auto-fit,_minmax(190px,_1fr)]  [grid-auto-rows:_minmax(190px,_250px)]">
-					{Array.from({ length: 4 }).map((_, idx) => (
+					{Array.from({ length: screenSize < 648 ? 2 : 4 }).map((_, idx) => (
 						<div
 							key={idx}
 							className="relative skeleton size-full user-select-none pointer-events-auto"
 						/>
 					))}
 				</div>
-			) : isError || flattenedUserMedia.length === 0 ? (
-				emptyState
 			) : (
-				<div className="media-container grid  gap-x-3 gap-y-4 grid-cols-2 sm:grid-cols-[repeat(auto-fit,_minmax(190px,_1fr)] [grid-auto-rows:_minmax(190px,_250px)]">
-					{isMyProfile && (
-						<div className="w-full bg-input grid place-items-center cursor-pointer">
-							<label htmlFor={"add-media"} className="">
-								<CustomIcon icon={PlusIcon} iconSize={"lg"} />
-							</label>
+				<div className="flex-column gap-7">
+					<Link
+						to={authRoutes.VERIFY_PHOTO}
+						className="link text-center !w-full text-base"
+					>
+						Upload selfie picture
+					</Link>
 
-							<Input
-								id={"add-media"}
-								type="file"
-								accept="image/png, image/jpeg, image/jpg, video/mp4"
-								onChange={(event) => handleFileChange(event)}
-								className="hidden"
-							/>
-						</div>
-					)}
+					{isError || flattenedUserMedia.length === 0 ? (
+						emptyState
+					) : (
+						<div className="media-container grid  gap-x-3 gap-y-4 grid-cols-2 sm:grid-cols-[repeat(auto-fit,_minmax(190px,_1fr)] [grid-auto-rows:_minmax(190px,_250px)]">
+							{isMyProfile && (
+								<div className="w-full bg-input grid place-items-center cursor-pointer">
+									<label htmlFor={"add-media"} className="">
+										<CustomIcon icon={PlusIcon} iconSize={"lg"} />
+									</label>
 
-					{userMedia?.pages?.map((page: any, pageIndex: number) => (
-						<Fragment key={pageIndex}>
-							{page?.data?.map((media: any, idx: number) => {
-								const isUserMedia = media?.user_id === userInfo?.userId;
+									<Input
+										id={"add-media"}
+										type="file"
+										accept="image/png, image/jpeg, image/jpg, video/mp4"
+										onChange={(event) => handleFileChange(event)}
+										className="hidden"
+									/>
+								</div>
+							)}
 
-								return (
-									<div
-										key={idx}
-										className="relative overflow-hidden user-select-none pointer-events-auto border border-neutral-100"
-									>
-										<img
-											src={media?.path}
-											className="object-cover size-full"
-											onClick={() => {
-												setActiveImage(media);
-												setCurrentIndex(idx);
-												setOpenModal(true);
-											}}
-										/>
+							{userMedia?.pages?.map((page: any, pageIndex: number) => (
+								<Fragment key={pageIndex}>
+									{page?.data?.map((media: any, idx: number) => {
+										const isUserMedia = media?.user_id === userInfo?.userId;
 
-										{isUserMedia && <MediaActions media={media} />}
-									</div>
-								);
-							})}
-						</Fragment>
-					))}
+										return (
+											<div
+												key={idx}
+												className="relative overflow-hidden user-select-none pointer-events-auto border border-neutral-100"
+											>
+												<img
+													src={media?.path}
+													className="object-cover size-full"
+													onClick={() => {
+														setActiveImage(media);
+														setCurrentIndex(idx);
+														setOpenModal(true);
+													}}
+												/>
 
-					{isFetchingNextPage && (
-						<div ref={ref} className="w-full py-3 flex justify-center">
-							<LoadMoreIcon className="size-6 animate-spin" />
+												{isUserMedia && <MediaActions media={media} />}
+											</div>
+										);
+									})}
+								</Fragment>
+							))}
+
+							{isFetchingNextPage && (
+								<div ref={ref} className="w-full py-3 flex justify-center">
+									<LoadMoreIcon className="size-6 animate-spin" />
+								</div>
+							)}
 						</div>
 					)}
 				</div>
