@@ -68,11 +68,18 @@ function LayoutProvider() {
 				</Suspense>
 			</div>
 			<Toaster
-				richColors
+				// richColors
 				position={screenSize < 768 ? "top-center" : "bottom-right"}
 				toastOptions={{
 					style: { padding: "0.8rem" },
 					className: "my-toast",
+					classNames: {
+						toast: "sonner-toast",
+						success: "sonner-toast-success",
+						info: "sonner-toast-info",
+						error: "sonner-toast-error",
+						warning: "sonner-toast-warning",
+					},
 				}}
 			/>
 		</>

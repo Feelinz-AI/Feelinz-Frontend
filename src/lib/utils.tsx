@@ -7,7 +7,7 @@ export function cn(...inputs: ClassValue[]) {
 	return twMerge(clsx(inputs));
 }
 
-type ToastType = "success" | "info" | "error";
+type ToastType = "success" | "info" | "error" | "warning";
 
 const getIcon = (type: ToastType) => {
 	switch (type) {
@@ -17,21 +17,25 @@ const getIcon = (type: ToastType) => {
 			return Info;
 		case "error":
 			return XCircle;
+		case "warning":
+			return AlertTriangle; // Adjust icon for warning
 		default:
-			return AlertTriangle;
+			return Info;
 	}
 };
 
 const getColor = (type: ToastType) => {
 	switch (type) {
 		case "success":
-			return "text-green-600";
+			return "text-yellow-500";
 		case "info":
-			return "text-blue-600";
+			return "text-blue-500";
 		case "error":
-			return "text-red-600";
+			return "text-red-500";
+		case "warning":
+			return "text-yellow-500";
 		default:
-			return "text-gray-600";
+			return "text-gray-500";
 	}
 };
 
@@ -48,7 +52,10 @@ export function showToast(type: ToastType, message: string, desc?: string) {
 				</h3>
 				{desc && <p className="text-sm">{desc}</p>}
 			</div>
-		</div>
+		</div>,
+		{
+			className: `sonner-toast sonner-toast-${type}`, // Add type-specific class
+		}
 	);
 }
 

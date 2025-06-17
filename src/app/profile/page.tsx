@@ -52,9 +52,20 @@ function Profile() {
 	);
 
 	const { state, search } = useLocation();
-	const { currentTab } = state || { currentTab: isMyProfile ? "bio" : "media" };
+	const currentTab = useMemo(() => {
+		const searchParams = new URLSearchParams(search);
+		const tabParam = searchParams.get("tab");
 
-	console.log("search", search);
+		if (tabParam && ["bio", "media", "reactions"].includes(tabParam)) {
+			// Only allow "bio" tab for profile owner
+			if (tabParam === "bio" && !isMyProfile) {
+				return "media";
+			}
+			return tabParam;
+		}
+
+		return state?.currentTab || (isMyProfile ? "bio" : "media");
+	}, [search, state, isMyProfile]);
 
 	const [file, setFile] = useState<File | null>(null);
 	const [showCropperModal, setShowCropperModal] = useState(false);
@@ -264,7 +275,7 @@ function Profile() {
 
 					{/* MEDIA */}
 					<TabsContent value="media">
-						<div className="mt-6">
+						<div className="mt-7">
 							<Media isMyProfile={isMyProfile} />
 						</div>
 					</TabsContent>

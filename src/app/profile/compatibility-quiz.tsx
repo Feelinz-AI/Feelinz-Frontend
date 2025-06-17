@@ -1,5 +1,4 @@
 import { useState, useCallback, useMemo } from "react";
-import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { SlArrowLeft, SlArrowRight } from "react-icons/sl";
 import CustomButton from "@/components/reuseables/CustomButton";
@@ -19,18 +18,6 @@ const CompatibilityQuiz = () => {
 
 	const handleSubmit = useCallback(async () => {
 		setIsSubmitting(true);
-
-		const hasAnsweredAtLeastOne = Object.values(answers).some(
-			(selectedAnswer) => {
-				return selectedAnswer;
-			}
-		);
-
-		if (!hasAnsweredAtLeastOne) {
-			toast.error("You must answer at least one question before submitting.");
-			setIsSubmitting(false);
-			return;
-		}
 
 		try {
 		} catch (error) {}

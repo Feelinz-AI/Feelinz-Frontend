@@ -186,10 +186,10 @@ function Media({ isMyProfile }: Props) {
 					))}
 				</div>
 			) : (
-				<div className="flex-column gap-7">
+				<div className="flex-column gap-8">
 					<Link
 						to={authRoutes.VERIFY_PHOTO}
-						className="link text-center !w-full text-base"
+						className="text-center w-max mx-auto text-base"
 					>
 						Upload selfie picture
 					</Link>

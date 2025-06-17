@@ -175,7 +175,7 @@ export default function AuthProvider({
 
 			return currentUser;
 		},
-		[setToken, setUser]
+		[setToken, setUser, setIsAuthenticated]
 	);
 
 	const handleLogin = async (
@@ -264,9 +264,6 @@ export default function AuthProvider({
 				throw new Error(res?.message || "User registration failed");
 			const user = res.data;
 
-			// sessionStorage.setItem("feelingz-tempEmail", JSON.stringify(user?.email));
-			const message = res?.message || "User created successfully";
-			showToast("success", message);
 			navigate("/verify-otp", {
 				state: { email: user?.email, userId: user?.id },
 			});
@@ -290,14 +287,17 @@ export default function AuthProvider({
 			if (res?.status !== 200)
 				throw new Error(res?.message || "OTP verification failed");
 
-			// const message = res?.data?.message || "OTP verified successfully.";
 			const user = res.data?.user;
 			const authToken = res.data?.token;
 
 			if (!user) throw new Error("Error signing in");
 
-			setUserSession(user, authToken);
-			// showToast("success", message);
+			console.log("USER", user);
+
+			setUserSession(
+				{ ...user, active_chats: res?.data?.active_chats },
+				authToken
+			);
 			navigate("/user-info", {
 				replace: true,
 			});

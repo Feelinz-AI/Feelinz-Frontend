@@ -38,9 +38,8 @@ const withPaymentCallback = <P extends object>(
 					} catch (error) {
 						console.error("Error processing payment callback:", error);
 						showToast("error", "An error occurred while processing payment");
-					} finally {
 						setIsCheckingPaymentStatus(false);
-					}
+					} 
 				};
 				checkPaymentStatus();
 			} else {

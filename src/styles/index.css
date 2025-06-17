@@ -183,4 +183,21 @@
 		/* @apply w-full h-full md:h-[calc(100svh-(var(--header-height)+var(--footer-height)))] flex-1 overflow-x-clip overflow-y-auto; */
 		@apply w-full h-full flex-1 overflow-x-clip overflow-y-auto;
 	}
+
+	/* Sonner styles */
+	.sonner-toast {
+		@apply border rounded-md shadow-lg;
+	}
+	.sonner-toast-success {
+		@apply bg-yellow-50 border-yellow-200 text-yellow-500;
+	}
+	.sonner-toast-info {
+		@apply bg-blue-50 border-blue-200 text-blue-500;
+	}
+	.sonner-toast-error {
+		@apply bg-red-50 border-red-200 text-red-500;
+	}
+	.sonner-toast-warning {
+		@apply bg-yellow-50 border-yellow-200 text-yellow-500;
+	}
 }
