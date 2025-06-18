@@ -38,10 +38,6 @@ export const genders = [
 		label: "Female",
 		value: "female",
 	},
-	{
-		label: "Other",
-		value: "other",
-	},
 ];
 
 export const heights = [
@@ -56,21 +52,6 @@ export const heights = [
 	{
 		label: "Short",
 		value: "short",
-	},
-];
-
-export const sizes = [
-	{
-		label: "Slim",
-		value: "Slim",
-	},
-	{
-		label: "Average",
-		value: "Average",
-	},
-	{
-		label: "Chubby",
-		value: "Big",
 	},
 ];
 
@@ -89,15 +70,6 @@ export const zodiac_signs = [
 	{ label: "Capricorn", value: "capricorn" },
 	{ label: "Aquarius", value: "aquarius" },
 	{ label: "Pisces", value: "pisces" },
-];
-
-export const education_levels = [
-	{ label: "High School", value: "high_school" },
-	{ label: "Associate", value: "associate" },
-	{ label: "Bachelor", value: "bachelor" },
-	{ label: "Master", value: "master" },
-	{ label: "Doctorate", value: "doctorate" },
-	{ label: "Other", value: "other" },
 ];
 
 export const religions = [
