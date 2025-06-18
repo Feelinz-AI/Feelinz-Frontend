@@ -89,8 +89,6 @@ export const zodiac_signs = [
 	{ label: "Capricorn", value: "capricorn" },
 	{ label: "Aquarius", value: "aquarius" },
 	{ label: "Pisces", value: "pisces" },
-
-	{ label: "Other", value: "other" },
 ];
 
 export const education_levels = [
@@ -105,5 +103,4 @@ export const education_levels = [
 export const religions = [
 	{ label: "Christianity", value: "christianity" },
 	{ label: "Muslim", value: "muslim" },
-	{ label: "Other", value: "other" },
 ];

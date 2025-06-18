@@ -163,6 +163,7 @@ export const useUpdateMedia = () => {
 		},
 		onError: (error: any) => {
 			console.error("[Update Media Error]", error);
+
 			const message = error?.message || "Failed to update image";
 			showToast("error", message);
 		},
@@ -210,7 +211,7 @@ export const useMakeProfilePicture = () => {
 		},
 		onError: (error: any) => {
 			console.error("[Make as Profile Picture Error]", error);
-			const message = error?.message || "Failed to update image";
+			const message = extractErrorMessage(error, "Failed to update image");
 			showToast("error", message);
 		},
 	});
@@ -241,7 +242,7 @@ export const useUploadImage = () => {
 		mutationFn: (params: CreateMediaParams) => profileApi.uploadImage(params),
 		onError: (error: any) => {
 			console.error("[Upload Media Error]", error);
-			const message = error?.message || "Failed to upload image";
+			const message = extractErrorMessage(error, "Failed to upload image");
 			showToast("error", message);
 		},
 		onSuccess: (data) => {

@@ -1,7 +1,7 @@
 import * as yup from "yup";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
-import { education_levels, religions, zodiac_signs } from "@/constants/data";
+import { religions, zodiac_signs } from "@/constants/data";
 dayjs.extend(customParseFormat);
 
 const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/;
@@ -71,13 +71,6 @@ export const UserPreferenceSchema = yup.object().shape({
 		.oneOf(
 			zodiac_signs.map((sign) => sign.value),
 			"Invalid zodiac sign"
-		),
-	education_level: yup
-		.string()
-		.optional()
-		.oneOf(
-			education_levels.map((level) => level.value),
-			"Invalid education level"
 		),
 	religion: yup.string().optional(),
 });

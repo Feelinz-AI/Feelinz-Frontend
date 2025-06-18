@@ -110,6 +110,7 @@ export const EditProfileModal = ({
 		},
 		validationSchema: EditBioSchema,
 		onSubmit,
+		enableReinitialize: true,
 	});
 
 	return (
@@ -280,7 +281,7 @@ export const EditProfileModal = ({
 								styles={selectStyles}
 								defaultValue={values.city || null}
 								placeholder={"Select city of residence"}
-								isDisabled={!selectedState}
+								// isDisabled={!selectedState}
 								onChange={(item: any) => {
 									const selected_city = {
 										label: item.label,
