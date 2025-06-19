@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useAppSelector, useAppDispatch } from "@/types";
 import { useAuth } from "@/context/AuthContext";
 import { setChatLog } from "@/redux/features/chatSlice";
-import { Lock } from "@/constants/icons";
+import { LockIcon, UnLockIcon } from "@/constants/icons";
 import { Link } from "react-router-dom";
 import { cn, showToast } from "@/lib/utils";
 import Chat from "./chat";
@@ -158,7 +158,10 @@ function ChatBody({
 									? `${activeChat?.other_user?.first_name}'s Full Profile`
 									: "Unknown"}
 							</p>
-							<CustomIcon icon={Lock} iconSize="sm" />
+							<CustomIcon
+								icon={activeChat?.status === "pending" ? LockIcon : UnLockIcon}
+								iconSize="sm"
+							/>
 						</Link>
 					</div>
 				)}

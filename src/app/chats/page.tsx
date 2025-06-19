@@ -19,7 +19,6 @@ import withActiveStatusProtection from "@/hocs/withActiveStatusProtection";
 
 function ChatPage() {
 	const { chat_id } = useParams();
-	// const chat_id = "bb593f71-9c82-468c-87ac-bbacc50e2c4a";
 	const dispatch = useAppDispatch();
 	const [activeChatIndex, setActiveChatIndex] = useState<number | null>(0);
 

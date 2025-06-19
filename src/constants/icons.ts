@@ -20,7 +20,7 @@ import { FcCancel as Cancel, FcGoogle as Google } from "react-icons/fc";
 import { SlBell as Bell } from "react-icons/sl";
 import { CiSearch as SearchIcon } from "react-icons/ci";
 import { HiOutlineEnvelope as Envelope } from "react-icons/hi2";
-import { GoLock as Lock } from "react-icons/go";
+import { GoLock as LockIcon, GoUnlock as UnLockIcon } from "react-icons/go";
 import { FiUser as UserIcon, FiShare2 as ShareIcon } from "react-icons/fi";
 import {
 	PiChatTeardropDots as ChatIcon,
@@ -87,7 +87,8 @@ export {
 	Eye,
 	Bell,
 	EyeOff,
-	Lock,
+	LockIcon,
+	UnLockIcon,
 	DotsVertical,
 	LikedIcon,
 	ChatIcon, //Sidebar

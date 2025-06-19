@@ -22,7 +22,6 @@ import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import CustomFormField, {
 	FormFieldType,
 } from "@/components/forms/CustomFormField";
-import { useGetThirdUserProfile } from "@/server/actions/profile/useProfile";
 
 const ChatHeader = ({
 	activeChatIndex,
@@ -45,9 +44,9 @@ const ChatHeader = ({
 	const activeChat = chats[activeChatIndex];
 	const isLoading = isBlocking || isDeleting;
 
-	const { data: userProfile } = useGetThirdUserProfile(
-		activeChat?.other_user.id
-	);
+	// const { data: userProfile } = useGetThirdUserProfile(
+	// 	activeChat?.other_user.id
+	// );
 
 	useEffect(() => {
 		activeChat && dispatch(setSelectedChat(activeChat));
@@ -60,7 +59,15 @@ const ChatHeader = ({
 	const onClickHandlers: { [index: number]: () => any } = {
 		0: () => {
 			if (activeChat) {
-				navigate(`/profile/${activeChat?.other_user.id}/${activeChat.chat_id}`);
+				if (activeChat.status === "pending")
+					showToast(
+						"info",
+						`${activeChat?.other_user?.first_name} is yet to provide consent`
+					);
+				else
+					navigate(
+						`/profile/${activeChat?.other_user.id}/${activeChat.chat_id}`
+					);
 			} else {
 				showToast("info", "No Active Chat");
 			}
@@ -76,18 +83,26 @@ const ChatHeader = ({
 		onClickHandlers,
 	});
 
-	const user_info = useMemo(
-		() => ({
-			info: `${userProfile?.first_name}${
-				userProfile?.occupation ? `, ${userProfile?.occupation}` : ""
-			}${userProfile?.city ? `, ${userProfile?.city}` : ""}${
-				userProfile?.country ? `, ${userProfile?.country}.` : ""
-			}`,
-			avatar: userProfile?.avatar,
-			first_name: userProfile?.first_name || "No Name",
-		}),
-		[userProfile]
-	);
+	const user_info = useMemo(() => {
+		const other_user = activeChat.other_user;
+		const first_name = `${other_user?.first_name}`.trim();
+		const info =
+			[first_name, other_user?.occupation, other_user?.location]
+				.filter(Boolean)
+				.join(", ") || "N/A";
+
+		// `${userProfile?.first_name}${
+		// 	userProfile?.occupation ? `, ${userProfile?.occupation}` : ""
+		// }${userProfile?.city ? `, ${userProfile?.city}` : ""}${
+		// 	userProfile?.country ? `, ${userProfile?.country}.` : ""
+		// }`;
+
+		return {
+			info,
+			avatar: other_user?.avatar,
+			first_name,
+		};
+	}, [activeChat?.other_user]);
 
 	return (
 		<>

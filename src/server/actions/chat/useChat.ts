@@ -13,10 +13,7 @@ export const useGetAllUserChats = () => {
 					...chat,
 					other_user: {
 						...chat.other_user,
-						name:
-							chat.other_user.name + " " + chat.other_user.last_name ||
-							"Unknown",
-						first_name: chat.other_user.name || "Unknown",
+						first_name: chat.other_user.name || "No Name",
 					},
 				};
 			});

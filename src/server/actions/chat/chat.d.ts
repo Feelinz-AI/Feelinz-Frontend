@@ -29,13 +29,10 @@ interface UserChats {
 	other_user: {
 		id: string;
 		name: string;
-
-		//
-		first_name: string;
-		last_name: string;
-		avatar: string;
 		occupation: string;
 		location: string;
+		avatar: string;
+		first_name: string;
 	};
 	last_message: string | null;
 	status: string;
