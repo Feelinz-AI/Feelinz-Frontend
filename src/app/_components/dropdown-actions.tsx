@@ -294,10 +294,7 @@ export const PartnerPreferences = ({
 			country: selectedCountry?.name,
 			state: selectedState?.name,
 			city: (values.city as any)?.value,
-			height: values.height,
-			size: values.size,
-			sign: values.zodiac_sign,
-			education: values.education_level,
+			sign: values.zodiac,
 			faith: values.religion,
 		} as any;
 
@@ -343,9 +340,7 @@ export const PartnerPreferences = ({
 								cities.find((c) => c.name === userPreference.city) || null,
 					  } as any)
 					: "",
-				height: userPreference?.height || "",
-				size: userPreference?.size || "",
-				education_level: userPreference?.education || "",
+				zodiac: userPreference?.zodiac || "",
 				religion: userPreference?.faith || "",
 			},
 			validationSchema: UserPreferenceSchema,
@@ -525,6 +520,24 @@ export const PartnerPreferences = ({
 				selectList={religions}
 				onChange={(value: any) => {
 					setFieldValue("religion", value);
+				}}
+			/>
+
+			<CustomFormField
+				fieldType={FormFieldType.SELECT}
+				name="zodiac"
+				label="Zodiac Sign"
+				labelStyles="labelStyles"
+				onBlur={handleBlur}
+				errors={errors}
+				touched={touched}
+				field={{
+					value: values.zodiac,
+					placeholder: "",
+				}}
+				selectList={religions}
+				onChange={(value: any) => {
+					setFieldValue("zodiac", value);
 				}}
 			/>
 		</FormWrapper>

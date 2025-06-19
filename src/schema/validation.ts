@@ -1,7 +1,7 @@
 import * as yup from "yup";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
-import { religions, zodiac_signs } from "@/constants/data";
+import { genders, religions, zodiac_signs } from "@/constants/data";
 dayjs.extend(customParseFormat);
 
 const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/;
@@ -47,7 +47,10 @@ export const UserProfileSchema = yup.object().shape({
 	// }),
 	gender: yup
 		.string()
-		.oneOf(["male", "female", "other"], "Please select a valid gender")
+		.oneOf(
+			genders.map((level) => level.value),
+			"Please select a valid gender"
+		)
 		.nullable()
 		.required("Gender is required"),
 });
@@ -65,7 +68,7 @@ export const UserPreferenceSchema = yup.object().shape({
 	city: yup.mixed().optional(),
 	height: yup.string().optional(),
 	size: yup.string().optional(),
-	zodiac_sign: yup
+	zodiac: yup
 		.string()
 		.optional()
 		.oneOf(
@@ -88,7 +91,10 @@ export const EditBioSchema = yup.object().shape({
 	gender: yup
 		.string()
 		.required("Gender is required")
-		.oneOf(["male", "female", "other"], "Invalid gender selection"),
+		.oneOf(
+			genders.map((level) => level.value),
+			"Invalid gender selection"
+		),
 	age: yup
 		.string()
 		.test("valid-date", "Invalid date format (use DD-MM-YYYY)", (value) => {

@@ -53,11 +53,11 @@ export const EditProfileModal = ({
 				gender: values.gender,
 				dob: values.age,
 				faith: values.faith,
+				occupation: values.occupation,
 
 				country: selectedCountry?.name,
 				state: selectedState?.name,
 				city: (values.city as any)?.value,
-				occupation: values.occupation,
 			};
 			const res = await updateMutation(data);
 

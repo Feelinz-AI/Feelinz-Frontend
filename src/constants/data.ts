@@ -40,21 +40,6 @@ export const genders = [
 	},
 ];
 
-export const heights = [
-	{
-		label: "Average",
-		value: "Average",
-	},
-	{
-		label: "Tall",
-		value: "Tall",
-	},
-	{
-		label: "Short",
-		value: "short",
-	},
-];
-
 export const zodiac_signs = [
 	{ label: "Aries", value: "aries" },
 	{ label: "Taurus", value: "taurus" },

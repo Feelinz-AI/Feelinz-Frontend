@@ -25,6 +25,7 @@ interface UserPreferenceType {
 	state: string | null;
 	city: string | null;
 	education: string | null;
+	zodiac: string | null;
 	location: string | null;
 	faith: string | null;
 	is_verified: number;
