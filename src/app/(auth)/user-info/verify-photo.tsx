@@ -12,7 +12,7 @@ interface ImageSource {
 	type: "selfie" | "profile";
 }
 
-const MAX_FILE_SIZE = 3 * 1024 * 1024; // 1MB
+const MAX_FILE_SIZE = 3 * 1024 * 1024; // 3MB
 
 const videoConstraints = {
 	width: { ideal: 720 },
@@ -101,7 +101,6 @@ function PhotoUpload() {
 			}
 		} catch (error: any) {
 			console.log(error);
-			alert("Failed to upload image. Please try again.");
 		}
 	};
 
@@ -115,7 +114,7 @@ function PhotoUpload() {
 		}
 
 		if (selectedFile.size > MAX_FILE_SIZE) {
-			alert("File size exceeds ${}MB limit.");
+			alert("File size exceeds exceeds 3MB limit.");
 			return;
 		}
 
