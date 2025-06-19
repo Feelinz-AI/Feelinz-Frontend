@@ -69,7 +69,7 @@ const blockUser = async ({
 	chat_id,
 }: ChatParamsMutation): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await api.post(`/chat/block`, { chat_id });
+		const response = await api.post(`/chat/${chat_id}/block`);
 
 		return response.data;
 	} catch (error) {

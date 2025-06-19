@@ -186,14 +186,14 @@ const ChatHeader = ({
 								? `Are you sure you want to block ${user_info.first_name}? They will not appear in your Terrific Three again.`
 								: ``
 						}
-						action={() => {
+						action={async () => {
 							const data = {
 								chat_id: activeChat.chat_id,
 							};
 							if (openModal === "delete") {
-								deleteChat(data);
+								await deleteChat(data);
 							} else if (openModal === "block") {
-								blockUser(data);
+								await blockUser(data);
 							}
 							setOpenModal(false);
 						}}
