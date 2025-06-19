@@ -75,16 +75,7 @@ const FabulousFive = () => {
 			}
 		};
 		handleExpiration();
-	}, [
-		timeLeft,
-		activeChats,
-		profiles,
-		heartedProfiles,
-		knowMoreMutation,
-		retrieveRandomChat,
-		navigate,
-		dispatch,
-	]);
+	}, [timeLeft, activeChats, profiles, retrieveRandomChat, navigate, dispatch]);
 
 	useEffect(() => {
 		const timeout = setTimeout(() => {

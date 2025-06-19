@@ -56,9 +56,8 @@ export const useKnowMore = () => {
 			showToast("info", message);
 		},
 		onSuccess: (data) => {
-			console.log("[Know More data]", data);
 			const message = data?.message || "";
-			showToast("success", message);
+			console.log("Know more", message);
 		},
 	});
 };
