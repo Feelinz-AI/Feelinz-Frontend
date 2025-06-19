@@ -294,7 +294,7 @@ export const PartnerPreferences = ({
 			country: selectedCountry?.name,
 			state: selectedState?.name,
 			city: (values.city as any)?.value,
-			sign: values.zodiac,
+			zodiac: values.zodiac,
 			faith: values.religion,
 		} as any;
 
