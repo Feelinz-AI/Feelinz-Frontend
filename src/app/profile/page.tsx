@@ -156,7 +156,7 @@ function Profile() {
 	return (
 		<>
 			{/* BANNER */}
-			<div className="relative h-[35vh] md:h-[35vh] max-h-[300px] flex overflow-hidden">
+			<div className="relative h-[30vh] md:h-[35vh] max-h-[300px] flex overflow-hidden">
 				<div
 					className="flex w-full flex-grow bg-background-100 bg-origin-content bg-cover bg-no-repeat"
 					style={{
