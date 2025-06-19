@@ -4,7 +4,7 @@ import CustomFormField, {
 	FormFieldType,
 } from "@/components/forms/CustomFormField";
 import { Switch } from "@mui/material";
-import { LoadMoreIcon, Lock } from "@/constants/icons";
+import { LoadMoreIcon, LockIcon } from "@/constants/icons";
 import { ChangePasswordSchema } from "@/schema/validation";
 import { useChangePassword } from "@/server/actions/utils/useUtils";
 import { InferType } from "yup";
@@ -86,7 +86,7 @@ function PasswordUpdate() {
 					onChange={handleChange}
 					onBlur={handleBlur}
 					errors={errors}
-					iconSrc={Lock}
+					iconSrc={LockIcon}
 					touched={touched}
 					tag="auth"
 				/>
@@ -103,7 +103,7 @@ function PasswordUpdate() {
 					onChange={handleChange}
 					onBlur={handleBlur}
 					errors={errors}
-					iconSrc={Lock}
+					iconSrc={LockIcon}
 					touched={touched}
 					tag="auth"
 				/>
@@ -120,7 +120,7 @@ function PasswordUpdate() {
 					onChange={handleChange}
 					onBlur={handleBlur}
 					errors={errors}
-					iconSrc={Lock}
+					iconSrc={LockIcon}
 					touched={touched}
 					tag="auth"
 				/>

@@ -6,7 +6,7 @@ import CustomButton from "@/components/reuseables/CustomButton";
 import CustomFormField, {
 	FormFieldType,
 } from "@/components/forms/CustomFormField";
-import { Lock } from "@/constants/icons";
+import { LockIcon } from "@/constants/icons";
 import { ResetPasswordSchema } from "@/schema/authSchema";
 
 function UpdatePassword() {
@@ -60,7 +60,7 @@ function UpdatePassword() {
 						onChange={handleChange}
 						onBlur={handleBlur}
 						errors={errors}
-						iconSrc={Lock}
+						iconSrc={LockIcon}
 						touched={touched}
 						tag="auth"
 					/>
@@ -76,7 +76,7 @@ function UpdatePassword() {
 						onChange={handleChange}
 						onBlur={handleBlur}
 						errors={errors}
-						iconSrc={Lock}
+						iconSrc={LockIcon}
 						touched={touched}
 						tag="auth"
 					/>

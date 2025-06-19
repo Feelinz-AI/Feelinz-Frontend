@@ -7,7 +7,7 @@ import CustomButton from "@/components/reuseables/CustomButton";
 import CustomFormField, {
 	FormFieldType,
 } from "@/components/forms/CustomFormField";
-import { Envelope, Lock } from "@/constants/icons";
+import { Envelope, LockIcon } from "@/constants/icons";
 import { SignInSchema } from "@/schema/authSchema";
 import GoogleAuth from "../GoogleAuth";
 
@@ -89,7 +89,7 @@ function SignIn() {
 								onChange={handleChange}
 								onBlur={handleBlur}
 								errors={errors}
-								iconSrc={Lock}
+								iconSrc={LockIcon}
 								touched={touched}
 								tag="auth"
 							/>
