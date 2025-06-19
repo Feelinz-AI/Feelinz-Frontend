@@ -281,7 +281,7 @@ export const EditProfileModal = ({
 								styles={selectStyles}
 								defaultValue={values.city || null}
 								placeholder={"Select city of residence"}
-								// isDisabled={!selectedState}
+								isDisabled={!values.state?.value}
 								onChange={(item: any) => {
 									const selected_city = {
 										label: item.label,

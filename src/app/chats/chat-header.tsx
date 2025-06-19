@@ -1,6 +1,6 @@
 import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
 import { useEffect, useMemo, useState } from "react";
-import { cn } from "@/lib/utils";
+import { cn, showToast } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 import { Modal } from "@/components/ui/components/Modal";
 import {
@@ -58,7 +58,14 @@ const ChatHeader = ({
 	}, []);
 
 	const onClickHandlers: { [index: number]: () => any } = {
-		0: () => navigate(`/profile/${activeChat?.other_user.id}`),
+		0: () => {
+			if (activeChat) {
+				navigate(`/profile/${activeChat?.other_user.id}/${activeChat.chat_id}`);
+			} else {
+				showToast("info", "No Active Chat");
+			}
+		},
+
 		1: () => setOpenModal("block"),
 		2: () => setOpenModal("report"),
 		3: () => setOpenModal("delete"),
@@ -94,7 +101,6 @@ const ChatHeader = ({
 								(new Date(chat.expires_at || "").getTime() - Date.now()) /
 									(1000 * 60 * 60)
 							);
-
 							return (
 								<li
 									key={chat.chat_id}
@@ -113,7 +119,9 @@ const ChatHeader = ({
 										<p className="sm:text-base">{user_info.first_name}</p>
 										<p className="text-xs text-grey">
 											{timeLeft > 0
-												? `${Math.floor(timeLeft)} hrs left`
+												? `${Math.floor(timeLeft)} ${
+														timeLeft > 1 ? "hrs" : "hr"
+												  } left`
 												: "Expired"}
 										</p>
 									</div>
@@ -160,7 +168,7 @@ const ChatHeader = ({
 							openModal === "delete"
 								? `Are you sure you want to delete your chat with ${user_info.first_name}?`
 								: openModal === "block"
-								? `Are you sure you want to block ${user_info.first_name}? They will not appear in your Fabulous Five again.`
+								? `Are you sure you want to block ${user_info.first_name}? They will not appear in your Terrific Three again.`
 								: ``
 						}
 						action={() => {
@@ -199,6 +207,8 @@ const ReportForm = ({
 	const onSubmit = async (values: any) => {
 		try {
 			await reportUser({ chat_id: activeChat.chat_id, reason: values.reason });
+
+			closeModal();
 		} catch (error: any) {
 			console.error("Error", error);
 		}
@@ -221,8 +231,8 @@ const ReportForm = ({
 				Report {activeChat?.other_user?.first_name}
 			</h3>
 			<p className="pr-2 text-foreground-100 leading-5 text-sm">
-				Reporting this user will prevent them from appearing in your Fabulous
-				Five.
+				Reporting this user will prevent them from appearing in your Terrific
+				Three.
 			</p>
 
 			<FormWrapper

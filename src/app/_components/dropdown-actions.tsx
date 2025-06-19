@@ -5,7 +5,7 @@ import FormWrapper from "@/components/forms/FormWrapper";
 import { Modal } from "@/components/ui/components/Modal";
 import { useFormik } from "formik";
 import { ReactNode, useEffect, useMemo, useState } from "react";
-import { genders, religions } from "@/constants/data";
+import { genders, religions, zodiac_signs } from "@/constants/data";
 import { SelectItem } from "@/components/ui/select";
 import { Box, Slider } from "@mui/material/";
 import { Filter } from "@/constants/icons";
@@ -454,7 +454,9 @@ export const PartnerPreferences = ({
 							styles={selectStyles}
 							defaultValue={values.state || null}
 							placeholder={"Select State/Region"}
-							isDisabled={!selectedCountry}
+							isDisabled={
+								!userPreference ? !values.country?.value : !selectedCountry
+							}
 							onChange={(item: any) => {
 								if (!selectedCountry) return;
 								const selected_state = {
@@ -489,7 +491,9 @@ export const PartnerPreferences = ({
 							styles={selectStyles}
 							defaultValue={values.city || null}
 							placeholder={"Select city of residence"}
-							isDisabled={!selectedState && !userPreference}
+							isDisabled={
+								!userPreference ? !values.state?.value : !selectedState
+							}
 							onChange={(item: any) => {
 								const selected_city = {
 									label: item.label,
@@ -535,7 +539,7 @@ export const PartnerPreferences = ({
 					value: values.zodiac,
 					placeholder: "",
 				}}
-				selectList={religions}
+				selectList={zodiac_signs}
 				onChange={(value: any) => {
 					setFieldValue("zodiac", value);
 				}}

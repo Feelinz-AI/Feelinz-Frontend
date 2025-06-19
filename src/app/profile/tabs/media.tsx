@@ -187,12 +187,14 @@ function Media({ isMyProfile }: Props) {
 				</div>
 			) : (
 				<div className="flex-column gap-8">
-					<Link
-						to={authRoutes.VERIFY_PHOTO}
-						className="text-center w-max mx-auto text-base"
-					>
-						Upload selfie picture
-					</Link>
+					{isMyProfile && (
+						<Link
+							to={authRoutes.VERIFY_PHOTO}
+							className="text-center w-max mx-auto text-base"
+						>
+							Upload selfie picture
+						</Link>
+					)}
 
 					{isError || flattenedUserMedia.length === 0 ? (
 						emptyState

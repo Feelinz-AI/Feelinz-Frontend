@@ -211,16 +211,6 @@ export default function AuthProvider({
 			let message = "Error signing in";
 			message = extractErrorMessage(error);
 
-			if (
-				message?.includes(
-					"Email not verified. Please verify your email before logging in."
-				)
-			) {
-				// navigate("/verify-otp", { state: { email: email, resendOtp: true } });
-			} else if (message?.includes("incorrect credentials")) {
-				message = "Invalid credentials. Please check your email and password";
-			}
-
 			setToken(null);
 			setUser(null);
 			showToast("error", message);

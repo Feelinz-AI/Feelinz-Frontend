@@ -24,7 +24,7 @@ const iconBgVariants = cva("", {
 	},
 });
 
-const iconVariants = cva("object-contain icon", {
+const iconVariants = cva("object-contain icon cursor-pointer", {
 	variants: {
 		iconColor: {
 			default: "",

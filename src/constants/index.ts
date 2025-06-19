@@ -89,7 +89,7 @@ export const selectStyles: StylesConfig<OptionType, false> = {
 	menuList: (baseStyles) => ({
 		...baseStyles,
 		paddingInline: "4px",
-		minHeight: "150px",
+		minHeight: "200px",
 		overflow: "hidden auto",
 	}),
 	option: (baseStyles, state) => ({

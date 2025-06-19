@@ -88,10 +88,13 @@ export const useBlockUser = () => {
 			showToast("error", message);
 			console.error("[Block user error]", error, message);
 		},
-		onSuccess: () => {
+		onSuccess: (data) => {
 			queryClient.invalidateQueries({
 				queryKey: ["user_chats"],
 			});
+
+			const message = data?.message || "User blocked successfully";
+			showToast("success", message);
 		},
 	});
 };
@@ -106,10 +109,13 @@ export const useReportUser = () => {
 			showToast("error", message);
 			console.error("[Report user error]", error, message);
 		},
-		onSuccess: () => {
+		onSuccess: (data) => {
 			queryClient.invalidateQueries({
 				queryKey: ["user_chats"],
 			});
+
+			const message = data?.message || "User reported successfully";
+			showToast("success", message);
 		},
 	});
 };
@@ -124,10 +130,12 @@ export const useDeleteChat = () => {
 			showToast("error", message);
 			console.error("[Delete User error]", error, message);
 		},
-		onSuccess: () => {
+		onSuccess: (data) => {
 			queryClient.invalidateQueries({
 				queryKey: ["user_chats"],
 			});
+			const message = data?.message || "User deleted successfully";
+			showToast("success", message);
 		},
 	});
 };

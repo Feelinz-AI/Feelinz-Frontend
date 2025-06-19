@@ -97,7 +97,7 @@ const deleteChat = async ({
 	chat_id,
 }: ChatParamsMutation): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await api.delete(`/chat/delete/${chat_id}`);
+		const response = await api.delete(`/chat/${chat_id}`);
 
 		return response.data;
 	} catch (error) {
