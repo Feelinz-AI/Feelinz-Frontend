@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useCheckSessionStatus } from "@/server/actions/home/useHome";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
 import { useAppDispatch, useAppSelector } from "@/types";
-import { ICity, ICountry, IState } from "country-state-city";
+import { ICountry, IState } from "country-state-city";
 import { useUserLocation } from "@/context/LocationContext";
 import DropdownActions, {
 	PartnerPreferences,
@@ -36,7 +36,6 @@ function Home() {
 
 	const [selectedCountry, setSelectedCountry] = useState<ICountry | null>(null);
 	const [selectedState, setSelectedState] = useState<IState | null>(null);
-	const [selectedCity, setSelectedCity] = useState<ICity | null>(null);
 
 	// Check session status on mount
 	useEffect(() => {
@@ -84,11 +83,9 @@ function Home() {
 			const country =
 				countries.find((c) => c.name === userPreference.country) || null;
 			const state = states.find((s) => s.name === userPreference.state) || null;
-			const city = cities.find((s) => s.name === userPreference.city) || null;
 
 			setSelectedCountry(country);
 			setSelectedState(state);
-			setSelectedCity(city);
 
 			if (country) handleCountryChange(country);
 			if (country && state) handleStateChange(country, state);
@@ -120,15 +117,12 @@ function Home() {
 				<DropdownActions openModal={openModal} setOpenModal={setOpenModal}>
 					<PartnerPreferences
 						userPreference={userPreference}
-						cities={cities}
 						countries={countries}
 						states={states}
 						selectedCountry={selectedCountry}
 						selectedState={selectedState}
-						selectedCity={selectedCity}
 						setSelectedCountry={setSelectedCountry}
 						setSelectedState={setSelectedState}
-						setSelectedCity={setSelectedCity}
 						handleCountryChange={handleCountryChange}
 						handleStateChange={handleStateChange}
 						closeModal={() => setOpenModal(false)}

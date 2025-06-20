@@ -90,6 +90,7 @@ export const selectStyles: StylesConfig<OptionType, false> = {
 		...baseStyles,
 		paddingInline: "4px",
 		minHeight: "200px",
+		maxHeight: "400px",
 		overflow: "hidden auto",
 	}),
 	option: (baseStyles, state) => ({

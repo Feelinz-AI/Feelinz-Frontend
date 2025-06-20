@@ -1,24 +1,24 @@
 import {
 	BookmarkOutline,
 	DarkMode,
-	HelpCircle,
-	PersonAdd,
+	// HelpCircle,
+	// PersonAdd,
 	Settings,
 } from "./icons";
 
 export const morePopoverList = [
-	{
-		label: "Help",
-		icon: HelpCircle,
-	},
+	// {
+	// 	label: "Help",
+	// 	icon: HelpCircle,
+	// },
 	{
 		label: "Bookmarks",
 		icon: BookmarkOutline,
 	},
-	{
-		label: "Invite a Friend",
-		icon: PersonAdd,
-	},
+	// {
+	// 	label: "Invite a Friend",
+	// 	icon: PersonAdd,
+	// },
 	{
 		label: "Dark Mode",
 		icon: DarkMode,

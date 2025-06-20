@@ -25,7 +25,7 @@ export const EditProfileModal = ({
 	closeModal: () => void;
 }) => {
 	const { mutateAsync: updateMutation, isPending } = useUpdateUserInfo();
-	const { countries, states, cities, handleCountryChange, handleStateChange } =
+	const { countries, states, handleCountryChange, handleStateChange } =
 		useUserLocation();
 	const [selectedCountry, setSelectedCountry] = useState<ICountry | null>(null);
 	const [selectedState, setSelectedState] = useState<IState | null>(null);
@@ -57,7 +57,6 @@ export const EditProfileModal = ({
 
 				country: selectedCountry?.name,
 				state: selectedState?.name,
-				city: (values.city as any)?.value,
 			};
 			const res = await updateMutation(data);
 
@@ -82,8 +81,8 @@ export const EditProfileModal = ({
 			first_name: profile?.first_name || "",
 			gender: profile?.gender || "",
 			age: profile?.dob
-				? dayjs(profile?.dob, "YYYY-MM-DD").toDate()
-				: (undefined as any),
+				? dayjs(profile?.dob, "YYYY-MM-DD").format("DD-MM-YYYY")
+				: "",
 			faith: profile?.faith || "",
 			country: profile?.country
 				? ({
@@ -99,13 +98,7 @@ export const EditProfileModal = ({
 						states: states.find((s) => s.name === profile.state) || null,
 				  } as any)
 				: "",
-			city: profile?.city
-				? ({
-						label: profile.city,
-						value: profile.city,
-						cities: cities.find((c) => c.name === profile.city) || null,
-				  } as any)
-				: "",
+
 			occupation: profile.occupation || "",
 		},
 		validationSchema: EditBioSchema,
@@ -162,7 +155,11 @@ export const EditProfileModal = ({
 						<div className="flex-column gap-0.5">
 							<Label className="labelStyles">Age</Label>
 							<DatePicker
-								value={values.age!}
+								value={
+									values.age
+										? dayjs(values.age, "DD-MM-YYYY").toDate()
+										: new Date()
+								}
 								onChange={(date: any) => {
 									const formattedDate = dayjs(date).format("DD-MM-YYYY");
 									setFieldValue("age", formattedDate);
@@ -265,41 +262,6 @@ export const EditProfileModal = ({
 					)}
 				/>
 
-				<CustomFormField
-					fieldType={FormFieldType.SKELETON}
-					name="city"
-					errors={errors}
-					onBlur={handleBlur}
-					touched={touched}
-					renderSkeleton={() => (
-						<>
-							<Label className="labelStyles">City of residence</Label>
-							<Select
-								name="city"
-								isSearchable
-								className="basic-multi-select"
-								styles={selectStyles}
-								defaultValue={values.city || null}
-								placeholder={"Select city of residence"}
-								isDisabled={!values.state?.value}
-								onChange={(item: any) => {
-									const selected_city = {
-										label: item.label,
-										value: item.label,
-										city: item.city,
-									};
-									setFieldValue("city", selected_city);
-								}}
-								options={cities.map((city) => ({
-									label: city.name,
-									value: city.name,
-									city: city,
-								}))}
-							/>
-						</>
-					)}
-				/>
-
 				<div className="row-flex-btwn gap-3">
 					<CustomFormField
 						fieldType={FormFieldType.SELECT}
@@ -339,3 +301,38 @@ export const EditProfileModal = ({
 		</div>
 	);
 };
+
+// <CustomFormField
+// 	fieldType={FormFieldType.SKELETON}
+// 	name="city"
+// 	errors={errors}
+// 	onBlur={handleBlur}
+// 	touched={touched}
+// 	renderSkeleton={() => (
+// 		<>
+// 			<Label className="labelStyles">City of residence</Label>
+// 			<Select
+// 				name="city"
+// 				isSearchable
+// 				className="basic-multi-select"
+// 				styles={selectStyles}
+// 				defaultValue={values.city || null}
+// 				placeholder={"Select city of residence"}
+// 				isDisabled={!values.state?.value}
+// 				onChange={(item: any) => {
+// 					const selected_city = {
+// 						label: item.label,
+// 						value: item.label,
+// 						city: item.city,
+// 					};
+// 					setFieldValue("city", selected_city);
+// 				}}
+// 				options={cities.map((city) => ({
+// 					label: city.name,
+// 					value: city.name,
+// 					city: city,
+// 				}))}
+// 			/>
+// 		</>
+// 	)}
+// />;

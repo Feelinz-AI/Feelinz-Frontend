@@ -40,11 +40,11 @@ function MoreActions({
 	});
 
 	const onClickHandlers: { [index: number]: () => any } = {
-		0: () => setOpenModal("help"),
-		1: () => navigate("/bookmarks"),
-		2: () => setOpenModal("invite"),
-		3: () => null,
-		4: () => navigate("/settings"),
+		// 0: () => setOpenModal("help"),
+		0: () => navigate("/bookmarks"),
+		// 2: () => setOpenModal("invite"),
+		1: () => null,
+		2: () => navigate("/settings"),
 	};
 
 	const { handleItemClick } = usePopoverActions({

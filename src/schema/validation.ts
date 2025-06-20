@@ -112,7 +112,6 @@ export const EditBioSchema = yup.object().shape({
 	// }),
 	country: selectSchema,
 	state: selectSchema,
-	city: selectSchema,
 	occupation: yup
 		.string()
 		.optional()

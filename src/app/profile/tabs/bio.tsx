@@ -79,7 +79,7 @@ function Bio({ userProfile }: { userProfile: UserType }) {
 				<Modal
 					openModal={openModal === "edit-profile"}
 					setOpenModal={() => setOpenModal(false)}
-					modalStyles="max-w-[420px] !max-h-[600px]"
+					modalStyles="max-w-[420px] max-md:!max-h-[590px]"
 				>
 					<EditProfileModal
 						profile={userProfile}

@@ -202,28 +202,23 @@ export const PartnerPreferences = ({
 	userPreference,
 	countries,
 	states,
-	cities,
 	selectedCountry,
 	selectedState,
 	setSelectedCountry,
 	setSelectedState,
-	setSelectedCity,
 	handleCountryChange,
 	handleStateChange,
 }: {
 	userPreference?: UserPreferenceType;
 	countries: ICountry[];
 	states: IState[];
-	cities: ICity[];
 	selectedCountry: ICountry | null;
 	selectedState: IState | null;
-	selectedCity: ICity | null;
 	closeModal: () => void;
 	handleCountryChange: (country: ICountry) => void;
 	handleStateChange: (country: ICountry, state: IState) => void;
 	setSelectedCountry: React.Dispatch<React.SetStateAction<ICountry | null>>;
 	setSelectedState: React.Dispatch<React.SetStateAction<IState | null>>;
-	setSelectedCity: React.Dispatch<React.SetStateAction<ICity | null>>;
 }) => {
 	const { mutateAsync: mutateUserPreference, isPending } =
 		useMutateUserPreference();
@@ -247,16 +242,6 @@ export const PartnerPreferences = ({
 				state,
 			})),
 		[states]
-	);
-
-	const cityOptions = useMemo(
-		() =>
-			cities.map((city) => ({
-				label: city.name,
-				value: city.name,
-				city,
-			})),
-		[cities]
 	);
 
 	useEffect(() => {
@@ -293,7 +278,6 @@ export const PartnerPreferences = ({
 			max_age: ageRange[1],
 			country: selectedCountry?.name,
 			state: selectedState?.name,
-			city: (values.city as any)?.value,
 			zodiac: values.zodiac,
 			faith: values.religion,
 		} as any;
@@ -330,14 +314,6 @@ export const PartnerPreferences = ({
 							value: userPreference.state,
 							states:
 								states.find((s) => s.name === userPreference.state) || null,
-					  } as any)
-					: "",
-				city: userPreference?.city
-					? ({
-							label: userPreference.city,
-							value: userPreference.city,
-							cities:
-								cities.find((c) => c.name === userPreference.city) || null,
 					  } as any)
 					: "",
 				zodiac: userPreference?.zodiac || "",
@@ -470,40 +446,6 @@ export const PartnerPreferences = ({
 								handleStateChange(selectedCountry!, item.state);
 							}}
 							options={stateOptions}
-						/>
-					</>
-				)}
-			/>
-
-			<CustomFormField
-				fieldType={FormFieldType.SKELETON}
-				name="city"
-				errors={errors}
-				onBlur={handleBlur}
-				touched={touched}
-				renderSkeleton={() => (
-					<>
-						<Label className="labelStyles">City of residence</Label>
-						<Select
-							name="city"
-							isSearchable
-							className="basic-multi-select"
-							styles={selectStyles}
-							defaultValue={values.city || null}
-							placeholder={"Select city of residence"}
-							isDisabled={
-								!userPreference ? !values.state?.value : !selectedState
-							}
-							onChange={(item: any) => {
-								const selected_city = {
-									label: item.label,
-									value: item.label,
-									city: item.city,
-								};
-								setFieldValue("city", selected_city);
-								setSelectedCity(item.city);
-							}}
-							options={cityOptions}
 						/>
 					</>
 				)}
