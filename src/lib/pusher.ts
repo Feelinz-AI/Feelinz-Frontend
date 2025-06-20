@@ -4,7 +4,6 @@ import Pusher from "pusher-js";
 window.Pusher = Pusher;
 
 Pusher.logToConsole = true;
-// const token = sessionStorage.getItem("feelingz-token") || "";
 
 const echo = new Echo({
 	broadcaster: "reverb",

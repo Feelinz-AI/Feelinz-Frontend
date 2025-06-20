@@ -15,7 +15,7 @@ const withActiveStatusProtection = <P extends object>(
 
 		useLayoutEffect(() => {
 			if (user?.status !== "active") setOpenModal(true);
-		}, [user]);
+		}, [user, setOpenModal]);
 
 		const { description } = useMemo(() => {
 			let description = "";

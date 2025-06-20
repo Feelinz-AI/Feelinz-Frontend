@@ -25,7 +25,6 @@ function Bio({ userProfile }: { userProfile: UserType }) {
 				label: "State/Province of residence",
 				value: userProfile.state || "N/A",
 			},
-			{ label: "City of residence", value: userProfile.city || "N/A" },
 			{
 				label: "Occupation",
 				value: userProfile.occupation || "N/A",

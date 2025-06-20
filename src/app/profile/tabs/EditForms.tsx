@@ -301,38 +301,3 @@ export const EditProfileModal = ({
 		</div>
 	);
 };
-
-// <CustomFormField
-// 	fieldType={FormFieldType.SKELETON}
-// 	name="city"
-// 	errors={errors}
-// 	onBlur={handleBlur}
-// 	touched={touched}
-// 	renderSkeleton={() => (
-// 		<>
-// 			<Label className="labelStyles">City of residence</Label>
-// 			<Select
-// 				name="city"
-// 				isSearchable
-// 				className="basic-multi-select"
-// 				styles={selectStyles}
-// 				defaultValue={values.city || null}
-// 				placeholder={"Select city of residence"}
-// 				isDisabled={!values.state?.value}
-// 				onChange={(item: any) => {
-// 					const selected_city = {
-// 						label: item.label,
-// 						value: item.label,
-// 						city: item.city,
-// 					};
-// 					setFieldValue("city", selected_city);
-// 				}}
-// 				options={cities.map((city) => ({
-// 					label: city.name,
-// 					value: city.name,
-// 					city: city,
-// 				}))}
-// 			/>
-// 		</>
-// 	)}
-// />;

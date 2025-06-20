@@ -112,7 +112,9 @@ function Home() {
 	return (
 		<>
 			<div
-				className={cn("p-3 block", { hidden: currentHomeScreen === "active" })}
+				className={cn("p-3 block relative", {
+					hidden: currentHomeScreen === "active",
+				})}
 			>
 				<DropdownActions openModal={openModal} setOpenModal={setOpenModal}>
 					<PartnerPreferences

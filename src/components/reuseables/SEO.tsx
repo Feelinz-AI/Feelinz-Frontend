@@ -11,8 +11,8 @@ type SEOProps = {
 
 export default function SEO({
 	title,
-	description = "Discover amazing content on Feelingz.",
-	name = "@Feelingz", // Default Twitter handle
+	description = "Where it all begins.",
+	name = "@Feelinz", // Default Twitter handle
 	type = "website",
 	image = "https://feelingz.com/default-image.jpg",
 	url = "https://feelingz.com",
@@ -20,14 +20,14 @@ export default function SEO({
 	return (
 		<Helmet>
 			{/* Standard Meta Tags */}
-			<title>{`Feelingz ${title && `| ${title}`}`}</title>
+			<title>{`Feelinz ${title && `| ${title}`}`}</title>
 			<meta name="description" content={description} />
 			<meta charSet="utf-8" />
 			<meta name="viewport" content="width=device-width, initial-scale=1" />
 			<link rel="canonical" href={url} />
 
 			{/* OpenGraph Meta Tags (for Facebook, LinkedIn, etc.) */}
-			<meta property="og:site_name" content="Feelingz" />
+			<meta property="og:site_name" content="Feelinz" />
 			<meta property="og:type" content={type} />
 			<meta property="og:title" content={title} />
 			<meta property="og:description" content={description} />

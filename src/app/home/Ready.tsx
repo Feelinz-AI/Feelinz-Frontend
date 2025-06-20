@@ -37,7 +37,7 @@ const ReadyState = () => {
 
 						<p className="leading-5 max-w-[50ch] text-center px-1">
 							Based on your partner preferences, our algorithm has carefully
-							selected 5 amazing{" "}
+							selected 3 amazing{" "}
 							{user?.gender === "male"
 								? "ladies"
 								: user?.gender === "female"

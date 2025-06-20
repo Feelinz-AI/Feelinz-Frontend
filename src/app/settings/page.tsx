@@ -26,7 +26,6 @@ function Settings() {
 
 			<div className="flex-column gap-8 md:gap-12 max-w-lg overflow-hidden">
 				<PasswordUpdate />
-				<NotificationsUpdate />
 			</div>
 		</section>
 	);
@@ -129,6 +128,7 @@ function PasswordUpdate() {
 	);
 }
 
+// @ts-ignore
 const NotificationsUpdate = () => {
 	const { handleLogout, isLoadingAuth, handleDeleteAccount } = useAuth();
 	const [isDeleting, setIsDeleting] = useState(false);

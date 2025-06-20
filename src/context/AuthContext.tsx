@@ -6,7 +6,7 @@ import {
 	useState,
 } from "react";
 import { authApi } from "@/server/actions/auth";
-import { NavigateFunction } from "react-router-dom";
+import { matchPath, NavigateFunction, useLocation } from "react-router-dom";
 import { useCallback } from "react";
 import { axiosBaseUrl } from "@/server/axios";
 import { showToast } from "@/lib/utils";
@@ -51,6 +51,8 @@ type AuthProviderType = PropsWithChildren & {
 	navigate: NavigateFunction;
 };
 
+const fetchUserPaths = ["/home", "/chat"];
+
 export default function AuthProvider({
 	children,
 	navigate,
@@ -60,6 +62,7 @@ export default function AuthProvider({
 	const [token, setToken] = useState<string | null>();
 	const [isAuthenticated, setIsAuthenticated] = useState(false);
 	const [isLoadingAuth, setIsLoadingAuth] = useState(false);
+	const { pathname } = useLocation();
 
 	const fetchGoogleAuthUser = async (token: string) => {
 		try {
@@ -98,61 +101,68 @@ export default function AuthProvider({
 			}
 		}
 	};
+	const fetchUser = async () => {
+		try {
+			const res = await authApi.getAuthUser();
 
-	useEffect(() => {
-		const fetchUser = async () => {
+			if (res?.status !== 200)
+				throw new Error(res?.message || "Error getting authenticated user");
+
+			const token = sessionStorage.getItem("feelingz-token");
+			let parsedToken = "";
 			try {
-				const res = await authApi.getAuthUser();
+				parsedToken = token ? JSON.parse(token) : "";
+			} catch (parseError) {
+				console.error("Token parsing error:", parseError);
+				throw new Error("Invalid session token");
+			}
+			const currentUser = setUserSession(res.data, parsedToken);
 
-				if (res?.status !== 200)
-					throw new Error(res?.message || "Error getting authenticated user");
+			if (
+				!currentUser.is_email_verified &&
+				!window.location.search.includes("sso")
+			) {
+				navigate("/verify-otp");
+			} else if (window.location.pathname === "/verify-otp") {
+				navigate("/");
+			}
+		} catch (error: any) {
+			console.log("error", error?.message);
+			const storedUser = sessionStorage.getItem("feelingz-currentUser");
+			const token = sessionStorage.getItem("feelingz-token");
 
-				const token = sessionStorage.getItem("feelingz-token");
-				let parsedToken = "";
-				try {
-					parsedToken = token ? JSON.parse(token) : "";
-				} catch (parseError) {
-					console.error("Token parsing error:", parseError);
-					throw new Error("Invalid session token");
-				}
-				const currentUser = setUserSession(res.data, parsedToken);
-
-				if (
-					!currentUser.is_email_verified &&
-					!window.location.search.includes("sso")
-				) {
-					navigate("/verify-otp");
-				} else if (window.location.pathname === "/verify-otp") {
-					navigate("/");
-				}
-			} catch (error: any) {
-				console.log("error", error?.message);
-				const storedUser = sessionStorage.getItem("feelingz-currentUser");
-				const token = sessionStorage.getItem("feelingz-token");
-
-				try {
-					if (storedUser && token) {
-						const currentUser = JSON.parse(storedUser);
-						setToken(JSON.parse(token));
-						setUser(currentUser);
-						setIsAuthenticated(true);
-					} else {
-						setToken(null);
-						setUser(null);
-						setIsAuthenticated(false);
-						navigate("/signin");
-					}
-				} catch (parseError) {
-					console.error("Session storage parsing error:", parseError);
+			try {
+				if (storedUser && token) {
+					const currentUser = JSON.parse(storedUser);
+					setToken(JSON.parse(token));
+					setUser(currentUser);
+					setIsAuthenticated(true);
+				} else {
 					setToken(null);
 					setUser(null);
 					setIsAuthenticated(false);
 					navigate("/signin");
 				}
+			} catch (parseError) {
+				console.error("Session storage parsing error:", parseError);
+				setToken(null);
+				setUser(null);
+				setIsAuthenticated(false);
+				navigate("/signin");
 			}
-		};
-		fetchUser();
-	}, []);
+		}
+	};
+
+	useEffect(() => {
+		// Check if pathname matches any path in fetchUserPaths
+		const shouldFetchUser = fetchUserPaths.some((path) =>
+			matchPath({ path, end: false }, pathname)
+		);
+
+		if (shouldFetchUser) {
+			fetchUser();
+		}
+	}, [pathname, navigate]);
 
 	const setUserSession = useCallback(
 		(user: any, authToken: string, ssoAuth?: boolean): UserType => {

@@ -36,7 +36,7 @@ export function replaceSpaceWithUnderscore(text: string) {
 	);
 }
 
-const SECRET_SALT = import.meta.env.VITE_HASH_SECRET_SALT || "feelingz";
+const SECRET_SALT = import.meta.env.VITE_HASH_SECRET_SALT || "feelinz";
 const hashids = new Hashids(SECRET_SALT, 8); // Minimum length of hash
 // Encode offering ID
 export const encodeId = (id: number) => {

@@ -30,7 +30,8 @@ const FabulousFive = () => {
 		isError,
 		error,
 	} = useGetMatchingFive();
-	const { mutateAsync: knowMoreMutation } = useKnowMore();
+	const { mutateAsync: knowMoreMutation, isPending: isRequestingChat } =
+		useKnowMore();
 	const { mutateAsync: heartUserMutation } = useHeartUser();
 	const { mutateAsync: retrieveRandomChat } = useRetrieveRandomChat();
 	const [heartedProfiles, setHeartedProfiles] = useState<string[]>(() => {
@@ -80,7 +81,6 @@ const FabulousFive = () => {
 	useEffect(() => {
 		const timeout = setTimeout(() => {
 			localStorage.setItem("heartedProfiles", JSON.stringify(heartedProfiles));
-			// localStorage.setItem("activeChats", activeChats.toString());
 		}, 500);
 		return () => clearTimeout(timeout);
 	}, [heartedProfiles]);
@@ -232,6 +232,7 @@ const FabulousFive = () => {
 									console.error("Error initiating chat:", err);
 								}
 							}}
+							isLoading={isRequestingChat}
 							handleClose={() => {
 								setOpenProfileModal(false);
 								setSelectedProfile(null);
