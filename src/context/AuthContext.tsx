@@ -51,6 +51,7 @@ type AuthProviderType = PropsWithChildren & {
 	navigate: NavigateFunction;
 };
 
+const fetchUserPaths = ["/home", "/chat"];
 export default function AuthProvider({
 	children,
 	navigate,
@@ -62,7 +63,6 @@ export default function AuthProvider({
 	const [isLoadingAuth, setIsLoadingAuth] = useState(false);
 	const { pathname } = useLocation();
 
-	const fetchUserPaths = ["/home", "/chat"];
 	const fetchGoogleAuthUser = async (token: string) => {
 		try {
 			const res = await axiosBaseUrl.get("/user", {

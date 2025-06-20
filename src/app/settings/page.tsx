@@ -3,7 +3,6 @@ import CustomButton from "@/components/reuseables/CustomButton";
 import CustomFormField, {
 	FormFieldType,
 } from "@/components/forms/CustomFormField";
-import { Switch } from "@mui/material";
 import { LoadMoreIcon, LockIcon } from "@/constants/icons";
 import { ChangePasswordSchema } from "@/schema/validation";
 import { useChangePassword } from "@/server/actions/utils/useUtils";
@@ -26,6 +25,7 @@ function Settings() {
 
 			<div className="flex-column gap-8 md:gap-12 max-w-lg overflow-hidden">
 				<PasswordUpdate />
+				<NotificationsUpdate />
 			</div>
 		</section>
 	);
@@ -128,19 +128,9 @@ function PasswordUpdate() {
 	);
 }
 
-// @ts-ignore
 const NotificationsUpdate = () => {
-	const { handleLogout, isLoadingAuth, handleDeleteAccount } = useAuth();
+	const { handleLogout, isLoadingAuth, handleDeleteAccount, user } = useAuth();
 	const [isDeleting, setIsDeleting] = useState(false);
-
-	const alerts: Record<string, boolean> = {
-		receive_match_alert: false,
-		receive_post_alert: false,
-	};
-
-	const label = { inputProps: { "aria-label": "Size switch demo" } };
-
-	const handleChange = () => {};
 
 	const onDelete = async () => {
 		setIsDeleting(true);
@@ -152,50 +142,23 @@ const NotificationsUpdate = () => {
 	return (
 		<div className="flex-column gap-5 w-full">
 			<div className="flex-column gap-4 w-full">
-				<p className="text-xl xl:text-2xl font-semibold tracking-tighter">
-					Notifications
+				<p className="flex flex-row gap-2">
+					<span className="font-semibold">Email:</span>
+					<span className="break-all">{user?.email || "N/A"}</span>
 				</p>
 
-				<div className="flex-column gap-3.5 w-full">
-					{Object.keys(alerts).map((key, idx) => {
-						const checked = alerts?.[key];
-						const labelText =
-							idx === 0 ? "New match alert" : "Receive new post alert";
-
-						return (
-							<div key={idx} className="row-flex-btwn">
-								<p className="text-sm text-foreground-100">{labelText}</p>
-								<Switch
-									{...label}
-									defaultChecked={checked}
-									// checked={checked}
-									onChange={handleChange}
-								/>
-							</div>
-						);
-					})}
+				<div className="row-flex-btwn">
+					<p className="text-sm text-foreground-100">Dark Mode</p>
+					<span></span>
 				</div>
-			</div>
 
-			<div className="flex-column gap-5 w-full">
-				<p className="text-xl xl:text-2xl font-semibold tracking-tighter">
-					Appearance
+				<p
+					onClick={onDelete}
+					className="cursor-pointer text-red-600 font-medium"
+				>
+					{isDeleting ? <LoadMoreIcon className="" /> : "Delete Account"}
 				</p>
-
-				<div className="flex-column gap-3.5 w-full">
-					<div className="row-flex-btwn">
-						<p className="text-sm text-foreground-100">Dark Mode</p>
-						<span></span>
-					</div>
-				</div>
 			</div>
-
-			<p
-				onClick={onDelete}
-				className="cursor-pointer mt-1 mb-3 text-red-600 font-medium"
-			>
-				{isDeleting ? <LoadMoreIcon className="" /> : "Delete Account"}
-			</p>
 
 			<CustomButton
 				title="Log out"
@@ -208,3 +171,36 @@ const NotificationsUpdate = () => {
 		</div>
 	);
 };
+
+// const alerts: Record<string, boolean> = {
+// 	receive_match_alert: false,
+// 	receive_post_alert: false,
+// };
+
+// const label = { inputProps: { "aria-label": "Size switch demo" } };
+
+// <div className="flex-column gap-4 w-full">
+// 	<p className="text-xl xl:text-2xl font-semibold tracking-tighter">
+// 		Notifications
+// 	</p>
+
+// 	<div className="flex-column gap-3.5 w-full">
+// 		{Object.keys(alerts).map((key, idx) => {
+// 			const checked = alerts?.[key];
+// 			const labelText =
+// 				idx === 0 ? "New match alert" : "Receive new post alert";
+
+// 			return (
+// 				<div key={idx} className="row-flex-btwn">
+// 					<p className="text-sm text-foreground-100">{labelText}</p>
+// 					<Switch
+// 						{...label}
+// 						defaultChecked={checked}
+// 						// checked={checked}
+// 						onChange={handleChange}
+// 					/>
+// 				</div>
+// 			);
+// 		})}
+// 	</div>
+// </div>;
