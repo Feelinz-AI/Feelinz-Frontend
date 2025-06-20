@@ -6,7 +6,7 @@ import {
 	useState,
 } from "react";
 import { authApi } from "@/server/actions/auth";
-import { matchPath, NavigateFunction, useLocation } from "react-router-dom";
+import { NavigateFunction, useLocation } from "react-router-dom";
 import { useCallback } from "react";
 import { axiosBaseUrl } from "@/server/axios";
 import { showToast } from "@/lib/utils";
@@ -51,8 +51,6 @@ type AuthProviderType = PropsWithChildren & {
 	navigate: NavigateFunction;
 };
 
-const fetchUserPaths = ["/home", "/chat"];
-
 export default function AuthProvider({
 	children,
 	navigate,
@@ -64,6 +62,7 @@ export default function AuthProvider({
 	const [isLoadingAuth, setIsLoadingAuth] = useState(false);
 	const { pathname } = useLocation();
 
+	const fetchUserPaths = ["/home", "/chat"];
 	const fetchGoogleAuthUser = async (token: string) => {
 		try {
 			const res = await axiosBaseUrl.get("/user", {
@@ -101,6 +100,7 @@ export default function AuthProvider({
 			}
 		}
 	};
+
 	const fetchUser = async () => {
 		try {
 			const res = await authApi.getAuthUser();
@@ -154,15 +154,20 @@ export default function AuthProvider({
 	};
 
 	useEffect(() => {
-		// Check if pathname matches any path in fetchUserPaths
+		// Run fetchUser on component mount
+		fetchUser();
+	}, []);
+
+	useEffect(() => {
+		// Run fetchUser when pathname changes to a path starting with /home or /chat
 		const shouldFetchUser = fetchUserPaths.some((path) =>
-			matchPath({ path, end: false }, pathname)
+			pathname.startsWith(path)
 		);
 
 		if (shouldFetchUser) {
 			fetchUser();
 		}
-	}, [pathname, navigate]);
+	}, [pathname]);
 
 	const setUserSession = useCallback(
 		(user: any, authToken: string, ssoAuth?: boolean): UserType => {
