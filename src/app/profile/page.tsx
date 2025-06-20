@@ -201,7 +201,7 @@ function Profile() {
 									src={profileImage}
 									containerClassName={cn(
 										"relative size-24 md:size-[140px] border",
-										!isMyProfile && "cursor-auto"
+										!isMyProfile ? "cursor-auto" : "cursor-pointer"
 									)}
 								/>
 							) : (

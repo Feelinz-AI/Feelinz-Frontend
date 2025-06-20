@@ -135,7 +135,7 @@ const ChatHeader = ({
 										<p className="text-xs text-grey">
 											{timeLeft > 0
 												? `${Math.floor(timeLeft)} ${
-														timeLeft > 1 ? "hrs" : "hr"
+														timeLeft >= 2 ? "hrs" : "hr"
 												  } left`
 												: "Expired"}
 										</p>
