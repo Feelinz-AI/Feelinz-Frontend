@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { useMutateUserPreference } from "@/server/actions/utils/useUtils";
 import { InferType } from "yup";
 import { UserPreferenceSchema } from "@/schema/validation";
-import { ICity, ICountry, IState } from "country-state-city";
+import { ICountry, IState } from "country-state-city";
 import { selectStyles } from "@/constants";
 import Select from "react-select";
 import useHandleClickOutside from "@/hooks/useHandleClickOutside";
