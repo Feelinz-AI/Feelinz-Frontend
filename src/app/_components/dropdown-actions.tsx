@@ -5,7 +5,7 @@ import FormWrapper from "@/components/forms/FormWrapper";
 import { Modal } from "@/components/ui/components/Modal";
 import { useFormik } from "formik";
 import { ReactNode, useEffect, useMemo, useState } from "react";
-import { genders, religions, zodiac_signs } from "@/constants/data";
+import { genders, religions_preference, zodiac_signs } from "@/constants/data";
 import { SelectItem } from "@/components/ui/select";
 import { Box, Slider } from "@mui/material/";
 import { Filter } from "@/constants/icons";
@@ -521,7 +521,7 @@ export const PartnerPreferences = ({
 					value: values.religion,
 					placeholder: "",
 				}}
-				selectList={religions}
+				selectList={religions_preference}
 				onChange={(value: any) => {
 					setFieldValue("religion", value);
 				}}

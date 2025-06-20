@@ -1,7 +1,7 @@
 {
 	"name": "Feelingz",
 	"short_name": "Feelingz",
-	"description": "Feelingz Application",
+	"description": "Where it begins",
 	"start_url": "/",
 	"display": "standalone",
 	"background_color": "#ffffff",

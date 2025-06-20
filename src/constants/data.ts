@@ -60,4 +60,21 @@ export const zodiac_signs = [
 export const religions = [
 	{ label: "Christianity", value: "christianity" },
 	{ label: "Muslim", value: "muslim" },
+	{
+		label: "Other",
+		value: "other",
+	},
+];
+
+export const religions_preference = [
+	{ label: "Christianity", value: "christianity" },
+	{ label: "Muslim", value: "muslim" },
+	{
+		label: "Other",
+		value: "other",
+	},
+	{
+		label: "All of the above",
+		value: "all",
+	},
 ];
