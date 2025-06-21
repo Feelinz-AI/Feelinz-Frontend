@@ -234,7 +234,7 @@ export default function AuthProvider({
 		}
 	};
 
-	const handleGoogleResponse = async (response: any, returnTo?: string) => {
+	const handleGoogleResponse = async (response: any, _returnTo?: string) => {
 		setIsLoadingAuth(true);
 		try {
 			// Send the Google ID token to backend
@@ -250,7 +250,7 @@ export default function AuthProvider({
 
 			if (user) setUserSession(user, authToken);
 			showToast("success", "Successfully logged in with Google!");
-			navigate(returnTo || "/user-info");
+			navigate("/user-info");
 		} catch (error: any) {
 			const message = error?.message || "Failed to authenticate with Google";
 			showToast("error", message);

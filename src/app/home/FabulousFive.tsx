@@ -40,7 +40,7 @@ const FabulousFive = () => {
 	});
 
 	// 15-second timer
-	const { timeLeft } = usePersistedTimer(15, "fabulousFiveTimer");
+	const { timeLeft } = usePersistedTimer(6000000000, "fabulousFiveTimer");
 	const [openProfileModal, setOpenProfileModal] = useState(false);
 	const [selectedProfile, setSelectedProfile] = useState<UserType | null>(null);
 
@@ -129,9 +129,11 @@ const FabulousFive = () => {
 	}
 
 	return (
-		<div className="page-container h-full !py-6">
-			<div className="w-full flex-column gap-8 md:gap-12 pb-6">
-				<h1 className="text-center">{timeLeft} s</h1>
+		<div className="page-container h-full !pt-0 !pb-8">
+			<div className="w-full flex-column gap-8 md:gap-12 ">
+				<div className="sticky top-6 pt-6 pb-2 bg-background z-10">
+					<h1 className="text-center">{timeLeft} s</h1>
+				</div>
 
 				{/* TOP-5 PICKS */}
 
