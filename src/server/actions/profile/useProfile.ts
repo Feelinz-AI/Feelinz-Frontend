@@ -156,6 +156,7 @@ export const useUpdateMedia = () => {
 				queryKey: ["userMedia", variables.media_id],
 			});
 			queryClient.invalidateQueries({ queryKey: ["userMedia"] });
+			queryClient.invalidateQueries({ queryKey: ["userProfile"] });
 
 			console.log("[Update Media data]", data);
 			const message = data?.message || "Media updated successfully";
@@ -246,10 +247,10 @@ export const useUploadImage = () => {
 			showToast("error", message);
 		},
 		onSuccess: (data) => {
-			console.log("[Upload Media data]", data);
 			const message = data?.message || "Media uploaded successfully";
 			showToast("success", message);
 			queryClient.invalidateQueries({ queryKey: ["userProfile"] });
+			queryClient.invalidateQueries({ queryKey: ["userMedia"] });
 		},
 	});
 };

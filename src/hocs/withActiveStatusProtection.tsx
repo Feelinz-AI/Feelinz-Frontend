@@ -9,7 +9,10 @@ import InfoModal from "@/app/_components/info-modal";
 const statusMessages: Record<string, JSX.Element> = {
 	banned: (
 		<>
-			<span> Feelinz account has been suspended.</span>
+			<span>
+				We are sorry, you currently can't access this section of the app as your
+				Feelinz account has been suspended.
+			</span>
 			<span className="block">
 				A review is ongoing and would be completed within the 12 hours. Kindly
 				check your inbox for details. Thanks.
