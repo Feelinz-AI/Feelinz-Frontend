@@ -121,7 +121,10 @@ const ChatHeader = ({
 							return (
 								<li
 									key={chat.chat_id}
-									onClick={() => setActiveChatIndex(idx)}
+									onClick={() => {
+										setActiveChatIndex(idx);
+										localStorage.setItem("activeChatIndex", idx.toString());
+									}}
 									className={cn(
 										"py-2 md:py-3 flex-1 flex-shrink-0 min-w-[130px] xl:min-w-[150px] w-full border-r border-input-100 last:border-none first:px-2.5 px-3 row-flex-start gap-2.5 cursor-pointer user-select-none transition",
 										isActive && "bg-background border-b border-b-border"

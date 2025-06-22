@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Modal } from "@/components/ui/components/Modal";
 import { useNavigate } from "react-router-dom";
-import { useGetUserProfile } from "@/server/actions/profile/useProfile";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 import InfoModal from "@/app/_components/info-modal";
 
@@ -48,14 +47,11 @@ const withActiveStatusProtection = <P extends object>(
 ) => {
 	const ProtectedComponent = (props: P) => {
 		const { user } = useAuth();
-		const { data: userInfo, isLoading } = useGetUserProfile();
+		// const { data: userInfo, isLoading } = useGetUserProfile();
 		const [openModal, setOpenModal] = useState(false);
 		const navigate = useNavigate();
 
-		const userStatus = useMemo(
-			() => userInfo?.status || user?.status || "inactive",
-			[userInfo, user]
-		);
+		const userStatus = useMemo(() => user?.status || "inactive", [user]);
 
 		useEffect(() => {
 			if (userStatus !== "active") setOpenModal(true);
@@ -66,7 +62,7 @@ const withActiveStatusProtection = <P extends object>(
 			return statusMessages[userStatus] || statusMessages.default;
 		}, [userStatus]);
 
-		if (isLoading || user === undefined) {
+		if (user === undefined) {
 			return <FallbackLoader />;
 		}
 

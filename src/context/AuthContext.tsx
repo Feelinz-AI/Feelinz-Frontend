@@ -51,7 +51,7 @@ type AuthProviderType = PropsWithChildren & {
 	navigate: NavigateFunction;
 };
 
-const fetchUserPaths = ["/home"];
+const fetchUserPaths = ["/home", "/chat"];
 export default function AuthProvider({
 	children,
 	navigate,

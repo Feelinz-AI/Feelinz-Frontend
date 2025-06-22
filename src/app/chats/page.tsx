@@ -19,7 +19,10 @@ import withActiveStatusProtection from "@/hocs/withActiveStatusProtection";
 function ChatPage() {
 	const { chat_id } = useParams();
 	const dispatch = useAppDispatch();
-	const [activeChatIndex, setActiveChatIndex] = useState<number>(0);
+	const retrievedActiveChatIndex = localStorage.getItem("activeChatIndex");
+	const [activeChatIndex, setActiveChatIndex] = useState<number>(
+		retrievedActiveChatIndex ? parseInt(retrievedActiveChatIndex) : 0
+	);
 
 	const [isLoading, setIsLoading] = useState(true);
 	const {
@@ -98,8 +101,6 @@ function ChatPage() {
 			</div>
 		);
 	}
-
-	console.log("chats", chats, activeChatIndex, chatMessages);
 
 	return (
 		<div className={cn("size-full bg-background overflow-hidden flex-column")}>

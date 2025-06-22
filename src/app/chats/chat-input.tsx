@@ -91,7 +91,8 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 			timestamp: Date.now(),
 		};
 
-		const newChatLog = [...chatLog, { ...chat, loading: true }];
+		// const newChatLog = [...chatLog, { ...chat, loading: true }];
+		const newChatLog = [...chatLog, chat];
 
 		dispatch(setChatLog(newChatLog));
 
@@ -110,17 +111,19 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 			if (res?.status !== 200)
 				throw new Error(res?.message || "Error sending message");
 
-			// Create new array without loading field from the last message
-			const updatedChatLog = newChatLog.map((msg: any, index: number) => {
-				if (index === newChatLog.length - 1) {
-					// Remove loading field from the last message
-					const { loading, ...messageWithoutLoading } = msg;
-					return messageWithoutLoading;
-				}
-				return msg;
-			});
+			console.log("RESPO", res);
 
-			dispatch(setChatLog([...updatedChatLog]));
+			// // Create new array without loading field from the last message
+			// const updatedChatLog = newChatLog.map((msg: any, index: number) => {
+			// 	if (index === newChatLog.length - 1) {
+			// 		// Remove loading field from the last message
+			// 		const { loading, ...messageWithoutLoading } = msg;
+			// 		return messageWithoutLoading;
+			// 	}
+			// 	return msg;
+			// });
+
+			// dispatch(setChatLog([...updatedChatLog]));
 		} catch (error: any) {
 			const errorMsg = error?.message;
 

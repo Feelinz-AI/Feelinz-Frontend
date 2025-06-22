@@ -95,7 +95,8 @@ function ChatBody({
 				};
 
 				// Only add message if consented or outgoing - if (activeChat?.is_consented)
-				dispatch(setChatLog([...chatLog, newMessage]));
+				event.sender_id !== user.userId &&
+					dispatch(setChatLog([...chatLog, newMessage]));
 			});
 
 			channel.listenToAll((event: string, data: any) => {
@@ -162,21 +163,30 @@ function ChatBody({
 
 	// Only scroll to the bottom if the user is already near the bottom or if a new message is added by the current user.
 
+	// useEffect(() => {
+	// 	if (elemRef.current) {
+	// 		const container = elemRef.current.parentElement;
+	// 		if (container) {
+	// 			const isAtBottom =
+	// 				container.scrollHeight - container.scrollTop <=
+	// 				container.clientHeight + 100; // 100px threshold
+	// 			if (isAtBottom) {
+	// 				elemRef.current.scrollIntoView({ behavior: "smooth", block: "end" });
+	// 			}
+	// 		}
+	// 	}
+	// }, [chatLog]);
+
 	useEffect(() => {
 		if (elemRef.current) {
-			const container = elemRef.current.parentElement;
-			if (container) {
-				const isAtBottom =
-					container.scrollHeight - container.scrollTop <=
-					container.clientHeight + 100; // 100px threshold
-				if (isAtBottom) {
-					elemRef.current.scrollIntoView({ behavior: "smooth", block: "end" });
-				}
-			}
+			elemRef.current.scrollIntoView({
+				behavior: "smooth",
+				block: "end",
+			});
 		}
 	}, [chatLog]);
 
-	console.log("CHAT LOG", chatLog);
+	console.log("CHAT LOG", chatLog, chatMessages);
 
 	return (
 		<>

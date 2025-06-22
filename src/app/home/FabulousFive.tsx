@@ -53,7 +53,6 @@ const FabulousFive = () => {
 
 		const handleExpiration = async () => {
 			localStorage.setItem("nextSessionTimer", String(24 * 60 * 60));
-			localStorage.removeItem("fabulousFiveTimer");
 
 			if (activeChats >= 3 || profiles?.length === 0) {
 				dispatch(setCurrentHomeScreen("expired"));
@@ -71,6 +70,7 @@ const FabulousFive = () => {
 					throw new Error(res?.message || "Failed to retrieve random chat");
 				}
 				navigate(`/chat/${res.data.id}`, { replace: true });
+				dispatch(setCurrentHomeScreen("expired"));
 			} catch (err) {
 				console.error("Failed to retrieve random chat:", err);
 				dispatch(setCurrentHomeScreen("expired"));
@@ -78,6 +78,12 @@ const FabulousFive = () => {
 		};
 		handleExpiration();
 	}, [timeLeft, profiles, retrieveRandomChat, navigate, dispatch]);
+
+	useEffect(() => {
+		return () => {
+			localStorage.removeItem("fabulousFiveTimer");
+		};
+	}, []);
 
 	useEffect(() => {
 		const timeout = setTimeout(() => {

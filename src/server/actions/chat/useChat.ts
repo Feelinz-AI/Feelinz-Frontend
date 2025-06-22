@@ -20,8 +20,6 @@ export const useGetAllUserChats = () => {
 			// Return first 3 items if length >= 4, otherwise return all
 			return response.length >= 4 ? response.slice(0, 3) : response;
 		},
-		refetchOnMount: false,
-		refetchOnWindowFocus: false,
 	});
 };
 
@@ -35,8 +33,6 @@ export const useGetUserChatMessages = (chat_id: string) => {
 		},
 		// refetchInterval: 60000, // 1 minute
 		retry: 2,
-		refetchOnMount: false,
-		refetchOnWindowFocus: false,
 	});
 };
 
@@ -52,6 +48,8 @@ export const useRetrieveRandomChat = () => {
 };
 
 export const useSendMessage = () => {
+	// const queryClient = useQueryClient();
+
 	return useMutation({
 		mutationFn: (data: SendMessageParams) => chatApi.sendMessage(data),
 		onError: (error) => {
@@ -59,6 +57,11 @@ export const useSendMessage = () => {
 			showToast("error", message);
 			console.error("[Send Message error]", error, message);
 		},
+		// onSuccess: (data) => {
+		// 	queryClient.invalidateQueries({
+		// 		queryKey: ["user_chats", data.chat_id],
+		// 	});
+		// },
 	});
 };
 
