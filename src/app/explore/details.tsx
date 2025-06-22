@@ -42,6 +42,7 @@ function PostDetails() {
 				is_favorited: data.channel.is_favorited ?? false,
 				name: data.channel.name || "All the Single Ladies",
 			},
+			caption: data.caption,
 			content: data.content,
 			banner: data.image,
 			is_bookmarked: data?.is_bookmarked ?? false,
