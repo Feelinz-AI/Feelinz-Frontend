@@ -53,7 +53,6 @@ const FabulousFive = () => {
 
 		const handleExpiration = async () => {
 			localStorage.setItem("nextSessionTimer", String(24 * 60 * 60));
-			localStorage.removeItem("fabulousFiveTimer");
 
 			if (activeChats >= 3 || profiles?.length === 0) {
 				dispatch(setCurrentHomeScreen("expired"));
@@ -78,6 +77,10 @@ const FabulousFive = () => {
 			}
 		};
 		handleExpiration();
+
+		return () => {
+			localStorage.removeItem("fabulousFiveTimer");
+		};
 	}, [timeLeft, profiles, retrieveRandomChat, navigate, dispatch]);
 
 	useEffect(() => {

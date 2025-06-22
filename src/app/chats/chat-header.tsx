@@ -87,7 +87,7 @@ const ChatHeader = ({
 	});
 
 	const user_info = useMemo(() => {
-		const other_user = activeChat.other_user;
+		const other_user = activeChat?.other_user;
 		const first_name = `${other_user?.first_name}`.trim();
 		const info =
 			[first_name, other_user?.occupation, other_user?.location]
