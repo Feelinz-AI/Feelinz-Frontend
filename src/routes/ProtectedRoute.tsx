@@ -38,15 +38,16 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 			hasRedirected.current = true;
 			navigate(authRoutes.VERIFY_OTP, { replace: true });
 			return;
-		} else if (user && user.selfie === null) {
-			hasRedirected.current = true;
-			navigate(authRoutes.VERIFY_PHOTO, { replace: true });
-			return;
 		} else if (user && user.paid === false) {
 			hasRedirected.current = true;
 			navigate(authRoutes.VERIFY_PAYMENT, { replace: true });
 			return;
 		}
+		// } else if (user && user.selfie === null) {
+		// 	hasRedirected.current = true;
+		// 	navigate(authRoutes.VERIFY_PHOTO, { replace: true });
+		// 	return;
+		// }
 
 		setIsLoading(false);
 

@@ -11,6 +11,7 @@ import {
 import { setSelectedChat } from "@/redux/features/chatSlice";
 import { useAppDispatch } from "@/types";
 import { useFormik } from "formik";
+import { calculateTimeLeft } from "@/lib";
 import * as yup from "yup";
 
 import InfoModal from "../_components/info-modal";
@@ -22,7 +23,6 @@ import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import CustomFormField, {
 	FormFieldType,
 } from "@/components/forms/CustomFormField";
-import { calculateTimeLeft } from "@/lib";
 
 type ModalType = false | "block" | "report" | "delete" | "unblock";
 const ChatHeader = ({
@@ -93,12 +93,6 @@ const ChatHeader = ({
 			[first_name, other_user?.occupation, other_user?.location]
 				.filter(Boolean)
 				.join(", ") || "N/A";
-
-		// `${userProfile?.first_name}${
-		// 	userProfile?.occupation ? `, ${userProfile?.occupation}` : ""
-		// }${userProfile?.city ? `, ${userProfile?.city}` : ""}${
-		// 	userProfile?.country ? `, ${userProfile?.country}.` : ""
-		// }`;
 
 		return {
 			info,
