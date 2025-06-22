@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import CustomButton from "@/components/reuseables/CustomButton";
 import Webcam from "react-webcam";
 import { useUploadImage } from "@/server/actions/profile/useProfile";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { authRoutes } from "@/constants";
 
 interface ImageSource {
@@ -22,10 +22,11 @@ const videoConstraints = {
 
 function PhotoUpload() {
 	const navigate = useNavigate();
+	const { state } = useLocation();
 	const [file, setFile] = useState<File | null>(null);
 	const [imgSrc, setImgSrc] = useState<ImageSource | null>(null);
 	const [verifyPhotoType, setVerifyPhotoType] = useState<"selfie" | "profile">(
-		"profile"
+		state?.type || "profile"
 	);
 
 	const { mutateAsync: verifySelfie, isPending } = useUploadImage();

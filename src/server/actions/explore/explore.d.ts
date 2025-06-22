@@ -62,6 +62,7 @@ interface ArticleType {
 	id: string;
 	channel_id: number;
 	title: string;
+	caption: string;
 	content: string;
 	image?: string;
 	published_at: string;

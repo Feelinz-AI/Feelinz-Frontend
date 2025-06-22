@@ -1,24 +1,11 @@
-import {
-	BookmarkOutline,
-	DarkMode,
-	// HelpCircle,
-	// PersonAdd,
-	Settings,
-} from "./icons";
+import { BookmarkOutline, DarkMode, Settings } from "./icons";
 
 export const morePopoverList = [
-	// {
-	// 	label: "Help",
-	// 	icon: HelpCircle,
-	// },
 	{
 		label: "Bookmarks",
 		icon: BookmarkOutline,
 	},
-	// {
-	// 	label: "Invite a Friend",
-	// 	icon: PersonAdd,
-	// },
+
 	{
 		label: "Dark Mode",
 		icon: DarkMode,
@@ -55,6 +42,7 @@ export const zodiac_signs = [
 	{ label: "Capricorn", value: "capricorn" },
 	{ label: "Aquarius", value: "aquarius" },
 	{ label: "Pisces", value: "pisces" },
+	{ label: "All of the above", value: "all" },
 ];
 
 export const religions = [

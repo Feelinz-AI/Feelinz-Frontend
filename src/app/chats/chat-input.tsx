@@ -20,8 +20,7 @@ import useHandleClickOutside from "@/hooks/useHandleClickOutside";
 import PreviewMedia from "./previews";
 
 function ChatInput({ activeChat }: { activeChat: UserChats }) {
-	// @ts-ignore
-	const { chatLog, selectedChat } = useAppSelector((state) => state.chat);
+	const { chatLog } = useAppSelector((state) => state.chat);
 	const { screenSize } = useAppSelector((state) => state.appState);
 	const [files, setFiles] = useState<File[]>([]);
 	const [text, setText] = useState("");
@@ -88,7 +87,7 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 			type: "msg",
 			message: msg,
 			outgoing: "true",
-			...(files.length > 0 && { attachments: files }),
+			// ...(files.length > 0 && { attachments: files }),
 			timestamp: Date.now(),
 		};
 

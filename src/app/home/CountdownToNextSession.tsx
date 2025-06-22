@@ -38,7 +38,7 @@ const CountdownToNextSession = () => {
 
 	return (
 		<>
-			<div className="page-container h-[73vh] md:h-[80vh] !py-6">
+			<div className="page-container h-[70vh] md:h-[80vh] !py-6">
 				<div className="w-full grid h-full place-items-center">
 					<div className="flex-column items-center gap-6 max-sm:px-1.5">
 						<p>New Session opens in</p>

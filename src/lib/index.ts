@@ -54,3 +54,32 @@ export const decodeId = (hashedId: string) => {
 		return decoded.length ? decoded[0] : null; // Return null if invalid
 	} catch {}
 };
+
+// Function to calculate time left in hours or minutes
+export const calculateTimeLeft = (
+	expiresAt: string | null
+): { value: number; unit: "hours" | "minutes" | null } => {
+	if (!expiresAt) {
+		return { value: 0, unit: null };
+	}
+
+	const expiresDate = new Date(expiresAt);
+	if (isNaN(expiresDate.getTime())) {
+		return { value: 0, unit: null };
+	}
+
+	const now = Date.now(); // Current time in milliseconds
+	const timeDiffMs = expiresDate.getTime() - now; // Difference in milliseconds
+
+	if (timeDiffMs <= 0) {
+		return { value: 0, unit: null };
+	}
+
+	const hoursLeft = timeDiffMs / (1000 * 60 * 60); // Convert to hours
+	if (hoursLeft >= 1) {
+		return { value: Math.floor(hoursLeft), unit: "hours" };
+	}
+
+	const minutesLeft = timeDiffMs / (1000 * 60); // Convert to minutes
+	return { value: Math.round(minutesLeft), unit: "minutes" };
+};

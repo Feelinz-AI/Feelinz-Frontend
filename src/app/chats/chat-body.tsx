@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useAppSelector, useAppDispatch } from "@/types";
 import { useAuth } from "@/context/AuthContext";
 import { setChatLog } from "@/redux/features/chatSlice";
@@ -8,6 +8,13 @@ import { cn, showToast } from "@/lib/utils";
 import Chat from "./chat";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import echo from "@/lib/pusher";
+
+// Message templates
+const getOutgoingMessage = (name: string) =>
+	`${name} is now aware you would like to chat with them. Now we wait... for them to respond to your chat request. We hope this is the start of something special... good luck! 😊`;
+
+const getIncomingMessage = (name: string) =>
+	`${name} would like to have a chat with you. Rest assured any messages they send would not be delivered to you except you accept the chat request. To accept a chat request, simply type and send a message and ${name} will get your message and would then be able to chat. If you are not interested in chatting with ${name}, you can simply ignore this message and wait for it to auto-delete in a few hours, or you can delete it yourself right away. Consider checking out ${name}'s profile before making a decision. Good luck!`;
 
 function ChatBody({
 	chats,
@@ -20,10 +27,27 @@ function ChatBody({
 }) {
 	const { chatLog } = useAppSelector((state) => state.chat);
 	const { user } = useAuth();
-	const activeChat = chats[activeChatIndex];
+	const activeChat = useMemo(
+		() => chats[activeChatIndex],
+		[activeChatIndex, chats]
+	);
 
 	const dispatch = useAppDispatch();
 	const elemRef = useRef<HTMLDivElement>(null);
+	const channelRef = useRef<any>(null);
+
+	const systemMessage = useMemo(() => {
+		if (!activeChat || activeChat.status !== "pending" || !user) {
+			return null;
+		}
+
+		const otherUserName = activeChat.other_user.name || "Someone";
+		const isOutgoing = activeChat.other_user.id !== user.userId;
+
+		return isOutgoing
+			? getOutgoingMessage(otherUserName)
+			: getIncomingMessage(otherUserName);
+	}, [activeChat, user]);
 
 	// Real-time messaging with Reverb
 	useEffect(() => {
@@ -38,9 +62,9 @@ function ChatBody({
 		}
 
 		const channelName = `chat.${activeChat.chat_id}`;
-		let channel: any;
 		try {
-			channel = echo.private(channelName);
+			channelRef.current = echo.private(channelName);
+			const channel = channelRef.current;
 			console.log("CHANNEL", channel);
 
 			channel.error((error: any) => {
@@ -83,61 +107,74 @@ function ChatBody({
 		}
 
 		return () => {
-			console.log(`Unsubscribing from ${channelName}`);
-			channel && channel.stopListening("ChatMessageSent");
-			echo.leave(channelName);
+			if (channelRef.current) {
+				console.log(`Unsubscribing from ${channelName}`);
+				channelRef.current.stopListening("ChatMessageSent");
+				echo.leave(channelName);
+			}
 		};
 	}, [activeChat, user]);
 
 	// Initialize chat log and intro message
 	useEffect(() => {
-		const introMessage = {
-			id: "intro",
-			chat_id: activeChat?.chat_id,
-			message: `This chat’s opened because you have indicated to learn more about ${activeChat?.other_user?.first_name}. To learn more, send a message to request consent. If ${activeChat?.other_user?.first_name} accepts within 24 hours, you can view their full profile and chat. Good luck! 🙂`,
-			incoming: true,
-			outgoing: false,
-			timestamp: activeChat?.created_at,
-			status: "sent",
-		};
+		const introMessage = systemMessage
+			? {
+					id: `intro-${activeChat.chat_id}`, // Unique ID per chat
+					chat_id: activeChat.chat_id,
+					message: systemMessage,
+					incoming: true,
+					outgoing: false,
+					timestamp: activeChat.created_at,
+					status: "pending",
+			  }
+			: null;
 
-		const chat_messages =
-			Array.isArray(chatMessages) && chatMessages?.length > 0
-				? chatMessages
-						?.map((chat: any) => ({
-							type: "msg",
-							id: chat?.id,
-							chat_id: chat?.chat_id,
-							message: chat?.message,
-							timestamp: chat?.updated_at,
-							incoming: chat.sender.id !== user?.userId,
-							outgoing: chat.sender.id === user?.userId,
-						}))
-						.sort(
-							(a: any, b: any) =>
-								new Date(a.timestamp).getTime() -
-								new Date(b.timestamp).getTime()
-						)
-				: [];
+		const formattedMessages = Array.isArray(chatMessages)
+			? chatMessages
+					?.map((chat: any) => ({
+						type: "msg",
+						id: chat?.id,
+						chat_id: chat?.chat_id,
+						message: chat?.message,
+						timestamp: chat?.updated_at,
+						incoming: chat.sender.id !== user?.userId,
+						outgoing: chat.sender.id === user?.userId,
+					}))
+					.sort(
+						(a: any, b: any) =>
+							new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+					)
+			: [];
 
-		dispatch(setChatLog([introMessage, ...chat_messages]));
-	}, [activeChat, chatMessages, user?.userId]);
+		// Deduplicate messages by id
+		const messageIds = new Set(chatLog.map((msg) => msg.id));
+		// @ts-ignore
+		const uniqueMessages = formattedMessages.filter(
+			(msg) => !messageIds.has(msg.id)
+		);
+
+		const newChatLog = introMessage
+			? [introMessage, ...formattedMessages]
+			: formattedMessages;
+
+		dispatch(setChatLog(newChatLog));
+	}, [activeChat, chatMessages, user?.userId, systemMessage, dispatch]);
+
+	// Only scroll to the bottom if the user is already near the bottom or if a new message is added by the current user.
 
 	useEffect(() => {
-		elemRef?.current &&
-			elemRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+		if (elemRef.current) {
+			const container = elemRef.current.parentElement;
+			if (container) {
+				const isAtBottom =
+					container.scrollHeight - container.scrollTop <=
+					container.clientHeight + 100; // 100px threshold
+				if (isAtBottom) {
+					elemRef.current.scrollIntoView({ behavior: "smooth", block: "end" });
+				}
+			}
+		}
 	}, [chatLog]);
-
-	// Handle consent on first incoming message
-	// useEffect(() => {
-	// 	if (
-	// 		activeChat &&
-	// 		!activeChat.consented &&
-	// 		chatLog.some((msg) => msg.incoming)
-	// 	) {
-	// 		consentToChat({ chat_id: activeChat.id, consent: true });
-	// 	}
-	// }, [activeChat, chatLog, consentToChat]);
 
 	console.log("CHAT LOG", chatLog);
 

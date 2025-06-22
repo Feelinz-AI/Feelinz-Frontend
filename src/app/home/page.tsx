@@ -1,19 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useCheckSessionStatus } from "@/server/actions/home/useHome";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
 import { useAppDispatch, useAppSelector } from "@/types";
-import { ICountry, IState } from "country-state-city";
-import { useUserLocation } from "@/context/LocationContext";
-import DropdownActions, {
-	PartnerPreferences,
-} from "../_components/dropdown-actions";
 import { cn } from "@/lib/utils";
-import { useGetUserPreference } from "@/server/actions/utils/useUtils";
+
 import ReadyState from "./Ready";
 import FabulousFive from "./FabulousFive";
 import CountdownToNextSession from "./CountdownToNextSession";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 import withActiveStatusProtection from "@/hocs/withActiveStatusProtection";
+import UserPreference from "../_components/dropdown-actions";
 
 function Home() {
 	const { mutateAsync: checkSessionStatus, isPending: isCheckingSession } =
@@ -25,17 +21,6 @@ function Home() {
 	useEffect(() => {
 		localStorage.setItem("currentSessionState", currentHomeScreen);
 	}, [currentHomeScreen]);
-
-	const [openModal, setOpenModal] = useState<
-		"take-break" | "preference" | "confirm" | false
-	>(false);
-
-	const { data: userPreference } = useGetUserPreference();
-	const { countries, states, cities, handleCountryChange, handleStateChange } =
-		useUserLocation();
-
-	const [selectedCountry, setSelectedCountry] = useState<ICountry | null>(null);
-	const [selectedState, setSelectedState] = useState<IState | null>(null);
 
 	// Check session status on mount
 	useEffect(() => {
@@ -77,32 +62,6 @@ function Home() {
 		}
 	}, [dispatch]);
 
-	useEffect(() => {
-		if (!userPreference || selectedCountry || selectedState) return;
-		try {
-			const country =
-				countries.find((c) => c.name === userPreference.country) || null;
-			const state = states.find((s) => s.name === userPreference.state) || null;
-
-			setSelectedCountry(country);
-			setSelectedState(state);
-
-			if (country) handleCountryChange(country);
-			if (country && state) handleStateChange(country, state);
-		} catch (error: any) {
-			console.log("Error", error);
-		}
-	}, [
-		userPreference,
-		selectedCountry,
-		selectedState,
-		countries,
-		states,
-		cities,
-		handleCountryChange,
-		handleStateChange,
-	]);
-
 	if (isCheckingSession && isLoadingRef.current)
 		return (
 			<div className="loader-full">
@@ -112,24 +71,11 @@ function Home() {
 	return (
 		<>
 			<div
-				className={cn("p-3 block relative", {
+				className={cn("px-3 py-4 md:px-4 cursor-pointer w-max block relative", {
 					hidden: currentHomeScreen === "active",
 				})}
 			>
-				<DropdownActions openModal={openModal} setOpenModal={setOpenModal}>
-					<PartnerPreferences
-						userPreference={userPreference}
-						countries={countries}
-						states={states}
-						selectedCountry={selectedCountry}
-						selectedState={selectedState}
-						setSelectedCountry={setSelectedCountry}
-						setSelectedState={setSelectedState}
-						handleCountryChange={handleCountryChange}
-						handleStateChange={handleStateChange}
-						closeModal={() => setOpenModal(false)}
-					/>
-				</DropdownActions>
+				<UserPreference />
 			</div>
 
 			{currentHomeScreen === "ready" && <ReadyState />}

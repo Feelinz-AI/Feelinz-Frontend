@@ -22,7 +22,9 @@ import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import CustomFormField, {
 	FormFieldType,
 } from "@/components/forms/CustomFormField";
+import { calculateTimeLeft } from "@/lib";
 
+type ModalType = false | "block" | "report" | "delete" | "unblock";
 const ChatHeader = ({
 	activeChatIndex,
 	setActiveChatIndex,
@@ -34,14 +36,15 @@ const ChatHeader = ({
 }) => {
 	const navigate = useNavigate();
 	const dispatch = useAppDispatch();
-	const [openModal, setOpenModal] = useState<
-		false | "block" | "report" | "delete" | "unblock"
-	>(false);
+	const [openModal, setOpenModal] = useState<ModalType>(false);
 
 	const { mutateAsync: deleteChat, isPending: isDeleting } = useDeleteChat();
 	const { mutateAsync: blockUser, isPending: isBlocking } = useBlockUser();
 
-	const activeChat = chats[activeChatIndex];
+	const activeChat = useMemo(
+		() => chats[activeChatIndex],
+		[activeChatIndex, chats]
+	);
 	const isLoading = isBlocking || isDeleting;
 
 	// const { data: userProfile } = useGetThirdUserProfile(
@@ -99,7 +102,7 @@ const ChatHeader = ({
 
 		return {
 			info,
-			avatar: other_user?.avatar,
+			avatar: other_user?.avatar || images.default_avatar,
 			first_name,
 		};
 	}, [activeChat?.other_user]);
@@ -111,11 +114,10 @@ const ChatHeader = ({
 					<ul className="row-flex-start w-full overflow-x-auto overflow-y-clip remove-scrollbar">
 						{chats.map((chat, idx) => {
 							const isActive = activeChatIndex === idx;
-							const timeLeft = Math.max(
-								0,
-								(new Date(chat.expires_at || "").getTime() - Date.now()) /
-									(1000 * 60 * 60)
+							const { value: timeLeft, unit } = calculateTimeLeft(
+								chat.expires_at
 							);
+
 							return (
 								<li
 									key={chat.chat_id}
@@ -126,16 +128,22 @@ const ChatHeader = ({
 									)}
 								>
 									<AvatarWrapper
-										src={user_info.avatar || images.default_avatar}
+										src={chat.other_user.avatar || images.default_avatar}
 										containerClassName="size-9"
 									/>
 
 									<div className="flex-column">
-										<p className="sm:text-base">{user_info.first_name}</p>
+										<p className="sm:text-base">{chat.other_user.name}</p>
 										<p className="text-xs text-grey">
-											{timeLeft > 0
-												? `${Math.floor(timeLeft)} ${
-														timeLeft >= 2 ? "hrs" : "hr"
+											{timeLeft > 0 && unit
+												? `${timeLeft} ${
+														unit === "hours"
+															? timeLeft >= 2
+																? "hours"
+																: "hour"
+															: timeLeft >= 2
+															? "minutes"
+															: "minute"
 												  } left`
 												: "Expired"}
 										</p>
@@ -159,10 +167,6 @@ const ChatHeader = ({
 								</li>
 							)}
 						/>
-
-						{/* <p className="text-center text-base font-light tracking-tight">
-							Blessing, Software Engineer, Ogba, Nigeria
-						</p> */}
 
 						<p className="text-center text-base font-light tracking-tight">
 							{user_info.info}

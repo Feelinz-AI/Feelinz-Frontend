@@ -4,144 +4,96 @@ import CustomFormField, {
 import FormWrapper from "@/components/forms/FormWrapper";
 import { Modal } from "@/components/ui/components/Modal";
 import { useFormik } from "formik";
-import { ReactNode, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { genders, religions_preference, zodiac_signs } from "@/constants/data";
 import { SelectItem } from "@/components/ui/select";
 import { Box, Slider } from "@mui/material/";
 import { Filter } from "@/constants/icons";
-import { DotsVertical } from "@/constants/icons";
-import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
-import { BtnLoader } from "@/components/fallback/FallbackLoader";
 import { Label } from "@/components/ui/label";
-import { useMutateUserPreference } from "@/server/actions/utils/useUtils";
+import {
+	useGetUserPreference,
+	useMutateUserPreference,
+} from "@/server/actions/utils/useUtils";
 import { InferType } from "yup";
 import { UserPreferenceSchema } from "@/schema/validation";
 import { ICountry, IState } from "country-state-city";
 import { selectStyles } from "@/constants";
+import { useUserLocation } from "@/context/LocationContext";
 import Select from "react-select";
-import useHandleClickOutside from "@/hooks/useHandleClickOutside";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
-import usePopoverActions from "@/hooks/usePopoverActions";
-import InfoModal from "./info-modal";
 
-const popoverList = [
-	{
-		label: "Preference",
-		icon: Filter,
-	},
-	// {
-	// 	label: "Take a break",
-	// 	icon: Pause,
-	// },
-	// {
-	// 	label: "Friends(Coming soon)",
-	// 	icon: FriendsIcon,
-	// },
-];
+function UserPreference() {
+	const { data: userPreference } = useGetUserPreference();
+	const [openModal, setOpenModal] = useState<
+		"take-break" | "preference" | "confirm" | false
+	>(false);
+	const { countries, states, cities, handleCountryChange, handleStateChange } =
+		useUserLocation();
 
-function DropdownActions({
-	children,
-	openModal,
-	setOpenModal,
-}: {
-	children: ReactNode;
-	openModal: false | "take-break" | "preference" | "confirm";
-	setOpenModal: (val: false | "take-break" | "preference" | "confirm") => void;
-}) {
-	const [openPopover, setOpenPopover] = useState(false);
-	const { contentRef, triggerRef } = useHandleClickOutside({
-		open: openPopover,
-		setOpen: setOpenPopover,
-	});
+	const [selectedCountry, setSelectedCountry] = useState<ICountry | null>(null);
+	const [selectedState, setSelectedState] = useState<IState | null>(null);
 
-	const onClickHandlers: { [index: number]: () => any } = {
-		0: () => setOpenModal("preference"),
-		// 1: () => setOpenModal("take-break"),
-		// 2: () => {
-		// 	navigate("/friends");
-		// 	showToast("info", "Coming Soon!");
-		// },
-	};
+	useEffect(() => {
+		if (!userPreference || selectedCountry || selectedState) return;
+		try {
+			const country =
+				countries.find((c) => c.name === userPreference.country) || null;
+			const state = states.find((s) => s.name === userPreference.state) || null;
 
-	const { loadingStates, handleItemClick } = usePopoverActions({
-		list: popoverList,
-		onClickHandlers,
-	});
+			setSelectedCountry(country);
+			setSelectedState(state);
+
+			if (country) handleCountryChange(country);
+			if (country && state) handleStateChange(country, state);
+		} catch (error: any) {
+			console.log("Error", error);
+		}
+	}, [
+		userPreference,
+		selectedCountry,
+		selectedState,
+		countries,
+		states,
+		cities,
+		handleCountryChange,
+		handleStateChange,
+	]);
 
 	return (
 		<>
-			<PopoverComponent
-				ref={triggerRef}
-				contentRef={contentRef}
-				list={popoverList}
-				trigger={
-					<DotsVertical
-						title={"More"}
-						className="w-fit h-6 cursor-pointer"
-						onClick={() => setOpenPopover(!openPopover)}
+			<div
+				className="text-base row-flex-start gap-3.5"
+				onClick={() => setOpenModal("preference")}
+			>
+				<Filter className="size-5" />
+				<p className="flex-1">Preference</p>
+			</div>
+
+			{openModal && (
+				<Modal
+					openModal={openModal === "preference"}
+					setOpenModal={() => setOpenModal(false)}
+					title="Partner Preferences"
+				>
+					<UserPreferenceForm
+						userPreference={userPreference}
+						countries={countries}
+						states={states}
+						selectedCountry={selectedCountry}
+						selectedState={selectedState}
+						setSelectedCountry={setSelectedCountry}
+						setSelectedState={setSelectedState}
+						handleCountryChange={handleCountryChange}
+						handleStateChange={handleStateChange}
+						closeModal={() => setOpenModal(false)}
 					/>
-				}
-				renderItem={(item, index) => {
-					const { label, icon: Icon } = item;
-
-					return (
-						<li
-							className="popover-item row-flex-start gap-3.5"
-							onClick={() => handleItemClick(index, item?.showLoader)}
-						>
-							{Icon && <Icon className="size-5" />}
-							<p className="flex-1">{label}</p>
-
-							{loadingStates[index] && (
-								<span>
-									<BtnLoader isLoading={loadingStates[index]} />
-								</span>
-							)}
-						</li>
-					);
-				}}
-			/>
-
-			<>
-				{openModal && (
-					<Modal
-						openModal={openModal === "take-break"}
-						setOpenModal={() => setOpenModal(false)}
-					>
-						<TakeBreakModal
-							closeModal={() => setOpenModal(false)}
-							setOpenModal={setOpenModal}
-						/>
-					</Modal>
-				)}
-
-				{openModal && (
-					<Modal
-						openModal={openModal === "preference"}
-						setOpenModal={() => setOpenModal(false)}
-						title="Partner Preferences"
-					>
-						{children}
-					</Modal>
-				)}
-
-				{openModal && (
-					<Modal openModal={openModal === "confirm"}>
-						<InfoModal
-							description="Are you sure you want to take a 1-Month break? During this time, your profile will be hidden, and you won't appear in searches or matches."
-							action={() => null}
-							actionText="Take a break"
-							cancelText="Discard"
-							closeModal={() => setOpenModal(false)}
-						/>
-					</Modal>
-				)}
-			</>
+				</Modal>
+			)}
 		</>
 	);
 }
 
-export default DropdownActions;
+export default UserPreference;
 
 // @ts-ignore
 const TakeBreakModal = ({
@@ -197,7 +149,8 @@ const TakeBreakModal = ({
 };
 
 const minDistance = 10;
-export const PartnerPreferences = ({
+
+export const UserPreferenceForm = ({
 	closeModal,
 	userPreference,
 	countries,

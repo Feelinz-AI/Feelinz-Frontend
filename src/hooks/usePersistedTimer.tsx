@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 
 export const usePersistedTimer = (initialTime: number, key: string) => {
 	const [timeLeft, setTimeLeft] = useState(() => {
-		if (key === "fabulousFiveTimer") {
-			return initialTime;
-		}
+		// if (key === "fabulousFiveTimer") {
+		// 	return initialTime;
+		// }
 		const saved = localStorage.getItem(key);
 		return saved ? parseInt(saved, 10) : initialTime;
 	});

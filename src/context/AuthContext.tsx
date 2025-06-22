@@ -51,7 +51,7 @@ type AuthProviderType = PropsWithChildren & {
 	navigate: NavigateFunction;
 };
 
-const fetchUserPaths = ["/home", "/chat"];
+const fetchUserPaths = ["/home"];
 export default function AuthProvider({
 	children,
 	navigate,
@@ -249,7 +249,8 @@ export default function AuthProvider({
 			const authToken = res.data?.data?.token;
 
 			if (user) setUserSession(user, authToken);
-			showToast("success", "Successfully logged in with Google!");
+
+			console.log("GOOGLE AUTH CALLBACK", user, "/user-info");
 			navigate("/user-info");
 		} catch (error: any) {
 			const message = error?.message || "Failed to authenticate with Google";

@@ -84,7 +84,7 @@ function Notifications() {
 			const postType = post.data.type as PostType;
 			switch (postType) {
 				case "new_channel_post":
-					navigate(`/post/${post.data?.article_id}`);
+					navigate(`/explore/${post.data?.article_id}`);
 					break;
 				case "new_chat_request":
 					acceptChatMutation({ chat_id: post.data?.chat_id }).catch((err) => {
@@ -92,7 +92,7 @@ function Notifications() {
 					});
 					break;
 				case "new_chat_request_accept":
-					navigate(`/profile/${post.id}`);
+					navigate(`/profile/${post.data?.sender_id}/${post.data?.chat_id}`);
 					break;
 				case "new_message":
 					navigate(`/chat/${post.data?.chat_id}`);

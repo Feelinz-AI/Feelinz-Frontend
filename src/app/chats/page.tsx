@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ChatSkeletonLoader } from "@/components/fallback/SkeletonLoader";
 import {
@@ -7,7 +7,6 @@ import {
 } from "@/server/actions/chat/useChat";
 import { setChatLog } from "@/redux/features/chatSlice";
 import { useAppDispatch } from "@/types";
-import { debounce } from "lodash";
 import { useParams } from "react-router-dom";
 
 import ChatBody from "./chat-body";
@@ -20,7 +19,7 @@ import withActiveStatusProtection from "@/hocs/withActiveStatusProtection";
 function ChatPage() {
 	const { chat_id } = useParams();
 	const dispatch = useAppDispatch();
-	const [activeChatIndex, setActiveChatIndex] = useState<number | null>(0);
+	const [activeChatIndex, setActiveChatIndex] = useState<number>(0);
 
 	const [isLoading, setIsLoading] = useState(true);
 	const {
@@ -29,11 +28,13 @@ function ChatPage() {
 		isError,
 		error,
 	} = useGetAllUserChats();
-	const { data: chatMessages = [], isLoading: isFetchingChatMsgs } =
-		useGetUserChatMessages(chats[activeChatIndex as number]?.chat_id || "");
 
-	const adjustBodyHeight = useCallback(
-		debounce(() => {
+	const activeChat = chats[activeChatIndex] || null;
+	const { data: chatMessages = [], isLoading: isFetchingChatMsgs } =
+		useGetUserChatMessages(activeChat?.chat_id || "");
+
+	useEffect(() => {
+		const adjustBodyHeight = () => {
 			const header = document.querySelector(".chat-header") as HTMLElement;
 			const footer = document.querySelector(".chat-footer") as HTMLElement;
 			const body = document.querySelector(".chat-body") as HTMLElement;
@@ -45,9 +46,17 @@ function ChatPage() {
 					window.innerHeight - (headerHeight + footerHeight);
 				body.style.height = `${availableHeight}px`;
 			}
-		}, 100),
-		[]
-	);
+		};
+
+		window.addEventListener("load", adjustBodyHeight);
+		window.addEventListener("resize", adjustBodyHeight);
+		adjustBodyHeight(); // Initial adjustment
+
+		return () => {
+			window.removeEventListener("load", adjustBodyHeight);
+			window.removeEventListener("resize", adjustBodyHeight);
+		};
+	}, []);
 
 	useEffect(() => {
 		try {
@@ -66,21 +75,9 @@ function ChatPage() {
 		}
 	}, [chat_id, chats, setActiveChatIndex]);
 
-	useEffect(() => {
-		// Adjust on page load and when resizing
-		window.addEventListener("load", adjustBodyHeight);
-		window.addEventListener("resize", adjustBodyHeight);
-		adjustBodyHeight(); // Initial adjustment
-
-		return () => {
-			window.removeEventListener("load", adjustBodyHeight);
-			window.removeEventListener("resize", adjustBodyHeight);
-		};
-	}, [adjustBodyHeight]);
-
 	// Reset chat log when no chat is selected
 	useEffect(() => {
-		if (!chats[activeChatIndex as number]) {
+		if (!chats[activeChatIndex]) {
 			dispatch(setChatLog([]));
 		}
 	}, [activeChatIndex, chats, dispatch]);
@@ -102,6 +99,8 @@ function ChatPage() {
 		);
 	}
 
+	console.log("chats", chats, activeChatIndex, chatMessages);
+
 	return (
 		<div className={cn("size-full bg-background overflow-hidden flex-column")}>
 			{isFetchingChatMsgs ? (
@@ -111,16 +110,16 @@ function ChatPage() {
 			) : (
 				<>
 					<ChatHeader
-						activeChatIndex={activeChatIndex as number}
+						activeChatIndex={activeChatIndex}
 						chats={chats}
 						setActiveChatIndex={(index: number) => setActiveChatIndex(index)}
 					/>
 					<ChatBody
 						chats={chats}
 						chatMessages={chatMessages}
-						activeChatIndex={activeChatIndex as number}
+						activeChatIndex={activeChatIndex}
 					/>
-					<ChatInput activeChat={chats[activeChatIndex as number]} />
+					<ChatInput activeChat={chats[activeChatIndex]} />
 				</>
 			)}
 		</div>

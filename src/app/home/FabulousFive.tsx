@@ -21,7 +21,6 @@ import useUser from "@/hooks/useUser";
 
 const FabulousFive = () => {
 	const { userInfo } = useUser();
-	const activeChats = userInfo?.active_chats || 0;
 	const dispatch = useAppDispatch();
 	const navigate = useNavigate();
 	const {
@@ -40,7 +39,7 @@ const FabulousFive = () => {
 	});
 
 	// 15-second timer
-	const { timeLeft } = usePersistedTimer(6000000000, "fabulousFiveTimer");
+	const { timeLeft } = usePersistedTimer(15, "fabulousFiveTimer");
 	const [openProfileModal, setOpenProfileModal] = useState(false);
 	const [selectedProfile, setSelectedProfile] = useState<UserType | null>(null);
 
@@ -50,9 +49,11 @@ const FabulousFive = () => {
 
 	useEffect(() => {
 		if (timeLeft > 0) return;
+		const activeChats = userInfo?.active_chats || 0;
 
 		const handleExpiration = async () => {
 			localStorage.setItem("nextSessionTimer", String(24 * 60 * 60));
+			localStorage.removeItem("fabulousFiveTimer");
 
 			if (activeChats >= 3 || profiles?.length === 0) {
 				dispatch(setCurrentHomeScreen("expired"));
@@ -76,7 +77,7 @@ const FabulousFive = () => {
 			}
 		};
 		handleExpiration();
-	}, [timeLeft, activeChats, profiles, retrieveRandomChat, navigate, dispatch]);
+	}, [timeLeft, profiles, retrieveRandomChat, navigate, dispatch]);
 
 	useEffect(() => {
 		const timeout = setTimeout(() => {
@@ -129,9 +130,9 @@ const FabulousFive = () => {
 	}
 
 	return (
-		<div className="page-container h-full !pt-0 !pb-8">
-			<div className="w-full flex-column gap-8 md:gap-12 ">
-				<div className="sticky top-6 pt-6 pb-2 bg-background z-10">
+		<div className="page-container h-full !pt-0">
+			<div className="w-full flex-column gap-8 md:gap-12">
+				<div className="sticky top-0 pt-6 pb-4 md:pt-9 bg-background -mx-[4rem] z-10">
 					<h1 className="text-center">{timeLeft} s</h1>
 				</div>
 
@@ -140,7 +141,7 @@ const FabulousFive = () => {
 				{emptyState ? (
 					emptyState
 				) : (
-					<ul className="flex-column gap-6">
+					<ul className="flex-column gap-6 pb-9">
 						{profiles?.map((profile: UserType) => (
 							<li
 								key={profile.id}
@@ -172,10 +173,7 @@ const FabulousFive = () => {
 									className="w-full h-[340px] md:h-[450px] object-center object-cover rounded-none overflow-hidden"
 								/>
 								<div className="flex justify-between gap-4 py-2.5 px-3">
-									<button>
-										<CustomIcon icon={FeaturedIcon} iconSize="md" />{" "}
-										{/* Report button */}
-									</button>
+									<button></button>
 									<button onClick={() => handleHeartClick(profile.id)}>
 										<CustomIcon
 											icon={
@@ -207,9 +205,7 @@ const FabulousFive = () => {
 							<CustomIcon icon={FeaturedIcon} className="h-fit w-16" />
 
 							<p className="max-w-[38ch] text-base text-center text-foreground-100 leading-6">
-								Please note that you can only Learn more about one person per
-								session. <br /> Are you sure you want to proceed to learn more
-								about
+								Are you sure you want to initiate a chat with this person?
 							</p>
 						</div>
 
@@ -239,6 +235,8 @@ const FabulousFive = () => {
 								setOpenProfileModal(false);
 								setSelectedProfile(null);
 							}}
+							actionText="Proceed"
+							cancelText="Stop"
 						/>
 					</div>
 				</Modal>

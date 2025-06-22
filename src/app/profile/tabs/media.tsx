@@ -17,6 +17,8 @@ import {
 } from "@/server/actions/profile/useProfile";
 import { useInView } from "react-intersection-observer";
 import { debounce } from "lodash";
+import { useAppSelector } from "@/types";
+import { authRoutes } from "@/constants";
 import { Link, useParams } from "react-router-dom";
 import useCropperImage from "@/hooks/useCropperImage";
 import CustomIcon from "@/components/reuseables/CustomIcon";
@@ -26,8 +28,6 @@ import MediaActions from "./MediaActions";
 import dayjs from "dayjs";
 import advancedFormat from "dayjs/plugin/advancedFormat";
 import CustomButton from "@/components/reuseables/CustomButton";
-import { useAppSelector } from "@/types";
-import { authRoutes } from "@/constants";
 
 dayjs.extend(advancedFormat);
 
@@ -174,6 +174,9 @@ function Media({ isMyProfile }: Props) {
 		setCurrentIndex(newIndex);
 	}, [currentIndex]);
 
+	const mediaName = userInfo?.selfie
+		? new URL(userInfo.selfie).pathname.split("/").pop()
+		: "No selfie uploaded";
 	return (
 		<>
 			{isLoading ? (
@@ -188,12 +191,19 @@ function Media({ isMyProfile }: Props) {
 			) : (
 				<div className="flex-column gap-8">
 					{isMyProfile && (
-						<Link
-							to={authRoutes.VERIFY_PHOTO}
-							className="text-center w-max mx-auto text-base"
-						>
-							Upload selfie picture
-						</Link>
+						<div className="w-max flex-column items-center mx-auto">
+							<Link
+								to={authRoutes.VERIFY_PHOTO}
+								className="text-center text-base"
+								state={{ type: "selfie" }}
+							>
+								{userInfo?.selfie ? "Change" : "Upload"} selfie picture
+							</Link>
+
+							<span className="italic text-center break-words text-xs">
+								{mediaName}
+							</span>
+						</div>
 					)}
 
 					{isError || flattenedUserMedia.length === 0 ? (

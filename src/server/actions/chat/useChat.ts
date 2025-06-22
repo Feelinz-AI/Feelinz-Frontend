@@ -8,7 +8,7 @@ export const useGetAllUserChats = () => {
 		queryKey: ["user_chats"],
 		queryFn: () => chatApi.getUserChats(),
 		select: (data) => {
-			const response = data.data?.map((chat: any) => {
+			const response: UserChats[] = data.data?.map((chat: any) => {
 				return {
 					...chat,
 					other_user: {
@@ -17,7 +17,8 @@ export const useGetAllUserChats = () => {
 					},
 				};
 			});
-			return response as UserChats[];
+			// Return first 3 items if length >= 4, otherwise return all
+			return response.length >= 4 ? response.slice(0, 3) : response;
 		},
 		refetchOnMount: false,
 		refetchOnWindowFocus: false,

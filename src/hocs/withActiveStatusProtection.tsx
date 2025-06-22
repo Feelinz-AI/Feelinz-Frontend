@@ -1,42 +1,72 @@
-import { useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Modal } from "@/components/ui/components/Modal";
 import { useNavigate } from "react-router-dom";
+import { useGetUserProfile } from "@/server/actions/profile/useProfile";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 import InfoModal from "@/app/_components/info-modal";
+
+// Messages for different statuses
+const statusMessages: Record<string, JSX.Element> = {
+	banned: (
+		<>
+			<span> Feelinz account has been suspended.</span>
+			<span className="block">
+				A review is ongoing and would be completed within the 12 hours. Kindly
+				check your inbox for details. Thanks.
+			</span>
+		</>
+	),
+	inactive: (
+		<>
+			<span>
+				We are sorry, you currently can't access this section of the app as your
+				Feelinz account has been suspended.
+			</span>
+			<span className="block">
+				A review is ongoing and would be completed within the 12 hours. Kindly
+				check your inbox for details. Thanks.
+			</span>
+		</>
+	),
+	default: (
+		<>
+			<span>
+				We are sorry, you currently can't access this section of the app as your
+				Feelinz account has been suspended.
+			</span>
+			<span className="block">
+				A review is ongoing and would be completed within the 12 hours. Kindly
+				check your inbox for details. Thanks.
+			</span>
+		</>
+	),
+};
 
 const withActiveStatusProtection = <P extends object>(
 	WrappedComponent: React.ComponentType<P>
 ) => {
 	const ProtectedComponent = (props: P) => {
 		const { user } = useAuth();
+		const { data: userInfo, isLoading } = useGetUserProfile();
 		const [openModal, setOpenModal] = useState(false);
 		const navigate = useNavigate();
 
-		useLayoutEffect(() => {
-			if (user?.status !== "active") setOpenModal(true);
-		}, [user, setOpenModal]);
+		const userStatus = useMemo(
+			() => userInfo?.status || user?.status || "inactive",
+			[userInfo, user]
+		);
 
-		const { description } = useMemo(() => {
-			let description = "";
-			switch (user?.status) {
-				case "banned":
-					description =
-						"Your account is suspended. You can only access the explore page.";
-					break;
-				case "inactive":
-					description =
-						"Your account is currently under review and is yet to be activated. You can only access the explore page.";
-					break;
-				default:
-					description =
-						"Your account is yet to be activated. You can only access the explore page.";
-			}
+		useEffect(() => {
+			if (userStatus !== "active") setOpenModal(true);
+		}, [userStatus]);
 
-			return { description };
-		}, [user]);
+		const description = useMemo(() => {
+			if (!user) return statusMessages.default;
+			return statusMessages[userStatus] || statusMessages.default;
+		}, [userStatus]);
 
-		if (user === undefined) {
+		if (isLoading || user === undefined) {
 			return <FallbackLoader />;
 		}
 
@@ -54,6 +84,11 @@ const withActiveStatusProtection = <P extends object>(
 
 		return <WrappedComponent {...props} />;
 	};
+
+	// Set display name for debugging
+	ProtectedComponent.displayName = `WithActiveUserProtection(${
+		WrappedComponent.displayName || WrappedComponent.name || "Component"
+	})`;
 
 	return ProtectedComponent;
 };

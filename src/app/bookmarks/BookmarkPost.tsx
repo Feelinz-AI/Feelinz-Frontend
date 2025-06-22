@@ -71,6 +71,7 @@ function BookmarkPost({ post }: { post: BookmarkArticleType }) {
 				image: bookmarked_article.channel.image || images.default_channel,
 				name: bookmarked_article.channel.name,
 			},
+			caption: bookmarked_article.caption,
 			content: bookmarked_article.content,
 			image: bookmarked_article.image,
 			is_bookmarked: bookmarked_article?.is_bookmarked ?? false,
@@ -127,7 +128,9 @@ function BookmarkPost({ post }: { post: BookmarkArticleType }) {
 				</div>
 
 				<p className="inline-block pr-1 my-1">
-					{article.content ? truncateText(article.content) : ""}
+					{article.caption
+						? truncateText(article.caption)
+						: truncateText(article.content || "")}
 
 					<Link to={`/explore/${article.id}`} className="link ml-1">
 						Read More

@@ -70,6 +70,7 @@ function Post({ post }: { post: ArticleType }) {
 				image: post.channel.image || images.default_channel,
 				name: post.channel.name,
 			},
+			caption: post.caption,
 			content: post.content,
 			image: post.image || images.fallback_post_image,
 			is_bookmarked: post?.is_bookmarked ?? false,
@@ -124,7 +125,9 @@ function Post({ post }: { post: ArticleType }) {
 				</div>
 
 				<p className="inline-block pr-1 my-1">
-					{article.content ? truncateText(article.content) : ""}
+					{article.caption
+						? truncateText(article.caption)
+						: truncateText(article.content || "")}
 
 					<Link to={`/explore/${article.id}`} className="link ml-1">
 						Read More

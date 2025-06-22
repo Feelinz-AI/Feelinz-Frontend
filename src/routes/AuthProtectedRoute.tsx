@@ -22,7 +22,7 @@ const PROTECTED_ROUTES: RouteCondition[] = [
 		path: "/verify-photo",
 		shouldRedirect: (_user) => false,
 	},
-	{ path: "/user-info", shouldRedirect: (_user) => false },
+	// { path: "/user-info", shouldRedirect: (_user) => false },
 	{ path: "/payment", shouldRedirect: (user) => !!user.paid },
 ];
 
