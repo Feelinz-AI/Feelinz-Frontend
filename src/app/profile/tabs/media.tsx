@@ -197,7 +197,7 @@ function Media({ isMyProfile }: Props) {
 								className="text-center text-base"
 								state={{ type: "selfie" }}
 							>
-								{userInfo?.selfie ? "Change" : "Upload"} selfie picture
+								Upload selfie picture
 							</Link>
 
 							<span className="italic text-center break-words text-xs">
