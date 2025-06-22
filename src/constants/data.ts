@@ -46,7 +46,7 @@ export const zodiac_signs = [
 ];
 
 export const religions = [
-	{ label: "Christianity", value: "christianity" },
+	{ label: "Christian", value: "christianity" },
 	{ label: "Muslim", value: "muslim" },
 	{
 		label: "Other",
