@@ -39,7 +39,7 @@ type AuthContextType = {
 	handleVerificationPayment: (email: string, amount: number) => Promise<void>;
 	handleLogout: () => Promise<void>;
 	handleDeleteAccount: () => Promise<void>;
-	handleGoogleResponse: (response: any, returnTo?: string) => void;
+	handleGoogleResponse: (response: any, returnTo?: string) => Promise<void>;
 	fetchGoogleAuthUser: (token: string) => Promise<void>;
 	isAuthenticated?: boolean;
 	isLoadingAuth?: boolean;

@@ -32,20 +32,41 @@ function GoogleAuth() {
 				setIsLoading(false);
 				navigate("/user-info", { replace: true });
 			},
-			auto_select: false,
+			// auto_select: false,
+			auto_select: true,
+			cancel_on_tap_outside: true,
+			context: "signin",
 		});
 
-		if (buttonRef.current) {
-			window.google.accounts.id.renderButton(buttonRef.current, {
-				type: "standard",
-				theme: "outline",
-				size: "medium",
-				text: "signin_with",
-				shape: "rectangular",
-				logo_alignment: "center",
-				width: "100%",
-			});
-		}
+		// Render One Tap UI instead of a button
+		window.google.accounts.id.prompt((notification: any) => {
+			if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+				// Fallback to button if One Tap fails
+				if (buttonRef.current) {
+					window.google.accounts.id.renderButton(buttonRef.current, {
+						type: "standard",
+						theme: "outline",
+						size: "medium",
+						text: "continue_with",
+						shape: "rectangular",
+						logo_alignment: "center",
+						width: "100%",
+					});
+				}
+			}
+		});
+
+		// if (buttonRef.current) {
+		// 	window.google.accounts.id.renderButton(buttonRef.current, {
+		// 		type: "standard",
+		// 		theme: "outline",
+		// 		size: "medium",
+		// 		text: "signin_with",
+		// 		shape: "rectangular",
+		// 		logo_alignment: "center",
+		// 		width: "100%",
+		// 	});
+		// }
 	};
 
 	useEffect(() => {
