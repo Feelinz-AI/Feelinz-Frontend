@@ -9,17 +9,11 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 	const { pathname } = useLocation();
 	const navigate = useNavigate();
 	const hasRedirected = useRef(false);
+
 	const [isLoading, setIsLoading] = useState(true);
 	const prevUserVerified = useRef<boolean | null>(null);
 
 	useEffect(() => {
-		// console.log(
-		// 	"PROTECTED RUNNING",
-		// 	hasRedirected.current,
-		// 	user,
-		// 	user && !user.is_verified
-		// );
-
 		// Skip if already redirected in this cycle
 		if (hasRedirected.current) return;
 

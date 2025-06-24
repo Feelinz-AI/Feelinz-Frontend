@@ -57,18 +57,6 @@ function GoogleAuth() {
 				}
 			}
 		});
-
-		// if (buttonRef.current) {
-		// 	window.google.accounts.id.renderButton(buttonRef.current, {
-		// 		type: "standard",
-		// 		theme: "outline",
-		// 		size: "medium",
-		// 		text: "signin_with",
-		// 		shape: "rectangular",
-		// 		logo_alignment: "center",
-		// 		width: "100%",
-		// 	});
-		// }
 	};
 
 	useEffect(() => {
@@ -84,47 +72,8 @@ function GoogleAuth() {
 		};
 	}, []);
 
-	// Handle SSO redirect after user state updates
-	// useEffect(() => {
-	// 	const ssoRedirect = localStorage.getItem("ssoRedirect");
-	// 	const shouldRedirect = ssoRedirect ? JSON.parse(ssoRedirect) : false;
-
-	// 	console.log(
-	// 		"GoogleAuth: user=",
-	// 		user,
-	// 		"shouldRedirect=",
-	// 		shouldRedirect,
-	// 		"pathname=",
-	// 		location.pathname,
-	// 		"isLoadingAuth=",
-	// 		isLoadingAuth
-	// 	);
-
-	// 	if (
-	// 		user &&
-	// 		shouldRedirect &&
-	// 		!isLoadingAuth &&
-	// 		location.pathname !== "/user-info"
-	// 	) {
-	// 		console.log("Navigating to /user-info from GoogleAuth");
-	// 		localStorage.removeItem("ssoRedirect"); // Clear flag after use
-	// 		navigate("/user-info", { replace: true });
-	// 	}
-	// }, [user, isLoadingAuth, navigate, location.pathname]);
-
 	return (
 		<div className="w-11/12 mx-auto mt-9">
-			{/* <div
-				onClick={handleGoogleLogin}
-				className={`p-3 cursor-pointer text-sm row-flex gap-3 border border-border rounded-lg shadow-sm leading-4 ${
-					isLoading ? "opacity-50 cursor-not-allowed" : ""
-				}`}
-				aria-disabled={isLoading}
-			>
-				<Google className="size-4" />
-				{isLoading ? "Processing..." : "Continue with Google"}
-			</div> */}
-
 			<div
 				ref={buttonRef}
 				className={`${isLoading ? "opacity-50 cursor-not-allowed" : ""}`}

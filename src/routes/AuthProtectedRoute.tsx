@@ -11,8 +11,8 @@ interface RouteCondition {
 const PROTECTED_ROUTES: RouteCondition[] = [
 	{
 		path: "/signin",
-		// shouldRedirect: (user) => !!user && !!user.is_verified,
-		shouldRedirect: (_user) => false,
+		shouldRedirect: (user) => !!user && !!user.is_verified,
+		// shouldRedirect: (_user) => false,
 	},
 	{ path: "/verify-pin", shouldRedirect: (user) => !!user },
 	{ path: "/recover-password", shouldRedirect: (user) => !!user },
@@ -25,7 +25,7 @@ const PROTECTED_ROUTES: RouteCondition[] = [
 const AUTH_ROUTES_SET = new Set(PROTECTED_ROUTES.map((route) => route.path));
 
 function AuthProtectedRoute({ children }: PropsWithChildren) {
-	const { user } = useAuth();
+	const { user, isLoadingAuth } = useAuth();
 	const { pathname } = useLocation();
 	const navigate = useNavigate();
 	const hasRedirected = useRef(false);
@@ -42,16 +42,20 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 		if (hasRedirected.current || user === undefined) {
 			return;
 		}
-
-		// Reset ref on pathname change to allow future redirects
-		// hasRedirected.current = false;
+		const ssoRedirect = localStorage.getItem("ssoRedirect");
+		const shouldRedirect = ssoRedirect ? JSON.parse(ssoRedirect) : false;
 
 		// Check if the current path requires a redirect
 		if (user && AUTH_ROUTES_SET.has(pathname)) {
 			if (routeConfig?.shouldRedirect?.(user)) {
-				hasRedirected.current = true;
-				navigate("/explore", { replace: true });
-				// navigate("/");
+				if (shouldRedirect && !isLoadingAuth && pathname !== "/user-info") {
+					hasRedirected.current = true;
+					localStorage.removeItem("ssoRedirect");
+					navigate("/user-info", { replace: true });
+				} else {
+					hasRedirected.current = true;
+					navigate("/explore", { replace: true });
+				}
 			}
 		}
 

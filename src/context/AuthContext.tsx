@@ -207,7 +207,6 @@ export default function AuthProvider({
 			if (user) {
 				setUserSession(user, authToken);
 				localStorage.setItem("ssoRedirect", JSON.stringify(true));
-				navigate("/user-info", { replace: true });
 			}
 		} catch (error: any) {
 			const message = error?.message || "Failed to authenticate with Google";
