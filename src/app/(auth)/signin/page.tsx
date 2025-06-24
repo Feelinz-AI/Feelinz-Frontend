@@ -9,7 +9,7 @@ import CustomFormField, {
 } from "@/components/forms/CustomFormField";
 import { Envelope, LockIcon } from "@/constants/icons";
 import { SignInSchema } from "@/schema/authSchema";
-import GoogleAuth from "../TestGoogleAuth";
+import GoogleAuth from "../GoogleAuth";
 
 function SignIn() {
 	const location = useLocation();

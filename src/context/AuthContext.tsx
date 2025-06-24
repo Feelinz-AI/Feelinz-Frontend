@@ -210,6 +210,8 @@ export default function AuthProvider({
 			const authToken = res.data?.data?.token;
 
 			if (user) setUserSession(user, authToken);
+			console.log("RUNNING", user);
+			navigate("/user-info", { replace: true });
 		} catch (error: any) {
 			const message = error?.message || "Failed to authenticate with Google";
 			showToast("error", message);
@@ -217,7 +219,6 @@ export default function AuthProvider({
 			throw error;
 		} finally {
 			setIsLoadingAuth(false);
-			navigate("/user-info", { replace: true });
 		}
 	};
 

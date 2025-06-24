@@ -61,9 +61,9 @@ const AppRouter = () => {
 
 						<Route
 							element={
-								<ProtectedRoute>
-									<DashboardLayout />
-								</ProtectedRoute>
+								<DashboardLayout />
+								// <ProtectedRoute>
+								// </ProtectedRoute>
 							}
 						>
 							<Route path="/" element={<Navigate to="/explore" replace />} />
