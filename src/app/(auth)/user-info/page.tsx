@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/AuthContext";
 import { DatePicker } from "@/components/ui/components/DatePicker";
 import dayjs from "dayjs";
+import { useEffect } from "react";
 
 interface ProfileFormValues {
 	firstName: string;
@@ -30,6 +31,12 @@ function UserInfo() {
 
 		await handleUpdateUserProfile(data);
 	};
+
+	useEffect(() => {
+		return () => {
+			localStorage.removeItem("ssoRedirect");
+		};
+	}, []);
 
 	const {
 		values,

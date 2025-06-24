@@ -12,6 +12,9 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 	const [isLoading, setIsLoading] = useState(true);
 	const prevUserVerified = useRef<boolean | null>(null);
 
+	const ssoRedirect = localStorage.getItem("ssoRedirect");
+	const shouldUserInfoPage = ssoRedirect ? JSON.parse(ssoRedirect) : null;
+
 	useEffect(() => {
 		// console.log(
 		// 	"PROTECTED RUNNING",
@@ -24,7 +27,7 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 		if (hasRedirected.current) return;
 
 		// Allow navigation to /user-info without interference
-		if (pathname === "/user-info" && user) {
+		if (shouldUserInfoPage && user && pathname === "/user-info") {
 			setIsLoading(false);
 			return;
 		}

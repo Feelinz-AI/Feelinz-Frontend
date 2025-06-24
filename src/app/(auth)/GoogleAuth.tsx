@@ -7,10 +7,8 @@ function GoogleAuth() {
 	const { handleGoogleResponse } = useAuth();
 	const [isLoading, setIsLoading] = useState(false);
 	const buttonRef = useRef<HTMLDivElement>(null);
-	//@ts-ignore
 	const location = useLocation();
-	// const returnTo = location.state?.returnTo || "/user-info";
-	const returnTo = "/profile";
+	const returnTo = location.state?.returnTo || "/user-info";
 	const navigate = useNavigate();
 
 	const handleGoogleLogin = () => {
@@ -34,8 +32,7 @@ function GoogleAuth() {
 				await handleGoogleResponse(response, returnTo);
 				setIsLoading(false);
 
-				navigate("/profile", { replace: true });
-				console.log("RUNNING 2");
+				navigate("/user-info", { replace: true });
 			},
 			auto_select: false,
 			cancel_on_tap_outside: true,

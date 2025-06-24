@@ -39,7 +39,7 @@ type AuthContextType = {
 	handleVerificationPayment: (email: string, amount: number) => Promise<void>;
 	handleLogout: () => Promise<void>;
 	handleDeleteAccount: () => Promise<void>;
-	handleGoogleResponse: (response: any, returnTo: string) => Promise<void>;
+	handleGoogleResponse: (response: any, returnTo?: string) => Promise<void>;
 	isLoadingAuth?: boolean;
 };
 
@@ -86,7 +86,6 @@ export default function AuthProvider({
 				navigate("/");
 			}
 		} catch (error: any) {
-			console.log("error", error?.message);
 			const storedUser = sessionStorage.getItem("feelingz-currentUser");
 			const token = sessionStorage.getItem("feelingz-token");
 
@@ -191,10 +190,8 @@ export default function AuthProvider({
 		}
 	};
 
-	const handleGoogleResponse = async (
-		response: any,
-		returnTo: string = "/profile"
-	) => {
+	const handleGoogleResponse = async (response: any, _returnTo?: string) => {
+		setIsLoadingAuth(true);
 		try {
 			// Send the Google ID token to backend
 			const res = await axiosBaseUrl.post(`/auth/authenticate`, {
@@ -208,13 +205,15 @@ export default function AuthProvider({
 			const authToken = res.data?.data?.token;
 
 			if (user) setUserSession(user, authToken);
-			console.log("RUNNING 1");
-			navigate(returnTo, { replace: true });
+			localStorage.setItem("ssoRedirect", JSON.stringify(true));
+			navigate("/user-info", { replace: true });
 		} catch (error: any) {
 			const message = error?.message || "Failed to authenticate with Google";
 			showToast("error", message);
 
 			throw error;
+		} finally {
+			setIsLoadingAuth(false);
 		}
 	};
 
