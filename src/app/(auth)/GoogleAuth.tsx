@@ -30,10 +30,12 @@ function GoogleAuth() {
 			client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
 
 			callback: async (response: { credential: string }) => {
+				setIsLoading(true);
 				await handleGoogleResponse(response, returnTo);
 				setIsLoading(false);
 
 				navigate("/profile", { replace: true });
+				console.log("RUNNING 2");
 			},
 			auto_select: false,
 			cancel_on_tap_outside: true,

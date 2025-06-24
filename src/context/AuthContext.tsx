@@ -40,7 +40,6 @@ type AuthContextType = {
 	handleLogout: () => Promise<void>;
 	handleDeleteAccount: () => Promise<void>;
 	handleGoogleResponse: (response: any, returnTo: string) => Promise<void>;
-	isAuthenticated?: boolean;
 	isLoadingAuth?: boolean;
 };
 
@@ -58,7 +57,6 @@ export default function AuthProvider({
 }: AuthProviderType) {
 	const [user, setUser] = useState<UserType | null>();
 	const [token, setToken] = useState<string | null>();
-	const [isAuthenticated, setIsAuthenticated] = useState(false);
 	const [isLoadingAuth, setIsLoadingAuth] = useState(false);
 	const { pathname } = useLocation();
 
@@ -97,18 +95,17 @@ export default function AuthProvider({
 					const currentUser = JSON.parse(storedUser);
 					setToken(JSON.parse(token));
 					setUser(currentUser);
-					setIsAuthenticated(true);
 				} else {
 					setToken(null);
 					setUser(null);
-					setIsAuthenticated(false);
+
 					navigate("/signin");
 				}
 			} catch (parseError) {
 				console.error("Session storage parsing error:", parseError);
 				setToken(null);
 				setUser(null);
-				setIsAuthenticated(false);
+
 				navigate("/signin");
 			}
 		}
@@ -141,7 +138,6 @@ export default function AuthProvider({
 
 			setUser(currentUser);
 			setToken(authToken);
-			setIsAuthenticated(true);
 
 			sessionStorage.setItem("feelingz-token", JSON.stringify(authToken));
 			sessionStorage.setItem(
@@ -151,7 +147,7 @@ export default function AuthProvider({
 
 			return currentUser;
 		},
-		[setToken, setUser, setIsAuthenticated]
+		[setToken, setUser]
 	);
 
 	const handleLogin = async (
@@ -199,7 +195,6 @@ export default function AuthProvider({
 		response: any,
 		returnTo: string = "/profile"
 	) => {
-		setIsLoadingAuth(true);
 		try {
 			// Send the Google ID token to backend
 			const res = await axiosBaseUrl.post(`/auth/authenticate`, {
@@ -213,14 +208,13 @@ export default function AuthProvider({
 			const authToken = res.data?.data?.token;
 
 			if (user) setUserSession(user, authToken);
+			console.log("RUNNING 1");
 			navigate(returnTo, { replace: true });
 		} catch (error: any) {
 			const message = error?.message || "Failed to authenticate with Google";
 			showToast("error", message);
 
 			throw error;
-		} finally {
-			setIsLoadingAuth(false);
 		}
 	};
 
@@ -421,7 +415,6 @@ export default function AuthProvider({
 
 			setToken(null);
 			setUser(null);
-			setIsAuthenticated(false);
 
 			sessionStorage.clear();
 			localStorage.clear();
@@ -442,7 +435,6 @@ export default function AuthProvider({
 
 			setToken(null);
 			setUser(null);
-			setIsAuthenticated(false);
 
 			sessionStorage.clear();
 
@@ -478,7 +470,6 @@ export default function AuthProvider({
 			value={{
 				user,
 				token,
-				isAuthenticated,
 				isLoadingAuth,
 				handleLogin,
 				handleRegister,
