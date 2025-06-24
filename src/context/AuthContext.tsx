@@ -40,7 +40,6 @@ type AuthContextType = {
 	handleLogout: () => Promise<void>;
 	handleDeleteAccount: () => Promise<void>;
 	handleGoogleResponse: (response: any, returnTo?: string) => Promise<void>;
-	fetchGoogleAuthUser: (token: string) => Promise<void>;
 	isAuthenticated?: boolean;
 	isLoadingAuth?: boolean;
 };
@@ -62,44 +61,6 @@ export default function AuthProvider({
 	const [isAuthenticated, setIsAuthenticated] = useState(false);
 	const [isLoadingAuth, setIsLoadingAuth] = useState(false);
 	const { pathname } = useLocation();
-
-	const fetchGoogleAuthUser = async (token: string) => {
-		try {
-			const res = await axiosBaseUrl.get("/user", {
-				headers: {
-					Authorization: `Bearer ${token}`,
-				},
-			});
-
-			if (!res?.data) throw new Error("Error getting authenticated user");
-
-			const user = res.data?.data;
-			const currentUser = setUserSession(user, token, true);
-
-			if (
-				!currentUser.is_email_verified &&
-				!window.location.search.includes("sso")
-			) {
-				navigate("/verify-otp");
-			} else if (window.location.pathname === "/verify-otp") {
-				navigate("/");
-			}
-		} catch (error) {
-			const storedUser = sessionStorage.getItem("feelingz-currentUser");
-			const storedToken = sessionStorage.getItem("feelingz-token");
-
-			if (storedUser && storedToken) {
-				const currentUser = JSON.parse(storedUser);
-				setToken(JSON.parse(storedToken));
-				setUser(currentUser);
-				setIsAuthenticated(true);
-			} else {
-				setToken(null);
-				setUser(null);
-				setIsAuthenticated(false);
-			}
-		}
-	};
 
 	const fetchUser = async () => {
 		try {
@@ -249,6 +210,7 @@ export default function AuthProvider({
 			const authToken = res.data?.data?.token;
 
 			if (user) setUserSession(user, authToken);
+			navigate("/user-info", { replace: true });
 		} catch (error: any) {
 			const message = error?.message || "Failed to authenticate with Google";
 			showToast("error", message);
@@ -523,7 +485,6 @@ export default function AuthProvider({
 				handleVerifyPasswordPin,
 				handleResetPassword,
 				handleGoogleResponse,
-				fetchGoogleAuthUser,
 				handleUpdateUserProfile,
 				handleVerificationPayment,
 				handleDeleteAccount,

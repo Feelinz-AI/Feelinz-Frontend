@@ -32,8 +32,7 @@ function GoogleAuth() {
 				setIsLoading(false);
 				navigate("/user-info", { replace: true });
 			},
-			// auto_select: false,
-			auto_select: true,
+			auto_select: false,
 			cancel_on_tap_outside: true,
 			context: "signin",
 		});
