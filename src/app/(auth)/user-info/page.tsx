@@ -53,7 +53,7 @@ function UserInfo() {
 		<>
 			<div className="pt-3 w-full">
 				<form onSubmit={handleSubmit} className="flex-column flex-1 gap-8">
-					<div className="flex-column gap-4">
+					<div className="flex-column gap-6">
 						<CustomFormField
 							fieldType={FormFieldType.INPUT}
 							name="firstName"
@@ -67,7 +67,7 @@ function UserInfo() {
 							touched={touched}
 						/>
 
-						<>
+						<div className="flex-column gap-1.5">
 							<CustomFormField
 								fieldType={FormFieldType.SKELETON}
 								name="dob"
@@ -88,12 +88,12 @@ function UserInfo() {
 								)}
 							/>
 
-							<p className="italic text-xs font-light mt-1">
+							<p className="italic text-xs font-light ml-1">
 								Please note this information is for matching and verification
 								purposes only. On the Feelinz app, your age is NEVER displayed
 								to other users on the app{" "}
 							</p>
-						</>
+						</div>
 
 						<CustomFormField
 							fieldType={FormFieldType.SELECT}
