@@ -4,11 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 function GoogleAuth() {
-	const { handleGoogleResponse, user } = useAuth();
+	const { handleGoogleResponse } = useAuth();
 	const [isLoading, setIsLoading] = useState(false);
 	const buttonRef = useRef<HTMLDivElement>(null);
+	//@ts-ignore
 	const location = useLocation();
-	const returnTo = location.state?.returnTo || "/user-info";
+	// const returnTo = location.state?.returnTo || "/user-info";
+	const returnTo = "/profile";
 	const navigate = useNavigate();
 
 	const handleGoogleLogin = () => {
@@ -31,9 +33,7 @@ function GoogleAuth() {
 				await handleGoogleResponse(response, returnTo);
 				setIsLoading(false);
 
-				if (user) {
-					navigate("/user-info", { replace: true });
-				}
+				navigate("/profile", { replace: true });
 			},
 			auto_select: false,
 			cancel_on_tap_outside: true,
@@ -84,11 +84,11 @@ function GoogleAuth() {
 		};
 	}, []);
 
-	useEffect(() => {
-		if (user && !isLoading) {
-			navigate("/user-info", { replace: true });
-		}
-	}, [user, isLoading, navigate]);
+	// useEffect(() => {
+	// 	if (user && !isLoading) {
+	// 		navigate("/user-info", { replace: true });
+	// 	}
+	// }, [user, isLoading, navigate]);
 
 	return (
 		<div className="w-11/12 mx-auto mt-9">

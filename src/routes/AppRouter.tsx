@@ -25,7 +25,7 @@ import Bookmarks from "@/app/bookmarks/page";
 import Settings from "@/app/settings/page";
 import UpdatePassword from "@/app/(auth)/forgot-password/update-password";
 import VerifyPin from "@/app/(auth)/forgot-password/verify-pin";
-import ProtectedRoute from "./ProtectedRoute";
+// import ProtectedRoute from "./ProtectedRoute";
 import Paywall from "@/app/(auth)/user-info/paywall";
 import withPaymentCallback from "@/hocs/withPaymentCallback";
 
@@ -61,9 +61,9 @@ const AppRouter = () => {
 
 						<Route
 							element={
-								<ProtectedRoute>
-									<DashboardLayout />
-								</ProtectedRoute>
+								<DashboardLayout />
+								// <ProtectedRoute>
+								// </ProtectedRoute>
 							}
 						>
 							<Route path="/" element={<Navigate to="/explore" replace />} />

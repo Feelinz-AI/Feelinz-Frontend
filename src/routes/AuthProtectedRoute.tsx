@@ -13,16 +13,10 @@ const PROTECTED_ROUTES: RouteCondition[] = [
 		path: "/signin",
 		shouldRedirect: (user) => !!user && !!user.is_verified,
 	},
-	{ path: "/signup", shouldRedirect: (user) => !!user },
 	{ path: "/verify-pin", shouldRedirect: (user) => !!user },
 	{ path: "/recover-password", shouldRedirect: (user) => !!user },
 	{ path: "/update-password", shouldRedirect: (user) => !!user },
 	{ path: "/verify-otp", shouldRedirect: (user) => !!user.is_email_verified },
-	{
-		path: "/verify-photo",
-		shouldRedirect: (_user) => false,
-	},
-	// { path: "/user-info", shouldRedirect: (_user) => false },
 	{ path: "/payment", shouldRedirect: (user) => !!user.paid },
 ];
 
