@@ -87,7 +87,7 @@ function NavLinks({ href, label, icon: Icon, idx, tag }: NavLinkProps) {
 		pathname === href ||
 		(pathname.includes(tag!) && pathname.startsWith(`${href}/`));
 	const isSelectDropdown = tag === "more";
-	const isNewChat = tag === "chat" && false;
+	const isNewChat = tag === "chat" && true;
 
 	return isSelectDropdown ? (
 		<MoreActions isActive={isActive} />

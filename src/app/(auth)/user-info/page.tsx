@@ -67,25 +67,33 @@ function UserInfo() {
 							touched={touched}
 						/>
 
-						<CustomFormField
-							fieldType={FormFieldType.SKELETON}
-							name="dob"
-							errors={errors}
-							onBlur={handleBlur}
-							touched={touched}
-							renderSkeleton={() => (
-								<div className="flex-column gap-0.5">
-									<Label className="labelStyles">Date of Birth</Label>
-									<DatePicker
-										value={values.dob ? dayjs(values.dob).toDate() : null}
-										onChange={(date: any) => {
-											const formattedDate = dayjs(date).format("DD-MM-YYYY");
-											setFieldValue("dob", formattedDate);
-										}}
-									/>
-								</div>
-							)}
-						/>
+						<>
+							<CustomFormField
+								fieldType={FormFieldType.SKELETON}
+								name="dob"
+								errors={errors}
+								onBlur={handleBlur}
+								touched={touched}
+								renderSkeleton={() => (
+									<div className="flex-column gap-0.5">
+										<Label className="labelStyles">Date of Birth</Label>
+										<DatePicker
+											value={values.dob ? dayjs(values.dob).toDate() : null}
+											onChange={(date: any) => {
+												const formattedDate = dayjs(date).format("DD-MM-YYYY");
+												setFieldValue("dob", formattedDate);
+											}}
+										/>
+									</div>
+								)}
+							/>
+
+							<p className="italic text-xs font-light mt-1">
+								Please note this information is for matching and verification
+								purposes only. On the Feelinz app, your age is NEVER displayed
+								to other users on the app{" "}
+							</p>
+						</>
 
 						<CustomFormField
 							fieldType={FormFieldType.SELECT}

@@ -5,11 +5,11 @@ import { useAppDispatch, useAppSelector } from "@/types";
 import { cn } from "@/lib/utils";
 
 import ReadyState from "./Ready";
-import FabulousFive from "./FabulousFive";
 import CountdownToNextSession from "./CountdownToNextSession";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 import withActiveStatusProtection from "@/hocs/withActiveStatusProtection";
 import UserPreference from "../_components/dropdown-actions";
+import FabulousThree from "./FabulousThree";
 
 function Home() {
 	const { mutateAsync: checkSessionStatus, isPending: isCheckingSession } =
@@ -79,7 +79,7 @@ function Home() {
 			</div>
 
 			{currentHomeScreen === "ready" && <ReadyState />}
-			{currentHomeScreen === "active" && <FabulousFive />}
+			{currentHomeScreen === "active" && <FabulousThree />}
 			{currentHomeScreen === "expired" && <CountdownToNextSession />}
 		</>
 	);

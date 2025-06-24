@@ -14,7 +14,6 @@ import { debounce } from "lodash";
 import { Fragment, useCallback, useEffect, useMemo } from "react";
 import { useInView } from "react-intersection-observer";
 import { useNavigate } from "react-router-dom";
-import { useAcceptChat } from "@/server/actions/chat/useChat";
 
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
@@ -29,7 +28,7 @@ const PostTypeIcon = {
 	new_chat_request: LoveIcon,
 	new_chat_request_accept: LoveIcon,
 	new_channel_post: NewPostIcon,
-	new_message: NewSessionIcon,
+	new_message: NewPostIcon,
 
 	expired_chat: ExpiredIcon,
 	new_session: NewSessionIcon,
@@ -42,8 +41,6 @@ function Notifications() {
 		rootMargin: "200px",
 	});
 	const navigate = useNavigate();
-	const { mutateAsync: acceptChatMutation, isPending: isAcceptChatLoading } =
-		useAcceptChat();
 
 	const {
 		data,
@@ -87,8 +84,8 @@ function Notifications() {
 					navigate(`/explore/${post.data?.article_id}`);
 					break;
 				case "new_chat_request":
-					acceptChatMutation({ chat_id: post.data?.chat_id }).catch((err) => {
-						console.error("Failed to accept chat:", err);
+					navigate(`/profile/${post.data?.sender_id}/${post.data?.chat_id}`, {
+						state: { newChatRequest: true },
 					});
 					break;
 				case "new_chat_request_accept":
@@ -109,7 +106,7 @@ function Notifications() {
 					break;
 			}
 		},
-		[navigate, acceptChatMutation]
+		[navigate]
 	);
 
 	console.log("flattenedNotifications", data, flattenedNotifications);
@@ -142,16 +139,56 @@ function Notifications() {
 									const Icon = PostTypeIcon[postType] || NewPostIcon; // Fallback icon
 									const description = `${
 										post.data.message ? `${post.data.message}. ` : ""
-									} ${post.data.content ? `${post.data.content}. ` : ""}`;
+									} ${post.data.content ? `- ${post.data.content}. ` : ""}`;
 									const time = dayjs.utc(post.updated_at).from(dayjs.utc());
 									const linkTitle = {
-										new_channel_post: "Check it out",
-										new_chat_request: `Click to accept ${
-											post.data.sender_name || ""
-										} chat request`,
-										new_chat_request_accept: "Check out their full profile",
-										new_message: "Check it out",
-										new_session: "Go Home",
+										new_channel_post: (
+											<span className="font-semibold">Check it out</span>
+										),
+										new_chat_request: (
+											<>
+												<span>
+													{post.data.sender_name || "Someone"} would like to
+													have a chat with you if you don't mind...
+												</span>
+												<span
+													className="font-semibold cursor-pointer ml-0.5"
+													onClick={() => handleLinkAction(post)}
+												>
+													View Profile First
+												</span>
+											</>
+										),
+										new_chat_request_accept: (
+											<>
+												<span>
+													{post.data.sender_name || "Someone"} has accepted your
+													chat request.
+												</span>
+												<span
+													className="font-semibold cursor-pointer ml-px"
+													onClick={() => handleLinkAction(post)}
+												>
+													You can now View their Profile
+												</span>
+											</>
+										),
+										new_message: (
+											<span
+												className="font-semibold cursor-pointer ml-px"
+												onClick={() => handleLinkAction(post)}
+											>
+												Check it out
+											</span>
+										),
+										new_session: (
+											<span
+												className="font-semibold cursor-pointer ml-px"
+												onClick={() => handleLinkAction(post)}
+											>
+												Go Home
+											</span>
+										),
 										expired_chat: null,
 										verify_account: null,
 									}[postType];
@@ -163,20 +200,11 @@ function Notifications() {
 										>
 											<Icon className="size-9" />
 											<div className="flex-column">
-												<p className="md:text-base font-light break-after-page">
-													{description}
-													{linkTitle && (
-														<button
-															onClick={() => handleLinkAction(post)}
-															className="link !font-light ml-px"
-															disabled={
-																isAcceptChatLoading &&
-																postType === "new_chat_request"
-															}
-														>
-															{linkTitle}
-														</button>
-													)}
+												<p className="md:text-base break-after-page">
+													{["new_message", "new_channel_post"].includes(
+														postType
+													) && <span>{description}</span>}{" "}
+													<span>{linkTitle}</span>
 												</p>
 
 												<p className="text-xs mt-1 text-foreground-100 row-flex-start gap-1">

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { showToast } from "@/lib/utils";
 import { chatApi } from ".";
+import { extractErrorMessage } from "@/lib/errorUtils";
 
 // QUERIES ----------------------------------------------------------------
 export const useGetAllUserChats = () => {
@@ -62,7 +63,7 @@ export const useAcceptChat = () => {
 	return useMutation({
 		mutationFn: (data: { chat_id: string }) => chatApi.acceptChat(data),
 		onError: (error) => {
-			const message = error?.message || "Something went wrong";
+			const message = extractErrorMessage(error || "Something went wrong");
 			showToast("info", message);
 		},
 		onSuccess: (data) => {

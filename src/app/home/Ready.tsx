@@ -1,5 +1,6 @@
 import CustomButton from "@/components/reuseables/CustomButton";
 import { useAuth } from "@/context/AuthContext";
+import { useTimer } from "@/context/TimerContext";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
 import { useCreateNewSession } from "@/server/actions/home/useHome";
 import { useAppDispatch } from "@/types";
@@ -10,6 +11,7 @@ const ReadyState = () => {
 	const { user } = useAuth();
 
 	const { mutateAsync: createNewSession, isPending } = useCreateNewSession();
+	const { resetTimer } = useTimer();
 
 	const handleEnter = async () => {
 		try {
@@ -19,6 +21,7 @@ const ReadyState = () => {
 				throw new Error(res?.message || "Failed to create session");
 			// localStorage.setItem("activeChats", activeChats.toString());
 			dispatch(setCurrentHomeScreen("active"));
+			resetTimer("fabulousFiveTimer", 15); // Reset timer to 15 seconds
 		} catch (error) {
 			console.error("Failed to create session:", error);
 		}

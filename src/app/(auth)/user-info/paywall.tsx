@@ -57,7 +57,7 @@ function Paywall() {
 					variant={"outline"}
 					disabled={isLoading}
 					className="w-full"
-					onClick={() => navigate(authRoutes.LOGIN)}
+					onClick={() => navigate(authRoutes.SIGNUP)}
 				/>
 			</div>
 		</div>

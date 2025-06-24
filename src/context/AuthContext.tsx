@@ -252,6 +252,8 @@ export default function AuthProvider({
 		} catch (error: any) {
 			const message = error?.message || "Failed to authenticate with Google";
 			showToast("error", message);
+
+			throw error;
 		} finally {
 			setIsLoadingAuth(false);
 		}

@@ -16,6 +16,7 @@ function Header({ headerTitle }: HeaderProps) {
 		(state) => state.appState
 	);
 	const headerRef = useRef<HTMLDivElement | null>(null);
+	const isNewNotification = true;
 
 	useEffect(() => {
 		const updateHeaderHeight = () => {
@@ -60,11 +61,15 @@ function Header({ headerTitle }: HeaderProps) {
 					{headerTitle ? headerTitle : selectedTab}
 				</h3>
 
-				<Link to="/notifications" className="">
+				<Link to="/notifications" className="relative">
 					<CustomIcon
 						icon={NotificationIcon}
 						className="text-foreground stroke-variant"
 					/>
+
+					{isNewNotification && (
+						<div className="absolute top-0 right-1 size-2 rounded-full clip-circle bg-accent" />
+					)}
 				</Link>
 			</div>
 		</header>

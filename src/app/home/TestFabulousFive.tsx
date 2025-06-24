@@ -19,7 +19,7 @@ import useCheckActiveChats from "@/hooks/useCheckActiveChats";
 import images from "@/constants/images";
 import useUser from "@/hooks/useUser";
 
-const FabulousFive = () => {
+const TestFabulousFive = () => {
 	const { userInfo } = useUser();
 	const dispatch = useAppDispatch();
 	const navigate = useNavigate();
@@ -251,7 +251,7 @@ const FabulousFive = () => {
 	);
 };
 
-export default FabulousFive;
+export default TestFabulousFive;
 
 // const profileToChat =
 // 	heartedProfiles.length > 0

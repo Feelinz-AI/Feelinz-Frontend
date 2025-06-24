@@ -8,7 +8,7 @@ function GoogleAuth() {
 	const [isLoading, setIsLoading] = useState(false);
 	const buttonRef = useRef<HTMLDivElement>(null);
 	const location = useLocation();
-	const returnTo = location.state?.returnTo;
+	const returnTo = location.state?.returnTo || "/user-info";
 	const navigate = useNavigate();
 
 	const handleGoogleLogin = () => {
@@ -30,7 +30,7 @@ function GoogleAuth() {
 			callback: async (response: { credential: string }) => {
 				await handleGoogleResponse(response, returnTo);
 				setIsLoading(false);
-				navigate("/user-info");
+				navigate("/user-info", { replace: true });
 			},
 			auto_select: false,
 		});
@@ -39,12 +39,9 @@ function GoogleAuth() {
 			window.google.accounts.id.renderButton(buttonRef.current, {
 				type: "standard",
 				theme: "outline",
-				// size: "large",
 				size: "medium",
-				text: "continue_with",
-				// text: "signin_with",
+				text: "signin_with",
 				shape: "rectangular",
-				// logo_alignment: "left",
 				logo_alignment: "center",
 				width: "100%",
 			});
@@ -88,3 +85,16 @@ function GoogleAuth() {
 }
 
 export default GoogleAuth;
+
+// window.google.accounts.id.renderButton(buttonRef.current, {
+// 	type: "standard",
+// 	theme: "outline",
+// 	// size: "large",
+// 	size: "medium",
+// 	text: "continue_with",
+// 	// text: "signin_with",
+// 	shape: "rectangular",
+// 	// logo_alignment: "left",
+// 	logo_alignment: "center",
+// 	width: "100%",
+// });

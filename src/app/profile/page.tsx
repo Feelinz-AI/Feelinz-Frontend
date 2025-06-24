@@ -23,6 +23,7 @@ import CustomAvatars from "@/components/reuseables/CustomAvatars";
 import CustomButton from "@/components/reuseables/CustomButton";
 import useCheckActiveChats from "@/hooks/useCheckActiveChats";
 import "react-advanced-cropper/dist/style.css";
+import { useAcceptChat } from "@/server/actions/chat/useChat";
 
 function Profile() {
 	const {
@@ -52,6 +53,8 @@ function Profile() {
 	);
 
 	const { state, search } = useLocation();
+	const newChatRequest = state?.newChatRequest;
+
 	const currentTab = useMemo(() => {
 		const searchParams = new URLSearchParams(search);
 		const tabParam = searchParams.get("tab");
@@ -81,10 +84,21 @@ function Profile() {
 	>(null);
 
 	const { mutateAsync: uploadImage } = useUploadImage();
+	const { mutateAsync: acceptChatMutation, isPending: isAcceptChatLoading } =
+		useAcceptChat();
 	const { handleCheck, element } = useCheckActiveChats({
 		callback: () => {
-			navigate(`/chat/${chat_id}`);
+			if (newChatRequest && chat_id) {
+				acceptChatMutation({ chat_id: chat_id })
+					.then(() => navigate(`/chat/${chat_id}`))
+					.catch((err: any) => {
+						console.error("Failed to accept chat:", err);
+					});
+			} else {
+				navigate(`/chat/${chat_id}`);
+			}
 		},
+		isLoading: isAcceptChatLoading,
 	});
 
 	useEffect(() => {
@@ -237,6 +251,7 @@ function Profile() {
 							size={"badge"}
 							className="-mt-[3rem] md:-mt-[5rem]"
 							onClick={handleCheck}
+							isLoading={isLoading}
 						/>
 					)}
 				</div>

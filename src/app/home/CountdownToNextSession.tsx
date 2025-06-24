@@ -2,19 +2,20 @@ import CustomButton from "@/components/reuseables/CustomButton";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAppDispatch } from "@/types";
-import { usePersistedTimer } from "@/hooks/usePersistedTimer";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
 import { useCheckSessionStatus } from "@/server/actions/home/useHome";
+import { useTimer } from "@/context/TimerContext";
 
 const CountdownToNextSession = () => {
 	const dispatch = useAppDispatch();
 	const { mutateAsync: checkSessionStatus } = useCheckSessionStatus();
+	const { createTimer } = useTimer();
 
-	// 24-hour countdown timer
-	const { timeLeft, formatTime } = usePersistedTimer(
-		24 * 60 * 60,
-		"nextSessionTimer"
-	);
+	const { timeLeft, formatTime } = createTimer({
+		key: "nextSessionTimer",
+		initialTime: 24 * 60 * 60,
+		formatType: "full",
+	});
 
 	useEffect(() => {
 		if (timeLeft <= 0) {
@@ -27,12 +28,6 @@ const CountdownToNextSession = () => {
 					localStorage.setItem("nextSessionTimer", "0");
 				}
 			});
-
-			// resetSession().then(() => {
-			// 	dispatch(setCurrentHomeScreen("ready"));
-			// 	localStorage.setItem("lastVisit", new Date().toDateString());
-			// 	localStorage.setItem("nextSessionTimer", "0");
-			// });
 		}
 	}, [timeLeft, checkSessionStatus, dispatch]);
 
