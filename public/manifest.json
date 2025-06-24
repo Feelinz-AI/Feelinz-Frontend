@@ -1,6 +1,6 @@
 {
 	"name": "Feelinz",
-	"short_name": "Feelinz",
+	"short_name": " ",
 	"description": "Where it begins",
 	"start_url": "/",
 	"display": "standalone",
@@ -15,7 +15,14 @@
 		{
 			"src": "/favicon_io/512x512.png",
 			"sizes": "512x512",
-			"type": "image/png"
+			"type": "image/png",
+			"purpose": "any"
+		},
+		{
+			"src": "/favicon_io/512x512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "maskable"
 		}
 	]
 }
