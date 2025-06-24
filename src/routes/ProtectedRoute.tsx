@@ -20,6 +20,15 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 		// 	user && !user.is_verified
 		// );
 
+		// Skip if already redirected in this cycle
+		if (hasRedirected.current) return;
+
+		// Allow navigation to /user-info without interference
+		if (pathname === "/user-info" && user) {
+			setIsLoading(false);
+			return;
+		}
+
 		// Reset hasRedirected if user or verification state changes
 		if (
 			user === null ||
@@ -30,9 +39,6 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 
 		// Update previous verification state
 		prevUserVerified.current = user ? !!user.is_verified : null;
-
-		// Skip if already redirected in this cycle
-		if (hasRedirected.current) return;
 
 		if (user && !user.is_verified) {
 			hasRedirected.current = true;

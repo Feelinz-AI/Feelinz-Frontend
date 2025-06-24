@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 function GoogleAuth() {
-	const { handleGoogleResponse } = useAuth();
+	const { handleGoogleResponse, user } = useAuth();
 	const [isLoading, setIsLoading] = useState(false);
 	const buttonRef = useRef<HTMLDivElement>(null);
 	const location = useLocation();
@@ -30,7 +30,10 @@ function GoogleAuth() {
 			callback: async (response: { credential: string }) => {
 				await handleGoogleResponse(response, returnTo);
 				setIsLoading(false);
-				navigate("/user-info", { replace: true });
+
+				if (user) {
+					navigate("/user-info", { replace: true });
+				}
 			},
 			auto_select: false,
 			cancel_on_tap_outside: true,
@@ -80,6 +83,12 @@ function GoogleAuth() {
 			document.body.removeChild(script);
 		};
 	}, []);
+
+	useEffect(() => {
+		if (user && !isLoading) {
+			navigate("/user-info", { replace: true });
+		}
+	}, [user, isLoading, navigate]);
 
 	return (
 		<div className="w-11/12 mx-auto mt-9">
