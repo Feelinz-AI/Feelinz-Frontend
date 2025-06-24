@@ -39,7 +39,7 @@ type AuthContextType = {
 	handleVerificationPayment: (email: string, amount: number) => Promise<void>;
 	handleLogout: () => Promise<void>;
 	handleDeleteAccount: () => Promise<void>;
-	handleGoogleResponse: (response: any, returnTo?: string) => Promise<void>;
+	handleGoogleResponse: (response: any, returnTo: string) => Promise<void>;
 	isLoadingAuth?: boolean;
 };
 
@@ -190,7 +190,7 @@ export default function AuthProvider({
 		}
 	};
 
-	const handleGoogleResponse = async (response: any, _returnTo?: string) => {
+	const handleGoogleResponse = async (response: any, returnTo: string) => {
 		setIsLoadingAuth(true);
 		try {
 			// Send the Google ID token to backend
@@ -207,6 +207,7 @@ export default function AuthProvider({
 			if (user) {
 				setUserSession(user, authToken);
 				localStorage.setItem("ssoRedirect", JSON.stringify(true));
+				navigate(returnTo);
 			}
 		} catch (error: any) {
 			const message = error?.message || "Failed to authenticate with Google";
