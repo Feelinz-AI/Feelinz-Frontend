@@ -28,9 +28,7 @@ function GoogleAuth() {
 			client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
 
 			callback: async (response: { credential: string }) => {
-				setIsLoading(true);
 				await handleGoogleResponse(response, returnTo);
-				setIsLoading(false);
 
 				navigate("/user-info", { replace: true });
 			},

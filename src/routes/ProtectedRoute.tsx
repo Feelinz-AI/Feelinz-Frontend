@@ -49,7 +49,7 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 			return;
 		} else if (user && user.paid === false) {
 			hasRedirected.current = true;
-			navigate(authRoutes.VERIFY_PAYMENT, { replace: true });
+			navigate("/user-info", { replace: true });
 			return;
 		}
 		// } else if (user && user.selfie === null) {
