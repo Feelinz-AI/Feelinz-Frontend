@@ -11,7 +11,8 @@ interface RouteCondition {
 const PROTECTED_ROUTES: RouteCondition[] = [
 	{
 		path: "/signin",
-		shouldRedirect: (user) => !!user && !!user.is_verified,
+		// shouldRedirect: (user) => !!user && !!user.is_verified,
+		shouldRedirect: (_user) => false,
 	},
 	{ path: "/verify-pin", shouldRedirect: (user) => !!user },
 	{ path: "/recover-password", shouldRedirect: (user) => !!user },

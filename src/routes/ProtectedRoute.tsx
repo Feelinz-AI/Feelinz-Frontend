@@ -12,9 +12,6 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 	const [isLoading, setIsLoading] = useState(true);
 	const prevUserVerified = useRef<boolean | null>(null);
 
-	const ssoRedirect = localStorage.getItem("ssoRedirect");
-	const shouldUserInfoPage = ssoRedirect ? JSON.parse(ssoRedirect) : null;
-
 	useEffect(() => {
 		// console.log(
 		// 	"PROTECTED RUNNING",
@@ -25,12 +22,6 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 
 		// Skip if already redirected in this cycle
 		if (hasRedirected.current) return;
-
-		// Allow navigation to /user-info without interference
-		if (shouldUserInfoPage && user && pathname === "/user-info") {
-			setIsLoading(false);
-			return;
-		}
 
 		// Reset hasRedirected if user or verification state changes
 		if (
@@ -49,14 +40,9 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 			return;
 		} else if (user && user.paid === false) {
 			hasRedirected.current = true;
-			navigate("/user-info", { replace: true });
+			navigate(authRoutes.VERIFY_PAYMENT, { replace: true });
 			return;
 		}
-		// } else if (user && user.selfie === null) {
-		// 	hasRedirected.current = true;
-		// 	navigate(authRoutes.VERIFY_PHOTO, { replace: true });
-		// 	return;
-		// }
 
 		setIsLoading(false);
 

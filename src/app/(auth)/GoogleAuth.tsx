@@ -1,7 +1,7 @@
 import { useAuth } from "@/context/AuthContext";
 import { showToast } from "@/lib/utils";
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 
 function GoogleAuth() {
 	const { handleGoogleResponse } = useAuth();
@@ -9,7 +9,6 @@ function GoogleAuth() {
 	const buttonRef = useRef<HTMLDivElement>(null);
 	const location = useLocation();
 	const returnTo = location.state?.returnTo || "/user-info";
-	const navigate = useNavigate();
 
 	const handleGoogleLogin = () => {
 		setIsLoading(true);
@@ -28,9 +27,13 @@ function GoogleAuth() {
 			client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
 
 			callback: async (response: { credential: string }) => {
-				await handleGoogleResponse(response, returnTo);
-
-				navigate("/user-info", { replace: true });
+				try {
+					await handleGoogleResponse(response, returnTo);
+				} catch (error) {
+					showToast("error", "Authentication failed");
+				} finally {
+					setIsLoading(false);
+				}
 			},
 			auto_select: false,
 			cancel_on_tap_outside: true,
@@ -81,11 +84,33 @@ function GoogleAuth() {
 		};
 	}, []);
 
+	// Handle SSO redirect after user state updates
 	// useEffect(() => {
-	// 	if (user && !isLoading) {
+	// 	const ssoRedirect = localStorage.getItem("ssoRedirect");
+	// 	const shouldRedirect = ssoRedirect ? JSON.parse(ssoRedirect) : false;
+
+	// 	console.log(
+	// 		"GoogleAuth: user=",
+	// 		user,
+	// 		"shouldRedirect=",
+	// 		shouldRedirect,
+	// 		"pathname=",
+	// 		location.pathname,
+	// 		"isLoadingAuth=",
+	// 		isLoadingAuth
+	// 	);
+
+	// 	if (
+	// 		user &&
+	// 		shouldRedirect &&
+	// 		!isLoadingAuth &&
+	// 		location.pathname !== "/user-info"
+	// 	) {
+	// 		console.log("Navigating to /user-info from GoogleAuth");
+	// 		localStorage.removeItem("ssoRedirect"); // Clear flag after use
 	// 		navigate("/user-info", { replace: true });
 	// 	}
-	// }, [user, isLoading, navigate]);
+	// }, [user, isLoadingAuth, navigate, location.pathname]);
 
 	return (
 		<div className="w-11/12 mx-auto mt-9">
