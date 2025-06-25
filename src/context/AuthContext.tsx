@@ -204,6 +204,8 @@ export default function AuthProvider({
 			const user = res.data?.data?.user;
 			const authToken = res.data?.data?.token;
 
+			console.log("GOOGLE AUTH", user);
+
 			if (user) {
 				setUserSession(user, authToken);
 				localStorage.setItem("ssoRedirect", JSON.stringify(true));
