@@ -13,15 +13,10 @@
 			"type": "image/png"
 		},
 		{
-			"src": "/favicon/512x512.png",
+			"src": "/favicon/512x512.svg",
 			"sizes": "512x512",
-			"type": "image/png",
+			"type": "image/svg",
 			"purpose": "any"
-		},
-		{
-			"src": "/favicon/512x512_text.png",
-			"sizes": "512x512",
-			"type": "image/png"
 		}
 	]
 }
