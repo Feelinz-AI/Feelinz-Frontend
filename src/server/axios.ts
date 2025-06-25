@@ -13,7 +13,7 @@ const api = axios.create({
 
 api.interceptors.request.use(
 	(config) => {
-		const tokenItem = sessionStorage.getItem("feelingz-token");
+		const tokenItem = localStorage.getItem("feelingz-token");
 		const token = tokenItem ? JSON.parse(tokenItem) : null;
 
 		if (token) {

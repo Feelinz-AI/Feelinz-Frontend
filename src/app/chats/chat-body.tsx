@@ -51,8 +51,8 @@ function ChatBody({
 
 	// Real-time messaging with Reverb
 	useEffect(() => {
-		if (!activeChat || !user || !sessionStorage.getItem("feelingz-token")) {
-			if (!sessionStorage.getItem("feelingz-token")) {
+		if (!activeChat || !user || !localStorage.getItem("feelingz-token")) {
+			if (!localStorage.getItem("feelingz-token")) {
 				showToast(
 					"error",
 					"Authentication token missing. Please log in again."

@@ -67,7 +67,7 @@ export default function AuthProvider({
 			if (res?.status !== 200)
 				throw new Error(res?.message || "Error getting authenticated user");
 
-			const token = sessionStorage.getItem("feelingz-token");
+			const token = localStorage.getItem("feelingz-token");
 			let parsedToken = "";
 			try {
 				parsedToken = token ? JSON.parse(token) : "";
@@ -86,8 +86,8 @@ export default function AuthProvider({
 				navigate("/");
 			}
 		} catch (error: any) {
-			const storedUser = sessionStorage.getItem("feelingz-currentUser");
-			const token = sessionStorage.getItem("feelingz-token");
+			const storedUser = localStorage.getItem("feelingz-currentUser");
+			const token = localStorage.getItem("feelingz-token");
 
 			try {
 				if (storedUser && token) {
@@ -138,11 +138,8 @@ export default function AuthProvider({
 			setUser(currentUser);
 			setToken(authToken);
 
-			sessionStorage.setItem("feelingz-token", JSON.stringify(authToken));
-			sessionStorage.setItem(
-				"feelingz-currentUser",
-				JSON.stringify(currentUser)
-			);
+			localStorage.setItem("feelingz-token", JSON.stringify(authToken));
+			localStorage.setItem("feelingz-currentUser", JSON.stringify(currentUser));
 
 			return currentUser;
 		},
@@ -203,8 +200,6 @@ export default function AuthProvider({
 
 			const user = res.data?.data?.user;
 			const authToken = res.data?.data?.token;
-
-			console.log("GOOGLE AUTH", user);
 
 			if (user) {
 				setUserSession(user, authToken);
@@ -424,7 +419,6 @@ export default function AuthProvider({
 			setToken(null);
 			setUser(null);
 
-			sessionStorage.clear();
 			localStorage.clear();
 
 			showToast("success", "Logged out successfully");
@@ -444,7 +438,7 @@ export default function AuthProvider({
 			setToken(null);
 			setUser(null);
 
-			sessionStorage.clear();
+			localStorage.clear();
 
 			showToast("success", "Account deleted successfully");
 			navigate("/signin");

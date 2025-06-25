@@ -7,7 +7,7 @@ function useUser() {
 	const userInfo: UserType | null = useMemo(() => {
 		try {
 			const currentUser = JSON.parse(
-				sessionStorage.getItem("feelingz-currentUser") || "{}"
+				localStorage.getItem("feelingz-currentUser") || "{}"
 			);
 			return user || currentUser;
 		} catch (e) {

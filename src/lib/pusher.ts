@@ -17,7 +17,7 @@ const echo = new Echo({
 	auth: {
 		headers: {
 			Authorization: `Bearer ${JSON.parse(
-				sessionStorage.getItem("feelingz-token") || "{}"
+				localStorage.getItem("feelingz-token") || "{}"
 			)}`,
 		},
 	},
