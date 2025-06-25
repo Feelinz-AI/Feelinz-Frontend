@@ -204,6 +204,8 @@ export default function AuthProvider({
 			if (user) {
 				setUserSession(user, authToken);
 
+				console.log("GOOGLE USER", user);
+
 				if (user?.first_name && user?.dob && user?.gender) {
 					navigate("/", { replace: true });
 				} else {
