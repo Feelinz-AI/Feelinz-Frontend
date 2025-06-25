@@ -19,10 +19,9 @@
 			"purpose": "any"
 		},
 		{
-			"src": "/favicon/512x512.png",
+			"src": "/favicon/512x512_text.png",
 			"sizes": "512x512",
-			"type": "image/png",
-			"purpose": "maskable"
+			"type": "image/png"
 		}
 	]
 }
