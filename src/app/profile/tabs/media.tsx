@@ -18,7 +18,7 @@ import {
 import { useInView } from "react-intersection-observer";
 import { debounce } from "lodash";
 import { useAppSelector } from "@/types";
-import { authRoutes } from "@/constants";
+import { authRoutes, validImageTypes } from "@/constants";
 import { Link, useParams } from "react-router-dom";
 import useCropperImage from "@/hooks/useCropperImage";
 import CustomIcon from "@/components/reuseables/CustomIcon";
@@ -72,6 +72,13 @@ function Media({ isMyProfile }: Props) {
 		},
 		setShowCropperModal,
 	});
+
+	// const { isUpdating, uploadImage } = useUploadImage({
+	// 	file,
+	// 	apiCallback: async (file) => {
+	// 		await createMedia({ file, type: "Media" });
+	// 	},
+	// });
 
 	const flattenedUserMedia = useMemo(
 		() =>
@@ -140,10 +147,8 @@ function Media({ isMyProfile }: Props) {
 		const selectedFile = event.target.files?.[0];
 
 		if (selectedFile) {
-			const validTypes = ["image/png", "image/jpeg", "image/jpg", "video/mp4"];
-
-			if (!validTypes.includes(selectedFile.type)) {
-				alert(`Invalid file type. Allowed: PNG, JPG, JPEG, MP4.`);
+			if (!validImageTypes.includes(selectedFile.type)) {
+				alert(`Invalid file type. Allowed: PNG, JPG, JPEG`);
 				return;
 			}
 
@@ -157,6 +162,7 @@ function Media({ isMyProfile }: Props) {
 			setFile(selectedFile);
 			setUploadedImage(objectUrl);
 			setShowCropperModal(true);
+			// uploadImage();
 		}
 	};
 
