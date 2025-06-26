@@ -65,7 +65,7 @@ function Media({ isMyProfile }: Props) {
 		// const userMedia: MediaType[] = userInfo?.avatar
 		// 	? [profile_pic, ...data.data]
 		// 	: [];
-		const userMedia: MediaType[] = data.data || [];
+		const userMedia: MediaType[] = data?.data || [];
 		const canAddMedia = userMedia.length < 5;
 
 		return {
