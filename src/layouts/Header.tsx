@@ -68,7 +68,7 @@ function Header({ headerTitle }: HeaderProps) {
 					/>
 
 					{isNewNotification && (
-						<div className="absolute top-0 right-0.5 size-2 rounded-full clip-circle bg-accent" />
+						<div className="absolute top-0 right-[3px] size-2 rounded-full clip-circle bg-accent" />
 					)}
 				</Link>
 			</div>

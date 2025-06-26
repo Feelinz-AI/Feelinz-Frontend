@@ -1,9 +1,8 @@
 import { Modal } from "@/components/ui/components/Modal";
 import { Input } from "@/components/ui/input";
-import { LoadMoreIcon, PlusIcon } from "@/constants/icons";
+import { PlusIcon } from "@/constants/icons";
 import {
 	ChangeEvent,
-	Fragment,
 	useCallback,
 	useEffect,
 	useMemo,
@@ -15,10 +14,10 @@ import {
 	useCreateMedia,
 	useGetUserMedia,
 } from "@/server/actions/profile/useProfile";
-import { useInView } from "react-intersection-observer";
-import { debounce } from "lodash";
+
 import { useAppSelector } from "@/types";
 import { authRoutes, validImageTypes } from "@/constants";
+import { showToast } from "@/lib/utils";
 import { Link, useParams } from "react-router-dom";
 import useCropperImage from "@/hooks/useCropperImage";
 import CustomIcon from "@/components/reuseables/CustomIcon";
@@ -39,29 +38,41 @@ type Props = {
 function Media({ isMyProfile }: Props) {
 	const { user_id } = useParams();
 	const { screenSize } = useAppSelector((state) => state.appState);
-	const { ref, inView } = useInView({
-		threshold: 0.1,
-		rootMargin: "200px",
-	});
 	const { userInfo } = useUser();
+	const objectUrlRef = useRef<string | null>(null);
+
 	const [openModal, setOpenModal] = useState(false);
 	const [activeImage, setActiveImage] = useState<MediaType | null>(null);
 	const [currentIndex, setCurrentIndex] = useState(0);
 	const [file, setFile] = useState<File | null>(null);
 	const [uploadedImage, setUploadedImage] = useState<string | null>(null);
 	const [showCropperModal, setShowCropperModal] = useState(false);
-	const objectUrlRef = useRef<string | null>(null);
 
-	const {
-		data: userMedia,
-		fetchNextPage,
-		hasNextPage,
-		isFetchingNextPage,
-		isLoading,
-		isError,
-		error,
-	} = useGetUserMedia(user_id!);
+	const { data, isLoading, isError, error } = useGetUserMedia(user_id!);
 	const { mutateAsync: createMedia } = useCreateMedia();
+	const { userMedia, canAddMedia } = useMemo(() => {
+		// @ts-ignore
+		const profile_pic = {
+			id: userInfo?.id,
+			user_id: userInfo?.userId,
+			type: "Media",
+			path: userInfo?.avatar,
+			mime_type: "image/png",
+			size: null,
+			created_at: userInfo?.created_at || "",
+			updated_at: userInfo?.updated_at || "",
+		};
+		// const userMedia: MediaType[] = userInfo?.avatar
+		// 	? [profile_pic, ...data.data]
+		// 	: [];
+		const userMedia: MediaType[] = data.data || [];
+		const canAddMedia = userMedia.length < 5;
+
+		return {
+			userMedia,
+			canAddMedia,
+		};
+	}, [data]);
 
 	const { element: cropperModal } = useCropperImage({
 		file,
@@ -80,29 +91,6 @@ function Media({ isMyProfile }: Props) {
 	// 	},
 	// });
 
-	const flattenedUserMedia = useMemo(
-		() =>
-			userMedia?.pages
-				?.filter(
-					(page: any) =>
-						page !== undefined && page !== null && page?.data !== undefined
-				)
-				.flatMap((page: any) => page.data) || [],
-		[userMedia]
-	);
-
-	// Debounced fetchNextPage to prevent rapid firing
-	const debouncedFetchNextPage = useMemo(
-		() => debounce(fetchNextPage, 300),
-		[fetchNextPage]
-	);
-
-	useEffect(() => {
-		if (inView && hasNextPage && !isFetchingNextPage) {
-			debouncedFetchNextPage();
-		}
-	}, [inView, hasNextPage, isFetchingNextPage, debouncedFetchNextPage]);
-
 	useEffect(() => {
 		return () => {
 			if (objectUrlRef.current) {
@@ -113,7 +101,7 @@ function Media({ isMyProfile }: Props) {
 
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const { emptyState } = useEmptyState({
-		data: flattenedUserMedia,
+		data: userMedia,
 		isError,
 		error,
 		noResultTitle: "No media found",
@@ -144,6 +132,11 @@ function Media({ isMyProfile }: Props) {
 	});
 
 	const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+		if (!canAddMedia) {
+			showToast("info", "You can only upload 5 media");
+			return;
+		}
+
 		const selectedFile = event.target.files?.[0];
 
 		if (selectedFile) {
@@ -168,21 +161,22 @@ function Media({ isMyProfile }: Props) {
 
 	const loopThroughPostsUp = useCallback(async () => {
 		const newIndex =
-			currentIndex == 0 ? flattenedUserMedia.length - 1 : currentIndex - 1;
-		setActiveImage(flattenedUserMedia[newIndex]);
+			currentIndex == 0 ? userMedia?.length - 1 : currentIndex - 1;
+		setActiveImage(userMedia?.[newIndex]);
 		setCurrentIndex(newIndex);
 	}, [currentIndex]);
 
 	const loopThroughPostsDown = useCallback(() => {
 		const newIndex =
-			currentIndex === flattenedUserMedia?.length - 1 ? 0 : currentIndex + 1;
-		setActiveImage(flattenedUserMedia[newIndex]);
+			currentIndex === userMedia?.length - 1 ? 0 : currentIndex + 1;
+		setActiveImage(userMedia?.[newIndex]);
 		setCurrentIndex(newIndex);
 	}, [currentIndex]);
 
 	const mediaName = userInfo?.selfie
 		? new URL(userInfo.selfie).pathname.split("/").pop()
 		: "No selfie uploaded";
+
 	return (
 		<>
 			{isLoading ? (
@@ -212,12 +206,17 @@ function Media({ isMyProfile }: Props) {
 						</div>
 					)}
 
-					{isError || flattenedUserMedia.length === 0 ? (
+					{isError || userMedia.length === 0 ? (
 						emptyState
 					) : (
 						<div className="media-container grid  gap-x-3 gap-y-4 grid-cols-2 sm:grid-cols-[repeat(auto-fit,_minmax(190px,_1fr)] [grid-auto-rows:_minmax(190px,_250px)]">
 							{isMyProfile && (
-								<div className="w-full bg-input grid place-items-center cursor-pointer">
+								<div
+									className="w-full bg-input grid place-items-center cursor-pointer"
+									title={
+										canAddMedia ? "Add media" : "Maximum 5 media files reached"
+									}
+								>
 									<label htmlFor={"add-media"} className="">
 										<CustomIcon icon={PlusIcon} iconSize={"lg"} />
 									</label>
@@ -232,38 +231,28 @@ function Media({ isMyProfile }: Props) {
 								</div>
 							)}
 
-							{userMedia?.pages?.map((page: any, pageIndex: number) => (
-								<Fragment key={pageIndex}>
-									{page?.data?.map((media: any, idx: number) => {
-										const isUserMedia = media?.user_id === userInfo?.userId;
+							{userMedia?.map((media: any, idx: number) => {
+								const isUserMedia = media?.user_id === userInfo?.userId;
 
-										return (
-											<div
-												key={idx}
-												className="relative overflow-hidden user-select-none pointer-events-auto border border-neutral-100"
-											>
-												<img
-													src={media?.path}
-													className="object-cover size-full"
-													onClick={() => {
-														setActiveImage(media);
-														setCurrentIndex(idx);
-														setOpenModal(true);
-													}}
-												/>
+								return (
+									<div
+										key={idx}
+										className="relative overflow-hidden user-select-none pointer-events-auto border border-neutral-100"
+									>
+										<img
+											src={media?.path}
+											className="object-cover size-full"
+											onClick={() => {
+												setActiveImage(media);
+												setCurrentIndex(idx);
+												setOpenModal(true);
+											}}
+										/>
 
-												{isUserMedia && <MediaActions media={media} />}
-											</div>
-										);
-									})}
-								</Fragment>
-							))}
-
-							{isFetchingNextPage && (
-								<div ref={ref} className="w-full py-3 flex justify-center">
-									<LoadMoreIcon className="size-6 animate-spin" />
-								</div>
-							)}
+										{isUserMedia && <MediaActions media={media} />}
+									</div>
+								);
+							})}
 						</div>
 					)}
 				</div>
@@ -287,13 +276,13 @@ function Media({ isMyProfile }: Props) {
 						showCloseIcon
 					>
 						<>
-							<div className="flex-column items-center p-3 bg-background">
+							<div className="flex-column items-center p-3 bg-background min-h-[60px]">
 								{/* {dayjs(activeImage?.created_at).format("MMMM Do, YYYY\nh:mm A")} */}
 
 								<p className="text-center">
 									{activeImage.created_at
 										? dayjs(activeImage?.created_at).format("MMMM Do, YYYY")
-										: ""}
+										: "No Date"}
 								</p>
 								{activeImage?.created_at && (
 									<p className="text-xs text-foreground-100">

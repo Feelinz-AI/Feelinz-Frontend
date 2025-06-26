@@ -43,6 +43,7 @@ interface MediaType {
 	size: number;
 	created_at: string;
 	updated_at: string;
+	user: UserType;
 }
 
 interface ReactionType {

@@ -174,12 +174,19 @@ function Notifications() {
 											</>
 										),
 										new_message: (
-											<span
-												className="font-semibold cursor-pointer ml-px"
-												onClick={() => handleLinkAction(post)}
-											>
-												Check it out
-											</span>
+											<>
+												<span>
+													{post.data.sender_name || "Someone"} said something{" "}
+													{post.data.content ? `- ${post.data.content}. ` : ""}
+													`;
+												</span>
+												<span
+													className="font-semibold cursor-pointer ml-px"
+													onClick={() => handleLinkAction(post)}
+												>
+													Check it out
+												</span>
+											</>
 										),
 										new_session: (
 											<span
@@ -201,9 +208,13 @@ function Notifications() {
 											<Icon className="size-9" />
 											<div className="flex-column">
 												<p className="md:text-base break-after-page">
-													{["new_message", "new_channel_post"].includes(
-														postType
-													) && <span>{description}</span>}{" "}
+													{[
+														"new_channel_post",
+														"new_session",
+														"expired_chat",
+													].includes(postType) && (
+														<span>{description}</span>
+													)}{" "}
 													<span>{linkTitle}</span>
 												</p>
 
