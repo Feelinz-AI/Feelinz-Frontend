@@ -65,6 +65,7 @@ const FabulousThree = () => {
 				return;
 			}
 			if (selectedProfile) {
+				dispatch(setCurrentHomeScreen("expired"));
 				return;
 			}
 
