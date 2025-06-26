@@ -71,14 +71,14 @@ function useCropperImage({
 		<Modal
 			openModal={showCropperModal}
 			setOpenModal={() => setShowCropperModal(false)}
-			// modalStyles="max-h-[460px] !px-[calc(2rem_*_-1)] overflow-hidden"
-			modalStyles="max-h-[460px] !px-0 overflow-hidden"
+			modalStyles="max-h-[510px] sm:min-w-[500px] !px-0 overflow-hidden"
 			showCloseIcon
 		>
 			<div className="pt-5">
 				<Cropper
-					stencilProps={{ aspectRatio: 1 }}
-					className="h-[350px]"
+					// stencilProps={{ aspectRatio: 1 }}
+					stencilProps={{ aspectRatio: 16 / 9 }}
+					className="h-[400px]"
 					onChange={(cropperInstance) =>
 						setCropper(cropperInstance.getCoordinates())
 					}
