@@ -163,13 +163,13 @@ function Notifications() {
 											<>
 												<span>
 													{post.data.sender_name || "Someone"} has accepted your
-													chat request.
+													chat request. You can now{" "}
 												</span>
 												<span
 													className="font-semibold cursor-pointer ml-px"
 													onClick={() => handleLinkAction(post)}
 												>
-													You can now View their Profile
+													View their Profile
 												</span>
 											</>
 										),
@@ -178,7 +178,6 @@ function Notifications() {
 												<span>
 													{post.data.sender_name || "Someone"} said something{" "}
 													{post.data.content ? `- ${post.data.content}. ` : ""}
-													`;
 												</span>
 												<span
 													className="font-semibold cursor-pointer ml-px"
