@@ -184,7 +184,7 @@ const FabulousThree = () => {
 									<h3 className="max-sm:text-[0.9rem] max-sm:leading-[18px]">
 										{profile.occupation
 											? `${profile.occupation}`
-											: "Occupation Unknown"}
+											: "Unknown Occupation"}
 									</h3>
 									<div
 										className="badge md:text-[0.9rem] !font-medium"
@@ -205,8 +205,7 @@ const FabulousThree = () => {
 									alt={"User's profile"}
 									className="w-full h-[340px] md:h-[450px] object-center object-cover rounded-none overflow-hidden"
 								/>
-								<div className="flex justify-between gap-4 py-2.5 px-3">
-									<button></button>
+								<div className="flex justify-end gap-4 py-2.5 px-3">
 									<button onClick={() => handleHeartClick(profile.id)}>
 										<CustomIcon
 											icon={

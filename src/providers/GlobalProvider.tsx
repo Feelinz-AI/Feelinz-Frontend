@@ -9,7 +9,11 @@ import { ThemeProvider } from "@/context/ThemeContext";
 import { TimerProvider } from "@/context/TimerContext";
 
 const queryClient = new QueryClient({
-	defaultOptions: {},
+	defaultOptions: {
+		queries: {
+			staleTime: 2 * 60 * 1000, // 2 minutes
+		},
+	},
 });
 
 function GlobalProvider({

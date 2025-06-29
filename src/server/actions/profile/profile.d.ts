@@ -10,6 +10,11 @@ interface PostSelfieParams {
 	type: "selfie" | "profile";
 }
 
+interface MakeProfileOrCoverParams {
+	media_id: string;
+	type: "avatar" | "cover_pic";
+}
+
 interface UpdateUserParams {
 	first_name: string;
 	last_name: string;

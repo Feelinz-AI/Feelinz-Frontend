@@ -16,6 +16,7 @@ import InfoModal from "@/app/_components/info-modal";
 
 const popoverList = [
 	{ label: "Make profile picture", showLoader: true },
+	{ label: "Make as cover picture", showLoader: true },
 	{ label: "Edit Image", showLoader: false },
 	{ label: "Delete", showLoader: true },
 ];
@@ -29,7 +30,7 @@ const MediaActions = ({ media }: { media: any }) => {
 	const { mutateAsync: updateMedia } = useUpdateMedia();
 
 	const [openModal, setOpenModal] = useState<
-		"make-profile" | "delete-media" | "edit-image" | false
+		"make-profile" | "cover-image" | "delete-media" | "edit-image" | false
 	>(false);
 	const [file, setFile] = useState<File | null>(null);
 	const [uploadedImage, setUploadedImage] = useState<string | null>(null);
@@ -74,14 +75,18 @@ const MediaActions = ({ media }: { media: any }) => {
 
 	const onClickHandlers: { [index: number]: () => any } = {
 		0: () => setOpenModal("make-profile"),
-		1: () => setOpenModal("edit-image"),
-		2: () => setOpenModal("delete-media"),
+		1: () => setOpenModal("cover-image"),
+		2: () => setOpenModal("edit-image"),
+		3: () => setOpenModal("delete-media"),
 	};
-	const onClick = async (type: "make-profile" | "delete-media") => {
+	const onClick = async (
+		type: "make-profile" | "cover-image" | "delete-media"
+	) => {
 		try {
-			if (type === "make-profile") {
+			if (type === "make-profile" || type === "cover-image") {
 				const data = {
 					media_id: media.id,
+					type: (type === "make-profile" ? "avatar" : "cover_pic") as any,
 				};
 				const res = await makeProfilePicture(data);
 				if (res?.status !== 200) throw new Error("Something went wrong");
@@ -91,15 +96,7 @@ const MediaActions = ({ media }: { media: any }) => {
 				await deleteMedia({ media_id: media?.id });
 				setOpenModal(false);
 			}
-		} catch (error: any) {
-			let message;
-			if (type === "make-profile") {
-				message = error?.message || "Failed to update profile picture";
-			} else {
-				message = error?.message || "Failed to delete image";
-			}
-			console.log("Error", message);
-		}
+		} catch (error: any) {}
 	};
 
 	const { handleItemClick } = usePopoverActions({
@@ -161,6 +158,17 @@ const MediaActions = ({ media }: { media: any }) => {
 								</>
 							}
 							action={() => onClick("make-profile")}
+							isLoading={isUpdatingProfilePicture}
+							closeModal={() => setOpenModal(false)}
+						/>
+					</Modal>
+				)}
+
+				{openModal && (
+					<Modal openModal={openModal === "cover-image"}>
+						<InfoModal
+							description="Are you sure you want to make this picture your cover image?"
+							action={() => onClick("cover-image")}
 							isLoading={isUpdatingProfilePicture}
 							closeModal={() => setOpenModal(false)}
 						/>

@@ -1,6 +1,7 @@
+import { showToast } from "@/lib/utils";
 import { useState } from "react";
+import { toast } from "sonner";
 type Props = {
-	file: File | null;
 	target?: "profileImage" | "bannerImage" | null;
 	apiCallback: (
 		file: File,
@@ -8,26 +9,36 @@ type Props = {
 	) => Promise<any>;
 };
 
-function useHandleImageUpload({ file, target, apiCallback }: Props) {
-	const [isUpdating, setIsUpdating] = useState(false);
+function useHandleImageUpload({ target, apiCallback }: Props) {
+	const [isUpdatingImage, setIsUpdating] = useState(false);
 
-	const handleUploadImage = async () => {
+	const handleUploadImage = async (file: File | null) => {
 		if (!file) {
 			alert("You have no file");
 			return;
 		}
 		setIsUpdating(true);
+		showToast("loading", "Uploading image...");
 
 		try {
 			await apiCallback(file, target);
+			// const myPromise = apiCallback(file, target);
+			// await toast.promise(myPromise, {
+			// 	loading: "Uploading image...",
+			// 	success: (_res) => {
+			// 		return `Image has been uploaded successfully`;
+			// 	},
+			// 	error: "Error"
+			// });
 		} catch (error) {
 			console.log(error);
 		} finally {
 			setIsUpdating(false);
+			toast.dismiss();
 		}
 	};
 
-	return { isUpdating, handleUploadImage };
+	return { isUpdatingImage, handleUploadImage };
 }
 
 export default useHandleImageUpload;

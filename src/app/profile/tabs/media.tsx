@@ -19,7 +19,6 @@ import { useAppSelector } from "@/types";
 import { authRoutes, validImageTypes } from "@/constants";
 import { showToast } from "@/lib/utils";
 import { Link, useParams } from "react-router-dom";
-import useCropperImage from "@/hooks/useCropperImage";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import useEmptyState from "@/hooks/useEmptyState";
 import useUser from "@/hooks/useUser";
@@ -27,6 +26,7 @@ import MediaActions from "./MediaActions";
 import dayjs from "dayjs";
 import advancedFormat from "dayjs/plugin/advancedFormat";
 import CustomButton from "@/components/reuseables/CustomButton";
+import useHandleImageUpload from "@/hooks/useHandleImageUpload";
 
 dayjs.extend(advancedFormat);
 
@@ -44,9 +44,9 @@ function Media({ isMyProfile }: Props) {
 	const [openModal, setOpenModal] = useState(false);
 	const [activeImage, setActiveImage] = useState<MediaType | null>(null);
 	const [currentIndex, setCurrentIndex] = useState(0);
-	const [file, setFile] = useState<File | null>(null);
-	const [uploadedImage, setUploadedImage] = useState<string | null>(null);
-	const [showCropperModal, setShowCropperModal] = useState(false);
+	const [_file, setFile] = useState<File | null>(null);
+	// const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+	// const [showCropperModal, setShowCropperModal] = useState(false);
 
 	const { data, isLoading, isError, error } = useGetUserMedia(user_id!);
 	const { mutateAsync: createMedia } = useCreateMedia();
@@ -74,22 +74,21 @@ function Media({ isMyProfile }: Props) {
 		};
 	}, [data]);
 
-	const { element: cropperModal } = useCropperImage({
-		file,
-		uploadedImage,
-		showCropperModal,
-		apiCallback: async (file) => {
-			await createMedia({ file, type: "Media" });
-		},
-		setShowCropperModal,
-	});
-
-	// const { isUpdating, uploadImage } = useUploadImage({
+	// const { element: cropperModal } = useCropperImage({
 	// 	file,
+	// 	uploadedImage,
+	// 	showCropperModal,
 	// 	apiCallback: async (file) => {
 	// 		await createMedia({ file, type: "Media" });
 	// 	},
+	// 	setShowCropperModal,
 	// });
+
+	const { handleUploadImage } = useHandleImageUpload({
+		apiCallback: async (file) => {
+			await createMedia({ file, type: "Media" });
+		},
+	});
 
 	useEffect(() => {
 		return () => {
@@ -153,9 +152,9 @@ function Media({ isMyProfile }: Props) {
 			objectUrlRef.current = objectUrl;
 
 			setFile(selectedFile);
-			setUploadedImage(objectUrl);
-			setShowCropperModal(true);
-			// uploadImage();
+			handleUploadImage(selectedFile);
+			// setUploadedImage(objectUrl);
+			// setShowCropperModal(true);
 		}
 	};
 
@@ -323,7 +322,7 @@ function Media({ isMyProfile }: Props) {
 				</>
 			)}
 
-			{cropperModal}
+			{/* {cropperModal} */}
 		</>
 	);
 }

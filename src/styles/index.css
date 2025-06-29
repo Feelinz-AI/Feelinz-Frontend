@@ -191,6 +191,9 @@
 	.sonner-toast-success {
 		@apply bg-yellow-50 border-yellow-200 text-yellow-500;
 	}
+	.sonner-toast-loading {
+		@apply bg-yellow-50 border-yellow-200 text-yellow-500;
+	}
 	.sonner-toast-info {
 		@apply bg-blue-50 border-blue-200 text-blue-500;
 	}
