@@ -36,7 +36,7 @@ export function replaceSpaceWithUnderscore(text: string) {
 	);
 }
 
-const SECRET_SALT = import.meta.env.VITE_HASH_SECRET_SALT || "feelinz";
+const SECRET_SALT = import.meta.env.VITE_HASH_SECRET_SALT;
 const hashids = new Hashids(SECRET_SALT, 8); // Minimum length of hash
 // Encode offering ID
 export const encodeId = (id: number) => {
@@ -53,6 +53,21 @@ export const decodeId = (hashedId: string) => {
 		const decoded = hashids.decode(hashedId);
 		return decoded.length ? decoded[0] : null; // Return null if invalid
 	} catch {}
+};
+
+export const getMimeType = (url: string): string => {
+	const extension = url.split(".").pop()?.toLowerCase();
+	switch (extension) {
+		case "png":
+			return "image/png";
+		case "jpg":
+		case "jpeg":
+			return "image/jpeg";
+		case "gif":
+			return "image/gif";
+		default:
+			return "image/jpeg"; // Default fallback
+	}
 };
 
 // Function to calculate time left in hours or minutes

@@ -40,15 +40,15 @@ interface UpdateAllUserProfileParams {
 }
 
 interface MediaType {
-	id: number;
+	id: string;
 	user_id: string;
 	type: string;
 	path: string;
 	mime_type: string;
-	size: number;
+	size: number | null;
 	created_at: string;
+	user?: UserType;
 	updated_at: string;
-	user: UserType;
 }
 
 interface ReactionType {

@@ -14,11 +14,12 @@ import {
 	useCreateMedia,
 	useGetUserMedia,
 } from "@/server/actions/profile/useProfile";
-
 import { useAppSelector } from "@/types";
 import { authRoutes, validImageTypes } from "@/constants";
+import { getMimeType } from "@/lib";
 import { showToast } from "@/lib/utils";
 import { Link, useParams } from "react-router-dom";
+
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import useEmptyState from "@/hooks/useEmptyState";
 import useUser from "@/hooks/useUser";
@@ -45,44 +46,72 @@ function Media({ isMyProfile }: Props) {
 	const [activeImage, setActiveImage] = useState<MediaType | null>(null);
 	const [currentIndex, setCurrentIndex] = useState(0);
 	const [_file, setFile] = useState<File | null>(null);
-	// const [uploadedImage, setUploadedImage] = useState<string | null>(null);
-	// const [showCropperModal, setShowCropperModal] = useState(false);
-
 	const { data, isLoading, isError, error } = useGetUserMedia(user_id!);
 	const { mutateAsync: createMedia } = useCreateMedia();
+
 	const { userMedia, canAddMedia } = useMemo(() => {
+		// Initialize profile and cover picture objects
 		// @ts-ignore
-		const profile_pic = {
-			id: userInfo?.id,
-			user_id: userInfo?.userId,
+		const profile_pic: MediaType = {
+			id: userInfo?.avatar
+				? `avatar-${userInfo.userId ?? ""}`
+				: "profile-placeholder",
+			user_id: userInfo?.userId || "",
 			type: "Media",
-			path: userInfo?.avatar,
-			mime_type: "image/png",
+			path: userInfo?.avatar ?? "",
+			mime_type: userInfo?.avatar ? getMimeType(userInfo.avatar) : "image/png",
 			size: null,
-			created_at: userInfo?.created_at || "",
-			updated_at: userInfo?.updated_at || "",
+			created_at: userInfo?.created_at ?? "",
+			updated_at: userInfo?.updated_at ?? "",
 		};
-		// const userMedia: MediaType[] = userInfo?.avatar
-		// 	? [profile_pic, ...data.data]
-		// 	: [];
-		const userMedia: MediaType[] = data?.data || [];
+
+		// @ts-ignore
+		const cover_pic: MediaType = {
+			id: userInfo?.cover_pic
+				? `cover-${userInfo.userId ?? ""}`
+				: "cover-placeholder",
+			user_id: userInfo?.userId || "",
+			type: "Media",
+			path: userInfo?.cover_pic ?? "",
+			mime_type: userInfo?.cover_pic
+				? getMimeType(userInfo.cover_pic)
+				: "image/jpeg",
+			size: null,
+			created_at: userInfo?.created_at ?? "",
+			updated_at: userInfo?.updated_at ?? "",
+		};
+
+		// Combine media, ensuring no duplicates
+		const fetchedMedia: MediaType[] = Array.isArray(data?.data)
+			? data.data
+			: [];
+		const userMedia: MediaType[] = [];
+
+		// Add profile picture if avatar exists and not already in fetchedMedia
+		// if (
+		// 	userInfo?.avatar &&
+		// 	!fetchedMedia.some((media) => media.path === userInfo.avatar)
+		// ) {
+		// 	userMedia.push(profile_pic);
+		// }
+		// if (
+		// 	userInfo?.cover_pic &&
+		// 	!fetchedMedia.some((media) => media.path === userInfo.cover_pic)
+		// ) {
+		// 	userMedia.push(cover_pic);
+		// }
+
+		// Add fetched media
+		userMedia.push(...fetchedMedia);
+
+		// Limit check
 		const canAddMedia = userMedia.length < 5;
 
 		return {
 			userMedia,
 			canAddMedia,
 		};
-	}, [data]);
-
-	// const { element: cropperModal } = useCropperImage({
-	// 	file,
-	// 	uploadedImage,
-	// 	showCropperModal,
-	// 	apiCallback: async (file) => {
-	// 		await createMedia({ file, type: "Media" });
-	// 	},
-	// 	setShowCropperModal,
-	// });
+	}, [data, userInfo]);
 
 	const { handleUploadImage } = useHandleImageUpload({
 		apiCallback: async (file) => {
@@ -120,7 +149,7 @@ function Media({ isMyProfile }: Props) {
 					<Input
 						id={"add-media"}
 						type="file"
-						accept="image/png, image/jpeg, image/jpg, video/mp4"
+						accept="image/png, image/jpeg, image/jpg"
 						onChange={(event) => handleFileChange(event)}
 						className="hidden"
 						ref={fileInputRef}
@@ -135,7 +164,6 @@ function Media({ isMyProfile }: Props) {
 			showToast("info", "You can only upload 5 media");
 			return;
 		}
-
 		const selectedFile = event.target.files?.[0];
 
 		if (selectedFile) {
@@ -153,8 +181,6 @@ function Media({ isMyProfile }: Props) {
 
 			setFile(selectedFile);
 			handleUploadImage(selectedFile);
-			// setUploadedImage(objectUrl);
-			// setShowCropperModal(true);
 		}
 	};
 
@@ -223,7 +249,7 @@ function Media({ isMyProfile }: Props) {
 									<Input
 										id={"add-media"}
 										type="file"
-										accept="image/png, image/jpeg, image/jpg, video/mp4"
+										accept="image/png, image/jpeg, image/jpg"
 										onChange={(event) => handleFileChange(event)}
 										className="hidden"
 									/>
@@ -321,8 +347,6 @@ function Media({ isMyProfile }: Props) {
 					</Modal>
 				</>
 			)}
-
-			{/* {cropperModal} */}
 		</>
 	);
 }

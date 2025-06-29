@@ -1,5 +1,12 @@
 import { cn } from "@/lib/utils";
-import { ChangeEvent, useCallback, useEffect, useMemo, useState } from "react";
+import {
+	ChangeEvent,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ChatIcon, EditIcon, VerifiedIcon } from "@/constants/icons";
@@ -10,6 +17,7 @@ import {
 	useUploadImage,
 } from "@/server/actions/profile/useProfile";
 import { useAcceptChat } from "@/server/actions/chat/useChat";
+import { Modal } from "@/components/ui/components/Modal";
 
 import images from "@/constants/images";
 import Bio from "./tabs/bio";
@@ -17,13 +25,12 @@ import Media from "./tabs/media";
 import Reactions from "./tabs/reactions";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
-import useCropperImage from "@/hooks/useCropperImage";
 import useUser from "@/hooks/useUser";
 import useEmptyState from "@/hooks/useEmptyState";
 import CustomAvatars from "@/components/reuseables/CustomAvatars";
 import CustomButton from "@/components/reuseables/CustomButton";
 import useCheckActiveChats from "@/hooks/useCheckActiveChats";
-import "react-advanced-cropper/dist/style.css";
+import useHandleImageUpload from "@/hooks/useHandleImageUpload";
 
 function Profile() {
 	const {
@@ -54,7 +61,6 @@ function Profile() {
 
 	const { state, search } = useLocation();
 	const newChatRequest = state?.newChatRequest;
-
 	const currentTab = useMemo(() => {
 		const searchParams = new URLSearchParams(search);
 		const tabParam = searchParams.get("tab");
@@ -70,18 +76,18 @@ function Profile() {
 		return state?.currentTab || (isMyProfile ? "bio" : "media");
 	}, [search, state, isMyProfile]);
 
-	const [file, setFile] = useState<File | null>(null);
-	const [showCropperModal, setShowCropperModal] = useState(false);
-	const [uploadedImage, setUploadedImage] = useState<string | null>(null);
 	const [profileImage, setProfileImage] = useState<string | null>(
-		userProfile?.avatar || userProfile?.selfie || images.fallback_profile
+		userProfile?.avatar || images.fallback_profile
 	);
 	const [bannerImage, setBannerImage] = useState<string | null>(
 		userProfile?.cover_pic!
 	);
-	const [targetImage, setTargetImage] = useState<
-		"profileImage" | "bannerImage" | null
-	>(null);
+	const [openModal, setOpenModal] = useState(false);
+	const [activeImage, setActiveImage] = useState<{
+		type: "profileImage" | "bannerImage";
+		path: string;
+	} | null>(null);
+	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const { mutateAsync: uploadImage } = useUploadImage();
 	const { mutateAsync: acceptChatMutation, isPending: isAcceptChatLoading } =
@@ -108,13 +114,7 @@ function Profile() {
 		}
 	}, [userProfile]);
 
-	const { element: cropperModal } = useCropperImage({
-		file,
-		uploadedImage,
-		target: targetImage,
-		setFinalImage:
-			targetImage === "profileImage" ? setProfileImage : setBannerImage,
-		showCropperModal,
+	const { handleUploadImage } = useHandleImageUpload({
 		apiCallback: useCallback(
 			async (
 				file: File,
@@ -128,7 +128,6 @@ function Profile() {
 			},
 			[]
 		),
-		setShowCropperModal,
 	});
 
 	const handleFileChange = (
@@ -143,11 +142,7 @@ function Profile() {
 				alert(`Invalid file type. Allowed: PNG, JPG, JPEG.`);
 				return;
 			}
-
-			setFile(selectedFile);
-			setTargetImage(target);
-			setUploadedImage(URL.createObjectURL(selectedFile));
-			setShowCropperModal(true);
+			handleUploadImage(selectedFile, target);
 		}
 	};
 
@@ -169,47 +164,60 @@ function Profile() {
 
 	return (
 		<>
-			{/* BANNER */}
-			<div className="relative h-[30vh] md:h-[35vh] max-h-[300px] flex overflow-hidden">
-				<div
-					className="flex w-full flex-grow bg-background-100 bg-origin-content bg-cover bg-no-repeat"
-					style={{
-						backgroundImage: `url('${
-							// bannerImage || images.default_cover_image
-							bannerImage
-						}')`,
-					}}
-				/>
+			<>
+				{/* BANNER */}
+				<div className="relative h-[30vh] md:h-[40vh] max-h-[300px] flex overflow-hidden">
+					<div
+						onClick={() => {
+							setActiveImage({ type: "bannerImage", path: bannerImage || "" });
+							setOpenModal(true);
+						}}
+						className="flex w-full flex-grow bg-background-100 bg-origin-content bg-cover bg-no-repeat"
+						style={{
+							backgroundImage: `url('${
+								// bannerImage || images.default_cover_image
+								bannerImage
+							}')`,
+						}}
+					/>
 
-				{isMyProfile && (
-					<label
-						htmlFor="profileImage"
-						className="absolute top-2 right-2 transition duration-200"
-					>
-						<CustomIcon
-							icon={EditIcon}
-							iconBgVariant={"show-bg"}
-							iconColor={"white"}
-							containerClassName="bg-black/60"
-							className="size-5"
-						/>
+					{isMyProfile && (
+						<label
+							htmlFor="bannerImage"
+							className="absolute top-2 right-2 transition duration-200"
+						>
+							<CustomIcon
+								icon={EditIcon}
+								iconBgVariant={"show-bg"}
+								iconColor={"white"}
+								containerClassName="bg-black/60"
+								className="size-5"
+							/>
 
-						<input
-							type="file"
-							id="profileImage"
-							hidden
-							accept="image/*"
-							onChange={(e) => handleFileChange(e, "bannerImage")}
-						/>
-					</label>
-				)}
-			</div>
+							<input
+								type="file"
+								id="bannerImage"
+								hidden
+								accept="image/*"
+								onChange={(e) => handleFileChange(e, "bannerImage")}
+							/>
+						</label>
+					)}
+				</div>
 
-			{/* CONTENT */}
-			<div className="relative mx-3 md:ml-5 md:mr-5 flex-column gap-4">
-				<div className="row-flex-btwn relative">
-					<div className="w-max pointer-events-auto -mt-12 md:-mt-14">
-						<label htmlFor="profile_image">
+				{/* CONTENT */}
+				<div className="relative mx-3 md:ml-5 md:mr-5 flex-column gap-4">
+					<div className="row-flex-btwn relative">
+						<div
+							className="w-max pointer-events-auto -mt-12 md:-mt-14"
+							onClick={() => {
+								setActiveImage({
+									type: "profileImage",
+									path: profileImage || "",
+								});
+								setOpenModal(true);
+							}}
+						>
 							{profileImage ? (
 								<AvatarWrapper
 									src={profileImage}
@@ -229,84 +237,140 @@ function Profile() {
 									className="relative size-24 md:size-[140px] border"
 								/>
 							)}
+						</div>
 
-							{isMyProfile && (
-								<input
-									type="file"
-									id="profile_image"
-									hidden
-									className="hidden"
-									accept="image/*"
-									onChange={(e) => handleFileChange(e, "profileImage")}
-								/>
-							)}
-						</label>
+						{!isMyProfile && chat_id && !isError && (
+							<CustomButton
+								icon={ChatIcon}
+								title="Chat"
+								variant={"badge"}
+								size={"badge"}
+								className="-mt-[3rem] md:-mt-[5rem]"
+								onClick={handleCheck}
+								isLoading={isLoading}
+							/>
+						)}
 					</div>
 
-					{!isMyProfile && chat_id && !isError && (
-						<CustomButton
-							icon={ChatIcon}
-							title="Chat"
-							variant={"badge"}
-							size={"badge"}
-							className="-mt-[3rem] md:-mt-[5rem]"
-							onClick={handleCheck}
-							isLoading={isLoading}
-						/>
-					)}
+					<div className="row-flex-start w-max gap-1 md:ml-4 ml-3">
+						<h2 className="font-bold">
+							{userProfile?.first_name || "Unknown"}
+						</h2>
+						{userProfile?.paid && <CustomIcon icon={VerifiedIcon} />}
+					</div>
 				</div>
 
-				<div className="row-flex-start w-max gap-1 md:ml-4 ml-3">
-					<h2 className="font-bold">{userProfile?.first_name || "Unknown"}</h2>
-					{userProfile?.paid && <CustomIcon icon={VerifiedIcon} />}
-				</div>
-			</div>
-
-			<div className="max-w-2xl mx-auto py-8 px-3">
-				<Tabs defaultValue={currentTab} className="">
-					<TabsList
-						className={cn(
-							"grid w-full sm:max-w-max mx-auto",
-							isMyProfile ? "grid-cols-3" : "grid-cols-2"
-						)}
-					>
-						{isMyProfile && <TabsTrigger value="bio">Bio </TabsTrigger>}
-						<TabsTrigger value="media">Media</TabsTrigger>
-						<TabsTrigger value="reactions">Reactions</TabsTrigger>
-					</TabsList>
-
-					{/* BIO */}
-					{isMyProfile && (
-						<TabsContent value="bio">
-							{!profileData.length || isError ? (
-								emptyState
-							) : (
-								<div className="flex-column gap-4 mt-7">
-									<Bio userProfile={userProfile!} />
-								</div>
+				<div className="max-w-2xl mx-auto py-8 px-3">
+					<Tabs defaultValue={currentTab} className="">
+						<TabsList
+							className={cn(
+								"grid w-full sm:max-w-max mx-auto",
+								isMyProfile ? "grid-cols-3" : "grid-cols-2"
 							)}
+						>
+							{isMyProfile && <TabsTrigger value="bio">Bio </TabsTrigger>}
+							<TabsTrigger value="media">Media</TabsTrigger>
+							<TabsTrigger value="reactions">Reactions</TabsTrigger>
+						</TabsList>
+
+						{/* BIO */}
+						{isMyProfile && (
+							<TabsContent value="bio">
+								{!profileData.length || isError ? (
+									emptyState
+								) : (
+									<div className="flex-column gap-4 mt-7">
+										<Bio userProfile={userProfile!} />
+									</div>
+								)}
+							</TabsContent>
+						)}
+
+						{/* MEDIA */}
+						<TabsContent value="media">
+							<div className="mt-7">
+								<Media isMyProfile={isMyProfile} />
+							</div>
 						</TabsContent>
-					)}
 
-					{/* MEDIA */}
-					<TabsContent value="media">
-						<div className="mt-7">
-							<Media isMyProfile={isMyProfile} />
-						</div>
-					</TabsContent>
+						{/* REACTIONS */}
+						<TabsContent value="reactions">
+							<div className="flex-column mt-7">
+								<Reactions isMyProfile={isMyProfile} />
+							</div>
+						</TabsContent>
+					</Tabs>
+				</div>
 
-					{/* REACTIONS */}
-					<TabsContent value="reactions">
-						<div className="flex-column mt-7">
-							<Reactions isMyProfile={isMyProfile} />
-						</div>
-					</TabsContent>
-				</Tabs>
-			</div>
+				{element}
+			</>
 
-			{cropperModal}
+			{openModal && activeImage && (
+				<>
+					<img
+						className="fixed object-cover w-full z-[0] h-screen inset-0 md:left-[280px] bg-black/70"
+						src={activeImage.path}
+					/>
 
-			{element}
+					<Modal
+						openModal={openModal}
+						setOpenModal={() => {
+							setOpenModal(false);
+							setActiveImage(null);
+						}}
+						modalStyles="h-[480px] !p-0 md:w-[480px] overflow-hidden"
+						showCloseIcon
+					>
+						<>
+							<div className="flex-column items-center p-3 bg-background max-h-[45px]">
+								<p className="text-center font-semibold">
+									{activeImage.type === "bannerImage"
+										? "Cover Picture"
+										: "Profile Picture"}
+								</p>
+							</div>
+
+							<div className="w-full h-full max-h-[440px] relative">
+								<img
+									src={activeImage.path}
+									alt=""
+									className="size-full object-cover absolute inset-0"
+								/>
+
+								{isMyProfile && (
+									<>
+										<label
+											htmlFor={activeImage.type}
+											className="cursor-pointer mt-2 absolute bottom-4 left-1/2 -translate-x-1/2"
+										>
+											<CustomButton
+												variant="badge"
+												title="Change"
+												onClick={() => fileInputRef.current?.click()}
+												className="!px-3.5 !py-1.5 !text-xs bg-accent"
+											/>
+										</label>
+
+										<input
+											type="file"
+											id={activeImage.type}
+											hidden
+											className="hidden"
+											accept="image/*"
+											ref={fileInputRef}
+											onChange={(e) => {
+												handleFileChange(e, activeImage.type);
+												setOpenModal(false);
+												setActiveImage(null);
+											}}
+										/>
+									</>
+								)}
+							</div>
+						</>
+					</Modal>
+				</>
+			)}
 		</>
 	);
 }

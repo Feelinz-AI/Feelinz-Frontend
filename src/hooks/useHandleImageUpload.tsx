@@ -9,10 +9,13 @@ type Props = {
 	) => Promise<any>;
 };
 
-function useHandleImageUpload({ target, apiCallback }: Props) {
+function useHandleImageUpload({ apiCallback }: Props) {
 	const [isUpdatingImage, setIsUpdating] = useState(false);
 
-	const handleUploadImage = async (file: File | null) => {
+	const handleUploadImage = async (
+		file: File | null,
+		target?: "profileImage" | "bannerImage" | null
+	) => {
 		if (!file) {
 			alert("You have no file");
 			return;
