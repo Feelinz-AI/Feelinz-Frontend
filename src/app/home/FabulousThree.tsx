@@ -128,13 +128,12 @@ const FabulousThree = () => {
 			}
 			const chat_id = res?.data?.id;
 			if (chat_id) {
+				setOpenProfileModal(false);
+				setSelectedProfile(null);
+				dispatch(setCurrentHomeScreen("expired"));
+				resetTimer("nextSessionTimer", 24 * 60 * 60);
 				navigate(`/chat/${chat_id}`, { replace: true });
 			}
-
-			setOpenProfileModal(false);
-			setSelectedProfile(null);
-			dispatch(setCurrentHomeScreen("expired"));
-			resetTimer("nextSessionTimer", 24 * 60 * 60);
 		} catch (err) {
 			console.error("Error initiating chat:", err);
 		}
@@ -169,7 +168,7 @@ const FabulousThree = () => {
 					<h1 className="text-center">{timeLeft} s</h1>
 				</div>
 
-				{/* TOP-5 PICKS */}
+				{/* TOP-3 PICKS */}
 
 				{emptyState ? (
 					emptyState
