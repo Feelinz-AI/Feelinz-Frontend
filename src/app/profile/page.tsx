@@ -166,7 +166,7 @@ function Profile() {
 		<>
 			<>
 				{/* BANNER */}
-				<div className="relative h-[30vh] md:h-[40vh] max-h-[300px] flex overflow-hidden">
+				<div className="relative h-[25vh] md:h-[38vh] max-h-[250px] flex overflow-hidden">
 					<div
 						onClick={() => {
 							setActiveImage({ type: "bannerImage", path: bannerImage || "" });
