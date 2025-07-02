@@ -32,6 +32,8 @@ function Explore() {
 		[data]
 	);
 
+	console.log("In View", inView, hasNextPage, isFetchingNextPage);
+
 	useEffect(() => {
 		if (inView && hasNextPage && !isFetchingNextPage) {
 			fetchNextPage().catch(console.error);
@@ -84,11 +86,13 @@ function Explore() {
 							</Fragment>
 						))}
 
-						{isFetchingNextPage && (
-							<div ref={ref} className="w-full py-3 flex justify-center">
-								<LoadMoreIcon className="size-6 animate-spin" />
-							</div>
-						)}
+						<div ref={ref}>
+							{isFetchingNextPage && (
+								<div className="w-full py-3 flex justify-center">
+									<LoadMoreIcon className="size-6 animate-spin" />
+								</div>
+							)}
+						</div>
 					</>
 				)}
 			</div>
