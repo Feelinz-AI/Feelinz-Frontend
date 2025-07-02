@@ -106,13 +106,10 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 				message: msg,
 				// attachments: files.map((file) => URL.createObjectURL(file)),
 			};
-			const res = await sendMessageMutation(payload);
-			// console.log("RESPONSE", res);
+			await sendMessageMutation(payload);
 
-			if (res?.status !== 200)
-				throw new Error(res?.message || "Error sending message");
-
-			console.log("RESPO", res);
+			// if (res?.status !== 200)
+			// 	throw new Error(res?.message || "Error sending message");
 
 			// // Create new array without loading field from the last message
 			// const updatedChatLog = newChatLog.map((msg: any, index: number) => {

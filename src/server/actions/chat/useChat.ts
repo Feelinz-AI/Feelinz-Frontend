@@ -53,7 +53,6 @@ export const useSendMessage = () => {
 		mutationFn: (data: SendMessageParams) => chatApi.sendMessage(data),
 		onError: (error) => {
 			const message = error?.message || "Something went wrong";
-			showToast("error", message);
 			console.error("[Send Message error]", error, message);
 		},
 	});
