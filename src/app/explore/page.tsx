@@ -32,8 +32,6 @@ function Explore() {
 		[data]
 	);
 
-	console.log("In View", inView, hasNextPage, isFetchingNextPage);
-
 	useEffect(() => {
 		if (inView && hasNextPage && !isFetchingNextPage) {
 			fetchNextPage().catch(console.error);

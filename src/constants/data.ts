@@ -1,15 +1,14 @@
-import { BookmarkOutline, DarkMode, Settings } from "./icons";
+import { BookmarkOutline, Settings } from "./icons";
 
 export const morePopoverList = [
 	{
 		label: "Bookmarks",
 		icon: BookmarkOutline,
 	},
-
-	{
-		label: "Dark Mode",
-		icon: DarkMode,
-	},
+	// {
+	// 	label: "Dark Mode",
+	// 	icon: DarkMode,
+	// },
 	{
 		label: "Settings",
 		icon: Settings,

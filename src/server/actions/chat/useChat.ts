@@ -9,18 +9,20 @@ export const useGetAllUserChats = () => {
 		queryKey: ["user_chats"],
 		queryFn: () => chatApi.getUserChats(),
 		select: (data) => {
-			const response: UserChats[] = data.data?.map((chat: any) => {
-				return {
-					...chat,
-					other_user: {
-						...chat.other_user,
-						first_name: chat.other_user.name || "No Name",
-					},
-				};
-			});
+			const response: UserChats[] =
+				data.data?.map((chat: any) => {
+					return {
+						...chat,
+						other_user: {
+							...chat.other_user,
+							first_name: chat.other_user.name || "No Name",
+						},
+					};
+				}) || [];
 			// Return first 3 items if length >= 4, otherwise return all
 			return response.length >= 4 ? response.slice(0, 3) : response;
 		},
+		refetchOnMount: true,
 	});
 };
 
@@ -32,7 +34,6 @@ export const useGetUserChatMessages = (chat_id: string) => {
 		select: (data) => {
 			return data.data?.data as MessageResponseType[];
 		},
-		// refetchInterval: 60000, // 1 minute
 		retry: 2,
 	});
 };
@@ -44,6 +45,9 @@ export const useRetrieveRandomChat = () => {
 		onError: (error) => {
 			const message = error?.message || "Something went wrong";
 			showToast("info", message);
+		},
+		onSuccess: () => {
+			showToast("info", "Random chat selected");
 		},
 	});
 };

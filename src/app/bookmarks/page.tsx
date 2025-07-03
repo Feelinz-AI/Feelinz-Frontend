@@ -77,11 +77,13 @@ const Bookmarks = () => {
 							</Fragment>
 						))}
 
-						{isFetchingNextPage && (
-							<div ref={ref} className="w-full py-3 flex justify-center">
-								<LoadMoreIcon className="size-6 animate-spin" />
-							</div>
-						)}
+						<div ref={ref}>
+							{isFetchingNextPage && (
+								<div className="w-full py-3 flex justify-center">
+									<LoadMoreIcon className="size-6 animate-spin" />
+								</div>
+							)}
+						</div>
 					</>
 				)}
 			</section>

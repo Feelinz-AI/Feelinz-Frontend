@@ -17,7 +17,7 @@ import {
 import { useAppSelector } from "@/types";
 import { authRoutes, validImageTypes } from "@/constants";
 import { getMimeType } from "@/lib";
-import { showToast } from "@/lib/utils";
+import { cn, showToast } from "@/lib/utils";
 import { Link, useParams } from "react-router-dom";
 
 import CustomIcon from "@/components/reuseables/CustomIcon";
@@ -28,6 +28,7 @@ import dayjs from "dayjs";
 import advancedFormat from "dayjs/plugin/advancedFormat";
 import CustomButton from "@/components/reuseables/CustomButton";
 import useHandleImageUpload from "@/hooks/useHandleImageUpload";
+import images from "@/constants/images";
 
 dayjs.extend(advancedFormat);
 
@@ -51,32 +52,22 @@ function Media({ isMyProfile }: Props) {
 
 	const { userMedia, canAddMedia } = useMemo(() => {
 		// Initialize profile and cover picture objects
-		// @ts-ignore
 		const profile_pic: MediaType = {
-			id: userInfo?.avatar
-				? `avatar-${userInfo.userId ?? ""}`
-				: "profile-placeholder",
-			user_id: userInfo?.userId || "",
-			type: "Media",
+			id: `avatar-${userInfo?.userId ?? ""}`,
 			path: userInfo?.avatar ?? "",
 			mime_type: userInfo?.avatar ? getMimeType(userInfo.avatar) : "image/png",
-			size: null,
+			tag: "avatar",
 			created_at: userInfo?.created_at ?? "",
 			updated_at: userInfo?.updated_at ?? "",
 		};
 
-		// @ts-ignore
 		const cover_pic: MediaType = {
-			id: userInfo?.cover_pic
-				? `cover-${userInfo.userId ?? ""}`
-				: "cover-placeholder",
-			user_id: userInfo?.userId || "",
-			type: "Media",
+			id: `cover-${userInfo?.userId ?? ""}`,
 			path: userInfo?.cover_pic ?? "",
 			mime_type: userInfo?.cover_pic
 				? getMimeType(userInfo.cover_pic)
 				: "image/jpeg",
-			size: null,
+			tag: "cover",
 			created_at: userInfo?.created_at ?? "",
 			updated_at: userInfo?.updated_at ?? "",
 		};
@@ -88,18 +79,18 @@ function Media({ isMyProfile }: Props) {
 		const userMedia: MediaType[] = [];
 
 		// Add profile picture if avatar exists and not already in fetchedMedia
-		// if (
-		// 	userInfo?.avatar &&
-		// 	!fetchedMedia.some((media) => media.path === userInfo.avatar)
-		// ) {
-		// 	userMedia.push(profile_pic);
-		// }
-		// if (
-		// 	userInfo?.cover_pic &&
-		// 	!fetchedMedia.some((media) => media.path === userInfo.cover_pic)
-		// ) {
-		// 	userMedia.push(cover_pic);
-		// }
+		if (
+			userInfo?.avatar &&
+			!fetchedMedia.some((media) => media.path === userInfo.avatar)
+		) {
+			userMedia.push(profile_pic);
+		}
+		if (
+			userInfo?.cover_pic &&
+			!fetchedMedia.some((media) => media.path === userInfo.cover_pic)
+		) {
+			userMedia.push(cover_pic);
+		}
 
 		// Add fetched media
 		userMedia.push(...fetchedMedia);
@@ -111,7 +102,7 @@ function Media({ isMyProfile }: Props) {
 			userMedia,
 			canAddMedia,
 		};
-	}, [data, userInfo]);
+	}, [data?.data, userInfo]);
 
 	const { handleUploadImage } = useHandleImageUpload({
 		apiCallback: async (file) => {
@@ -262,11 +253,17 @@ function Media({ isMyProfile }: Props) {
 								return (
 									<div
 										key={idx}
-										className="relative overflow-hidden user-select-none pointer-events-auto border border-neutral-100"
+										className={cn(
+											"relative overflow-hidden user-select-none pointer-events-auto border border-neutral-100",
+											!media?.path && "grid place-items-center"
+										)}
 									>
 										<img
-											src={media?.path}
-											className="object-cover size-full"
+											src={media?.path || images.fallback_broken_image}
+											className={cn(
+												"object-cover",
+												media?.path ? "size-full" : "w-[150px] h-fit"
+											)}
 											onClick={() => {
 												setActiveImage(media);
 												setCurrentIndex(idx);
@@ -274,7 +271,9 @@ function Media({ isMyProfile }: Props) {
 											}}
 										/>
 
-										{isUserMedia && <MediaActions media={media} />}
+										{isUserMedia && !media?.tag && (
+											<MediaActions media={media} />
+										)}
 									</div>
 								);
 							})}

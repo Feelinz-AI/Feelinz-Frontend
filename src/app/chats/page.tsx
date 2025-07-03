@@ -63,7 +63,7 @@ function ChatPage() {
 
 	useEffect(() => {
 		try {
-			if (chat_id && chats) {
+			if (chat_id && chats?.length > 0) {
 				chats.find((chat) => chat.chat_id === chat_id) &&
 					setActiveChatIndex(
 						chats.findIndex((chat) => chat.chat_id === chat_id)

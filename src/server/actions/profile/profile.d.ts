@@ -41,13 +41,14 @@ interface UpdateAllUserProfileParams {
 
 interface MediaType {
 	id: string;
-	user_id: string;
-	type: string;
+	user_id?: string;
+	type?: string;
 	path: string;
 	mime_type: string;
-	size: number | null;
+	size?: number | null;
 	created_at: string;
 	user?: UserType;
+	tag?: string;
 	updated_at: string;
 }
 
