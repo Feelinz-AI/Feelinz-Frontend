@@ -157,7 +157,7 @@ function ChatBody({
 			: formattedMessages;
 
 		dispatch(setChatLog(newChatLog));
-	}, [activeChat, chatMessages, user?.userId, systemMessage, dispatch]);
+	}, [activeChat, chatMessages, user?.userId, dispatch]);
 
 	// Only scroll to the bottom if the user is already near the bottom or if a new message is added by the current user.
 

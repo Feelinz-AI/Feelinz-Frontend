@@ -90,9 +90,10 @@ const ChatHeader = ({
 
 	const user_info = useMemo(() => {
 		const other_user = activeChat?.other_user;
+		const occupation =
+			activeChat?.other_user?.occupation || "Unknown Occupation";
 		const first_name = `${other_user?.first_name}`.trim();
-		const info =
-			[first_name, other_user?.occupation].filter(Boolean).join(", ") || "N/A";
+		const info = [first_name, occupation].filter(Boolean).join(", ") || "N/A";
 
 		return {
 			info,
