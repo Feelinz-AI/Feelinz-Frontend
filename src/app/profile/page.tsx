@@ -260,7 +260,7 @@ function Profile() {
 							{userProfile?.paid && <CustomIcon icon={VerifiedIcon} />}
 						</div>
 
-						{isMyProfile && (
+						{!isMyProfile && (
 							<p className="text-sm">
 								{userProfile?.occupation || "Unknown Occupation"}
 							</p>
