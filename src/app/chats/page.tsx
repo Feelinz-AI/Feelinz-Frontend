@@ -36,8 +36,6 @@ function ChatPage() {
 	const { data: chatMessages = [], isLoading: isFetchingChatMsgs } =
 		useGetUserChatMessages(activeChat?.chat_id || "");
 
-	console.log("CHAT_ID", activeChat?.chat_id);
-
 	useEffect(() => {
 		const adjustBodyHeight = () => {
 			const header = document.querySelector(".chat-header") as HTMLElement;
