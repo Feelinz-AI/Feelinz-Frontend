@@ -56,11 +56,17 @@ export const useRetrieveRandomChat = () => {
 };
 
 export const useSendMessage = () => {
+	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: (data: SendMessageParams) => chatApi.sendMessage(data),
 		onError: (error) => {
 			const message = error?.message || "Something went wrong";
 			console.error("[Send Message error]", error, message);
+		},
+		onSuccess: (_data, variables) => {
+			queryClient.invalidateQueries({
+				queryKey: ["user_chats", variables?.chat_id],
+			});
 		},
 	});
 };
