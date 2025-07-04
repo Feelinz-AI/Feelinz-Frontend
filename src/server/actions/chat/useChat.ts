@@ -35,9 +35,8 @@ export const useGetUserChatMessages = (chat_id: string) => {
 		select: (data) => {
 			return data.data?.data as MessageResponseType[];
 		},
-		retry: 2,
+		retry: 1,
 		refetchOnMount: true,
-		refetchOnWindowFocus: true,
 	});
 };
 
