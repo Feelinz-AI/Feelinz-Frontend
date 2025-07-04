@@ -64,11 +64,17 @@ function ChatPage() {
 	useEffect(() => {
 		try {
 			if (chat_id && chats?.length > 0) {
-				chats.find((chat) => chat.chat_id === chat_id) &&
-					setActiveChatIndex(
-						chats.findIndex((chat) => chat.chat_id === chat_id)
-					);
+				const chatIndex = chats.findIndex((chat) => chat.chat_id === chat_id);
+
+				if (chatIndex !== -1) {
+					setActiveChatIndex(chatIndex);
+					localStorage.setItem("activeChatIndex", chatIndex.toString());
+				} else {
+					setActiveChatIndex(0);
+					localStorage.setItem("activeChatIndex", "0");
+				}
 			} else {
+				localStorage.setItem("activeChatIndex", "0");
 				setActiveChatIndex(0);
 			}
 		} catch (error) {

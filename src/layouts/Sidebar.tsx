@@ -33,7 +33,7 @@ function Sidebar() {
 						>
 							{user?.cover_pic ? (
 								<AvatarWrapper
-									src={user?.cover_pic || images.default_avatar}
+									src={user?.avatar || images.default_avatar}
 									containerClassName="size-9"
 								/>
 							) : (

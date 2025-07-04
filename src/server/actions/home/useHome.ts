@@ -47,6 +47,8 @@ export const useCreateNewSession = () => {
 };
 
 export const useKnowMore = () => {
+	const queryClient = useQueryClient();
+
 	return useMutation({
 		mutationFn: ({ profile_id }: { profile_id: string }) =>
 			matchApi.knowMore({ profile_id }),
@@ -55,9 +57,10 @@ export const useKnowMore = () => {
 			const message = extractErrorMessage(error, "Failed to start chat");
 			showToast("info", message);
 		},
-		onSuccess: (data) => {
-			const message = data?.message || "";
-			console.log("Know more", message);
+		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: ["user_chats"],
+			});
 		},
 	});
 };

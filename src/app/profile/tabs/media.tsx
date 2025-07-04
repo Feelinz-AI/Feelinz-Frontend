@@ -52,6 +52,7 @@ function Media({ isMyProfile }: Props) {
 
 	const { userMedia, canAddMedia } = useMemo(() => {
 		// Initialize profile and cover picture objects
+		// @ts-ignore
 		const profile_pic: MediaType = {
 			id: `avatar-${userInfo?.userId ?? ""}`,
 			path: userInfo?.avatar ?? "",
@@ -61,6 +62,7 @@ function Media({ isMyProfile }: Props) {
 			updated_at: userInfo?.updated_at ?? "",
 		};
 
+		// @ts-ignore
 		const cover_pic: MediaType = {
 			id: `cover-${userInfo?.userId ?? ""}`,
 			path: userInfo?.cover_pic ?? "",
@@ -79,18 +81,18 @@ function Media({ isMyProfile }: Props) {
 		const userMedia: MediaType[] = [];
 
 		// Add profile picture if avatar exists and not already in fetchedMedia
-		if (
-			userInfo?.avatar &&
-			!fetchedMedia.some((media) => media.path === userInfo.avatar)
-		) {
-			userMedia.push(profile_pic);
-		}
-		if (
-			userInfo?.cover_pic &&
-			!fetchedMedia.some((media) => media.path === userInfo.cover_pic)
-		) {
-			userMedia.push(cover_pic);
-		}
+		// if (
+		// 	userInfo?.avatar &&
+		// 	!fetchedMedia.some((media) => media.path === userInfo.avatar)
+		// ) {
+		// 	userMedia.push(profile_pic);
+		// }
+		// if (
+		// 	userInfo?.cover_pic &&
+		// 	!fetchedMedia.some((media) => media.path === userInfo.cover_pic)
+		// ) {
+		// 	userMedia.push(cover_pic);
+		// }
 
 		// Add fetched media
 		userMedia.push(...fetchedMedia);

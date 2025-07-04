@@ -183,7 +183,7 @@ const FabulousThree = () => {
 									<h3 className="max-sm:text-[0.9rem] max-sm:leading-[18px]">
 										{profile.occupation
 											? `${profile.occupation}`
-											: "Unknown Occupation"}
+											: "Unknown Occupation "}
 									</h3>
 									<div
 										className="badge md:text-[0.9rem] !font-medium"

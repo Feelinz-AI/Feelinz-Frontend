@@ -172,7 +172,7 @@ function Profile() {
 							setActiveImage({ type: "bannerImage", path: bannerImage || "" });
 							setOpenModal(true);
 						}}
-						className="flex w-full flex-grow bg-background-100 bg-origin-content bg-cover bg-no-repeat"
+						className="flex w-full flex-grow bg-background-100 bg-origin-content bg-center bg-cover bg-no-repeat"
 						style={{
 							backgroundImage: `url('${
 								// bannerImage || images.default_cover_image
@@ -252,11 +252,19 @@ function Profile() {
 						)}
 					</div>
 
-					<div className="row-flex-start w-max gap-1 md:ml-4 ml-3">
-						<h2 className="font-bold">
-							{userProfile?.first_name || "Unknown"}
-						</h2>
-						{userProfile?.paid && <CustomIcon icon={VerifiedIcon} />}
+					<div className="flex-column  w-max  md:ml-4 ml-3">
+						<div className="row-flex-start gap-1">
+							<h2 className="font-bold">
+								{userProfile?.first_name || "No Name"}
+							</h2>
+							{userProfile?.paid && <CustomIcon icon={VerifiedIcon} />}
+						</div>
+
+						{isMyProfile && (
+							<p className="text-sm">
+								{userProfile?.occupation || "Unknown Occupation"}
+							</p>
+						)}
 					</div>
 				</div>
 
