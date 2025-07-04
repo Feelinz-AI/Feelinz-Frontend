@@ -72,29 +72,35 @@ export const getMimeType = (url: string): string => {
 
 // Function to calculate time left in hours or minutes
 export const calculateTimeLeft = (
+	createdAt: string | null,
 	expiresAt: string | null
-): { value: number; unit: "hours" | "minutes" | null } => {
-	if (!expiresAt) {
-		return { value: 0, unit: null };
+): { hours: number; minutes: number; unit: "hours" | "minutes" | null } => {
+	if (!createdAt || !expiresAt) {
+		return { hours: 0, minutes: 0, unit: null };
 	}
 
+	const createdDate = new Date(createdAt);
 	const expiresDate = new Date(expiresAt);
-	if (isNaN(expiresDate.getTime())) {
-		return { value: 0, unit: null };
+
+	if (isNaN(createdDate.getTime()) || isNaN(expiresDate.getTime())) {
+		return { hours: 0, minutes: 0, unit: null };
 	}
 
 	const now = Date.now(); // Current time in milliseconds
-	const timeDiffMs = expiresDate.getTime() - now; // Difference in milliseconds
+	const totalDurationMs = expiresDate.getTime() - createdDate.getTime(); // Total chat validity duration
+	const elapsedTimeMs = now - createdDate.getTime(); // Time elapsed since creation
+	const timeLeftMs = totalDurationMs - elapsedTimeMs; // Remaining time
 
-	if (timeDiffMs <= 0) {
-		return { value: 0, unit: null };
+	if (timeLeftMs <= 0) {
+		return { hours: 0, minutes: 0, unit: null };
 	}
 
-	const hoursLeft = timeDiffMs / (1000 * 60 * 60); // Convert to hours
+	const hoursLeft = Math.floor(timeLeftMs / (1000 * 60 * 60)); // Convert to hours
+	const minutesLeft = Math.round((timeLeftMs % (1000 * 60 * 60)) / (1000 * 60));
+
 	if (hoursLeft >= 1) {
-		return { value: Math.floor(hoursLeft), unit: "hours" };
+		return { hours: hoursLeft, minutes: minutesLeft, unit: "hours" };
 	}
 
-	const minutesLeft = timeDiffMs / (1000 * 60); // Convert to minutes
-	return { value: Math.round(minutesLeft), unit: "minutes" };
+	return { hours: 0, minutes: minutesLeft, unit: "minutes" };
 };
