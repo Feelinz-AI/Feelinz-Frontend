@@ -2,9 +2,18 @@ import { useAppDispatch } from "@/types";
 import { PostSkeleton } from "@/components/fallback/SkeletonLoader";
 import { useGetAllArticles } from "@/server/actions/explore/useExplore";
 import { useInView } from "react-intersection-observer";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import {
+	Fragment,
+	useCallback,
+	useContext,
+	useEffect,
+	useMemo,
+	useState,
+} from "react";
 import { setPosts } from "@/redux/features/postSlice";
 import { LoadMoreIcon } from "@/constants/icons";
+import { debounce } from "lodash";
+import { ScrollContext } from "@/layouts/DashboardLayout";
 import Search from "@/components/reuseables/Search";
 import useEmptyState from "@/hooks/useEmptyState";
 import Post from "../_components/Post";
@@ -16,6 +25,7 @@ function Explore() {
 		rootMargin: "200px",
 	});
 	const [searchValue, setSearchValue] = useState("");
+	const { scrollRef } = useContext(ScrollContext);
 
 	const {
 		data,
@@ -53,6 +63,47 @@ function Explore() {
 	useEffect(() => {
 		dispatch(setPosts(flattenedArticles));
 	}, [flattenedArticles]);
+
+	const saveScrollPosition = useCallback(
+		debounce(() => {
+			if (scrollRef.current) {
+				sessionStorage.setItem(
+					"exploreScrollPosition",
+					String(scrollRef.current.scrollTop)
+				);
+			}
+		}, 200),
+		[]
+	);
+
+	useEffect(() => {
+		const container = scrollRef.current;
+		if (container) {
+			container.addEventListener("scroll", saveScrollPosition);
+			return () => {
+				container.removeEventListener("scroll", saveScrollPosition);
+				saveScrollPosition.flush(); // Save final position
+			};
+		}
+	}, [saveScrollPosition, scrollRef]);
+
+	// Restore scroll position after content is loaded
+	useEffect(() => {
+		if (
+			!isLoading &&
+			flattenedArticles.length > 0 &&
+			// location.pathname === "/explore" &&
+			scrollRef.current
+		) {
+			const scrollY = sessionStorage.getItem("exploreScrollPosition");
+			if (scrollY) {
+				scrollRef.current.scrollTo({
+					top: parseInt(scrollY),
+					behavior: "smooth",
+				});
+			}
+		}
+	}, [isLoading, flattenedArticles, location.pathname, scrollRef]);
 
 	return (
 		<div className="page-container">
