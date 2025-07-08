@@ -66,17 +66,9 @@ const getUserReactionsById = async ({
 	}
 };
 
-const getUserMedia = async ({
-	page,
-	per_page,
-}: {
-	page: number;
-	per_page?: number;
-}): Promise<AxiosResponse["data"]> => {
+const getUserMedia = async (): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await api.get("/user/media", {
-			params: { page, per_page },
-		});
+		const response = await api.get("/user/media");
 		return response.data;
 	} catch (error) {
 		handleApiError(error);
@@ -85,17 +77,11 @@ const getUserMedia = async ({
 
 const getThirdUserMedia = async ({
 	user_id,
-	page,
-	per_page,
 }: {
 	user_id: string;
-	page: number;
-	per_page?: number;
 }): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await api.get(`/user/media/${user_id}`, {
-			params: { page, per_page },
-		});
+		const response = await api.get(`/user/media/${user_id}`);
 
 		return response.data;
 	} catch (error) {

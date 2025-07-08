@@ -8,8 +8,8 @@ import {
 import { profileApi } from ".";
 import { showToast } from "@/lib/utils";
 import { AxiosResponse } from "axios";
-import useUser from "@/hooks/useUser";
 import { extractErrorMessage } from "@/lib/errorUtils";
+import useUser from "@/hooks/useUser";
 
 export const useGetUserProfile = () => {
 	return useQuery({
@@ -39,44 +39,17 @@ export const useGetUserMedia = (targetUserId: string) => {
 	if (targetUserId && !isOwnProfile && !targetUserId.trim()) {
 		throw new Error("Invalid user ID provided");
 	}
-	return useInfiniteQuery<
-		any,
-		Error,
-		any,
-		["userMedia", "infinite", string],
-		number
-	>({
-		queryKey: ["userMedia", "infinite", targetUserId],
-		queryFn: ({ pageParam = 1 }) => {
+	return useQuery<any, Error, any, ["userMedia", string]>({
+		queryKey: ["userMedia", targetUserId],
+		queryFn: () => {
 			if (isOwnProfile) {
-				return profileApi.getUserMedia({
-					page: pageParam as number,
-				});
+				return profileApi.getUserMedia();
 			} else {
 				return profileApi.getThirdUserMedia({
 					user_id: targetUserId,
-					page: pageParam as number,
 				});
 			}
 		},
-		getNextPageParam: (lastPage: PaginatedResponse) => {
-			const currentPage = lastPage?.data?.current_page;
-			const lastPageNumber = lastPage?.data?.last_page;
-
-			if (currentPage < lastPageNumber) {
-				return currentPage + 1;
-			}
-			return undefined;
-		},
-		getPreviousPageParam: (firstPage: PaginatedResponse) => {
-			const currentPage = firstPage?.data?.current_page;
-			if (currentPage > 1) {
-				// Prevent going below page 1
-				return currentPage - 1;
-			}
-			return undefined;
-		},
-		initialPageParam: 1,
 		refetchOnWindowFocus: false,
 		retry: 2, // Retry failed requests twice
 		enabled: !!userInfo?.userId,
@@ -128,12 +101,10 @@ export const useCreateMedia = () => {
 	return useMutation<AxiosResponse["data"], any, CreateMediaParams>({
 		mutationFn: (params: CreateMediaParams) => profileApi.createMedia(params),
 		onError: (error: any) => {
-			console.error("[Create Media Error]", error);
-			const message = error?.message || "Failed to upload image";
+			const message = extractErrorMessage(error, "Failed to upload image");
 			showToast("error", message);
 		},
 		onSuccess: (data) => {
-			console.log("[Create Media data]", data);
 			const message = data?.message || "Media uploaded successfully";
 			showToast("success", message);
 			queryClient.invalidateQueries({ queryKey: ["userMedia"] });

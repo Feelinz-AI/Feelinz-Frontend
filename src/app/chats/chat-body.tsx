@@ -2,11 +2,9 @@ import { useEffect, useMemo, useRef } from "react";
 import { useAppSelector, useAppDispatch } from "@/types";
 import { useAuth } from "@/context/AuthContext";
 import { setChatLog } from "@/redux/features/chatSlice";
-import { LockIcon, UnLockIcon } from "@/constants/icons";
-import { Link } from "react-router-dom";
-import { cn, showToast } from "@/lib/utils";
+
+import { showToast } from "@/lib/utils";
 import Chat from "./chat";
-import CustomIcon from "@/components/reuseables/CustomIcon";
 import echo from "@/lib/pusher";
 
 // Message templates
@@ -190,29 +188,7 @@ function ChatBody({
 
 	return (
 		<>
-			<div className="relative pt-3 flex w-full flex-1 flex-col overflow-hidden bg-background shadow-inner">
-				{activeChat && (
-					<div className="row-flex mb-1.5 px-3">
-						<Link
-							to={`/profile/${activeChat?.other_user?.id}`}
-							className={cn(
-								"badge",
-								!activeChat?.is_consented && "pointer-events-none opacity-50"
-							)}
-						>
-							<p className="font-medium mt-px">
-								{activeChat?.other_user?.first_name
-									? `${activeChat?.other_user?.first_name}'s Full Profile`
-									: "Unknown"}
-							</p>
-							<CustomIcon
-								icon={activeChat?.status === "pending" ? LockIcon : UnLockIcon}
-								iconSize="sm"
-							/>
-						</Link>
-					</div>
-				)}
-
+			<div className="relative pt-3 w-full overflow-hidden bg-background shadow-inner">
 				<div className="size-full overflow-y-auto px-3 pb-2 chat-container pt-3">
 					{chatLog?.length > 0 &&
 						chatLog.map((chat: any, idx: number) => {

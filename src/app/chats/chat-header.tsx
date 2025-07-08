@@ -12,6 +12,7 @@ import { setSelectedChat } from "@/redux/features/chatSlice";
 import { useAppDispatch } from "@/types";
 import { useFormik } from "formik";
 import { calculateTimeLeft } from "@/lib";
+import { LockIcon, UnLockIcon } from "@/constants/icons";
 import * as yup from "yup";
 
 import InfoModal from "../_components/info-modal";
@@ -23,6 +24,7 @@ import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import CustomFormField, {
 	FormFieldType,
 } from "@/components/forms/CustomFormField";
+import CustomIcon from "@/components/reuseables/CustomIcon";
 
 type ModalType = false | "block" | "report" | "delete" | "unblock";
 const ChatHeader = ({
@@ -90,9 +92,7 @@ const ChatHeader = ({
 		const other_user = activeChat?.other_user;
 		const first_name = `${other_user?.first_name}`.trim();
 		const info =
-			[first_name, other_user?.occupation, other_user?.location]
-				.filter(Boolean)
-				.join(", ") || "N/A";
+			[first_name, other_user?.occupation].filter(Boolean).join(", ") || "N/A";
 
 		return {
 			info,
@@ -120,7 +120,7 @@ const ChatHeader = ({
 										localStorage.setItem("activeChatIndex", idx.toString());
 									}}
 									className={cn(
-										"py-2 md:py-3 flex-1 flex-shrink-0 min-w-[130px] xl:min-w-[150px] w-full border-r border-input-100 last:border-none first:px-2.5 px-3 row-flex-start gap-2.5 cursor-pointer user-select-none transition",
+										"py-2 md:py-3 flex-1 h-full flex-shrink-0 min-w-[130px] xl:min-w-[150px] w-full max-w-max border-l first:border-l-0 border-input-100 last:border-none first:px-3 px-3.5 row-flex-start gap-2.5 cursor-pointer user-select-none transition",
 										isActive && "bg-background border-b border-b-border"
 									)}
 								>
@@ -152,23 +152,59 @@ const ChatHeader = ({
 				</div>
 
 				{activeChat && (
-					<div className="px-4 py-2.5 sm:py-3 grid gap-4 grid-cols-[max-content,_1fr]">
-						<PopoverComponent
-							list={popoverList}
-							renderItem={(item, index) => (
-								<li
-									className="popover-item"
-									onClick={() => handleItemClick(index)}
-								>
-									{item}
-								</li>
-							)}
-						/>
+					<>
+						<div className="px-4 py-2.5">
+							<p className="text-center text-base tracking-tight -ml-[2.5rem] font-medium">
+								{user_info.info}
+							</p>
+						</div>
 
-						<p className="text-center text-base font-light tracking-tight">
-							{user_info.info}
-						</p>
-					</div>
+						<div className="px-3.5 py-2.5 border-t border-gray-50 grid gap-4 grid-cols-[1fr,_max-content]">
+							<div
+								onClick={() => {
+									if (activeChat.status === "pending")
+										showToast(
+											"info",
+											`${activeChat?.other_user?.first_name} is yet to provide consent`
+										);
+									else
+										navigate(
+											`/profile/${activeChat?.other_user.id}/${activeChat.chat_id}`
+										);
+								}}
+								className={cn(
+									"badge mx-auto",
+									activeChat.status === "pending"
+										? "pointer-events-none opacity-50"
+										: ""
+								)}
+							>
+								<p className="font-medium mt-px">
+									{activeChat?.other_user?.first_name
+										? `${activeChat?.other_user?.first_name}'s Full Profile`
+										: "Unknown"}
+								</p>
+								<CustomIcon
+									icon={
+										activeChat?.status === "pending" ? LockIcon : UnLockIcon
+									}
+									iconSize="sm"
+								/>
+							</div>
+
+							<PopoverComponent
+								list={popoverList}
+								renderItem={(item, index) => (
+									<li
+										className="popover-item"
+										onClick={() => handleItemClick(index)}
+									>
+										{item}
+									</li>
+								)}
+							/>
+						</div>
+					</>
 				)}
 			</div>
 

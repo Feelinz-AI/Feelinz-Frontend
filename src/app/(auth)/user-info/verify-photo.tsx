@@ -1,18 +1,16 @@
 import { useRef, useState, useCallback, useMemo } from "react";
 import { CloudUpload as UploadIcon, Camera } from "@/constants/icons";
 import { cn } from "@/lib/utils";
-import CustomButton from "@/components/reuseables/CustomButton";
-import Webcam from "react-webcam";
 import { useUploadImage } from "@/server/actions/profile/useProfile";
 import { useLocation, useNavigate } from "react-router-dom";
-import { authRoutes } from "@/constants";
+import { authRoutes, MAX_FILE_SIZE, MAX_FILE_SIZE_MB } from "@/constants";
+import CustomButton from "@/components/reuseables/CustomButton";
+import Webcam from "react-webcam";
 
 interface ImageSource {
 	source: string;
 	type: "selfie" | "profile";
 }
-
-const MAX_FILE_SIZE = 3 * 1024 * 1024; // 3MB
 
 const videoConstraints = {
 	width: { ideal: 720 },
@@ -62,8 +60,8 @@ function PhotoUpload() {
 			fetch(imageSrc)
 				.then((res) => res.blob())
 				.then((blob) => {
-					if (blob.size > MAX_FILE_SIZE) {
-						alert("Image size exceeds 3MB limit.");
+					if (blob.size > MAX_FILE_SIZE_MB) {
+						alert(`Image size exceeds ${MAX_FILE_SIZE}MB limit.`);
 						return;
 					}
 					const file = new File([blob], "selfie.jpg", { type: "image/jpeg" });
@@ -114,8 +112,8 @@ function PhotoUpload() {
 			return;
 		}
 
-		if (selectedFile.size > MAX_FILE_SIZE) {
-			alert("File size exceeds exceeds 3MB limit.");
+		if (selectedFile.size > MAX_FILE_SIZE_MB) {
+			alert(`File size exceeds exceeds ${MAX_FILE_SIZE}}MB limit.`);
 			return;
 		}
 

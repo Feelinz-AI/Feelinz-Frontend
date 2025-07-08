@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { convertFileToUrl } from "@/lib";
 import { Modal } from "@/components/ui/components/Modal";
-import { Cropper } from "react-advanced-cropper";
-import { CropperDimensionProps } from "@/types";
+import { CircleStencil, Cropper } from "react-advanced-cropper";
+import { CropperDimensionProps, useAppSelector } from "@/types";
 import useChangeUserImage from "./useChangeUserImage";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 
@@ -30,6 +30,7 @@ function useCropperImage({
 }: Props) {
 	const [cropper, setCropper] = useState<CropperDimensionProps | null>(null);
 	const [isUpdating, setIsUpdating] = useState(false);
+	const { screenSize } = useAppSelector((state) => state.appState);
 
 	const cropAndUpdateImage = async () => {
 		if (!file || !cropper) {
@@ -44,20 +45,6 @@ function useCropperImage({
 
 			await apiCallback(finalFile, target);
 
-			// await createMedia({ file: finalFile, type: "Media" });
-
-			// createMedia(formData, {
-			// 	onSuccess: (data) => {
-			// 		const image_url = convertFileToUrl(finalFile); // Or use data.url if API provides it
-			// 		setFinalImage(image_url);
-			// 		setShowCropperModal(false);
-			// 	},
-			// 	onError: (error) => {
-			// 		console.error("[Crop and Update Error]", error);
-			// 		alert("Failed to upload image");
-			// 	},
-			// });
-
 			setFinalImage?.(image_url);
 			setShowCropperModal(false);
 		} catch (error) {
@@ -71,14 +58,16 @@ function useCropperImage({
 		<Modal
 			openModal={showCropperModal}
 			setOpenModal={() => setShowCropperModal(false)}
-			// modalStyles="max-h-[460px] !px-[calc(2rem_*_-1)] overflow-hidden"
-			modalStyles="max-h-[460px] !px-0 overflow-hidden"
+			modalStyles="max-h-[510px] sm:min-w-[500px] !px-0 overflow-hidden"
 			showCloseIcon
 		>
 			<div className="pt-5">
 				<Cropper
-					stencilProps={{ aspectRatio: 1 }}
-					className="h-[350px]"
+					{...(target === "profileImage" && {
+						stencilComponent: CircleStencil,
+					})}
+					stencilProps={{ aspectRatio: screenSize < 768 ? 1 : 16 / 9 }}
+					className="h-[400px]"
 					onChange={(cropperInstance) =>
 						setCropper(cropperInstance.getCoordinates())
 					}

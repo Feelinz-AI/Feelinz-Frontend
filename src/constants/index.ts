@@ -77,6 +77,10 @@ interface OptionType {
 	[key: string]: any;
 }
 
+export const MAX_FILE_SIZE = 10;
+export const MAX_FILE_SIZE_MB = MAX_FILE_SIZE * 1024 * 1024; // 10MB
+export const validImageTypes = ["image/png", "image/jpeg", "image/jpg"];
+
 export const selectStyles: StylesConfig<OptionType, false> = {
 	control: (baseStyles) => ({
 		...baseStyles,

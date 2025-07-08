@@ -1,7 +1,7 @@
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useAppDispatch, useAppSelector } from "@/types";
-import { CameraIcon, Emoji, LoadMoreIcon, Send } from "@/constants/icons";
+import { Emoji, LoadMoreIcon, Send } from "@/constants/icons";
 import {
 	ChangeEvent,
 	FormEvent,
@@ -48,6 +48,7 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 		setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
 	};
 
+	// @ts-ignore
 	const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
 		const selectedFiles = event.target.files;
 
@@ -217,7 +218,7 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 					)}
 				</>
 
-				<div title="Attach Files" className="j,k">
+				{/* <div title="Attach Files" className="">
 					<input
 						type="file"
 						id="file"
@@ -234,7 +235,7 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 							className="size-5 sm:size-6"
 						/>
 					</label>
-				</div>
+				</div> */}
 
 				<form className="row-flex w-full gap-4" onSubmit={handleSubmit}>
 					<div className="w-full flex-1 bg-chat-background rounded-md py-2 px-3 ">

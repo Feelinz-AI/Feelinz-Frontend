@@ -9,6 +9,7 @@ import {
 	useGetUserProfile,
 	useUploadImage,
 } from "@/server/actions/profile/useProfile";
+import { useAcceptChat } from "@/server/actions/chat/useChat";
 
 import images from "@/constants/images";
 import Bio from "./tabs/bio";
@@ -23,7 +24,6 @@ import CustomAvatars from "@/components/reuseables/CustomAvatars";
 import CustomButton from "@/components/reuseables/CustomButton";
 import useCheckActiveChats from "@/hooks/useCheckActiveChats";
 import "react-advanced-cropper/dist/style.css";
-import { useAcceptChat } from "@/server/actions/chat/useChat";
 
 function Profile() {
 	const {
