@@ -35,12 +35,13 @@ function ChatBody({
 	const channelRef = useRef<any>(null);
 
 	const systemMessage = useMemo(() => {
-		if (!activeChat || activeChat.status !== "pending" || !user) {
+		if (!activeChat || !user) {
 			return null;
 		}
 
 		const otherUserName = activeChat.other_user.name || "Someone";
 		const isOutgoing = activeChat.other_user.id !== user.userId;
+		// && activeChat.status === "pending";
 
 		return isOutgoing
 			? getOutgoingMessage(otherUserName)
@@ -128,22 +129,24 @@ function ChatBody({
 			  }
 			: null;
 
-		const formattedMessages = Array.isArray(chatMessages)
-			? chatMessages
-					?.map((chat: any) => ({
-						type: "msg",
-						id: chat?.id,
-						chat_id: chat?.chat_id,
-						message: chat?.message,
-						timestamp: chat?.updated_at,
-						incoming: chat.sender.id !== user?.userId,
-						outgoing: chat.sender.id === user?.userId,
-					}))
-					.sort(
-						(a: any, b: any) =>
-							new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-					)
-			: [];
+		const formattedMessages =
+			Array.isArray(chatMessages) && chatMessages.length > 0
+				? chatMessages
+						?.map((chat: any) => ({
+							type: "msg",
+							id: chat?.id,
+							chat_id: chat?.chat_id,
+							message: chat?.message,
+							timestamp: chat?.updated_at,
+							incoming: chat.sender.id !== user?.userId,
+							outgoing: chat.sender.id === user?.userId,
+						}))
+						.sort(
+							(a: any, b: any) =>
+								new Date(a.timestamp).getTime() -
+								new Date(b.timestamp).getTime()
+						)
+				: [];
 
 		// Deduplicate messages by id
 		const messageIds = new Set(chatLog.map((msg) => msg.id));
@@ -155,6 +158,12 @@ function ChatBody({
 		const newChatLog = introMessage
 			? [introMessage, ...formattedMessages]
 			: formattedMessages;
+
+		// if (formattedMessages.length > 0) {
+		// 	dispatch(setChatLog(newChatLog));
+		// } else {
+		// 	dispatch(setChatLog([introMessage, ...(chatLog.slice(1) || [])]));
+		// }
 
 		dispatch(setChatLog(newChatLog));
 	}, [activeChat, chatMessages, user?.userId, dispatch]);
@@ -192,9 +201,9 @@ function ChatBody({
 				<div className="size-full overflow-y-auto px-3 pb-2 chat-container pt-3">
 					{chatLog?.length > 0 &&
 						chatLog.map((chat: any, idx: number) => {
-							if ("timestamp" in chat) {
+							if (chat && "timestamp" in chat) {
 								return <Chat key={`${chat.timestamp}-${idx}`} chat={chat} />;
-							} else if (!("loading" in chat) || !chat.loading) {
+							} else {
 								// Handle other cases or return null if necessary
 								return <Chat key={idx} chat={chat as MessageType} />;
 							}

@@ -147,11 +147,6 @@ const NotificationsUpdate = () => {
 					<span className="break-all">{user?.email || "N/A"}</span>
 				</p>
 
-				<div className="row-flex-btwn">
-					<p className="text-sm text-foreground-100">Dark Mode</p>
-					<span></span>
-				</div>
-
 				<p
 					onClick={onDelete}
 					className="cursor-pointer text-red-600 font-medium"

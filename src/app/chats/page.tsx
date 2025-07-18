@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ChatSkeletonLoader } from "@/components/fallback/SkeletonLoader";
 import {
@@ -35,6 +35,7 @@ function ChatPage() {
 	const activeChat = chats[activeChatIndex] || null;
 	const { data: chatMessages = [], isLoading: isFetchingChatMsgs } =
 		useGetUserChatMessages(activeChat?.chat_id || "");
+	const hasUserChatMessagesFetched = useRef(false);
 
 	useEffect(() => {
 		const adjustBodyHeight = () => {
@@ -81,6 +82,7 @@ function ChatPage() {
 			console.log("ERROR", error);
 		} finally {
 			setIsLoading(false);
+			hasUserChatMessagesFetched.current = false;
 		}
 	}, [chat_id, chats, setActiveChatIndex]);
 

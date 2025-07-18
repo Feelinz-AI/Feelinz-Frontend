@@ -36,7 +36,8 @@ export const useGetUserChatMessages = (chat_id: string) => {
 			return data.data?.data as MessageResponseType[];
 		},
 		retry: 1,
-		refetchOnMount: true,
+		refetchOnMount: false,
+		refetchOnWindowFocus: false,
 	});
 };
 
@@ -71,6 +72,8 @@ export const useSendMessage = () => {
 };
 
 export const useAcceptChat = () => {
+	const queryClient = useQueryClient();
+
 	return useMutation({
 		mutationFn: (data: { chat_id: string }) => chatApi.acceptChat(data),
 		onError: (error) => {
@@ -79,8 +82,10 @@ export const useAcceptChat = () => {
 		},
 		onSuccess: (data) => {
 			console.log("[Accept Chat data]", data);
-			const message = data?.data?.message || "Chat request accepted";
-			showToast("success", message);
+
+			queryClient.invalidateQueries({
+				queryKey: ["user_chats"],
+			});
 		},
 	});
 };
