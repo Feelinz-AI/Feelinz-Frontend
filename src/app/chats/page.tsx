@@ -112,7 +112,7 @@ function ChatPage() {
 
 	return (
 		<div className={cn("size-full bg-background overflow-hidden flex-column")}>
-			{isFetchingChatMsgs ? (
+			{isFetchingChatMsgs && hasUserChatMessagesFetched.current ? (
 				<ChatSkeletonLoader />
 			) : isError || chats.length === 0 ? (
 				emptyState
