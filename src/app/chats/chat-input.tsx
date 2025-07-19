@@ -1,5 +1,5 @@
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
+import { cn, showToast } from "@/lib/utils";
 import { useAppDispatch, useAppSelector } from "@/types";
 import { Emoji, LoadMoreIcon, Send } from "@/constants/icons";
 import {
@@ -82,6 +82,18 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 	) => {
 		e.preventDefault();
 		if (!text && files.length === 0) return;
+
+		if (activeChat?.status === "pending") {
+			showToast(
+				"info",
+				`${
+					activeChat?.other_user?.first_name || "User"
+				} is yet to provide consent`
+			);
+			setText("");
+			setFiles([]);
+			return;
+		}
 
 		const msg = text.trim();
 		const chat = {
