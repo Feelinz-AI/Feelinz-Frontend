@@ -108,7 +108,7 @@ function PhotoUpload() {
 		if (!selectedFile) return;
 
 		if (!selectedFile.type.startsWith("image/")) {
-			alert("Please upload a valid image file (.png, .jpg, .jpeg).");
+			alert("Please upload a valid image file (.png, .jpg, .jpeg .webp ).");
 			return;
 		}
 
