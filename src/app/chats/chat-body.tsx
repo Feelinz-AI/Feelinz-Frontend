@@ -40,8 +40,7 @@ function ChatBody({
 		}
 
 		const otherUserName = activeChat.other_user.name || "Someone";
-		// const isChatInitiator = activeChat.other_user.id !== user.userId;
-		const isChatInitiator = activeChat.chat_id === user.userId;
+		const isChatInitiator = activeChat.other_user.id !== user.userId;
 
 		return isChatInitiator
 			? getOutgoingMessage(otherUserName)
