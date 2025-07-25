@@ -138,7 +138,7 @@
 		@apply relative overflow-hidden before:absolute after:absolute after:inset-0 after:rounded-lg after:bg-secondary after:mix-blend-soft-light;
 	}
 	.badge {
-		@apply row-flex leading-[0.9rem] line-clamp-1 w-max cursor-pointer gap-1 rounded-lg border border-border px-2 py-1.5 text-xs tracking-tight font-medium capitalize transition focus:outline-none focus:ring-1 focus:ring-ring focus:ring-offset-1;
+		@apply row-flex leading-[0.9rem] line-clamp-1 w-max cursor-pointer gap-1 rounded-lg border border-border px-2 py-1.5 text-xs tracking-tight font-medium capitalize focus:outline-none focus:ring-1 focus:ring-ring focus:ring-offset-1;
 	}
 	.card {
 		@apply row-flex-btwn mt-3 rounded-md border border-border shadow-sm;

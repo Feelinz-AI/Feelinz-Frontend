@@ -132,8 +132,13 @@ const ChatHeader = ({
 									/>
 
 									<div className="flex-column">
-										<p className="sm:text-base">{chat.other_user.name}</p>
-										<p className="text-xs text-grey">
+										<p
+											title={chat.other_user.name}
+											className="sm:text-base line-clamp-1"
+										>
+											{chat.other_user.name}
+										</p>
+										<p className="text-xs text-grey line-clamp-2">
 											{unit === "hours" && hours > 0
 												? `${hours}hour${hours > 1 ? "s" : ""}${
 														minutes > 0
