@@ -40,10 +40,10 @@ function ChatBody({
 		}
 
 		const otherUserName = activeChat.other_user.name || "Someone";
-		const isOutgoing = activeChat.other_user.id !== user.userId;
-		// && activeChat.status === "pending";
+		// const isChatInitiator = activeChat.other_user.id !== user.userId;
+		const isChatInitiator = activeChat.chat_id === user.userId;
 
-		return isOutgoing
+		return isChatInitiator
 			? getOutgoingMessage(otherUserName)
 			: getIncomingMessage(otherUserName);
 	}, [activeChat, user]);
