@@ -98,14 +98,14 @@ export default function AuthProvider({
 					setToken(null);
 					setUser(null);
 
-					navigate("/signin");
+					navigate("/signup");
 				}
 			} catch (parseError) {
 				console.error("Session storage parsing error:", parseError);
 				setToken(null);
 				setUser(null);
 
-				navigate("/signin");
+				// navigate("/signup");
 			}
 		}
 	};
@@ -246,39 +246,40 @@ export default function AuthProvider({
 		}
 	};
 
-	const handleVerifyOtp = async (user_id: string, token: number) => {
-		if (!token || !user_id) return;
-		setIsLoadingAuth(true);
+	const handleVerifyOtp = useCallback(
+		async (user_id: string, token: number) => {
+			if (!token || !user_id) return;
+			setIsLoadingAuth(true);
 
-		try {
-			const res = await authApi.verifyEmailOtp({ user_id, token });
+			try {
+				const res = await authApi.verifyEmailOtp({ user_id, token });
 
-			if (res?.status !== 200)
-				throw new Error(res?.message || "OTP verification failed");
+				if (res?.status !== 200)
+					throw new Error(res?.message || "OTP verification failed");
 
-			const user = res.data?.user;
-			const authToken = res.data?.token;
+				const user = res.data?.user;
+				const authToken = res.data?.token;
 
-			if (!user) throw new Error("Error signing in");
+				if (!user) throw new Error("Error signing in");
 
-			console.log("USER", user);
+				setUserSession(
+					{ ...user, active_chats: res?.data?.active_chats },
+					authToken
+				);
+				navigate("/user-info", {
+					replace: true,
+				});
+			} catch (error: any) {
+				const errorMessage =
+					error?.message || "Failed to verify OTP. Please try again.";
 
-			setUserSession(
-				{ ...user, active_chats: res?.data?.active_chats },
-				authToken
-			);
-			navigate("/user-info", {
-				replace: true,
-			});
-		} catch (error: any) {
-			const errorMessage =
-				error?.message || "Failed to verify OTP. Please try again.";
-
-			showToast("error", errorMessage);
-		} finally {
-			setIsLoadingAuth(false);
-		}
-	};
+				showToast("error", errorMessage);
+			} finally {
+				setIsLoadingAuth(false);
+			}
+		},
+		[navigate]
+	);
 
 	const handleResendOtp = async (
 		email: string,

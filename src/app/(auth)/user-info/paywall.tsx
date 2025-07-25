@@ -34,13 +34,16 @@ function Paywall() {
 			<div className="flex-column mt-1 items-center gap-2">
 				<h2 className="text-center">Verification Fee</h2>
 				<p className="text-base text-center">
-					A fee of <span className="font-semibold"> ₦1000 </span> is required to
-					verify this account
+					Please note you are next to pay a promo subscription fee of{" "}
+					<span className="font-semibold">₦5000</span> for{" "}
+					<span className="font-semibold">6 months</span>
 				</p>
 				<p className="text-center mt-1.5">
-					Please note that this will be fully refunded in 30 days, through our
-					partners. This payment only serves as deterrent against spam, bot and
-					low commitment users, enhancing community safety
+					This would instantly earn you a special gift of{" "}
+					<span className="font-semibold">₦5,000</span>. So technically you get
+					all you paid back. This payment helps us keep out spam, bot and
+					low-commitment users, ensuring you get an all-round premium experience
+					out of the Feelinz community when you get in.
 				</p>
 			</div>
 
