@@ -186,13 +186,13 @@ const FabulousThree = () => {
 											: "Unknown Occupation "}
 									</h3>
 									<div
-										className="badge md:text-[0.9rem] !font-medium"
+										className="badge !text-[0.9rem] !py-2 !px-3.5 !font-medium min-w-[85px] bg-secondary text-white hover:brightness-75"
 										onClick={() => {
 											setSelectedProfile(profile);
 											handleCheck();
 										}}
 									>
-										Chat
+										Say Hello
 									</div>
 								</div>
 								<img
@@ -202,7 +202,7 @@ const FabulousThree = () => {
 										images.fallback_profile
 									}
 									alt={"User's profile"}
-									className="w-full h-[340px] md:h-[450px] object-center object-cover rounded-none overflow-hidden"
+									className="w-full h-[400px] md:h-[450px] object-center object-cover rounded-none overflow-hidden"
 								/>
 								<div className="flex justify-end gap-4 py-2.5 px-3">
 									<button onClick={() => handleHeartClick(profile.id)}>

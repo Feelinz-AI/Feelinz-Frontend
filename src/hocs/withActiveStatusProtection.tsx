@@ -10,36 +10,57 @@ const statusMessages: Record<string, JSX.Element> = {
 	banned: (
 		<>
 			<span>
-				We are sorry, you currently can't access this section of the app as your
-				Feelinz account has been suspended.
+				We are sorry, you currently can't access this section of the app, as
+				your account is currently being reviewed.
 			</span>
 			<span className="block">
-				A review is ongoing and would be completed within the 12 hours. Kindly
-				check your inbox for details. Thanks.
+				You will have received an email with details on why we do this it order
+				to keep the Feelinz community safe from fake accounts, bots and indecent
+				users. The process will be completed within 12 hours, and until then you
+				can't match or chat with other users and vice versa.
+			</span>
+			<span className="block">
+				If you think this is an error or is taking longer than 12 hours, we
+				apologize and appeal that you send us an email to hello@feelinz.ai so we
+				will look into your concern immediately.
 			</span>
 		</>
 	),
 	inactive: (
 		<>
 			<span>
-				We are sorry, you currently can't access this section of the app as your
-				Feelinz account has been suspended.
+				We are sorry, you currently can't access this section of the app, as
+				your account is currently being reviewed.
 			</span>
 			<span className="block">
-				A review is ongoing and would be completed within the 12 hours. Kindly
-				check your inbox for details. Thanks.
+				You will have received an email with details on why we do this it order
+				to keep the Feelinz community safe from fake accounts, bots and indecent
+				users. The process will be completed within 12 hours, and until then you
+				can't match or chat with other users and vice versa.
+			</span>
+			<span className="block">
+				If you think this is an error or is taking longer than 12 hours, we
+				apologize and appeal that you send us an email to hello@feelinz.ai so we
+				will look into your concern immediately.
 			</span>
 		</>
 	),
 	default: (
 		<>
 			<span>
-				We are sorry, you currently can't access this section of the app as your
-				Feelinz account has been suspended.
+				We are sorry, you currently can't access this section of the app, as
+				your account is currently being reviewed.
 			</span>
 			<span className="block">
-				A review is ongoing and would be completed within the 12 hours. Kindly
-				check your inbox for details. Thanks.
+				You will have received an email with details on why we do this it order
+				to keep the Feelinz community safe from fake accounts, bots and indecent
+				users. The process will be completed within 12 hours, and until then you
+				can't match or chat with other users and vice versa.
+			</span>
+			<span className="block">
+				If you think this is an error or is taking longer than 12 hours, we
+				apologize and appeal that you send us an email to hello@feelinz.ai so we
+				will look into your concern immediately.
 			</span>
 		</>
 	),
