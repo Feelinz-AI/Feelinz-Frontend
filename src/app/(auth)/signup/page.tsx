@@ -124,16 +124,9 @@ function SignUp() {
 									/>
 									<label htmlFor="hasAgreedToTerms" className="leading-4">
 										I agree with{" "}
-										<Link to="/terms" className="font-semibold hover:underline">
-											Terms
-										</Link>{" "}
-										and{" "}
-										<Link
-											to="/policy"
-											className="font-semibold hover:underline"
-										>
-											Privacy Policy
-										</Link>
+										{/* <Link to="/terms" className="font-semibold hover:underline"> */}
+										<span className="font-semibold">Terms</span> and{" "}
+										<span className="font-semibold">Privacy Policy</span>
 									</label>
 								</div>
 
