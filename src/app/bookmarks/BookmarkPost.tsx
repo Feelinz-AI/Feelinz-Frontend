@@ -101,7 +101,7 @@ function BookmarkPost({ post }: { post: BookmarkArticleType }) {
 
 					<div className="flex-column">
 						<Link to={`/explore/${article.id}`} className="w-fit">
-							<h3 className="leading-5 break-all">{article.title}</h3>
+							<h3 className="leading-5 break-words">{article.title}</h3>
 						</Link>
 						{article.channel.name && (
 							<span className="text-sm tracking-wide italic text-foreground-100 ">
