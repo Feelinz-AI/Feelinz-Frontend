@@ -15,7 +15,7 @@ import {
 	useGetUserMedia,
 } from "@/server/actions/profile/useProfile";
 import { useAppSelector } from "@/types";
-import { authRoutes, validImageTypes } from "@/constants";
+import { authRoutes } from "@/constants";
 import { getMimeType } from "@/lib";
 import { cn, showToast } from "@/lib/utils";
 import { Link, useParams } from "react-router-dom";
@@ -160,10 +160,10 @@ function Media({ isMyProfile }: Props) {
 		const selectedFile = event.target.files?.[0];
 
 		if (selectedFile) {
-			if (!validImageTypes.includes(selectedFile.type)) {
-				alert(`Invalid file type. Allowed: PNG, JPG, JPEG`);
-				return;
-			}
+			// if (!validImageTypes.includes(selectedFile.type)) {
+			// 	alert(`Invalid file type. Allowed: PNG, JPG, JPEG`);
+			// 	return;
+			// }
 
 			if (objectUrlRef.current) {
 				URL.revokeObjectURL(objectUrlRef.current);

@@ -107,10 +107,10 @@ function PhotoUpload() {
 		const selectedFile = e.target.files?.[0];
 		if (!selectedFile) return;
 
-		if (!selectedFile.type.startsWith("image/")) {
-			alert("Please upload a valid image file (.png, .jpg, .jpeg .webp ).");
-			return;
-		}
+		// if (!selectedFile.type.startsWith("image/")) {
+		// 	alert("Please upload a valid image file (.png, .jpg, .jpeg .webp ).");
+		// 	return;
+		// }
 
 		if (selectedFile.size > MAX_FILE_SIZE_MB) {
 			alert(`File size exceeds exceeds ${MAX_FILE_SIZE}}MB limit.`);

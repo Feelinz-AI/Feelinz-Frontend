@@ -138,11 +138,11 @@ function TestProfile() {
 		const selectedFile = event.target.files?.[0];
 
 		if (selectedFile) {
-			const validTypes = ["image/png", "image/jpeg", "image/jpg"];
-			if (!validTypes.includes(selectedFile.type)) {
-				alert(`Invalid file type. Allowed: PNG, JPG, JPEG.`);
-				return;
-			}
+			// const validTypes = ["image/png", "image/jpeg", "image/jpg"];
+			// if (!validTypes.includes(selectedFile.type)) {
+			// 	alert(`Invalid file type. Allowed: PNG, JPG, JPEG.`);
+			// 	return;
+			// }
 
 			setFile(selectedFile);
 			setTargetImage(target);
