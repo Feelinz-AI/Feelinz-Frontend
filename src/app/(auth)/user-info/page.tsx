@@ -126,7 +126,9 @@ function UserInfo() {
 							title="Back"
 							variant="outline"
 							className="w-full"
-							onClick={() => navigate(-1)}
+							onClick={() => {
+								navigate(-1);
+							}}
 						/>
 					</div>
 				</form>

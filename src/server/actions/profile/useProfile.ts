@@ -102,6 +102,7 @@ export const useCreateMedia = () => {
 		mutationFn: (params: CreateMediaParams) => profileApi.createMedia(params),
 		onError: (error: any) => {
 			const message = extractErrorMessage(error, "Failed to upload image");
+			console.log("[Upload Media Error]", error);
 			showToast("error", message);
 		},
 		onSuccess: (data) => {

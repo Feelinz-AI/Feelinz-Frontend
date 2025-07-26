@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useCheckSessionStatus } from "@/server/actions/home/useHome";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
 import { useAppDispatch, useAppSelector } from "@/types";
+import { TimerProvider } from "@/context/TimerContext";
 import { cn } from "@/lib/utils";
 
 import ReadyState from "./Ready";
@@ -70,17 +71,22 @@ function Home() {
 		);
 	return (
 		<>
-			<div
-				className={cn("px-3 py-4 md:px-4 cursor-pointer w-max block relative", {
-					hidden: currentHomeScreen === "active",
-				})}
-			>
-				<UserPreference />
-			</div>
+			<TimerProvider>
+				<div
+					className={cn(
+						"px-3 py-4 md:px-4 cursor-pointer w-max block relative",
+						{
+							hidden: currentHomeScreen === "active",
+						}
+					)}
+				>
+					<UserPreference />
+				</div>
 
-			{currentHomeScreen === "ready" && <ReadyState />}
-			{currentHomeScreen === "active" && <FabulousThree />}
-			{currentHomeScreen === "expired" && <CountdownToNextSession />}
+				{currentHomeScreen === "ready" && <ReadyState />}
+				{currentHomeScreen === "active" && <FabulousThree />}
+				{currentHomeScreen === "expired" && <CountdownToNextSession />}
+			</TimerProvider>
 		</>
 	);
 }

@@ -40,6 +40,7 @@ type AuthContextType = {
 	handleLogout: () => Promise<void>;
 	handleDeleteAccount: () => Promise<void>;
 	handleGoogleResponse: (response: any, returnTo: string) => Promise<void>;
+	clearUser: () => Promise<void>;
 	isLoadingAuth?: boolean;
 };
 
@@ -434,6 +435,14 @@ export default function AuthProvider({
 		}
 	};
 
+	const clearUser = async () => {
+		try {
+			setToken(null);
+			setUser(null);
+			localStorage.clear();
+		} catch (error: any) {}
+	};
+
 	const handleDeleteAccount = async () => {
 		try {
 			await authApi.deleteAccount();
@@ -488,6 +497,7 @@ export default function AuthProvider({
 				handleVerificationPayment,
 				handleDeleteAccount,
 				handleLogout,
+				clearUser,
 			}}
 			{...props}
 		>

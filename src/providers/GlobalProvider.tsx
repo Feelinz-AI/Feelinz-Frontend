@@ -1,12 +1,10 @@
 import { Provider } from "react-redux";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HelmetProvider } from "react-helmet-async";
-import store, { persistor } from "@/redux/store";
 import { PersistGate } from "redux-persist/lib/integration/react";
-import FallbackLoader from "@/components/fallback/FallbackLoader";
-
 import { ThemeProvider } from "@/context/ThemeContext";
-import { TimerProvider } from "@/context/TimerContext";
+import store, { persistor } from "@/redux/store";
+import FallbackLoader from "@/components/fallback/FallbackLoader";
 
 const queryClient = new QueryClient({
 	defaultOptions: {
@@ -26,20 +24,18 @@ function GlobalProvider({
 		<QueryClientProvider client={queryClient}>
 			<HelmetProvider>
 				<ThemeProvider>
-					<TimerProvider>
-						<Provider store={store}>
-							<PersistGate
-								loading={
-									<div className="loader-full">
-										<FallbackLoader loading />
-									</div>
-								}
-								persistor={persistor}
-							>
-								{children}
-							</PersistGate>
-						</Provider>
-					</TimerProvider>
+					<Provider store={store}>
+						<PersistGate
+							loading={
+								<div className="loader-full">
+									<FallbackLoader loading />
+								</div>
+							}
+							persistor={persistor}
+						>
+							{children}
+						</PersistGate>
+					</Provider>
 				</ThemeProvider>
 			</HelmetProvider>
 		</QueryClientProvider>

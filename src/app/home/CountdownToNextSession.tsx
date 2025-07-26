@@ -1,15 +1,22 @@
 import CustomButton from "@/components/reuseables/CustomButton";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useAppDispatch } from "@/types";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
 import { useCheckSessionStatus } from "@/server/actions/home/useHome";
 import { useTimer } from "@/context/TimerContext";
+import FallbackLoader from "@/components/fallback/FallbackLoader";
+
+const timeStringToMilliseconds = (timeString: string): number => {
+	const [hours, minutes, seconds] = timeString.split(":").map(Number);
+	return (hours * 3600 + minutes * 60 + seconds) * 1000;
+};
 
 const CountdownToNextSession = () => {
 	const dispatch = useAppDispatch();
 	const { mutateAsync: checkSessionStatus } = useCheckSessionStatus();
-	const { createTimer } = useTimer();
+	const { createTimer, resetTimer } = useTimer();
+	const isLoadingRef = useRef(true);
 
 	const { timeLeft, formatTime } = createTimer({
 		key: "nextSessionTimer",
@@ -30,6 +37,40 @@ const CountdownToNextSession = () => {
 			});
 		}
 	}, [timeLeft, checkSessionStatus, dispatch]);
+
+	useEffect(() => {
+		const checkSession = async () => {
+			try {
+				const res = await checkSessionStatus();
+
+				if (res?.status !== 200) {
+					throw new Error(res?.message || "Something went wrong");
+				}
+
+				const sessionStatus = res?.data?.status;
+				const timeFromBackend = res?.data?.countdown; // e.g., "22:51:02"
+
+				if (sessionStatus === "expired" && timeFromBackend) {
+					const timeInMilliseconds = timeStringToMilliseconds(timeFromBackend);
+					resetTimer("nextSessionTimer", Math.floor(timeInMilliseconds / 1000));
+				}
+
+				isLoadingRef.current = false;
+			} catch (error) {
+				console.error("Session check failed:", error);
+				dispatch(setCurrentHomeScreen("new"));
+			}
+		};
+
+		checkSession();
+	}, [checkSessionStatus]);
+
+	if (isLoadingRef.current)
+		return (
+			<div className="h-[70vh] md:h-[80vh]">
+				<FallbackLoader />
+			</div>
+		);
 
 	return (
 		<>

@@ -45,6 +45,7 @@ export function extractErrorMessage(
 		if (responseData.data && typeof responseData.data === "object") {
 			const firstField = Object.keys(responseData.data)[0];
 			if (firstField) {
+				console.log("firstField", firstField);
 				const errorValue = responseData.data[firstField];
 				return Array.isArray(errorValue)
 					? errorValue[0]

@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 function Paywall() {
-	const { handleVerificationPayment, user } = useAuth();
+	const { handleVerificationPayment, user, clearUser } = useAuth();
 	const navigate = useNavigate();
 	const [isLoading, setIsLoading] = useState(false);
 	const user_mail = user?.email || "";
@@ -60,7 +60,10 @@ function Paywall() {
 					variant={"outline"}
 					disabled={isLoading}
 					className="w-full"
-					onClick={() => navigate(authRoutes.SIGNUP)}
+					onClick={async () => {
+						clearUser();
+						navigate(authRoutes.SIGNUP);
+					}}
 				/>
 			</div>
 		</div>
