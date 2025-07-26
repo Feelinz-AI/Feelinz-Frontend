@@ -137,11 +137,11 @@ function Profile() {
 		const selectedFile = event.target.files?.[0];
 
 		if (selectedFile) {
-			const validTypes = ["image/png", "image/jpeg", "image/jpg"];
-			if (!validTypes.includes(selectedFile.type)) {
-				alert(`Invalid file type. Allowed: PNG, JPG, JPEG.`);
-				return;
-			}
+			// const validTypes = ["image/png", "image/jpeg", "image/jpg"];
+			// if (!selectedFile.type.startsWith("image/")) {
+			// 	alert(`Invalid file type. Allowed: PNG, JPG, JPEG, WEBP`);
+			// 	return;
+			// }
 			handleUploadImage(selectedFile, target);
 		}
 	};
