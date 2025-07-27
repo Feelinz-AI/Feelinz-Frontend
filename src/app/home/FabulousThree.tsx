@@ -64,10 +64,10 @@ const FabulousThree = () => {
 				dispatch(setCurrentHomeScreen("expired"));
 				return;
 			}
-			if (selectedProfile) {
-				dispatch(setCurrentHomeScreen("expired"));
-				return;
-			}
+			// if (selectedProfile) {
+			// 	dispatch(setCurrentHomeScreen("expired"));
+			// 	return;
+			// }
 
 			// fetch random chat if activeChats < 3
 			try {
