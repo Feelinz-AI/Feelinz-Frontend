@@ -14,19 +14,6 @@
 		0.1875rem 0.125rem var(--p-badges-shadow-border-color);
 }
 
-/* Text gradient */
-.text-gradient-100 {
-	background-clip: text;
-	-webkit-background-clip: text;
-	color: transparent;
-	background-image: linear-gradient(
-		232deg,
-		#6663f6 10.98%,
-		#7190ff 20.31%,
-		#d8f9ae 60.17%
-	);
-}
-
 /* SKELETON LOADER */
 .skeleton {
 	background: linear-gradient(90deg, #e0e0e0 25%, #f5f5f5 50%, #e0e0e0 75%);
@@ -273,4 +260,24 @@
 .S9gUrf-YoZ4jf {
 	width: max-content !important;
 	margin-inline: auto !important;
+}
+
+/* TEXT EDITOR */
+.wmde-markdown {
+	color: var(--foreground-100) !important;
+	font-size: 0.9rem !important;
+	font-weight: 300 !important;
+	line-height: 1.5 !important;
+	font-family: "Lato", "Inter", Arial, Helvetica, sans-serif !important;
+	background-color: var(--background) !important;
+}
+.wmde-markdown pre {
+	background-color: var(--background) !important;
+	font-family: "Fira Code", monospace !important;
+}
+.wmde-markdown hr {
+	height: 0.1rem;
+	background-color: var(--border) !important;
+	margin: 0.5rem 0 !important;
+	border: none !important;
 }

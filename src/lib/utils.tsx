@@ -1,4 +1,10 @@
-import { AlertTriangle, CheckCircle, Info, XCircle } from "lucide-react";
+import {
+	AlertTriangle,
+	CheckCircle,
+	Info,
+	XCircle,
+	Loader,
+} from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
@@ -7,7 +13,7 @@ export function cn(...inputs: ClassValue[]) {
 	return twMerge(clsx(inputs));
 }
 
-type ToastType = "success" | "info" | "error" | "warning";
+type ToastType = "success" | "info" | "error" | "warning" | "loading";
 
 const getIcon = (type: ToastType) => {
 	switch (type) {
@@ -18,7 +24,7 @@ const getIcon = (type: ToastType) => {
 		case "error":
 			return XCircle;
 		case "warning":
-			return AlertTriangle; // Adjust icon for warning
+			return AlertTriangle;
 		default:
 			return Info;
 	}
@@ -27,6 +33,8 @@ const getIcon = (type: ToastType) => {
 const getColor = (type: ToastType) => {
 	switch (type) {
 		case "success":
+			return "text-yellow-500";
+		case "loading":
 			return "text-yellow-500";
 		case "info":
 			return "text-blue-500";
@@ -45,7 +53,12 @@ export function showToast(type: ToastType, message: string, desc?: string) {
 
 	toast[type](
 		<div className="grid grid-cols-[max-content_1fr] items-center gap-2">
-			<Icon className={`size-5 lg:size-6 self-start ${color}`} />
+			{type === "loading" ? (
+				<Loader className={`animate-spin size-5 lg:size-6 self- ${color}`} />
+			) : (
+				<Icon className={`size-5 lg:size-6 self-start ${color}`} />
+			)}
+
 			<div className="flex-column">
 				<h3 className="font-semibold leading-5 capitalize text-base">
 					{message}

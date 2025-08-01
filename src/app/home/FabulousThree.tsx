@@ -128,13 +128,12 @@ const FabulousThree = () => {
 			}
 			const chat_id = res?.data?.id;
 			if (chat_id) {
+				setOpenProfileModal(false);
+				setSelectedProfile(null);
+				dispatch(setCurrentHomeScreen("expired"));
+				resetTimer("nextSessionTimer", 24 * 60 * 60);
 				navigate(`/chat/${chat_id}`, { replace: true });
 			}
-
-			setOpenProfileModal(false);
-			setSelectedProfile(null);
-			dispatch(setCurrentHomeScreen("expired"));
-			resetTimer("nextSessionTimer", 24 * 60 * 60);
 		} catch (err) {
 			console.error("Error initiating chat:", err);
 		}
@@ -169,7 +168,7 @@ const FabulousThree = () => {
 					<h1 className="text-center">{timeLeft} s</h1>
 				</div>
 
-				{/* TOP-5 PICKS */}
+				{/* TOP-3 PICKS */}
 
 				{emptyState ? (
 					emptyState
@@ -184,7 +183,7 @@ const FabulousThree = () => {
 									<h3 className="max-sm:text-[0.9rem] max-sm:leading-[18px]">
 										{profile.occupation
 											? `${profile.occupation}`
-											: "Occupation Unknown"}
+											: "Unknown Occupation "}
 									</h3>
 									<div
 										className="badge md:text-[0.9rem] !font-medium"
@@ -205,8 +204,7 @@ const FabulousThree = () => {
 									alt={"User's profile"}
 									className="w-full h-[340px] md:h-[450px] object-center object-cover rounded-none overflow-hidden"
 								/>
-								<div className="flex justify-between gap-4 py-2.5 px-3">
-									<button></button>
+								<div className="flex justify-end gap-4 py-2.5 px-3">
 									<button onClick={() => handleHeartClick(profile.id)}>
 										<CustomIcon
 											icon={

@@ -1,7 +1,3 @@
-import BackArrow from "@/components/reuseables/BackArrow";
-import CustomIcon from "@/components/reuseables/CustomIcon";
-import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
-import images from "@/constants/images";
 import {
 	ArrowBack,
 	BookmarkFill,
@@ -19,7 +15,12 @@ import {
 import { useParams } from "react-router-dom";
 import { PostDetailsSkeleton } from "@/components/fallback/SkeletonLoader";
 import dayjs from "dayjs";
+import BackArrow from "@/components/reuseables/BackArrow";
+import CustomIcon from "@/components/reuseables/CustomIcon";
+import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
+import images from "@/constants/images";
 import useBookmarkToggle from "@/hooks/useBookmarkToggle";
+import MDEditor from "@uiw/react-md-editor";
 
 function PostDetails() {
 	const { id: article_id } = useParams();
@@ -82,11 +83,10 @@ function PostDetails() {
 			await toggleChannelSubscription({
 				channel_id: String(post?.channel.id),
 			});
-		} catch (error: any) {
-			console.log("ERROR", error);
-		}
+		} catch (error: any) {}
 	};
 
+	// @ts-ignore
 	const paragraphs = useMemo(() => {
 		if (!post?.content) return [];
 		return post.content
@@ -100,7 +100,6 @@ function PostDetails() {
 				<PostDetailsSkeleton />
 			</div>
 		);
-		2;
 	}
 
 	if (isError || !post) {
@@ -121,7 +120,7 @@ function PostDetails() {
 			<div
 				className={cn(
 					screenSize < 768
-						? "fixed inset-0 z-[200] overflow-y-auto mb-[3.5rem]"
+						? "fixed inset-0 z-[200] overflow-y-auto mb-[3.5rem] bg-background"
 						: ""
 				)}
 			>
@@ -137,7 +136,7 @@ function PostDetails() {
 							<CustomIcon
 								icon={ArrowBack}
 								iconBgVariant={"show-bg"}
-								containerClassName="bg-white/60 size-8"
+								containerClassName="bg-white/80 size-8"
 								className="hover:opacity-100"
 							/>
 						</BackArrow>
@@ -151,7 +150,7 @@ function PostDetails() {
 				</div>
 
 				{/* CONTENT */}
-				<div className="max-w-2xl mx-auto sm:mt-3 mb-8">
+				<div className="max-w-2xl mx-auto sm:mt-3 mb-5">
 					<div className="grid grid-cols-[max-content_1fr_max-content] items-center gap-3.5 py-3 px-4 border-b border-border">
 						<AvatarWrapper src={post.channel.image} />
 						<h3 className="flex-1">{post.channel.name}</h3>
@@ -174,12 +173,19 @@ function PostDetails() {
 						</div>
 					</div>
 
-					<div className="flex flex-col gap-6 mt-4 pb-6 max-lg:px-3">
+					{/* <div className="flex flex-col gap-6 mt-4 pb-6 max-lg:px-3">
 						{paragraphs.map((paragraph: string, index: number) => (
 							<p key={index} className="text-gray-800">
 								{paragraph}
 							</p>
 						))}
+					</div> */}
+
+					<div className="flex flex-col mt-6 pb-6 max-lg:px-3">
+						<MDEditor.Markdown
+							source={post?.content || ""}
+							style={{ whiteSpace: "pre-wrap" }}
+						/>
 					</div>
 				</div>
 			</div>
@@ -190,54 +196,3 @@ function PostDetails() {
 }
 
 export default PostDetails;
-
-// const content = [
-// 	{
-// 		introduction:
-// 			"As a single woman in her late 20s, navigating the dating landscape can be an exhilarating yet daunting experience. The thrill of meeting new people and the hope of finding a meaningful connection can be both exciting and overwhelming. Here are four key pitfalls to steer clear of as you embark on this journey",
-// 	},
-// 	{
-// 		label: "Rushing into Relationships:",
-// 		body: "It’s easy to feel pressured to settle down when you see friends tying the knot and starting families. \n However, it’s crucial to resist the urge to rush into a relationship simply because it seems like the next logical step. Instead, take your time to find a partnership that genuinely brings you joy and satisfaction. Remember, a fulfilling relationship is built on mutual respect and understanding, not on societal.",
-// 	},
-// ];
-
-{
-	/* <div className="flex-column gap-6 mt-4 max-lg:px-3">
-						<p className="">
-							{content[0]?.introduction &&
-								content[0]?.introduction?.split("\n")?.map((line, index) =>
-									line.trim() !== "" ? (
-										<span key={index} className="">
-											{line}
-										</span>
-									) : (
-										<br key={index} />
-									)
-								)}
-						</p>
-
-						<div className="flex-column gap-6">
-							{content.slice(1).map((paragraph, idx) => {
-								return (
-									<div key={idx} className="flex-column gap-4">
-										<h3 className="font-bold text-base">{paragraph?.label}</h3>
-
-										<p className="">
-											{paragraph?.body &&
-												paragraph?.body
-													.split("\n")
-													.map((line, index) =>
-														line.trim() !== "" ? (
-															<span key={index}>{line}</span>
-														) : (
-															<br key={index} />
-														)
-													)}
-										</p>
-									</div>
-								);
-							})}
-						</div>
-					</div> */
-}

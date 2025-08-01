@@ -173,17 +173,21 @@ export const useDeleteMedia = () => {
 export const useMakeProfilePicture = () => {
 	const queryClient = useQueryClient();
 
-	return useMutation<AxiosResponse["data"], unknown, { media_id: string }>({
-		mutationFn: async (params: { media_id: string }) =>
+	return useMutation<AxiosResponse["data"], unknown, MakeProfileOrCoverParams>({
+		mutationFn: async (params: MakeProfileOrCoverParams) =>
 			profileApi.makeProfilePicture(params),
-		onSuccess: (data) => {
+		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ["userProfile"] });
-			const message = data?.message || "Profile image updated successfully";
+			const message = "Image updated successfully";
 			showToast("info", message);
 		},
-		onError: (error: any) => {
-			console.error("[Make as Profile Picture Error]", error);
-			const message = extractErrorMessage(error, "Failed to update image");
+		onError: (error: any, variables) => {
+			const fallback_message = `Failed to make ${
+				variables.type === "avatar" ? "profile" : "cover image"
+			} as ${
+				variables.type === "cover_pic" ? "profile picture" : "cover image"
+			}`;
+			const message = extractErrorMessage(error, fallback_message);
 			showToast("error", message);
 		},
 	});

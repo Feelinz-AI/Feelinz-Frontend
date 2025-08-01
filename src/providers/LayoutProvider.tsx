@@ -76,6 +76,7 @@ function LayoutProvider() {
 					classNames: {
 						toast: "sonner-toast",
 						success: "sonner-toast-success",
+						loading: "sonner-toast-loading",
 						info: "sonner-toast-info",
 						error: "sonner-toast-error",
 						warning: "sonner-toast-warning",

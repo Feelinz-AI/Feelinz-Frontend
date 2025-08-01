@@ -1,10 +1,16 @@
 import { Outlet, useLocation } from "react-router-dom";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { createContext, Suspense, useEffect, useRef, useState } from "react";
 
 import Footer from "./Footer";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
+
+export const ScrollContext = createContext<{
+	scrollRef: React.RefObject<HTMLDivElement>;
+}>({
+	scrollRef: { current: null },
+});
 
 export default function DashboardLayout() {
 	const scrollRef = useRef<HTMLDivElement>(null);
@@ -56,11 +62,13 @@ export default function DashboardLayout() {
 					<Sidebar />
 				</div>
 
-				<div ref={scrollRef} className="page-height">
-					<Suspense fallback={<FallbackLoader />}>
-						<Outlet />
-					</Suspense>
-				</div>
+				<ScrollContext.Provider value={{ scrollRef }}>
+					<div ref={scrollRef} className="page-height">
+						<Suspense fallback={<FallbackLoader />}>
+							<Outlet />
+						</Suspense>
+					</div>
+				</ScrollContext.Provider>
 
 				{!isChatPage && <Footer isVisible={isVisible} />}
 			</div>

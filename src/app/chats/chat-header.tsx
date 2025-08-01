@@ -90,9 +90,10 @@ const ChatHeader = ({
 
 	const user_info = useMemo(() => {
 		const other_user = activeChat?.other_user;
+		const occupation =
+			activeChat?.other_user?.occupation || "Unknown Occupation";
 		const first_name = `${other_user?.first_name}`.trim();
-		const info =
-			[first_name, other_user?.occupation].filter(Boolean).join(", ") || "N/A";
+		const info = [first_name, occupation].filter(Boolean).join(", ") || "N/A";
 
 		return {
 			info,
@@ -108,7 +109,8 @@ const ChatHeader = ({
 					<ul className="row-flex-start w-full overflow-x-auto overflow-y-clip remove-scrollbar">
 						{chats.map((chat, idx) => {
 							const isActive = activeChatIndex === idx;
-							const { value: timeLeft, unit } = calculateTimeLeft(
+							const { hours, minutes, unit } = calculateTimeLeft(
+								chat.created_at,
 								chat.expires_at
 							);
 
@@ -132,16 +134,16 @@ const ChatHeader = ({
 									<div className="flex-column">
 										<p className="sm:text-base">{chat.other_user.name}</p>
 										<p className="text-xs text-grey">
-											{timeLeft > 0 && unit
-												? `${timeLeft} ${
-														unit === "hours"
-															? timeLeft >= 2
-																? "hours"
-																: "hour"
-															: timeLeft >= 2
-															? "minutes"
-															: "minute"
-												  } left`
+											{unit === "hours" && hours > 0
+												? `${hours}hour${hours > 1 ? "s" : ""}${
+														minutes > 0
+															? ` ${minutes}minute${
+																	minutes > 1 ? "s" : ""
+															  } left`
+															: ""
+												  }`
+												: unit === "minutes"
+												? `${minutes} minute${minutes > 1 ? "s" : ""} left`
 												: "Expired"}
 										</p>
 									</div>
@@ -154,7 +156,7 @@ const ChatHeader = ({
 				{activeChat && (
 					<>
 						<div className="px-4 py-2.5">
-							<p className="text-center text-base tracking-tight -ml-[2.5rem] font-medium">
+							<p className="text-center text-base tracking-tight -ml-[2.5rem] md:-ml-[3em] font-medium">
 								{user_info.info}
 							</p>
 						</div>

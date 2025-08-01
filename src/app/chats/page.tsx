@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ChatSkeletonLoader } from "@/components/fallback/SkeletonLoader";
 import {
@@ -35,6 +35,7 @@ function ChatPage() {
 	const activeChat = chats[activeChatIndex] || null;
 	const { data: chatMessages = [], isLoading: isFetchingChatMsgs } =
 		useGetUserChatMessages(activeChat?.chat_id || "");
+	const hasUserChatMessagesFetched = useRef(false);
 
 	useEffect(() => {
 		const adjustBodyHeight = () => {
@@ -63,18 +64,25 @@ function ChatPage() {
 
 	useEffect(() => {
 		try {
-			if (chat_id && chats) {
-				chats.find((chat) => chat.chat_id === chat_id) &&
-					setActiveChatIndex(
-						chats.findIndex((chat) => chat.chat_id === chat_id)
-					);
+			if (chat_id && chats?.length > 0) {
+				const chatIndex = chats.findIndex((chat) => chat.chat_id === chat_id);
+
+				if (chatIndex !== -1) {
+					setActiveChatIndex(chatIndex);
+					localStorage.setItem("activeChatIndex", chatIndex.toString());
+				} else {
+					setActiveChatIndex(0);
+					localStorage.setItem("activeChatIndex", "0");
+				}
 			} else {
+				localStorage.setItem("activeChatIndex", "0");
 				setActiveChatIndex(0);
 			}
 		} catch (error) {
 			console.log("ERROR", error);
 		} finally {
 			setIsLoading(false);
+			hasUserChatMessagesFetched.current = false;
 		}
 	}, [chat_id, chats, setActiveChatIndex]);
 
@@ -104,7 +112,7 @@ function ChatPage() {
 
 	return (
 		<div className={cn("size-full bg-background overflow-hidden flex-column")}>
-			{isFetchingChatMsgs ? (
+			{isFetchingChatMsgs && hasUserChatMessagesFetched.current ? (
 				<ChatSkeletonLoader />
 			) : isError || chats.length === 0 ? (
 				emptyState

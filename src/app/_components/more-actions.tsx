@@ -43,8 +43,8 @@ function MoreActions({
 		// 0: () => setOpenModal("help"),
 		0: () => navigate("/bookmarks"),
 		// 2: () => setOpenModal("invite"),
-		1: () => null,
-		2: () => navigate("/settings"),
+		// 1: () => null,
+		1: () => navigate("/settings"),
 	};
 
 	const { handleItemClick } = usePopoverActions({
