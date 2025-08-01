@@ -35,9 +35,10 @@ function VerifyOTP() {
 			try {
 				setIsResending(true);
 				// await handleResendOtp(userEmail, userId, { signal: controller.signal });
+				hasSentInitialOtp.current = true; // Mark that we sent the initial OTP
 				await handleResendOtp(userEmail, userId);
 				setCountdown(COUNTDOWN_DURATION); // Start countdown after sending
-				hasSentInitialOtp.current = true;
+				
 				setError(null);
 			} catch (err: any) {
 				if (err.name === "AbortError" || err.name === "CanceledError") return;
