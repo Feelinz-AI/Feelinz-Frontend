@@ -10,8 +10,8 @@ export default defineConfig({
 			"@": path.resolve(__dirname, "./src"),
 		},
 	},
-	build: {
-		outDir: "build"
-	},
-	base: "./"
+	// build: {
+	// 	outDir: "build"
+	// },
+	base: "./",
 });
