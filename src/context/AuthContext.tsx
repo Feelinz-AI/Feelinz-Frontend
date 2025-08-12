@@ -11,6 +11,7 @@ import { useCallback } from "react";
 import { axiosBaseUrl } from "@/server/axios";
 import { showToast } from "@/lib/utils";
 import { extractErrorMessage } from "@/lib/errorUtils";
+import { decryptObject, encryptObject } from "@/lib";
 
 type AuthContextType = {
 	user?: UserType | null;
@@ -50,7 +51,7 @@ type AuthProviderType = PropsWithChildren & {
 	navigate: NavigateFunction;
 };
 
-const fetchUserPaths = ["/home", "/chat"];
+const fetchUserPaths = ["/home", "/chat", "/explore"];
 export default function AuthProvider({
 	children,
 	navigate,
@@ -76,7 +77,7 @@ export default function AuthProvider({
 				console.error("Token parsing error:", parseError);
 				throw new Error("Invalid session token");
 			}
-			const currentUser = setUserSession(res.data, parsedToken);
+			const currentUser = await setUserSession(res.data, parsedToken);
 
 			if (
 				!currentUser.is_email_verified &&
@@ -84,29 +85,27 @@ export default function AuthProvider({
 			) {
 				navigate("/verify-otp");
 			} else if (window.location.pathname === "/verify-otp") {
-				navigate("/");
+				navigate("/explore");
 			}
 		} catch (error: any) {
-			const storedUser = localStorage.getItem("feelingz-currentUser");
+			const encryptedUser = localStorage.getItem("feelingz-currentUser");
 			const token = localStorage.getItem("feelingz-token");
 
 			try {
-				if (storedUser && token) {
-					const currentUser = JSON.parse(storedUser);
+				if (encryptedUser && token) {
+					const currentUser = await decryptObject(encryptedUser);
 					setToken(JSON.parse(token));
 					setUser(currentUser);
 				} else {
 					setToken(null);
 					setUser(null);
 
-					navigate("/signup");
+					// navigate("/signup");
 				}
 			} catch (parseError) {
 				console.error("Session storage parsing error:", parseError);
 				setToken(null);
 				setUser(null);
-
-				// navigate("/signup");
 			}
 		}
 	};
@@ -128,7 +127,11 @@ export default function AuthProvider({
 	}, [pathname]);
 
 	const setUserSession = useCallback(
-		(user: any, authToken: string, ssoAuth?: boolean): UserType => {
+		async (
+			user: any,
+			authToken: string,
+			ssoAuth?: boolean
+		): Promise<UserType> => {
 			const currentUser = {
 				...user,
 				userId: user.id,
@@ -139,8 +142,9 @@ export default function AuthProvider({
 			setUser(currentUser);
 			setToken(authToken);
 
+			const encryptedUser = await encryptObject(currentUser);
 			localStorage.setItem("feelingz-token", JSON.stringify(authToken));
-			localStorage.setItem("feelingz-currentUser", JSON.stringify(currentUser));
+			localStorage.setItem("feelingz-currentUser", encryptedUser);
 
 			return currentUser;
 		},
@@ -174,7 +178,7 @@ export default function AuthProvider({
 			);
 
 			showToast("success", message);
-			navigate(returnTo || "/");
+			navigate(returnTo || "/explore");
 		} catch (error: any) {
 			// null - request made and it failed
 			let message = "Error signing in";
@@ -208,7 +212,7 @@ export default function AuthProvider({
 				console.log("GOOGLE USER", user);
 
 				if (user?.first_name && user?.dob && user?.gender) {
-					navigate("/", { replace: true });
+					navigate("/explore", { replace: true });
 				} else {
 					localStorage.setItem("ssoRedirect", JSON.stringify(true));
 					navigate(returnTo || "/user-info", { replace: true });

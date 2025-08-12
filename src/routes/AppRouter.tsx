@@ -40,6 +40,8 @@ const AppRouter = () => {
 					<Route element={<LayoutProvider />}>
 						<Route path="*" element={<NotFound />} />
 
+						<Route index element={<Navigate to="/signin" replace />} />
+
 						<Route
 							element={
 								<AuthProtectedRoute>
@@ -66,7 +68,7 @@ const AppRouter = () => {
 								</ProtectedRoute>
 							}
 						>
-							<Route path="/" element={<Navigate to="/explore" replace />} />
+							{/* <Route path="/" element={<Navigate to="/explore" replace />} /> */}
 							<Route path="/home" element={<Home />} />
 							<Route path="/explore">
 								<Route index element={<Explore />} />

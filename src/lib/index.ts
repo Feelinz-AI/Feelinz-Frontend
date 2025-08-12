@@ -39,10 +39,11 @@ export function replaceSpaceWithUnderscore(text: string) {
 const SECRET_SALT = import.meta.env.VITE_HASH_SECRET_SALT;
 const hashids = new Hashids(SECRET_SALT, 8); // Minimum length of hash
 // Encode offering ID
-export const encodeId = (id: number) => {
+export const encodeId = (id: string) => {
 	try {
 		return hashids.encode(id);
-	} catch {
+	} catch (err: any) {
+		console.error("Error encoding ID:", id, err);
 		return "";
 	}
 };
@@ -51,9 +52,57 @@ export const encodeId = (id: number) => {
 export const decodeId = (hashedId: string) => {
 	try {
 		const decoded = hashids.decode(hashedId);
-		return decoded.length ? decoded[0] : null; // Return null if invalid
+		return decoded.length ? (decoded[0] as any) : null; // Return null if invalid
 	} catch {}
 };
+
+// utils/encryption.ts
+const SECRET_KEY = import.meta.env.VITE_ENCRYPTION_KEY; // Must be 16, 24, or 32 chars
+async function getKey() {
+	const enc = new TextEncoder().encode(SECRET_KEY);
+	return crypto.subtle.importKey("raw", enc, { name: "AES-GCM" }, false, [
+		"encrypt",
+		"decrypt",
+	]);
+}
+
+export async function encryptObject(obj: object) {
+	const iv = crypto.getRandomValues(new Uint8Array(12)); // Initialization vector
+	const key = await getKey();
+	const encoded = new TextEncoder().encode(JSON.stringify(obj));
+
+	const cipherBuffer = await crypto.subtle.encrypt(
+		{ name: "AES-GCM", iv },
+		key,
+		encoded
+	);
+
+	// Combine IV + ciphertext in Base64
+	const combined = new Uint8Array(iv.length + cipherBuffer.byteLength);
+	combined.set(iv);
+	combined.set(new Uint8Array(cipherBuffer), iv.length);
+
+	return btoa(String.fromCharCode(...combined));
+}
+
+export async function decryptObject(encryptedBase64: string) {
+	if (!encryptedBase64) return {};
+	const combined = Uint8Array.from(atob(encryptedBase64), (c) =>
+		c.charCodeAt(0)
+	);
+	const iv = combined.slice(0, 12);
+	const data = combined.slice(12);
+
+	const key = await getKey();
+	const decryptedBuffer = await crypto.subtle.decrypt(
+		{ name: "AES-GCM", iv },
+		key,
+		data
+	);
+
+	const decoded = new TextDecoder().decode(decryptedBuffer);
+	return JSON.parse(decoded);
+}
 
 export const getMimeType = (url: string): string => {
 	const extension = url.split(".").pop()?.toLowerCase();

@@ -24,7 +24,7 @@ function ChatBody({
 	activeChatIndex: number;
 }) {
 	const { chatLog } = useAppSelector((state) => state.chat);
-	const { user } = useAuth();
+	const { user, token } = useAuth();
 	const activeChat = useMemo(
 		() => chats[activeChatIndex],
 		[activeChatIndex, chats]
@@ -49,8 +49,8 @@ function ChatBody({
 
 	// Real-time messaging with Reverb
 	useEffect(() => {
-		if (!activeChat || !user || !localStorage.getItem("feelingz-token")) {
-			if (!localStorage.getItem("feelingz-token")) {
+		if (!activeChat || !user || !token) {
+			if (!token) {
 				showToast(
 					"error",
 					"Authentication token missing. Please log in again."

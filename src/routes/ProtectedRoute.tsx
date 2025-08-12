@@ -51,7 +51,7 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 
 	if (user === null) {
 		return (
-			<Navigate to={authRoutes.SIGNUP} replace state={{ returnTo: pathname }} />
+			<Navigate to={authRoutes.LOGIN} replace state={{ returnTo: pathname }} />
 		);
 	}
 
