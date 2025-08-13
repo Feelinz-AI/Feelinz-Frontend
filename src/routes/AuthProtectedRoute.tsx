@@ -13,6 +13,10 @@ const PROTECTED_ROUTES: RouteCondition[] = [
 		path: "/signin",
 		shouldRedirect: (user) => !!user && !!user.is_verified,
 	},
+	{
+		path: "/signup",
+		shouldRedirect: (user) => !!user && !!user.paid,
+	},
 	{ path: "/verify-pin", shouldRedirect: (user) => !!user },
 	{ path: "/recover-password", shouldRedirect: (user) => !!user },
 	{ path: "/update-password", shouldRedirect: (user) => !!user },
@@ -64,10 +68,10 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 		return () => {
 			hasRedirected.current = false;
 		};
-	}, [user, pathname, routeConfig, navigate]);
+	}, [user, pathname, routeConfig, navigate, routeConfig]);
 
 	// Show loader while user data is loading
-	if (user === undefined || isLoading) {
+	if (user === undefined || isLoading || isLoadingAuth) {
 		return <FallbackLoader />;
 	}
 

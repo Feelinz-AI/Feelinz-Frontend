@@ -113,7 +113,7 @@
 		@apply row-flex !justify-start;
 	}
 	.row-flex-btwn {
-		@apply flex flex-row flex-nowrap items-center justify-between align-middle;
+		@apply flex flex-row items-center justify-between align-middle;
 	}
 	.flex-column {
 		@apply flex flex-col;

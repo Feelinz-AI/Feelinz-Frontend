@@ -28,6 +28,7 @@ import VerifyPin from "@/app/(auth)/forgot-password/verify-pin";
 import ProtectedRoute from "./ProtectedRoute";
 import Paywall from "@/app/(auth)/user-info/paywall";
 import withPaymentCallback from "@/hocs/withPaymentCallback";
+import Subscription from "@/app/settings/subscription";
 
 const ProtectedPaywall = withPaymentCallback(Paywall);
 
@@ -40,7 +41,7 @@ const AppRouter = () => {
 					<Route element={<LayoutProvider />}>
 						<Route path="*" element={<NotFound />} />
 
-						<Route index element={<Navigate to="/signin" replace />} />
+						<Route index element={<Navigate to="/signup" replace />} />
 
 						<Route
 							element={
@@ -87,6 +88,7 @@ const AppRouter = () => {
 							<Route path="/notifications" element={<Notifications />} />
 							<Route path="/friends" element={<Friends />} />
 							<Route path="/bookmarks" element={<Bookmarks />} />
+							<Route path="/subscription" element={<Subscription />} />
 						</Route>
 					</Route>
 				</Routes>

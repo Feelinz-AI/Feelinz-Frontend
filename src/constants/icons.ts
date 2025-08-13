@@ -75,6 +75,7 @@ export { default as NewPostIcon } from "../assets/svgs/new-post.svg?react";
 export { default as NewSessionIcon } from "../assets/svgs/new-session.svg?react";
 export { default as ExpiredIcon } from "../assets/svgs/expired-icon.svg?react";
 export { default as VerifiedBgIcon } from "../assets/svgs/verify-bg-icon.svg?react";
+export { default as InfoIcon } from "../assets/svgs/info-icon.svg?react";
 
 export {
 	MenuIcon,

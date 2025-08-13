@@ -92,16 +92,16 @@ function Post({ post }: { post: ArticleType }) {
 
 	return (
 		<>
-			<li className="flex-column gap-2 pb-4 border-b border-border rounded-sm">
-				<div className="grid grid-cols-[max-content_2fr_max-content] items-center gap-4 mb-1">
+			<li className="flex-column gap-2 pb-4 border-b border-border rounded shadow-sm mt-3">
+				<div className="grid grid-cols-[max-content_2fr_max-content] items-center gap-4 mb-1 px-1.5">
 					<AvatarWrapper src={article.channel.image} />
 
-					<div className="flex-column">
-						<Link to={`/explore/${article.id}`} className="w-fit">
+					<div className="flex-column gap-1.5">
+						<Link to={`/explore/${article.id}`} className="w-fit pr-1">
 							<h3 className="leading-5 break-words">{article.title}</h3>
 						</Link>
 						{article.channel.name && (
-							<span className="text-sm tracking-wide italic text-foreground-100 ">
+							<span className="text-xs font-medium tracking-wide italic text-foreground-100 ">
 								@{article.channel.name}
 							</span>
 						)}
@@ -124,9 +124,9 @@ function Post({ post }: { post: ArticleType }) {
 					</div>
 				</div>
 
-				<p className="inline-block pr-1 my-1">
+				<p className="inline-block pr-1 my-1 px-1.5">
 					{article.caption
-						? truncateText(article.caption)
+						? truncateText(article.caption, 200) + "..."
 						: truncateText(article.content || "")}
 
 					<Link to={`/explore/${article.id}`} className="link ml-1">
@@ -134,15 +134,15 @@ function Post({ post }: { post: ArticleType }) {
 					</Link>
 				</p>
 
-				<div className="w-full h-[340px] md:h-[420px]">
+				<div className="w-full h-[360px] md:h-[420px]">
 					<img
 						src={article.image}
 						alt=""
-						className="size-full object-cover object-center"
+						className="size-full object-cover object-[center_30%]"
 					/>
 				</div>
 
-				<div className="row-flex-btwn gap-5 px-2 my-0.5">
+				<div className="row-flex-btwn gap-5 px-2 mt-1.5 ">
 					<div className="row-flex-start gap-3">
 						<CustomIcon
 							icon={reaction === "like" ? HeartFill : Heart}
