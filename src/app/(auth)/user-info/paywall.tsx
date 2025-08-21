@@ -19,9 +19,14 @@ function Paywall() {
 		}
 
 		setIsLoading(true);
+		const data = {
+			email: user_mail,
+			amount: 1000,
+			slug: "3-months" as SubscriptionSlugType,
+		};
 
 		try {
-			await handleVerificationPayment(user_mail, 1000);
+			await handleVerificationPayment(data);
 		} catch (error: any) {
 			console.log("ERROR", error);
 		} finally {

@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
-import { FC } from "react";
+import { FC, RefObject, useRef, useState } from "react";
+import { SuccessParticles } from "../motion-primitives/particle-button";
 import ClipLoader from "react-spinners/ClipLoader";
 
 const buttonVariants = cva(
@@ -11,7 +12,7 @@ const buttonVariants = cva(
 				default:
 					"w-max sm:min-w-[150px] bg-secondary text-white hover:brightness-75 disabled:border-none disabled:opacity-70",
 				outline:
-					"border border-input-100 text-foreground disabled:pointer-events-none",
+					"border border-input-100 text-foreground disabled:opacity-70 disabled:pointer-events-none",
 				accent: "bg-accent text-white w-max",
 				badge: "bg-secondary rounded-full text-white w-max",
 			},
@@ -39,6 +40,7 @@ interface ButtonProps extends ButtonVariantsProps {
 	isLoading?: boolean;
 	dir?: "left" | "right";
 	disabled?: boolean;
+	successDuration?: number;
 	onClick?: (e?: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
@@ -52,38 +54,62 @@ const CustomButton: FC<ButtonProps> = ({
 	isLoading = false,
 	disabled = false,
 	variant,
+	successDuration = 1000,
 	size,
 }) => {
+	const [showParticles, setShowParticles] = useState(false);
+	const buttonRef = useRef<HTMLButtonElement>(null);
+
+	const handleClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
+		setShowParticles(true);
+
+		setTimeout(() => {
+			setShowParticles(false);
+			onClick?.(e);
+		}, successDuration);
+	};
+
 	return (
-		<button
-			type={type}
-			disabled={disabled || isLoading}
-			onClick={onClick}
-			className={cn(
-				buttonVariants({ variant, size }),
-				className,
-				Icon && "gap-2"
-			)}
-		>
-			{isLoading ? (
-				<ClipLoader
-					size={20}
-					color="white"
-					aria-label="Loading"
-					data-testid="loader"
-					className={cn(
-						"row-flex text-white",
-						variant === "outline" && "invert"
-					)}
+		<>
+			{showParticles && (
+				<SuccessParticles
+					buttonRef={buttonRef as RefObject<HTMLButtonElement>}
 				/>
-			) : (
-				<>
-					{Icon && dir === "left" && <Icon className="size-5 text-white " />}
-					{title}
-					{Icon && dir === "right" && <Icon className="size-5 text-white" />}
-				</>
 			)}
-		</button>
+
+			<button
+				ref={buttonRef}
+				type={type}
+				disabled={disabled || isLoading}
+				onClick={handleClick}
+				className={cn(
+					buttonVariants({ variant, size }),
+					className,
+					Icon && "gap-2",
+					showParticles && "scale-95",
+					"transition-transform duration-100"
+				)}
+			>
+				{isLoading ? (
+					<ClipLoader
+						size={20}
+						color="white"
+						aria-label="Loading"
+						data-testid="loader"
+						className={cn(
+							"row-flex text-white",
+							variant === "outline" && "invert"
+						)}
+					/>
+				) : (
+					<>
+						{Icon && dir === "left" && <Icon className="size-5 text-white " />}
+						{title}
+						{Icon && dir === "right" && <Icon className="size-5 text-white" />}
+					</>
+				)}
+			</button>
+		</>
 	);
 };
 

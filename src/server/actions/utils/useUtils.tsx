@@ -79,6 +79,32 @@ export const useGetUserPreference = () => {
 	});
 };
 
+export const useGetUserSubscription = () => {
+	return useQuery({
+		queryKey: ["userSubscription"],
+		queryFn: () => utilsApi.getUserSubscription(),
+		select: (data) => {
+			return data?.data as {
+				subscription: UserSubscriptionPlanType;
+				freemium: boolean;
+			};
+		},
+		retry: 1,
+	});
+};
+
+export const useGetAllPlans = () => {
+	return useQuery({
+		queryKey: ["allPlans"],
+		queryFn: () => utilsApi.getAllPlans(),
+
+		select: (data) => {
+			return data?.data as UserSubscriptionPlanType[];
+		},
+		retry: 1,
+	});
+};
+
 // MUTATIONS __________________________________________________________________________________________________
 export const useMutateUserPreference = () => {
 	const queryClient = useQueryClient();

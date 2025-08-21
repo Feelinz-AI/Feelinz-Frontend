@@ -23,9 +23,35 @@ const getAllBookmarks = async ({
 	}
 };
 
+const getUserSubscription = async () => {
+	try {
+		const response = await api.get("/subscription/my-plan");
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
+const getAllPlans = async () => {
+	try {
+		const response = await api.get("/subscription/plans");
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
 const getUserPreference = async (): Promise<AxiosResponse["data"]> => {
 	try {
 		const response = await api.get("/user/preference");
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
+const cancelPlan = async (): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await api.get("/subscription/cancel");
 		return response.data;
 	} catch (error) {
 		handleApiError(error);
@@ -93,6 +119,9 @@ export const utilsApi = {
 	getAllBookmarks,
 	getUserPreference,
 	getAllNotifications,
+	getUserSubscription,
+	getAllPlans,
+	cancelPlan,
 
 	mutateUserPreference,
 	changePassword,

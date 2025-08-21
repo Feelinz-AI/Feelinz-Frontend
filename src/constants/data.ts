@@ -1,4 +1,4 @@
-import { BookmarkOutline, Settings } from "./icons";
+import { BookmarkOutline, Settings, SubscriptionIcon } from "./icons";
 
 export const morePopoverList = [
 	{
@@ -12,6 +12,10 @@ export const morePopoverList = [
 	{
 		label: "Settings",
 		icon: Settings,
+	},
+	{
+		label: "Subscriptions",
+		icon: SubscriptionIcon,
 	},
 ];
 

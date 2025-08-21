@@ -9,16 +9,18 @@ import InfoModal from "@/app/_components/info-modal";
 const statusMessages: Record<string, JSX.Element> = {
 	banned: (
 		<>
-			<span>
+			<span className="block">
 				We are sorry, you currently can't access this section of the app, as
 				your account is currently being reviewed.
 			</span>
+			<br />
 			<span className="block">
 				You will have received an email with details on why we do this it order
 				to keep the Feelinz community safe from fake accounts, bots and indecent
 				users. The process will be completed within 12 hours, and until then you
 				can't match or chat with other users and vice versa.
 			</span>
+			<br />
 			<span className="block">
 				If you think this is an error or is taking longer than 12 hours, we
 				apologize and appeal that you send us an email to hello@feelinz.ai so we
@@ -28,16 +30,18 @@ const statusMessages: Record<string, JSX.Element> = {
 	),
 	inactive: (
 		<>
-			<span>
+			<span className="block">
 				We are sorry, you currently can't access this section of the app, as
 				your account is currently being reviewed.
 			</span>
+			<br />
 			<span className="block">
 				You will have received an email with details on why we do this it order
 				to keep the Feelinz community safe from fake accounts, bots and indecent
 				users. The process will be completed within 12 hours, and until then you
 				can't match or chat with other users and vice versa.
 			</span>
+			<br />
 			<span className="block">
 				If you think this is an error or is taking longer than 12 hours, we
 				apologize and appeal that you send us an email to hello@feelinz.ai so we
@@ -47,16 +51,18 @@ const statusMessages: Record<string, JSX.Element> = {
 	),
 	default: (
 		<>
-			<span>
+			<span className="block">
 				We are sorry, you currently can't access this section of the app, as
 				your account is currently being reviewed.
 			</span>
+			<br />
 			<span className="block">
 				You will have received an email with details on why we do this it order
 				to keep the Feelinz community safe from fake accounts, bots and indecent
 				users. The process will be completed within 12 hours, and until then you
 				can't match or chat with other users and vice versa.
 			</span>
+			<br />
 			<span className="block">
 				If you think this is an error or is taking longer than 12 hours, we
 				apologize and appeal that you send us an email to hello@feelinz.ai so we

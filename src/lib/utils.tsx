@@ -88,6 +88,6 @@ export const handleApiError = (error: any, message?: string) => {
 	} else {
 		// No response from server - 404
 		console.error("Error message:", error.message);
+		throw error;
 	}
-	throw error;
 };

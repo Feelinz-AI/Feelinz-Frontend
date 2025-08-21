@@ -21,7 +21,6 @@ const PROTECTED_ROUTES: RouteCondition[] = [
 	{ path: "/recover-password", shouldRedirect: (user) => !!user },
 	{ path: "/update-password", shouldRedirect: (user) => !!user },
 	{ path: "/verify-otp", shouldRedirect: (user) => !!user.is_email_verified },
-	{ path: "/payment", shouldRedirect: (user) => !!user.paid },
 ];
 
 // Convert routes to Set for O(1) lookup
@@ -71,7 +70,7 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 	}, [user, pathname, routeConfig, navigate, routeConfig]);
 
 	// Show loader while user data is loading
-	if (user === undefined || isLoading || isLoadingAuth) {
+	if (user === undefined || isLoading) {
 		return <FallbackLoader />;
 	}
 

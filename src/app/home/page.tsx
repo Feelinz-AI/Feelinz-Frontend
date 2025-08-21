@@ -51,7 +51,7 @@ function Home() {
 		const timer = setInterval(() => checkSession(), 60000); // Check every 60 seconds
 
 		return () => clearInterval(timer);
-	}, [checkSessionStatus]);
+	}, []);
 
 	useEffect(() => {
 		// Initialize to "ready" for first daily visit

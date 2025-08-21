@@ -147,10 +147,9 @@ const userInfoRegister = async (
 	}
 };
 
-const makePayment = async (payload: {
-	email: string;
-	amount: number;
-}): Promise<AxiosResponse["data"]> => {
+const makePayment = async (
+	payload: SubscriptionParams
+): Promise<AxiosResponse["data"]> => {
 	try {
 		const response = await axiosInstance.post(`/payment/init`, payload);
 

@@ -96,7 +96,7 @@ function PhotoUpload() {
 				setVerifyPhotoType("selfie");
 				retake();
 			} else {
-				navigate(authRoutes.VERIFY_PAYMENT, { replace: true });
+				navigate("/explore", { replace: true });
 			}
 		} catch (error: any) {
 			console.log(error);

@@ -45,6 +45,7 @@ function MoreActions({
 		// 2: () => setOpenModal("invite"),
 		// 1: () => null,
 		1: () => navigate("/settings"),
+		2: () => navigate("/subscription"),
 	};
 
 	const { handleItemClick } = usePopoverActions({

@@ -26,11 +26,7 @@ function Sidebar() {
 			{user && (
 				<div className="absolute inset-x-0 bottom-6 mx-4">
 					<div className="row-flex-start gap-4 transition-all">
-						<Link
-							to={`/profile/${replaceSpaceWithUnderscore(
-								user.full_name || ""
-							)}`}
-						>
+						<Link to={`/profile/`}>
 							{user?.cover_pic ? (
 								<AvatarWrapper
 									src={user?.avatar || images.default_avatar}

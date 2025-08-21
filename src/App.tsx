@@ -12,13 +12,13 @@ const AppWrapper = () => {
 	const navigate = useNavigate();
 
 	return (
-		<AuthProvider navigate={navigate}>
-			<UserLocationProvider>
-				<GlobalProvider>
+		<GlobalProvider>
+			<AuthProvider navigate={navigate}>
+				<UserLocationProvider>
 					<AppRouter />
-				</GlobalProvider>
-			</UserLocationProvider>
-		</AuthProvider>
+				</UserLocationProvider>
+			</AuthProvider>
+		</GlobalProvider>
 	);
 };
 

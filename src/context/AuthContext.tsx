@@ -12,7 +12,6 @@ import { axiosBaseUrl } from "@/server/axios";
 import { showToast } from "@/lib/utils";
 import { extractErrorMessage } from "@/lib/errorUtils";
 import { decryptObject, encryptObject } from "@/lib";
-
 type AuthContextType = {
 	user?: UserType | null;
 	token?: string | null;
@@ -37,7 +36,7 @@ type AuthContextType = {
 		reset_token: string
 	) => Promise<void>;
 	handleUpdateUserProfile: (data: UserInfoParams) => Promise<void>;
-	handleVerificationPayment: (email: string, amount: number) => Promise<void>;
+	handleVerificationPayment: (payload: SubscriptionParams) => Promise<void>;
 	handleLogout: () => Promise<void>;
 	handleDeleteAccount: () => Promise<void>;
 	handleGoogleResponse: (response: any, returnTo: string) => Promise<void>;
@@ -65,11 +64,13 @@ export default function AuthProvider({
 	const fetchUser = async () => {
 		try {
 			const res = await authApi.getAuthUser();
+			// refetch();
 
 			if (res?.status !== 200)
 				throw new Error(res?.message || "Error getting authenticated user");
 
 			const token = localStorage.getItem("feelingz-token");
+			console.log("token", token);
 			let parsedToken = "";
 			try {
 				parsedToken = token ? JSON.parse(token) : "";
@@ -78,6 +79,7 @@ export default function AuthProvider({
 				throw new Error("Invalid session token");
 			}
 			const currentUser = await setUserSession(res.data, parsedToken);
+			// const currentUser = await setUserSession(userProfile, parsedToken);
 
 			if (
 				!currentUser.is_email_verified &&
@@ -99,8 +101,6 @@ export default function AuthProvider({
 				} else {
 					setToken(null);
 					setUser(null);
-
-					// navigate("/signup");
 				}
 			} catch (parseError) {
 				console.error("Session storage parsing error:", parseError);
@@ -121,7 +121,7 @@ export default function AuthProvider({
 			pathname.startsWith(path)
 		);
 
-		if (shouldFetchUser) {
+		if (shouldFetchUser && user) {
 			fetchUser();
 		}
 	}, [pathname]);
@@ -142,13 +142,13 @@ export default function AuthProvider({
 			setUser(currentUser);
 			setToken(authToken);
 
-			const encryptedUser = await encryptObject(currentUser);
 			localStorage.setItem("feelingz-token", JSON.stringify(authToken));
+			const encryptedUser = await encryptObject(currentUser);
 			localStorage.setItem("feelingz-currentUser", encryptedUser);
 
 			return currentUser;
 		},
-		[setToken, setUser]
+		[]
 	);
 
 	const handleLogin = async (
@@ -165,6 +165,8 @@ export default function AuthProvider({
 
 			if (!res?.data || res?.status !== 200)
 				throw new Error(res?.message || "Error signing in");
+
+			console.log("res", res);
 
 			const user = res.data?.user;
 			const authToken = res.data?.token;
@@ -423,11 +425,7 @@ export default function AuthProvider({
 		setIsLoadingAuth(true);
 		try {
 			await authApi.logout();
-
-			setToken(null);
-			setUser(null);
-
-			localStorage.clear();
+			clearUser();
 
 			showToast("success", "Logged out successfully");
 			navigate("/signin");
@@ -444,17 +442,15 @@ export default function AuthProvider({
 			setToken(null);
 			setUser(null);
 			localStorage.clear();
+			localStorage.removeItem("feelingz-token");
+			localStorage.removeItem("feelingz-currentUser");
 		} catch (error: any) {}
 	};
 
 	const handleDeleteAccount = async () => {
 		try {
 			await authApi.deleteAccount();
-
-			setToken(null);
-			setUser(null);
-
-			localStorage.clear();
+			clearUser();
 
 			showToast("success", "Account deleted successfully");
 			navigate("/signin");
@@ -464,9 +460,13 @@ export default function AuthProvider({
 		}
 	};
 
-	const handleVerificationPayment = async (email: string, amount: number) => {
+	const handleVerificationPayment = async ({
+		email,
+		amount,
+		slug,
+	}: SubscriptionParams) => {
 		try {
-			const res = await authApi.makePayment({ email, amount });
+			const res = await authApi.makePayment({ email, amount, slug });
 
 			if (res?.status !== 200)
 				throw new Error(res?.message || "Something went wrong");
@@ -478,8 +478,9 @@ export default function AuthProvider({
 				showToast("info", "No payment link found");
 			}
 		} catch (error: any) {
-			const message = error?.message || "Payment initiation failed!";
-			showToast("error", message, "Please try again.");
+			const message = extractErrorMessage(error, "Payment initiation failed!");
+			showToast("error", message);
+			throw error;
 		}
 	};
 
