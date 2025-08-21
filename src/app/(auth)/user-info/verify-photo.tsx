@@ -3,7 +3,7 @@ import { CloudUpload as UploadIcon, Camera } from "@/constants/icons";
 import { cn } from "@/lib/utils";
 import { useUploadImage } from "@/server/actions/profile/useProfile";
 import { useLocation, useNavigate } from "react-router-dom";
-import { authRoutes, MAX_FILE_SIZE, MAX_FILE_SIZE_MB } from "@/constants";
+import { MAX_FILE_SIZE, MAX_FILE_SIZE_MB } from "@/constants";
 import CustomButton from "@/components/reuseables/CustomButton";
 import Webcam from "react-webcam";
 

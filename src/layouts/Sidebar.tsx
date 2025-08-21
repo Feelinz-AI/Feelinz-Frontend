@@ -4,7 +4,6 @@ import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { SidebarLinksProp } from "@/types";
 import { LogOut } from "@/constants/icons";
-import { replaceSpaceWithUnderscore } from "@/lib";
 import { useAuth } from "@/context/AuthContext";
 import { BtnLoader } from "@/components/fallback/FallbackLoader";
 import images from "@/constants/images";
