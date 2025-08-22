@@ -157,7 +157,7 @@ const NotificationsUpdate = () => {
 
 				<p
 					onClick={() => setOpenModal("delete-account")}
-					className="cursor-pointer text-red-600 font-medium"
+					className="cursor-pointer text-red-600 font-medium max-w-max"
 				>
 					{isDeleting ? <LoadMoreIcon className="" /> : "Delete Account"}
 				</p>
