@@ -9,8 +9,10 @@ import { useChangePassword } from "@/server/actions/utils/useUtils";
 import { InferType } from "yup";
 import { useAuth } from "@/context/AuthContext";
 import { useState } from "react";
+import { Modal } from "@/components/ui/components/Modal";
 import BackArrow from "@/components/reuseables/BackArrow";
 import FormWrapper from "@/components/forms/FormWrapper";
+import InfoModal from "../_components/info-modal";
 
 function Settings() {
 	return (
@@ -34,6 +36,7 @@ function Settings() {
 export default Settings;
 function PasswordUpdate() {
 	const { mutateAsync: changePassword, isPending } = useChangePassword();
+
 	const onSubmit = async (
 		values: InferType<typeof ChangePasswordSchema>,
 		actions: any
@@ -62,75 +65,80 @@ function PasswordUpdate() {
 		});
 
 	return (
-		<div className="">
-			<p className="text-xl xl:text-2xl font-semibold tracking-tighter">
-				Update Password
-			</p>
+		<>
+			<div className="">
+				<p className="text-xl xl:text-2xl font-semibold tracking-tighter">
+					Update Password
+				</p>
 
-			<FormWrapper
-				containerStyles="max-w-full px-1 mt-6"
-				formWrapperStyles="gap-3"
-				onSubmit={handleSubmit}
-				isSubmitting={isPending}
-			>
-				<CustomFormField
-					fieldType={FormFieldType.INPUT}
-					name="current_password"
-					label="Current password"
-					labelStyles="labelStyles"
-					field={{
-						value: values.current_password,
-						type: "password",
-					}}
-					onChange={handleChange}
-					onBlur={handleBlur}
-					errors={errors}
-					iconSrc={LockIcon}
-					touched={touched}
-					tag="auth"
-				/>
+				<FormWrapper
+					containerStyles="max-w-full px-1 mt-6"
+					formWrapperStyles="gap-3"
+					onSubmit={handleSubmit}
+					isSubmitting={isPending}
+				>
+					<CustomFormField
+						fieldType={FormFieldType.INPUT}
+						name="current_password"
+						label="Current password"
+						labelStyles="labelStyles"
+						field={{
+							value: values.current_password,
+							type: "password",
+						}}
+						onChange={handleChange}
+						onBlur={handleBlur}
+						errors={errors}
+						iconSrc={LockIcon}
+						touched={touched}
+						tag="auth"
+					/>
 
-				<CustomFormField
-					fieldType={FormFieldType.INPUT}
-					name="password"
-					label="New password"
-					labelStyles="labelStyles"
-					field={{
-						value: values.password,
-						type: "password",
-					}}
-					onChange={handleChange}
-					onBlur={handleBlur}
-					errors={errors}
-					iconSrc={LockIcon}
-					touched={touched}
-					tag="auth"
-				/>
+					<CustomFormField
+						fieldType={FormFieldType.INPUT}
+						name="password"
+						label="New password"
+						labelStyles="labelStyles"
+						field={{
+							value: values.password,
+							type: "password",
+						}}
+						onChange={handleChange}
+						onBlur={handleBlur}
+						errors={errors}
+						iconSrc={LockIcon}
+						touched={touched}
+						tag="auth"
+					/>
 
-				<CustomFormField
-					fieldType={FormFieldType.INPUT}
-					name="password_confirmation"
-					labelStyles="labelStyles"
-					label="Re enter new password"
-					field={{
-						value: values.password_confirmation,
-						type: "password",
-					}}
-					onChange={handleChange}
-					onBlur={handleBlur}
-					errors={errors}
-					iconSrc={LockIcon}
-					touched={touched}
-					tag="auth"
-				/>
-			</FormWrapper>
-		</div>
+					<CustomFormField
+						fieldType={FormFieldType.INPUT}
+						name="password_confirmation"
+						labelStyles="labelStyles"
+						label="Re enter new password"
+						field={{
+							value: values.password_confirmation,
+							type: "password",
+						}}
+						onChange={handleChange}
+						onBlur={handleBlur}
+						errors={errors}
+						iconSrc={LockIcon}
+						touched={touched}
+						tag="auth"
+					/>
+				</FormWrapper>
+			</div>
+		</>
 	);
 }
 
 const NotificationsUpdate = () => {
 	const { handleLogout, isLoadingAuth, handleDeleteAccount, user } = useAuth();
 	const [isDeleting, setIsDeleting] = useState(false);
+	const [openModal, setOpenModal] = useState<
+		"delete-account" | "logout" | false
+	>(false);
 
 	const onDelete = async () => {
 		setIsDeleting(true);
@@ -148,7 +156,7 @@ const NotificationsUpdate = () => {
 				</p>
 
 				<p
-					onClick={onDelete}
+					onClick={() => setOpenModal("delete-account")}
 					className="cursor-pointer text-red-600 font-medium"
 				>
 					{isDeleting ? <LoadMoreIcon className="" /> : "Delete Account"}
@@ -161,8 +169,29 @@ const NotificationsUpdate = () => {
 				variant={"outline"}
 				isLoading={isLoadingAuth}
 				disabled={isLoadingAuth}
-				onClick={() => handleLogout()}
+				onClick={() => setOpenModal("logout")}
 			/>
+
+			<Modal openModal={openModal === "delete-account"}>
+				<InfoModal
+					description={"Are you sure you want to delete your account?"}
+					action={onDelete}
+					actionText={"Delete"}
+					cancelText="Cancel"
+					closeModal={() => setOpenModal(false)}
+					isLoading={isDeleting}
+				/>
+			</Modal>
+
+			<Modal openModal={openModal === "logout"}>
+				<InfoModal
+					description={"Are you sure you want to logout?"}
+					action={handleLogout}
+					actionText={"Log Out"}
+					closeModal={() => setOpenModal(false)}
+					isLoading={isDeleting}
+				/>
+			</Modal>
 		</div>
 	);
 };
