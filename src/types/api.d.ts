@@ -33,6 +33,19 @@ interface UserPreferenceType {
 	updated_at: string;
 }
 
+interface PlanType {
+	id: number;
+	plan_id: number;
+	name: string;
+	slug: string;
+	duration_days: number | null;
+	price: string;
+	features: string[] | null;
+	is_active: boolean;
+	updated_at: string;
+	created_at: string;
+}
+
 interface UserType {
 	id: string;
 	first_name: string;
@@ -64,6 +77,7 @@ interface UserType {
 	updated_at: string;
 	active_chats: number;
 	roles: Role[];
+	plan: any;
 	user_preference: UserPreferenceType;
 
 	userId: string | null;

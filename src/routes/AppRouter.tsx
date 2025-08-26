@@ -39,7 +39,6 @@ const AppRouter = () => {
 				<Routes>
 					<Route element={<LayoutProvider />}>
 						<Route path="*" element={<NotFound />} />
-						<Route index element={<Navigate to="/signup" replace />} />
 						<Route
 							path="/payment/*"
 							element={
@@ -56,6 +55,7 @@ const AppRouter = () => {
 								</AuthProtectedRoute>
 							}
 						>
+							<Route index element={<Navigate to="/signup" replace />} />
 							<Route path="/signin" element={<SignIn />} />
 							<Route path="/signup" element={<SignUp />} />
 							<Route path="/verify-otp" element={<VerifyOTP />} />

@@ -85,7 +85,7 @@ export const useGetUserSubscription = () => {
 		queryFn: () => utilsApi.getUserSubscription(),
 		select: (data) => {
 			return data?.data as {
-				subscription: UserSubscriptionPlanType;
+				subscription: PlanType;
 				freemium: boolean;
 			};
 		},
@@ -99,7 +99,7 @@ export const useGetAllPlans = () => {
 		queryFn: () => utilsApi.getAllPlans(),
 
 		select: (data) => {
-			return data?.data as UserSubscriptionPlanType[];
+			return data?.data as PlanType[];
 		},
 		retry: 1,
 	});

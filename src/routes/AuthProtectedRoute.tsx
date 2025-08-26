@@ -8,30 +8,30 @@ interface RouteCondition {
 	shouldRedirect?: (user: Partial<UserType>) => boolean;
 }
 
-const PROTECTED_ROUTES: RouteCondition[] = [
-	{
-		path: "/signin",
-		shouldRedirect: (user) => !!user && !!user.is_verified,
-	},
-	{
-		path: "/signup",
-		shouldRedirect: (user) => !!user && !!user.paid,
-	},
-	{ path: "/verify-pin", shouldRedirect: (user) => !!user },
-	{ path: "/recover-password", shouldRedirect: (user) => !!user },
-	{ path: "/update-password", shouldRedirect: (user) => !!user },
-	{ path: "/verify-otp", shouldRedirect: (user) => !!user.is_email_verified },
-];
-
-// Convert routes to Set for O(1) lookup
-const AUTH_ROUTES_SET = new Set(PROTECTED_ROUTES.map((route) => route.path));
-
 function AuthProtectedRoute({ children }: PropsWithChildren) {
 	const { user, isLoadingAuth } = useAuth();
 	const { pathname } = useLocation();
 	const navigate = useNavigate();
 	const hasRedirected = useRef(false);
 	const [isLoading, setIsLoading] = useState(true);
+
+	const PROTECTED_ROUTES: RouteCondition[] = [
+		{
+			path: "/signin",
+			shouldRedirect: (user) => !!user && !!user.is_verified,
+		},
+		{
+			path: "/signup",
+			shouldRedirect: (user) => !!user && !!user.is_verified,
+		},
+		{ path: "/verify-pin", shouldRedirect: (user) => !!user },
+		{ path: "/recover-password", shouldRedirect: (user) => !!user },
+		{ path: "/update-password", shouldRedirect: (user) => !!user },
+		{ path: "/verify-otp", shouldRedirect: (user) => !!user.is_email_verified },
+	];
+
+	// Convert routes to Set for O(1) lookup
+	const AUTH_ROUTES_SET = new Set(PROTECTED_ROUTES.map((route) => route.path));
 
 	// Memoize route conditions to avoid recalculating
 	const routeConfig = useMemo(

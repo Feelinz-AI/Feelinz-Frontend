@@ -69,3 +69,15 @@ export const religions_preference = [
 		value: "all",
 	},
 ];
+
+export const test_plan = {
+	id: 1,
+	name: "1 Year",
+	slug: "1-year",
+	duration_days: 365,
+	price: "49.99",
+	features: ["full_access"],
+	is_active: true,
+	created_at: "2025-08-11T17:03:12.000000Z",
+	updated_at: "2025-08-11T17:03:12.000000Z",
+};

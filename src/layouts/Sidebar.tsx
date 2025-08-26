@@ -46,8 +46,9 @@ function Sidebar() {
 									{user?.first_name || "Unknown"}
 								</h3>
 								{user?.first_name && (
-									<p className="text-foreground-100 text-xs italic truncate">
-										@{user?.first_name}
+									<p className="text-foreground-100 font-medium text-sm truncate">
+										{user?.plan?.name || "Free Plan"}
+										{/* @{user?.first_name} */}
 									</p>
 								)}
 							</div>

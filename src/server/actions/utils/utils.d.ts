@@ -37,19 +37,6 @@ interface NotificationType {
 	updated_at: string;
 }
 
-interface UserSubscriptionPlanType {
-	id: number;
-	name: string;
-	plan_id: number;
-	slug: string;
-	duration_days: number;
-	price: string;
-	features: "full_access" | "limited_access";
-	is_active: boolean;
-	created_at: string;
-	updated_at: string;
-}
-
 type SubscriptionSlugType = "freemium" | "3-months" | "6-months" | "1-year";
 type SubscriptionParams = {
 	email: string;

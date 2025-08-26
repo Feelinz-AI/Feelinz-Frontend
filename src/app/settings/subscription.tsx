@@ -8,17 +8,19 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
+import { Modal } from "@/components/ui/components/Modal";
+
 import { CheckIcon } from "@/constants/icons";
 import { useAuth } from "@/context/AuthContext";
 import useEmptyState from "@/hooks/useEmptyState";
-import { cn } from "@/lib/utils";
+import { cn, showToast } from "@/lib/utils";
 import {
 	useGetAllPlans,
 	useGetUserSubscription,
 } from "@/server/actions/utils/useUtils";
 import { motion } from "framer-motion";
 import { useCallback, useMemo, useState } from "react";
+import InfoModal from "../_components/info-modal";
 
 function Subscription() {
 	const { handleVerificationPayment, user } = useAuth();
@@ -26,6 +28,10 @@ function Subscription() {
 	const [isLoading, setIsLoading] = useState<
 		false | { id: number; loading: boolean }
 	>(false);
+	const [openModal, setOpenModal] = useState<null | {
+		open: "cancel-subscription";
+		plan: PlanType;
+	}>(null);
 
 	const {
 		data: userSubscription,
@@ -61,24 +67,17 @@ function Subscription() {
 			: [];
 
 		userPlan && setSelectedPlan(userPlan as any);
+		// setSelectedPlan(test_plan as any);
 
 		return { plans, userPlan };
 	}, [allPlans]);
 
-	const {} = useEmptyState({
-		data: allPlans,
-		isError,
-		noResultTitle: "No plans found",
-		noResultSubText: "No plans found",
-	});
-
 	const handleSelectPlan = useCallback(
 		async (plan: PlanType) => {
 			if (plan.slug === "freemium") {
-				return alert("You are already on the freemium plan");
+				return alert("You currently cannot downgrade to freemium");
 			}
-			setIsLoading({ id: plan.id, loading: true });
-			console.log("Plan selected:", plan);
+			setIsLoading({ id: plan.id, loading: !plans || plans.length === 0 });
 
 			const data = {
 				email: user?.email || "",
@@ -103,6 +102,17 @@ function Subscription() {
 		[handleVerificationPayment, user?.email]
 	);
 
+	const onDelete = useCallback(() => {
+		console.log("DELETE");
+	}, []);
+
+	const { emptyState } = useEmptyState({
+		data: allPlans,
+		isError,
+		noResultTitle: "No plans found",
+		noResultSubText: "",
+	});
+
 	if (isFetchingUserPlan)
 		return (
 			<div className="loader-full">
@@ -111,20 +121,25 @@ function Subscription() {
 		);
 
 	return (
-		<div className="flex-column gap-6 md:gap-12 page-container">
-			<div className="row-flex-btwn gap-4 flex-wrap">
-				<div className="row-flex-start gap-3.5">
+		<>
+			<div className="flex-column gap-6 md:gap-12 page-container">
+				<div className="row-flex-btwn gap-4 flex-wrap">
 					<div className="border border-border shadow-md rounded-sm px-4 py-2.5">
 						<p className="text-secondary font-semibold tracking-wide">
-							{/* Expires in 116 days */}
 							{userPlan?.name && !userSubscription?.freemium
 								? userPlan?.name
 								: "Free Plan"}
 						</p>
 					</div>
+
 					{userSubscription?.freemium === false && (
 						<button
-							onClick={() => null}
+							onClick={() =>
+								setOpenModal({
+									open: "cancel-subscription",
+									plan: userPlan as any,
+								})
+							}
 							className="text-secondary font-semibold"
 						>
 							Cancel Subscription
@@ -132,55 +147,59 @@ function Subscription() {
 					)}
 				</div>
 
-				<div className="rounded-lg py-2.5 px-3.5 border border-border bg-card text-foreground shadow-sm row-flex-btwn gap-4">
+				{/* <div className="rounded-lg py-2.5 px-3.5 border border-border bg-card text-foreground shadow-sm row-flex-btwn gap-4">
 					<p className="font-semibold">Auto-Renew</p>
 
 					<Switch id="auto-renew" />
-				</div>
+				</div> */}
+				{!plans || plans.length === 0 ? (
+					emptyState
+				) : (
+					<div className="grid grid-cols-[repeat(auto-fit,_minmax(320px,_1fr))] gap-8 justify-items-center mt-8">
+						{plans?.map((plan, index) => {
+							const isSelected =
+								plan.id === selectedPlan?.id ||
+								(plan?.slug === "freemium" && !selectedPlan);
+
+							return (
+								<motion.div
+									key={plan.id}
+									initial={{ opacity: 0, y: 20 }}
+									animate={{ opacity: 1, y: 0 }}
+									transition={{ duration: 0.5, delay: 0.1 + index * 0.1 }}
+									whileHover={{ y: -5 }}
+									className="w-full row-flex"
+								>
+									<SubscriptionCard
+										key={plan.id}
+										plan={plan as any}
+										userPlan={userSubscription}
+										isSelected={isSelected}
+										isLoading={isLoading}
+										handleSelectPlan={handleSelectPlan}
+									/>
+								</motion.div>
+							);
+						})}
+					</div>
+				)}
 			</div>
 
-			{false ? (
-				<></>
-			) : (
-				<div className="grid grid-cols-[repeat(auto-fit,_minmax(320px,_1fr))] gap-8 justify-items-center mt-8">
-					{plans?.map((plan, index) => {
-						const isSelected = plan.id === selectedPlan?.id;
-						return (
-							<motion.div
-								key={plan.id}
-								initial={{ opacity: 0, y: 20 }}
-								animate={{ opacity: 1, y: 0 }}
-								transition={{ duration: 0.5, delay: 0.1 + index * 0.1 }}
-								whileHover={{ y: -5 }}
-								className="w-full row-flex"
-							>
-								<SubscriptionCard
-									key={plan.id}
-									plan={plan}
-									isSelected={isSelected}
-									isLoading={isLoading}
-									handleSelectPlan={handleSelectPlan}
-								/>
-							</motion.div>
-						);
-					})}
-				</div>
-			)}
-		</div>
+			<Modal openModal={openModal?.open === "cancel-subscription"}>
+				<InfoModal
+					description={"Are you sure you want to cancel your subscription?"}
+					action={onDelete}
+					actionText={"Cancel Subscription"}
+					cancelText="Cancel"
+					closeModal={() => setOpenModal(null)}
+					isLoading={false}
+				/>
+			</Modal>
+		</>
 	);
 }
 
 export default Subscription;
-
-type PlanType = {
-	id: any;
-	name: string;
-	slug: string;
-	price: string;
-	duration_days: string;
-	isActive: any;
-	features: string[];
-};
 
 const SubscriptionCard = ({
 	plan,
@@ -189,6 +208,7 @@ const SubscriptionCard = ({
 	handleSelectPlan,
 }: {
 	plan: PlanType;
+	userPlan: any;
 	isSelected: boolean;
 	isLoading: any;
 	handleSelectPlan: (plan: PlanType) => void;
@@ -217,7 +237,7 @@ const SubscriptionCard = ({
 					<hr className="border-dashed border-red-400" />
 
 					<ul className="list-outside space-y-3 text-sm">
-						{plan?.features.map((item, index) => (
+						{plan?.features?.map((item, index) => (
 							<motion.li
 								key={index}
 								initial={{ opacity: 0, x: -5 }}
@@ -241,7 +261,13 @@ const SubscriptionCard = ({
 										? "bg-secondary text-white [& svg]:fill-white cursor-auto"
 										: "hover:bg-accent hover:text-accent-foreground hover:border-accent"
 								)}
-								onClick={() => handleSelectPlan(plan)}
+								onClick={
+									isSelected
+										? () => {
+												showToast("info", "Plan already selected");
+										  }
+										: () => handleSelectPlan(plan)
+								}
 								variant={
 									isLoading?.id === plan.id || isSelected
 										? "default"
