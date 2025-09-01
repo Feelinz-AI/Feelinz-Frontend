@@ -2,12 +2,13 @@ import FallbackLoader from "@/components/fallback/FallbackLoader";
 import { authRoutes } from "@/constants";
 import { useAuth } from "@/context/AuthContext";
 import { PropsWithChildren, useEffect, useRef, useState } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 
 function ProtectedRoute({ children }: PropsWithChildren) {
 	const { user } = useAuth();
 	const { pathname } = useLocation();
 	const hasRedirected = useRef(false);
+	const navigate = useNavigate();
 
 	const [isLoading, setIsLoading] = useState(true);
 	const prevUserVerified = useRef<boolean | null>(null);
@@ -27,11 +28,11 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 		// Update previous verification state
 		prevUserVerified.current = user ? !!user.is_verified : null;
 
-		// if (user && !user.is_verified) {
-		// 	hasRedirected.current = true;
-		// 	navigate(authRoutes.VERIFY_OTP, { replace: true });
-		// 	return;
-		// }
+		if (user && !user.is_verified) {
+			hasRedirected.current = true;
+			navigate(authRoutes.VERIFY_OTP, { replace: true });
+			return;
+		}
 
 		setIsLoading(false);
 
