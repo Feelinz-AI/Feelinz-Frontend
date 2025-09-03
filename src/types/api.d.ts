@@ -77,7 +77,7 @@ interface UserType {
 	updated_at: string;
 	active_chats: number;
 	roles: Role[];
-	plan: any;
+	current_plan: any;
 	user_preference: UserPreferenceType;
 
 	userId: string | null;
