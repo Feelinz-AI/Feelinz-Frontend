@@ -185,8 +185,8 @@ function Subscription() {
 				<InfoModal
 					description={"Are you sure you want to cancel your subscription?"}
 					action={onDelete}
-					actionText={"Cancel Subscription"}
-					cancelText="Yes, cancel"
+					actionText={"Yes, cancel"}
+					cancelText="No"
 					closeModal={() => setOpenModal(null)}
 					isLoading={false}
 				/>
