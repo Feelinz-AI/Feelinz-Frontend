@@ -70,6 +70,7 @@ function LayoutProvider() {
 			<Toaster
 				// richColors
 				position={screenSize < 768 ? "top-center" : "bottom-right"}
+				duration={3000}
 				toastOptions={{
 					style: { padding: "0.8rem" },
 					className: "my-toast",
