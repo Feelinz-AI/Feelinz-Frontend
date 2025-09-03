@@ -99,7 +99,7 @@ function Subscription() {
 	);
 
 	const onDelete = useCallback(() => {
-		console.log("DELETE");
+		setOpenModal(null);
 	}, []);
 
 	const { emptyState } = useEmptyState({
@@ -186,7 +186,7 @@ function Subscription() {
 					description={"Are you sure you want to cancel your subscription?"}
 					action={onDelete}
 					actionText={"Cancel Subscription"}
-					cancelText="Cancel"
+					cancelText="Yes, cancel"
 					closeModal={() => setOpenModal(null)}
 					isLoading={false}
 				/>
