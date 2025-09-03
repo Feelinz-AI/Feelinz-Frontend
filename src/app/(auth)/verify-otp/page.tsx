@@ -14,7 +14,13 @@ const OTP_LENGTH = 6;
 const COUNTDOWN_DURATION = 180;
 
 function VerifyOTP() {
-	const { handleVerifyOtp, handleResendOtp, isLoadingAuth, user } = useAuth();
+	const {
+		handleVerifyOtp,
+		handleResendOtp,
+		isLoadingAuth,
+		handleLogout,
+		user,
+	} = useAuth();
 	const [otpValue, setOtpValue] = useState("");
 	const [error, setError] = useState<string | null>(null);
 	const [countdown, setCountdown] = useState(COUNTDOWN_DURATION);
@@ -256,6 +262,16 @@ function VerifyOTP() {
 						)}
 					</span>
 				</div>
+			</div>
+
+			<div className="flex-column gap-3 mt-4">
+				<CustomButton
+					type="button"
+					title="Back to Login"
+					variant="outline"
+					className="w-full"
+					onClick={() => handleLogout()}
+				/>
 			</div>
 		</>
 	);
