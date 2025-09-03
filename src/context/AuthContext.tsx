@@ -70,7 +70,6 @@ export default function AuthProvider({
 				throw new Error(res?.message || "Error getting authenticated user");
 
 			const token = localStorage.getItem("feelingz-token");
-			console.log("token", token);
 			let parsedToken = "";
 			try {
 				parsedToken = token ? JSON.parse(token) : "";
@@ -166,8 +165,6 @@ export default function AuthProvider({
 			if (!res?.data || res?.status !== 200)
 				throw new Error(res?.message || "Error signing in");
 
-			console.log("res", res);
-
 			const user = res.data?.user;
 			const authToken = res.data?.token;
 			const message = "Logged In successfully";
@@ -210,8 +207,6 @@ export default function AuthProvider({
 
 			if (user) {
 				setUserSession(user, authToken);
-
-				console.log("GOOGLE USER", user);
 
 				if (user?.first_name && user?.dob && user?.gender) {
 					navigate("/explore", { replace: true });
@@ -303,7 +298,6 @@ export default function AuthProvider({
 			showToast("success", message);
 		} catch (error: any) {
 			if (error.name === "AbortError" || error.name === "CanceledError") {
-				console.log("OTP resend request canceled");
 				return;
 			}
 			const errorMessage = error?.message || "Failed to resend OTP";
