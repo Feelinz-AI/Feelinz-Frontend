@@ -51,14 +51,7 @@ const withPaymentCallback = <P extends object>() =>
 				return <FallbackLoader />;
 			}
 
-			return (
-				<>
-					{/* {openModal && (
-					<Modal showCloseIcon={false} openModal={openModal}></Modal>
-				)}
-					<WrappedComponent {...props} /> */}
-				</>
-			);
+			return <>{/* <WrappedComponent {...props} />  */}</>;
 		};
 
 		return ProtectedComponent;
