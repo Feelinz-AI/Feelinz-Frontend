@@ -57,11 +57,7 @@ function Subscription() {
 							? `${plan?.duration_days} days`
 							: "0 days",
 						isActive: plan?.is_active || false,
-						features: [
-							"Basic Analytics Dashboard",
-							"5GB Cloud Storage",
-							"Email and Chat Support",
-						],
+						features: ["Free Chat", "Custom domain", "Email and Chat Support"],
 					};
 			  })
 			: [];
