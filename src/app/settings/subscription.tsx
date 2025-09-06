@@ -77,11 +77,10 @@ function Subscription() {
 
 			const data = {
 				email: user?.email || "",
-				// amount:
-				// 	typeof plan.price === "string"
-				// 		? Math.ceil(parseInt(plan.price))
-				// 		: Math.ceil(plan.price),
-				amount: 100,
+				amount:
+					typeof plan.price === "string"
+						? Math.ceil(parseInt(plan.price))
+						: Math.ceil(plan.price),
 				slug: plan.slug as SubscriptionSlugType,
 			};
 
