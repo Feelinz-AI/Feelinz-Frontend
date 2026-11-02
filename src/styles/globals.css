@@ -41,7 +41,7 @@ body {
 	overflow: hidden;
 }
 
-.wrapper :is(a, sbutton) {
+.wrapper :is(a, button) {
 	cursor: pointer;
 }
 
