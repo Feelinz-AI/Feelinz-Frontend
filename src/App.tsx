@@ -1,12 +1,13 @@
 import { BrowserRouter as Router, useNavigate } from "react-router-dom";
+import { NuqsAdapter } from "nuqs/adapters/react-router/v7";
 import AuthProvider from "./context/AuthContext";
 import AppRouter from "./routes/AppRouter";
 import GlobalProvider from "./providers/GlobalProvider";
+import UserLocationProvider from "./context/LocationContext";
 
 import "@/styles/globals.css";
 import "@/styles/index.css";
 import "@/styles/utils.css";
-import UserLocationProvider from "./context/LocationContext";
 
 const AppWrapper = () => {
 	const navigate = useNavigate();
@@ -25,7 +26,9 @@ const AppWrapper = () => {
 function App() {
 	return (
 		<Router>
-			<AppWrapper />
+			<NuqsAdapter>
+				<AppWrapper />
+			</NuqsAdapter>
 		</Router>
 	);
 }

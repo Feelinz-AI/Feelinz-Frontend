@@ -20,7 +20,11 @@ import {
 } from "@/server/actions/utils/useUtils";
 import { motion } from "framer-motion";
 import { useCallback, useMemo, useState } from "react";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
 import InfoModal from "../_components/info-modal";
+
+const MODAL_STATES = ["cancel-subscription"] as const;
+type ModalStateType = (typeof MODAL_STATES)[number];
 
 function Subscription() {
 	const { handleVerificationPayment, user } = useAuth();
@@ -28,10 +32,12 @@ function Subscription() {
 	const [isLoading, setIsLoading] = useState<
 		false | { id: number; loading: boolean }
 	>(false);
-	const [openModal, setOpenModal] = useState<null | {
-		open: "cancel-subscription";
-		plan: PlanType;
-	}>(null);
+	const [modalParam, setModalParam] = useQueryState(
+		"modal",
+		parseAsStringLiteral<ModalStateType>(MODAL_STATES).withOptions({
+			shallow: true,
+		}),
+	);
 
 	const {
 		data: userSubscription,
@@ -42,7 +48,7 @@ function Subscription() {
 
 	const { plans, userPlan } = useMemo(() => {
 		const userPlan = allPlans?.find(
-			(plan) => plan.id === userSubscription?.subscription?.plan_id
+			(plan) => plan.id === userSubscription?.subscription?.plan_id,
 		);
 		const plans = Array.isArray(allPlans)
 			? [...allPlans]?.reverse()?.map((plan) => {
@@ -59,7 +65,7 @@ function Subscription() {
 						isActive: plan?.is_active || false,
 						features: ["Free Chat", "Custom domain", "Email and Chat Support"],
 					};
-			  })
+				})
 			: [];
 
 		userPlan && setSelectedPlan(userPlan as any);
@@ -94,12 +100,12 @@ function Subscription() {
 				setIsLoading(false);
 			}
 		},
-		[handleVerificationPayment, user?.email]
+		[handleVerificationPayment, user?.email],
 	);
 
 	const onDelete = useCallback(() => {
-		setOpenModal(null);
-	}, []);
+		setModalParam(null);
+	}, [setModalParam]);
 
 	const { emptyState } = useEmptyState({
 		data: allPlans,
@@ -129,12 +135,7 @@ function Subscription() {
 
 					{userSubscription?.freemium === false && (
 						<button
-							onClick={() =>
-								setOpenModal({
-									open: "cancel-subscription",
-									plan: userPlan as any,
-								})
-							}
+							onClick={() => setModalParam("cancel-subscription")}
 							className="text-secondary font-semibold"
 						>
 							Cancel Subscription
@@ -180,13 +181,13 @@ function Subscription() {
 				)}
 			</div>
 
-			<Modal openModal={openModal?.open === "cancel-subscription"}>
+			<Modal openModal={modalParam === "cancel-subscription"}>
 				<InfoModal
 					description={"Are you sure you want to cancel your subscription?"}
 					action={onDelete}
 					actionText={"Yes, cancel"}
 					cancelText="No"
-					closeModal={() => setOpenModal(null)}
+					closeModal={() => setModalParam(null)}
 					isLoading={false}
 				/>
 			</Modal>
@@ -254,13 +255,13 @@ const SubscriptionCard = ({
 									"w-max rounded-full sm:min-w-[120px]",
 									isSelected
 										? "bg-secondary text-white [& svg]:fill-white cursor-auto"
-										: "hover:bg-accent hover:text-accent-foreground hover:border-accent"
+										: "hover:bg-accent hover:text-accent-foreground hover:border-accent",
 								)}
 								onClick={
 									isSelected
 										? () => {
 												showToast("info", "Plan already selected");
-										  }
+											}
 										: () => handleSelectPlan(plan)
 								}
 								variant={

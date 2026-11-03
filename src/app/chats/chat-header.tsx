@@ -1,5 +1,6 @@
 import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { cn, showToast } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 import { Modal } from "@/components/ui/components/Modal";
@@ -10,10 +11,8 @@ import {
 } from "@/server/actions/chat/useChat";
 import { setSelectedChat } from "@/redux/features/chatSlice";
 import { useAppDispatch } from "@/types";
-import { useFormik } from "formik";
 import { calculateTimeLeft } from "@/lib";
 import { LockIcon, UnLockIcon } from "@/constants/icons";
-import * as yup from "yup";
 
 import InfoModal from "../_components/info-modal";
 import usePopoverActions from "@/hooks/usePopoverActions";
@@ -25,8 +24,11 @@ import CustomFormField, {
 	FormFieldType,
 } from "@/components/forms/CustomFormField";
 import CustomIcon from "@/components/reuseables/CustomIcon";
+import { useFormik } from "formik";
+import * as yup from "yup";
 
-type ModalType = false | "block" | "report" | "delete" | "unblock";
+const MODAL_STATES = ["block", "report", "delete", "unblock"] as const;
+
 const ChatHeader = ({
 	activeChatIndex,
 	setActiveChatIndex,
@@ -38,14 +40,17 @@ const ChatHeader = ({
 }) => {
 	const navigate = useNavigate();
 	const dispatch = useAppDispatch();
-	const [openModal, setOpenModal] = useState<ModalType>(false);
+	const [modalParam, setModalParam] = useQueryState(
+		"action",
+		parseAsStringLiteral(MODAL_STATES).withOptions({ shallow: true }),
+	);
 
 	const { mutateAsync: deleteChat, isPending: isDeleting } = useDeleteChat();
 	const { mutateAsync: blockUser, isPending: isBlocking } = useBlockUser();
 
 	const activeChat = useMemo(
 		() => chats[activeChatIndex],
-		[activeChatIndex, chats]
+		[activeChatIndex, chats],
 	);
 	const isLoading = isBlocking || isDeleting;
 
@@ -67,20 +72,20 @@ const ChatHeader = ({
 				if (activeChat.status === "pending")
 					showToast(
 						"info",
-						`${activeChat?.other_user?.first_name} is yet to provide consent`
+						`${activeChat?.other_user?.first_name} is yet to provide consent`,
 					);
 				else
 					navigate(
-						`/profile/${activeChat?.other_user.id}/${activeChat.chat_id}`
+						`/profile/${activeChat?.other_user.id}/${activeChat.chat_id}`,
 					);
 			} else {
 				showToast("info", "No Active Chat");
 			}
 		},
 
-		1: () => setOpenModal("block"),
-		2: () => setOpenModal("report"),
-		3: () => setOpenModal("delete"),
+		1: () => setModalParam("block"),
+		2: () => setModalParam("report"),
+		3: () => setModalParam("delete"),
 	};
 
 	const { handleItemClick } = usePopoverActions({
@@ -111,7 +116,7 @@ const ChatHeader = ({
 							const isActive = activeChatIndex === idx;
 							const { hours, minutes, unit } = calculateTimeLeft(
 								chat.created_at,
-								chat.expires_at
+								chat.expires_at,
 							);
 
 							return (
@@ -123,7 +128,7 @@ const ChatHeader = ({
 									}}
 									className={cn(
 										"py-2 md:py-3 flex-1 h-full flex-shrink-0 min-w-[130px] xl:min-w-[150px] w-full max-w-max border-l first:border-l-0 border-input-100 last:border-none first:px-3 px-3.5 row-flex-start gap-2.5 cursor-pointer user-select-none transition",
-										isActive && "bg-background border-b border-b-border"
+										isActive && "bg-background border-b border-b-border",
 									)}
 								>
 									<AvatarWrapper
@@ -144,12 +149,12 @@ const ChatHeader = ({
 														minutes > 0
 															? ` ${minutes}minute${
 																	minutes > 1 ? "s" : ""
-															  } left`
+																} left`
 															: ""
-												  }`
+													}`
 												: unit === "minutes"
-												? `${minutes} minute${minutes > 1 ? "s" : ""} left`
-												: "Expired"}
+													? `${minutes} minute${minutes > 1 ? "s" : ""} left`
+													: "Expired"}
 										</p>
 									</div>
 								</li>
@@ -172,18 +177,18 @@ const ChatHeader = ({
 									if (activeChat.status === "pending")
 										showToast(
 											"info",
-											`${activeChat?.other_user?.first_name} is yet to provide consent`
+											`${activeChat?.other_user?.first_name} is yet to provide consent`,
 										);
 									else
 										navigate(
-											`/profile/${activeChat?.other_user.id}/${activeChat.chat_id}`
+											`/profile/${activeChat?.other_user.id}/${activeChat.chat_id}`,
 										);
 								}}
 								className={cn(
 									"badge mx-auto",
 									activeChat.status === "pending"
 										? "pointer-events-none opacity-50"
-										: ""
+										: "",
 								)}
 							>
 								<p className="font-medium mt-px">
@@ -215,35 +220,35 @@ const ChatHeader = ({
 				)}
 			</div>
 
-			<Modal openModal={Boolean(openModal)}>
-				{openModal === "report" ? (
+			<Modal openModal={Boolean(modalParam)}>
+				{modalParam === "report" ? (
 					<ReportForm
 						activeChat={activeChat}
-						closeModal={() => setOpenModal(false)}
+						closeModal={() => setModalParam(null)}
 					/>
 				) : (
 					<InfoModal
 						description={
-							openModal === "delete"
+							modalParam === "delete"
 								? `Are you sure you want to delete your chat with ${user_info.first_name}?`
-								: openModal === "block"
-								? `Are you sure you want to block ${user_info.first_name}? They will not appear in your Terrific Three again.`
-								: ``
+								: modalParam === "block"
+									? `Are you sure you want to block ${user_info.first_name}? They will not appear in your Terrific Three again.`
+									: ``
 						}
 						action={async () => {
 							const data = {
 								chat_id: activeChat.chat_id,
 							};
-							if (openModal === "delete") {
+							if (modalParam === "delete") {
 								await deleteChat(data);
-							} else if (openModal === "block") {
+							} else if (modalParam === "block") {
 								await blockUser(data);
 							}
-							setOpenModal(false);
+							setModalParam(null);
 						}}
-						actionText={openModal === "delete" ? "Delete" : "Block"}
+						actionText={modalParam === "delete" ? "Delete" : "Block"}
 						cancelText="Cancel"
-						closeModal={() => setOpenModal(false)}
+						closeModal={() => setModalParam(null)}
 						isLoading={isLoading}
 					/>
 				)}

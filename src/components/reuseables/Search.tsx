@@ -4,7 +4,7 @@ import { SearchIcon } from "@/constants/icons";
 import { InputHTMLAttributes, useEffect, useMemo, useState } from "react";
 import debounce from "lodash/debounce"; // Ensure lodash is installed
 
-type SearchProps = InputHTMLAttributes<HTMLInputElement> & {
+type SearchProps = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> & {
 	containerStyles?: string;
 	hideIcon?: boolean;
 	onChange: (value: string) => void;
@@ -15,9 +15,18 @@ function Search({
 	containerStyles,
 	hideIcon = false,
 	placeholder = "Search...",
+	value: externalValue,
 	...props
 }: SearchProps) {
-	const [value, setValue] = useState("");
+	const [value, setValue] = useState(
+		typeof externalValue === "string" ? externalValue : ""
+	);
+
+	useEffect(() => {
+		if (typeof externalValue === "string" && externalValue !== value) {
+			setValue(externalValue);
+		}
+	}, [externalValue]);
 
 	const debouncedOnChange = useMemo(
 		() => debounce((val: string) => onChange(val), 500),

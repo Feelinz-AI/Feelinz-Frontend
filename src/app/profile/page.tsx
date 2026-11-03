@@ -1,12 +1,14 @@
 import { cn } from "@/lib/utils";
 import {
 	ChangeEvent,
+	Suspense,
 	useCallback,
 	useEffect,
 	useMemo,
 	useRef,
 	useState,
 } from "react";
+import { parseAsString, useQueryState } from "nuqs";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ChatIcon, EditIcon, VerifiedIcon } from "@/constants/icons";
@@ -32,7 +34,7 @@ import CustomButton from "@/components/reuseables/CustomButton";
 import useCheckActiveChats from "@/hooks/useCheckActiveChats";
 import useHandleImageUpload from "@/hooks/useHandleImageUpload";
 
-function Profile() {
+function ProfileContent() {
 	const {
 		user_id,
 		chat_id,
@@ -59,22 +61,28 @@ function Profile() {
 		[userProfile, userInfo]
 	);
 
-	const { state, search } = useLocation();
+	const { state } = useLocation();
 	const newChatRequest = state?.newChatRequest;
-	const currentTab = useMemo(() => {
-		const searchParams = new URLSearchParams(search);
-		const tabParam = searchParams.get("tab");
+	const defaultTab = isMyProfile ? "bio" : "media";
+	const [tabParam, setTabParam] = useQueryState(
+		"tab",
+		parseAsString.withDefault(defaultTab).withOptions({ shallow: true })
+	);
 
-		if (tabParam && ["bio", "media", "reactions"].includes(tabParam)) {
-			// Only allow "bio" tab for profile owner
-			if (tabParam === "bio" && !isMyProfile) {
-				return "media";
-			}
+	const activeTab = useMemo(() => {
+		if (tabParam === "bio" && !isMyProfile) {
+			return "media";
+		}
+		if (["bio", "media", "reactions"].includes(tabParam)) {
 			return tabParam;
 		}
+		return defaultTab;
+	}, [tabParam, isMyProfile, defaultTab]);
 
-		return state?.currentTab || (isMyProfile ? "bio" : "media");
-	}, [search, state, isMyProfile]);
+	const [viewParam, setViewParam] = useQueryState(
+		"view",
+		parseAsString.withOptions({ shallow: true })
+	);
 
 	const [profileImage, setProfileImage] = useState<string | null>(
 		userProfile?.avatar || images.fallback_profile
@@ -82,11 +90,18 @@ function Profile() {
 	const [bannerImage, setBannerImage] = useState<string | null>(
 		userProfile?.cover_pic!
 	);
-	const [openModal, setOpenModal] = useState(false);
-	const [activeImage, setActiveImage] = useState<{
-		type: "profileImage" | "bannerImage";
-		path: string;
-	} | null>(null);
+
+	const activeImage = useMemo(() => {
+		if (viewParam === "banner") {
+			return { type: "bannerImage" as const, path: bannerImage || "" };
+		}
+		if (viewParam === "avatar") {
+			return { type: "profileImage" as const, path: profileImage || "" };
+		}
+		return null;
+	}, [viewParam, bannerImage, profileImage]);
+
+	const openModal = Boolean(activeImage);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const { mutateAsync: uploadImage } = useUploadImage();
@@ -168,10 +183,7 @@ function Profile() {
 				{/* BANNER */}
 				<div className="relative h-[20vh] sm:h-[30vh] max-h-[250px] flex overflow-hidden">
 					<div
-						onClick={() => {
-							setActiveImage({ type: "bannerImage", path: bannerImage || "" });
-							setOpenModal(true);
-						}}
+						onClick={() => setViewParam("banner")}
 						className="flex w-full flex-grow bg-background-100 bg-origin-content bg-center bg-cover bg-no-repeat"
 						style={{
 							backgroundImage: `url('${
@@ -210,13 +222,7 @@ function Profile() {
 					<div className="row-flex-btwn relative">
 						<div
 							className="w-max pointer-events-auto -mt-12 md:-mt-14"
-							onClick={() => {
-								setActiveImage({
-									type: "profileImage",
-									path: profileImage || "",
-								});
-								setOpenModal(true);
-							}}
+							onClick={() => setViewParam("avatar")}
 						>
 							{profileImage ? (
 								<AvatarWrapper
@@ -269,7 +275,7 @@ function Profile() {
 				</div>
 
 				<div className="max-w-2xl mx-auto py-8 px-3">
-					<Tabs defaultValue={currentTab} className="">
+					<Tabs value={activeTab} onValueChange={(val) => setTabParam(val)} className="">
 						<TabsList
 							className={cn(
 								"grid w-full sm:max-w-max mx-auto",
@@ -322,10 +328,7 @@ function Profile() {
 
 					<Modal
 						openModal={openModal}
-						setOpenModal={() => {
-							setOpenModal(false);
-							setActiveImage(null);
-						}}
+						setOpenModal={() => setViewParam(null)}
 						modalStyles="h-[480px] !p-0 md:w-[480px] overflow-hidden"
 						showCloseIcon
 					>
@@ -368,8 +371,7 @@ function Profile() {
 											ref={fileInputRef}
 											onChange={(e) => {
 												handleFileChange(e, activeImage.type);
-												setOpenModal(false);
-												setActiveImage(null);
+												setViewParam(null);
 											}}
 										/>
 									</>
@@ -380,6 +382,14 @@ function Profile() {
 				</>
 			)}
 		</>
+	);
+}
+
+function Profile() {
+	return (
+		<Suspense fallback={<ProfileHeaderSkeleton />}>
+			<ProfileContent />
+		</Suspense>
 	);
 }
 

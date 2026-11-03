@@ -2,12 +2,18 @@ import { Modal } from "@/components/ui/components/Modal";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { EditProfileModal } from "./EditForms";
 import { calculateAge } from "@/lib";
 
+const MODAL_STATES = ["edit-profile"] as const;
+export type ModalStateType = (typeof MODAL_STATES)[number];
 function Bio({ userProfile }: { userProfile: UserType }) {
-	const [openModal, setOpenModal] = useState<"edit-profile" | false>(false);
+	const [modalParam, setModalParam] = useQueryState(
+		"modal",
+		parseAsStringLiteral(MODAL_STATES).withOptions({ shallow: true }),
+	);
 
 	const profile = useMemo(
 		() => [
@@ -31,7 +37,7 @@ function Bio({ userProfile }: { userProfile: UserType }) {
 			},
 			{ label: "Faith", value: userProfile.faith || "N/A" },
 		],
-		[userProfile]
+		[userProfile],
 	);
 
 	// const lastTwoItems = useMemo(() => profile.slice(-4), [profile]);
@@ -44,7 +50,7 @@ function Bio({ userProfile }: { userProfile: UserType }) {
 						<div className="row-flex !justify-end">
 							<p
 								className="link text-end"
-								onClick={() => setOpenModal("edit-profile")}
+								onClick={() => setModalParam("edit-profile")}
 							>
 								Edit Profile
 							</p>
@@ -74,15 +80,15 @@ function Bio({ userProfile }: { userProfile: UserType }) {
 				</ul>
 			</div>
 
-			{openModal && (
+			{modalParam === "edit-profile" && (
 				<Modal
-					openModal={openModal === "edit-profile"}
-					setOpenModal={() => setOpenModal(false)}
+					openModal={modalParam === "edit-profile"}
+					setOpenModal={() => setModalParam(null)}
 					modalStyles="max-w-[420px] max-md:!max-h-[590px]"
 				>
 					<EditProfileModal
 						profile={userProfile}
-						closeModal={() => setOpenModal(false)}
+						closeModal={() => setModalParam(null)}
 					/>
 				</Modal>
 			)}

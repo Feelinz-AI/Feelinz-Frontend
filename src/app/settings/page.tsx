@@ -9,6 +9,7 @@ import { useChangePassword } from "@/server/actions/utils/useUtils";
 import { InferType } from "yup";
 import { useAuth } from "@/context/AuthContext";
 import { useState } from "react";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { Modal } from "@/components/ui/components/Modal";
 import BackArrow from "@/components/reuseables/BackArrow";
 import FormWrapper from "@/components/forms/FormWrapper";
@@ -34,12 +35,13 @@ function Settings() {
 }
 
 export default Settings;
+
 function PasswordUpdate() {
 	const { mutateAsync: changePassword, isPending } = useChangePassword();
 
 	const onSubmit = async (
 		values: InferType<typeof ChangePasswordSchema>,
-		actions: any
+		actions: any,
 	) => {
 		const data = { ...values };
 
@@ -133,12 +135,15 @@ function PasswordUpdate() {
 	);
 }
 
+const MODAL_STATES = ["delete-account", "logout"] as const;
+export type ModalStateType = (typeof MODAL_STATES)[number];
 const NotificationsUpdate = () => {
 	const { handleLogout, isLoadingAuth, handleDeleteAccount, user } = useAuth();
 	const [isDeleting, setIsDeleting] = useState(false);
-	const [openModal, setOpenModal] = useState<
-		"delete-account" | "logout" | false
-	>(false);
+	const [modalParam, setModalParam] = useQueryState(
+		"modal",
+		parseAsStringLiteral(MODAL_STATES).withOptions({ shallow: true }),
+	);
 
 	const onDelete = async () => {
 		setIsDeleting(true);
@@ -156,7 +161,7 @@ const NotificationsUpdate = () => {
 				</p>
 
 				<p
-					onClick={() => setOpenModal("delete-account")}
+					onClick={() => setModalParam("delete-account")}
 					className="cursor-pointer text-red-600 font-medium max-w-max"
 				>
 					{isDeleting ? <LoadMoreIcon className="" /> : "Delete Account"}
@@ -169,26 +174,26 @@ const NotificationsUpdate = () => {
 				variant={"outline"}
 				isLoading={isLoadingAuth}
 				disabled={isLoadingAuth}
-				onClick={() => setOpenModal("logout")}
+				onClick={() => setModalParam("logout")}
 			/>
 
-			<Modal openModal={openModal === "delete-account"}>
+			<Modal openModal={modalParam === "delete-account"}>
 				<InfoModal
 					description={"Are you sure you want to delete your account?"}
 					action={onDelete}
 					actionText={"Delete"}
 					cancelText="Cancel"
-					closeModal={() => setOpenModal(false)}
+					closeModal={() => setModalParam(null)}
 					isLoading={isDeleting}
 				/>
 			</Modal>
 
-			<Modal openModal={openModal === "logout"}>
+			<Modal openModal={modalParam === "logout"}>
 				<InfoModal
 					description={"Are you sure you want to logout?"}
 					action={handleLogout}
 					actionText={"Log Out"}
-					closeModal={() => setOpenModal(false)}
+					closeModal={() => setModalParam(null)}
 					isLoading={isDeleting}
 				/>
 			</Modal>

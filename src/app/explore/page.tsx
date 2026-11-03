@@ -4,12 +4,14 @@ import { useGetAllArticles } from "@/server/actions/explore/useExplore";
 import { useInView } from "react-intersection-observer";
 import {
 	Fragment,
+	Suspense,
 	useCallback,
 	useContext,
 	useEffect,
 	useMemo,
-	useState,
 } from "react";
+import { parseAsString, useQueryState } from "nuqs";
+import { useDebounce } from "@/hooks/useDebounce";
 import { setPosts } from "@/redux/features/postSlice";
 import { LoadMoreIcon } from "@/constants/icons";
 import { debounce } from "lodash";
@@ -18,13 +20,17 @@ import Search from "@/components/reuseables/Search";
 import useEmptyState from "@/hooks/useEmptyState";
 import Post from "../_components/Post";
 
-function Explore() {
+function ExploreContent() {
 	const dispatch = useAppDispatch();
 	const { ref, inView } = useInView({
 		threshold: 0.1,
 		rootMargin: "200px",
 	});
-	const [searchValue, setSearchValue] = useState("");
+	const [searchParam, setSearchParam] = useQueryState(
+		"search",
+		parseAsString.withDefault("").withOptions({ shallow: true })
+	);
+	const debouncedSearch = useDebounce(searchParam, 500);
 	const { scrollRef } = useContext(ScrollContext);
 
 	const {
@@ -35,7 +41,7 @@ function Explore() {
 		isLoading,
 		isError,
 		error,
-	} = useGetAllArticles({ searchValue });
+	} = useGetAllArticles({ searchValue: debouncedSearch });
 
 	const flattenedArticles = useMemo(
 		() => data?.pages.flatMap((page: any) => page.data.data) ?? [],
@@ -52,10 +58,10 @@ function Explore() {
 		data: flattenedArticles,
 		isError,
 		error,
-		noResultTitle: searchValue
-			? `No results for "${searchValue}"`
+		noResultTitle: searchParam
+			? `No results for "${searchParam}"`
 			: "No articles found",
-		noResultSubText: searchValue
+		noResultSubText: searchParam
 			? "Try a different search term."
 			: "Check back later for new content.",
 	});
@@ -110,7 +116,8 @@ function Explore() {
 			<div className="flex-column gap-4">
 				<Search
 					disabled={isLoading}
-					onChange={(value) => setSearchValue(value as string)}
+					value={searchParam}
+					onChange={(value) => setSearchParam(value || null)}
 				/>
 
 				{isLoading ? (
@@ -146,6 +153,14 @@ function Explore() {
 				)}
 			</div>
 		</div>
+	);
+}
+
+function Explore() {
+	return (
+		<Suspense fallback={<div className="page-container" />}>
+			<ExploreContent />
+		</Suspense>
 	);
 }
 

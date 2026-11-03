@@ -5,6 +5,7 @@ import FormWrapper from "@/components/forms/FormWrapper";
 import { Modal } from "@/components/ui/components/Modal";
 import { useFormik } from "formik";
 import { useEffect, useMemo, useState } from "react";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { genders, religions_preference, zodiac_signs } from "@/constants/data";
 import { SelectItem } from "@/components/ui/select";
 import { Box, Slider } from "@mui/material/";
@@ -22,11 +23,15 @@ import { useUserLocation } from "@/context/LocationContext";
 import Select from "react-select";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 
+const MODAL_TYPES = ["take-break", "preference", "confirm"] as const;
+export type DropdownModalType = (typeof MODAL_TYPES)[number];
+
 function UserPreference() {
 	const { data: userPreference } = useGetUserPreference();
-	const [openModal, setOpenModal] = useState<
-		"take-break" | "preference" | "confirm" | false
-	>(false);
+	const [modalParam, setModalParam] = useQueryState(
+		"modal",
+		parseAsStringLiteral(MODAL_TYPES).withOptions({ shallow: true }),
+	);
 	const { countries, states, cities, handleCountryChange, handleStateChange } =
 		useUserLocation();
 
@@ -63,16 +68,16 @@ function UserPreference() {
 		<>
 			<div
 				className="text-base row-flex-start gap-3.5"
-				onClick={() => setOpenModal("preference")}
+				onClick={() => setModalParam("preference")}
 			>
 				<Filter className="size-5" />
 				<p className="flex-1">Preference</p>
 			</div>
 
-			{openModal && (
+			{modalParam === "preference" && (
 				<Modal
-					openModal={openModal === "preference"}
-					setOpenModal={() => setOpenModal(false)}
+					openModal={modalParam === "preference"}
+					setOpenModal={() => setModalParam(null)}
 					title="Partner Preferences"
 				>
 					<UserPreferenceForm
@@ -85,7 +90,7 @@ function UserPreference() {
 						setSelectedState={setSelectedState}
 						handleCountryChange={handleCountryChange}
 						handleStateChange={handleStateChange}
-						closeModal={() => setOpenModal(false)}
+						closeModal={() => setModalParam(null)}
 					/>
 				</Modal>
 			)}
@@ -132,7 +137,7 @@ const TakeBreakModal = ({
 								<p className="font-light tracking-tighter mt-px">{option}</p>
 							</div>
 						);
-					}
+					},
 				)}
 			</div>
 
@@ -184,7 +189,7 @@ export const UserPreferenceForm = ({
 				value: country.name,
 				country,
 			})),
-		[countries]
+		[countries],
 	);
 
 	const stateOptions = useMemo(
@@ -194,7 +199,7 @@ export const UserPreferenceForm = ({
 				value: state.name,
 				state,
 			})),
-		[states]
+		[states],
 	);
 
 	useEffect(() => {
@@ -205,7 +210,7 @@ export const UserPreferenceForm = ({
 		// @ts-ignore
 		event: Event,
 		newValue: number | number[],
-		activeThumb: number
+		activeThumb: number,
 	) => {
 		if (!Array.isArray(newValue)) return;
 
@@ -259,7 +264,7 @@ export const UserPreferenceForm = ({
 							country:
 								countries.find((c) => c.name === userPreference.country) ||
 								null,
-					  } as any)
+						} as any)
 					: "",
 				state: userPreference?.state
 					? ({
@@ -267,7 +272,7 @@ export const UserPreferenceForm = ({
 							value: userPreference.state,
 							states:
 								states.find((s) => s.name === userPreference.state) || null,
-					  } as any)
+						} as any)
 					: "",
 				zodiac: userPreference?.zodiac || "",
 				religion: userPreference?.faith || "",
