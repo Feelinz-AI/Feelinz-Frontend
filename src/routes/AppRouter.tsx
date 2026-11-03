@@ -27,7 +27,6 @@ import UpdatePassword from "@/app/(auth)/forgot-password/update-password";
 import VerifyPin from "@/app/(auth)/forgot-password/verify-pin";
 import ProtectedRoute from "./ProtectedRoute";
 import withPaymentCallback from "@/hocs/withPaymentCallback";
-import Subscription from "@/app/settings/subscription";
 
 const CheckPaymentStatus = withPaymentCallback();
 
@@ -93,7 +92,7 @@ const AppRouter = () => {
 							<Route path="/notifications" element={<Notifications />} />
 							<Route path="/friends" element={<Friends />} />
 							<Route path="/bookmarks" element={<Bookmarks />} />
-							<Route path="/subscription" element={<Subscription />} />
+							{/* <Route path="/subscription" element={<Subscription />} /> */}
 						</Route>
 					</Route>
 				</Routes>

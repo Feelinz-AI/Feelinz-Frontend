@@ -8,10 +8,15 @@ import {
 import { authApi } from "@/server/actions/auth";
 import { NavigateFunction, useLocation } from "react-router-dom";
 import { useCallback } from "react";
-import { axiosBaseUrl } from "@/server/axios";
+import {
+	axiosBaseUrl,
+	getAccessToken,
+	getRefreshToken,
+	setAccessToken,
+	setRefreshToken,
+} from "@/lib/axios";
 import { showToast } from "@/lib/utils";
 import { extractErrorMessage } from "@/lib/errorUtils";
-import { decryptObject, encryptObject } from "@/lib";
 type AuthContextType = {
 	user?: UserType | null;
 	token?: string | null;
@@ -19,21 +24,21 @@ type AuthContextType = {
 		email: string,
 		password: string,
 		remember?: boolean,
-		returnTo?: string
+		returnTo?: string,
 	) => Promise<void>;
 	handleRegister: (data: RegisterUserParams) => Promise<void>;
 	handleVerifyOtp: (userId: string, otp: number) => Promise<void>;
 	handleResendOtp: (
 		email: string,
 		user_id: string,
-		options?: { signal?: AbortSignal }
+		options?: { signal?: AbortSignal },
 	) => Promise<void>;
 	handleForgotPassword: (email: string) => Promise<void>;
 	handleVerifyPasswordPin: (pin: number, email: string) => Promise<void>;
 	handleResetPassword: (
 		password: string,
 		password_confirmation: string,
-		reset_token: string
+		reset_token: string,
 	) => Promise<void>;
 	handleUpdateUserProfile: (data: UserInfoParams) => Promise<void>;
 	handleVerificationPayment: (payload: SubscriptionParams) => Promise<void>;
@@ -57,28 +62,25 @@ export default function AuthProvider({
 	...props
 }: AuthProviderType) {
 	const [user, setUser] = useState<UserType | null>();
-	const [token, setToken] = useState<string | null>();
+	const [token, setToken] = useState<string | null>(() => getAccessToken());
 	const [isLoadingAuth, setIsLoadingAuth] = useState(false);
 	const { pathname } = useLocation();
 
 	const fetchUser = async () => {
+		if (!getAccessToken() && !getRefreshToken()) {
+			setUser(null);
+			setToken(null);
+			return;
+		}
+
 		try {
 			const res = await authApi.getAuthUser();
-			// refetch();
 
 			if (res?.status !== 200)
 				throw new Error(res?.message || "Error getting authenticated user");
 
-			const token = localStorage.getItem("feelingz-token");
-			let parsedToken = "";
-			try {
-				parsedToken = token ? JSON.parse(token) : "";
-			} catch (parseError) {
-				console.error("Token parsing error:", parseError);
-				throw new Error("Invalid session token");
-			}
-			const currentUser = await setUserSession(res.data, parsedToken);
-			// const currentUser = await setUserSession(userProfile, parsedToken);
+			const currentAccessToken = getAccessToken() || "";
+			const currentUser = await setUserSession(res.data, currentAccessToken);
 
 			if (
 				!currentUser.is_email_verified &&
@@ -89,23 +91,9 @@ export default function AuthProvider({
 				navigate("/explore");
 			}
 		} catch (error: any) {
-			const encryptedUser = localStorage.getItem("feelingz-currentUser");
-			const token = localStorage.getItem("feelingz-token");
-
-			try {
-				if (encryptedUser && token) {
-					const currentUser = await decryptObject(encryptedUser);
-					setToken(JSON.parse(token));
-					setUser(currentUser);
-				} else {
-					setToken(null);
-					setUser(null);
-				}
-			} catch (parseError) {
-				console.error("Session storage parsing error:", parseError);
-				setToken(null);
-				setUser(null);
-			}
+			setToken(null);
+			setUser(null);
+			setAccessToken(null);
 		}
 	};
 
@@ -117,7 +105,7 @@ export default function AuthProvider({
 	useEffect(() => {
 		// Run fetchUser when pathname changes to a path starting with /home or /chat
 		const shouldFetchUser = fetchUserPaths.some((path) =>
-			pathname.startsWith(path)
+			pathname.startsWith(path),
 		);
 
 		if (shouldFetchUser && user) {
@@ -129,7 +117,8 @@ export default function AuthProvider({
 		async (
 			user: any,
 			authToken: string,
-			ssoAuth?: boolean
+			ssoAuth?: boolean,
+			refreshToken?: string,
 		): Promise<UserType> => {
 			const currentUser = {
 				...user,
@@ -140,21 +129,21 @@ export default function AuthProvider({
 
 			setUser(currentUser);
 			setToken(authToken);
-
-			localStorage.setItem("feelingz-token", JSON.stringify(authToken));
-			const encryptedUser = await encryptObject(currentUser);
-			localStorage.setItem("feelingz-currentUser", encryptedUser);
+			setAccessToken(authToken);
+			if (refreshToken) {
+				setRefreshToken(refreshToken);
+			}
 
 			return currentUser;
 		},
-		[]
+		[],
 	);
 
 	const handleLogin = async (
 		email: string,
 		password: string,
 		_?: boolean,
-		returnTo?: string
+		returnTo?: string,
 	) => {
 		if (!email || !password) return;
 		setIsLoadingAuth(true);
@@ -167,13 +156,16 @@ export default function AuthProvider({
 
 			const user = res.data?.user;
 			const authToken = res.data?.token;
+			const refreshToken = res.data?.refresh_token || res.data?.refreshToken;
 			const message = "Logged In successfully";
 
 			if (!user) throw new Error("Error signing in");
 
 			setUserSession(
 				{ ...user, active_chats: res?.data?.active_chats },
-				authToken
+				authToken,
+				false,
+				refreshToken,
 			);
 
 			showToast("success", message);
@@ -185,6 +177,8 @@ export default function AuthProvider({
 
 			setToken(null);
 			setUser(null);
+			setAccessToken(null);
+			setRefreshToken(null);
 			showToast("error", message);
 		} finally {
 			setIsLoadingAuth(false);
@@ -204,14 +198,16 @@ export default function AuthProvider({
 
 			const user = res.data?.data?.user;
 			const authToken = res.data?.data?.token;
+			const refreshToken =
+				res.data?.data?.refresh_token || res.data?.data?.refreshToken;
 
 			if (user) {
-				setUserSession(user, authToken);
+				setUserSession(user, authToken, false, refreshToken);
 
 				if (user?.first_name && user?.dob && user?.gender) {
 					navigate("/explore", { replace: true });
 				} else {
-					localStorage.setItem("ssoRedirect", JSON.stringify(true));
+					sessionStorage.setItem("ssoRedirect", JSON.stringify(true));
 					navigate(returnTo || "/user-info", { replace: true });
 				}
 			}
@@ -266,7 +262,7 @@ export default function AuthProvider({
 
 				setUserSession(
 					{ ...user, active_chats: res?.data?.active_chats },
-					authToken
+					authToken,
 				);
 				navigate("/user-info", {
 					replace: true,
@@ -280,13 +276,13 @@ export default function AuthProvider({
 				setIsLoadingAuth(false);
 			}
 		},
-		[navigate]
+		[navigate],
 	);
 
 	const handleResendOtp = async (
 		email: string,
 		user_id: string,
-		options?: { signal?: AbortSignal }
+		options?: { signal?: AbortSignal },
 	) => {
 		if (!email || !user_id) return;
 		try {
@@ -319,7 +315,7 @@ export default function AuthProvider({
 			showToast(
 				"success",
 				message,
-				"A 6-digit PIN has been sent to your email."
+				"A 6-digit PIN has been sent to your email.",
 			);
 			navigate("/verify-pin", { state: { email } });
 		} catch (error: any) {
@@ -360,7 +356,7 @@ export default function AuthProvider({
 	const handleResetPassword = async (
 		password: string,
 		password_confirmation: string,
-		reset_token: string
+		reset_token: string,
 	) => {
 		if (!password || !password_confirmation) return;
 		setIsLoadingAuth(true);
@@ -406,7 +402,7 @@ export default function AuthProvider({
 		} catch (error: any) {
 			const message = extractErrorMessage(
 				error,
-				"Failed to update user information. Please try again."
+				"Failed to update user information. Please try again.",
 			);
 
 			showToast("error", message);
@@ -435,9 +431,8 @@ export default function AuthProvider({
 		try {
 			setToken(null);
 			setUser(null);
-			localStorage.clear();
-			localStorage.removeItem("feelingz-token");
-			localStorage.removeItem("feelingz-currentUser");
+			setAccessToken(null);
+			setRefreshToken(null);
 		} catch (error: any) {}
 	};
 

@@ -37,7 +37,7 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 	// Memoize route conditions to avoid recalculating
 	const routeConfig = useMemo(
 		() => PROTECTED_ROUTES.find((route) => route.path === pathname),
-		[pathname]
+		[pathname],
 	);
 
 	useEffect(() => {
@@ -45,7 +45,7 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 		if (hasRedirected.current || user === undefined) {
 			return;
 		}
-		const ssoRedirect = localStorage.getItem("ssoRedirect");
+		const ssoRedirect = sessionStorage.getItem("ssoRedirect");
 		const shouldRedirect = ssoRedirect ? JSON.parse(ssoRedirect) : false;
 
 		// Check if the current path requires a redirect
@@ -53,7 +53,7 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 			if (routeConfig?.shouldRedirect?.(user)) {
 				if (shouldRedirect && !isLoadingAuth && pathname !== "/user-info") {
 					hasRedirected.current = true;
-					localStorage.removeItem("ssoRedirect");
+					sessionStorage.removeItem("ssoRedirect");
 					navigate("/user-info", { replace: true });
 				} else {
 					hasRedirected.current = true;
