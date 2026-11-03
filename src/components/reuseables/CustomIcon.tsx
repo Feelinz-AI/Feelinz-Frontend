@@ -13,7 +13,7 @@ const iconBgVariants = cva("", {
 		},
 		iconBgColor: {
 			default: "bg-background",
-			grey: "bg-[#F1F1F1]",
+			grey: "bg-icon-bgColor",
 			secondary: "",
 		},
 

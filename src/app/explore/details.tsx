@@ -127,7 +127,7 @@ function PostDetails() {
 				{/* BANNER */}
 				<div className="relative h-[60vh] max-h-[420px] flex overflow-hidden">
 					<div
-						className="flex w-full flex-grow bg-cover bg-no-repeat bg-center bg-[#e0e0e0]"
+						className="flex w-full flex-grow bg-cover bg-no-repeat bg-center bg-background-skeleton"
 						style={{ backgroundImage: `url('${post.banner}')` }}
 					/>
 

@@ -34,6 +34,8 @@ const config = {
 					"100": "var(--background-100)",
 					DEFAULT: "var(--background)",
 					skeleton: "var(--skeleton)",
+					subtle: "var(--background-subtle)",
+					avatar: "var(--avatar-bg)",
 				},
 				foreground: {
 					"100": "var(--foreground-100)",

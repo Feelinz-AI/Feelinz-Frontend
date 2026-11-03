@@ -99,7 +99,7 @@ const CompatibilityQuiz = () => {
 									return (
 										<div
 											key={index}
-											className="row-flex-start gap-2 py-3 px-3 rounded-md bg-[#FBFBFB]"
+											className="row-flex-start gap-2 py-3 px-3 rounded-md bg-background-subtle"
 										>
 											<input
 												type="radio"

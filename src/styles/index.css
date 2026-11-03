@@ -13,9 +13,11 @@
 	:root {
 		--background: #fff;
 		--background-100: #e7e7e7;
+		--background-subtle: #fbfbfb;
+		--avatar-bg: #f4ecec;
 
 		--foreground: #121212;
-		--foreground-100: #414141;
+		--foreground-100: #414141; /* #282828 */
 		--foreground-variant: #344054;
 
 		--secondary: #121212;
@@ -24,7 +26,6 @@
 		--accent: #ffc851;
 		--accent-100: #ffc85123;
 		--accent-foreground: #fff;
-		--accent-variant: #ffc851;
 
 		--border: #ececec;
 		--border-100: #b6b6b6;
@@ -63,30 +64,30 @@
 
 		--header-height: 50px;
 		--footer-height: 60px;
+
+		--gray-50: #f9fafb;
+		--gray-100: #fbfbfb;
+		--gray-200: #e7e7e7;
+		--gray-300: #d0d5dd;
+		--gray-400: #98a2b3;
+		--gray-500: #667085;
+		--gray-600: #414141;
+		--gray-700: #344054;
+		--gray-800: #1d2939;
+		--gray-900: #121212;
+
+		--amber-50: #fffbeb;
+		--amber-100: #fef3c7;
+		--amber-200: #fde68a;
+		--amber-300: #ffc851;
+		--amber-400: #fbbf24;
+		--amber-500: #f6ce46;
+		--amber-600: #d97706;
+		--amber-700: #b45309;
+		--amber-800: #92400e;
+		--amber-900: #78350f;
 	}
 	.dark {
-		--background: oklch(0.141 0.005 285.823);
-		--foreground: oklch(0.985 0 0);
-
-		--card: oklch(0.21 0.006 285.885);
-		--card-foreground: oklch(0.985 0 0);
-		--popover: oklch(0.21 0.006 285.885);
-		--popover-foreground: oklch(0.985 0 0);
-
-		--primary: oklch(0.92 0.004 286.32);
-		--primary-foreground: oklch(0.21 0.006 285.885);
-		--secondary: oklch(0.274 0.006 286.033);
-		--secondary-foreground: oklch(0.985 0 0);
-
-		--muted: oklch(0.274 0.006 286.033);
-		--muted-foreground: oklch(0.705 0.015 286.067);
-		--accent: oklch(0.274 0.006 286.033);
-		--accent-foreground: oklch(0.985 0 0);
-
-		--destructive: oklch(0.704 0.191 22.216);
-		--border: oklch(1 0 0 / 10%);
-		--input: oklch(1 0 0 / 15%);
-		--ring: oklch(0.552 0.016 285.938);
 	}
 }
 
@@ -130,7 +131,7 @@
 		@apply !border !border-red-500 bg-red-100 font-semibold text-red-500;
 	}
 	.link {
-		@apply font-medium text-accent-variant cursor-pointer w-max;
+		@apply font-medium text-accent cursor-pointer w-max;
 	}
 
 	/* UTILITIES STYLES */

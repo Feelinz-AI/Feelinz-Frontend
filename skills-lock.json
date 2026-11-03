@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "skills": {
+    "add-feature": {
+      "source": "../nextjs-agent-kit",
+      "sourceType": "local",
+      "computedHash": "7d4d5e7d2517fc6d76e68bb06c250552391cbf8278afbc33d500344f98c0c249"
+    },
+    "add-modal-sheet": {
+      "source": "../nextjs-agent-kit",
+      "sourceType": "local",
+      "computedHash": "a245a36375e217b1d5a0e5d5d5e8e74521f0b39d116c1c87a56456e529a185fb"
+    },
+    "add-route": {
+      "source": "../nextjs-agent-kit",
+      "sourceType": "local",
+      "computedHash": "3be0913ee5a763d189cf1bf5429f9b7935ad8b5cf9e097b3e2d877defc844b60"
+    },
+    "adopt-app": {
+      "source": "../nextjs-agent-kit",
+      "sourceType": "local",
+      "computedHash": "3fc1e8dfe0054dc4d728f8479cdc16583a31484a35c2fef0c112b16e7b8c3fbb"
+    },
+    "cleanup": {
+      "source": "../nextjs-agent-kit",
+      "sourceType": "local",
+      "computedHash": "d54b7c736aa35db6c330733a64307857243f0e1e3bac3f904bf7c017d5160805"
+    },
+    "feature": {
+      "source": "../nextjs-agent-kit",
+      "sourceType": "local",
+      "computedHash": "1b1c024f52c9692a6d529a5dc04fa41ad8074fbc1ce89134202906ae36f065e6"
+    },
+    "new-app": {
+      "source": "../nextjs-agent-kit",
+      "sourceType": "local",
+      "computedHash": "37c2acaa1426c6f20ca580c1b6511a7a94771f92e0594a9747e2ee2e7a145fda"
+    },
+    "paginate-table": {
+      "source": "../nextjs-agent-kit",
+      "sourceType": "local",
+      "computedHash": "58bd22c86fd0a5cc618fea6bd823c567ca28be615a14e491803436e109ff3451"
+    },
+    "research": {
+      "source": "../nextjs-agent-kit",
+      "sourceType": "local",
+      "computedHash": "b142c6e51a29d80b758ab432ef072c4f367951323abd569217415ce76fe85a0b"
+    },
+    "sync-app": {
+      "source": "../nextjs-agent-kit",
+      "sourceType": "local",
+      "computedHash": "9216aa9144b9f7762379e5ed7d306da23813ac8c17e0e73ebb98bf8b126238f3"
+    },
+    "update-kit": {
+      "source": "../nextjs-agent-kit",
+      "sourceType": "local",
+      "computedHash": "93cfac9d5d04ad9f13420f1529138f1b2e585e8eff4011de71935a28f1e5b0de"
+    }
+  }
+}

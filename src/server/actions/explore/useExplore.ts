@@ -6,11 +6,18 @@ import {
 } from "@tanstack/react-query";
 import { exploreApi } from ".";
 import { showToast } from "@/lib/utils";
+import {
+	exploreQueryKeys,
+	profileQueryKeys,
+	utilsQueryKeys,
+} from "@/server/actions/queryKeys";
+
+export { exploreQueryKeys };
 
 // QUERIES ----------------------------------------------------------------
 export const useGetAllArticles = ({ searchValue }: { searchValue: string }) => {
 	return useInfiniteQuery<any, Error, any>({
-		queryKey: ["articles", "infinite", searchValue],
+		queryKey: exploreQueryKeys.infinite(searchValue),
 		queryFn: ({ pageParam = 1 }) =>
 			exploreApi.getAllArticles({
 				page: pageParam as number,
@@ -43,7 +50,7 @@ export const useGetAllArticles = ({ searchValue }: { searchValue: string }) => {
 
 export const useGetArticleById = (article_id: string) => {
 	return useQuery({
-		queryKey: ["articles", article_id],
+		queryKey: exploreQueryKeys.detail(article_id),
 		queryFn: () => exploreApi.getArticleById({ article_id }),
 		enabled: !!article_id,
 		select: (data) => {
@@ -65,17 +72,17 @@ export const useReactToArticle = () => {
 		},
 		onSuccess: (data) => {
 			queryClient.invalidateQueries({
-				queryKey: ["articles", data.article_id],
+				queryKey: exploreQueryKeys.detail(data.article_id),
 			});
 			queryClient.invalidateQueries({
-				queryKey: ["articles", "infinite"],
+				queryKey: exploreQueryKeys.infiniteAll(),
 			});
-			queryClient.invalidateQueries({ queryKey: ["userReactions"] });
+			queryClient.invalidateQueries({ queryKey: profileQueryKeys.reactions.all() });
 		},
 
 		// @ts-ignore
 		onSettled(data, error, variables, context) {
-			// queryClient.invalidateQueries({ queryKey: ["articles"] });
+			// queryClient.invalidateQueries({ queryKey: exploreQueryKeys.all });
 		},
 		// @ts-ignore
 		onMutate(variables) {},
@@ -101,9 +108,9 @@ export const useBookmarkArticle = () => {
 		onSuccess: (data, variables, context) => {
 			console.log("[Bookmark article data]", data);
 			queryClient.invalidateQueries({
-				queryKey: ["articles", variables.article_id],
+				queryKey: exploreQueryKeys.detail(variables.article_id),
 			});
-			queryClient.invalidateQueries({ queryKey: ["userBookmarks"] });
+			queryClient.invalidateQueries({ queryKey: utilsQueryKeys.bookmarks.all() });
 		},
 	});
 };
@@ -123,7 +130,7 @@ export const useSubscribeToChannel = () => {
 		onSuccess: (data) => {
 			const message = data?.message || "";
 			queryClient.invalidateQueries({
-				queryKey: ["articles"],
+				queryKey: exploreQueryKeys.all,
 			});
 			showToast("success", message);
 		},
@@ -131,6 +138,8 @@ export const useSubscribeToChannel = () => {
 };
 
 export const useDeleteArticle = () => {
+	const queryClient = useQueryClient();
+
 	return useMutation({
 		mutationFn: (data: { article_id: string }) =>
 			exploreApi.deleteArticle(data),
@@ -140,9 +149,8 @@ export const useDeleteArticle = () => {
 			showToast("error", message);
 		},
 		onSuccess: (data) => {
-			const queryClient = useQueryClient();
 			console.log("[Delete article data]", data);
-			queryClient.invalidateQueries({ queryKey: ["articles"] });
+			queryClient.invalidateQueries({ queryKey: exploreQueryKeys.all });
 		},
 	});
 };

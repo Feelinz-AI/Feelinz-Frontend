@@ -15,7 +15,7 @@ function AvatarWrapper({
 	return (
 		<Avatar
 			className={cn(
-				"icon place-items-center leading-none bg-[#F4ECEC] border border-border transition-all clip-circle group overflow-hidden",
+				"icon place-items-center leading-none bg-background-avatar border border-border transition-all clip-circle group overflow-hidden",
 				containerClassName
 			)}
 		>

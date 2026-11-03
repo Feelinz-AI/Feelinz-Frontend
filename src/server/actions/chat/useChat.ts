@@ -2,11 +2,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { showToast } from "@/lib/utils";
 import { chatApi } from ".";
 import { extractErrorMessage } from "@/lib/errorUtils";
+import { chatQueryKeys } from "@/server/actions/queryKeys";
+
+export { chatQueryKeys };
 
 // QUERIES ----------------------------------------------------------------
 export const useGetAllUserChats = () => {
 	return useQuery({
-		queryKey: ["user_chats"],
+		queryKey: chatQueryKeys.lists(),
 		queryFn: () => chatApi.getUserChats(),
 		select: (data) => {
 			const response: UserChats[] =
@@ -29,7 +32,7 @@ export const useGetAllUserChats = () => {
 
 export const useGetUserChatMessages = (chat_id: string) => {
 	return useQuery({
-		queryKey: ["user_chats", chat_id],
+		queryKey: chatQueryKeys.messages(chat_id),
 		queryFn: () => chatApi.getUserChatMessages({ chat_id }),
 		enabled: !!chat_id,
 		select: (data) => {
@@ -65,7 +68,7 @@ export const useSendMessage = () => {
 		},
 		onSuccess: (_data, variables) => {
 			queryClient.invalidateQueries({
-				queryKey: ["user_chats", variables?.chat_id],
+				queryKey: chatQueryKeys.messages(variables?.chat_id),
 			});
 		},
 	});
@@ -84,7 +87,7 @@ export const useAcceptChat = () => {
 			console.log("[Accept Chat data]", data);
 
 			queryClient.invalidateQueries({
-				queryKey: ["user_chats"],
+				queryKey: chatQueryKeys.lists(),
 			});
 		},
 	});
@@ -101,7 +104,7 @@ export const useBlockUser = () => {
 		},
 		onSuccess: (data) => {
 			queryClient.invalidateQueries({
-				queryKey: ["user_chats"],
+				queryKey: chatQueryKeys.lists(),
 			});
 
 			const message = data?.message || "User blocked successfully";
@@ -122,7 +125,7 @@ export const useReportUser = () => {
 		},
 		onSuccess: (data) => {
 			queryClient.invalidateQueries({
-				queryKey: ["user_chats"],
+				queryKey: chatQueryKeys.lists(),
 			});
 
 			const message = data?.message || "User reported successfully";
@@ -143,7 +146,7 @@ export const useDeleteChat = () => {
 		},
 		onSuccess: (data) => {
 			queryClient.invalidateQueries({
-				queryKey: ["user_chats"],
+				queryKey: chatQueryKeys.lists(),
 			});
 			const message = data?.message || "User deleted successfully";
 			showToast("success", message);

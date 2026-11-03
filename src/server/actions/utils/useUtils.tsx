@@ -7,10 +7,13 @@ import {
 import { showToast } from "@/lib/utils";
 import { utilsApi } from ".";
 import { extractErrorMessage } from "@/lib/errorUtils";
+import { utilsQueryKeys } from "@/server/actions/queryKeys";
+
+export { utilsQueryKeys };
 
 export const useGetAllBookmarks = () => {
 	return useInfiniteQuery<any, Error, any>({
-		queryKey: ["userBookmarks", "infinite"],
+		queryKey: utilsQueryKeys.bookmarks.infinite(),
 		queryFn: ({ pageParam = 1 }) =>
 			utilsApi.getAllBookmarks({
 				page: pageParam as number,
@@ -42,7 +45,7 @@ export const useGetAllBookmarks = () => {
 
 export const useGetAllNotifications = () => {
 	return useInfiniteQuery<any, Error, any>({
-		queryKey: ["userNotifications", "infinite"],
+		queryKey: utilsQueryKeys.notifications.infinite(),
 		queryFn: ({ pageParam = 1 }) =>
 			utilsApi.getAllNotifications({
 				page: pageParam as number,
@@ -70,7 +73,7 @@ export const useGetAllNotifications = () => {
 
 export const useGetUserPreference = () => {
 	return useQuery({
-		queryKey: ["userPreference"],
+		queryKey: utilsQueryKeys.preference(),
 		queryFn: () => utilsApi.getUserPreference(),
 		select: (data) => {
 			return data.data as UserPreferenceType;
@@ -81,7 +84,7 @@ export const useGetUserPreference = () => {
 
 export const useGetUserSubscription = () => {
 	return useQuery({
-		queryKey: ["userSubscription"],
+		queryKey: utilsQueryKeys.subscription(),
 		queryFn: () => utilsApi.getUserSubscription(),
 		select: (data) => {
 			return data?.data as {
@@ -95,7 +98,7 @@ export const useGetUserSubscription = () => {
 
 export const useGetAllPlans = () => {
 	return useQuery({
-		queryKey: ["allPlans"],
+		queryKey: utilsQueryKeys.plans(),
 		queryFn: () => utilsApi.getAllPlans(),
 
 		select: (data) => {
@@ -119,7 +122,7 @@ export const useMutateUserPreference = () => {
 			showToast("error", message);
 		},
 		onSuccess: (data) => {
-			queryClient.invalidateQueries({ queryKey: ["userPreference"] });
+			queryClient.invalidateQueries({ queryKey: utilsQueryKeys.preference() });
 
 			const message = data?.message || "Preferences updated successfully";
 			showToast("success", message);

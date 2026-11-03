@@ -30,7 +30,7 @@ function Chat({ chat }: { chat: any }) {
 				)}
 			>
 				{isLoading ? (
-					<BeatLoader size={7} color={"#282828"} />
+					<BeatLoader size={7} color={"var(--foreground-100)"} />
 				) : (
 					<>
 						<p className={`break-words text-sm leading-5`}>{chat?.message}</p>

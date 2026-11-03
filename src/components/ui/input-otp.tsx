@@ -65,7 +65,7 @@ const InputOTPSeparator = React.forwardRef<
 	React.ComponentPropsWithoutRef<"div">
 >(({ ...props }, ref) => (
 	<div ref={ref} role="separator" {...props}>
-		<BsDash className="text-[#606060]" />
+		<BsDash className="text-input-200" />
 	</div>
 ));
 InputOTPSeparator.displayName = "InputOTPSeparator";

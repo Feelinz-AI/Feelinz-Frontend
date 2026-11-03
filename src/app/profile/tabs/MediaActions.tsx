@@ -122,7 +122,7 @@ const MediaActions = ({ media }: { media: any }) => {
 							iconBgVariant={"show-bg"}
 							iconColor={"white"}
 							className="size-7"
-							containerClassName="bg-[#E7E7E7] opacity-80 absolute top-2 right-2 size-8"
+							containerClassName="bg-background-100 opacity-80 absolute top-2 right-2 size-8"
 						/>
 					</div>
 				}

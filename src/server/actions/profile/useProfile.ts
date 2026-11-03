@@ -10,10 +10,13 @@ import { showToast } from "@/lib/utils";
 import { AxiosResponse } from "axios";
 import { extractErrorMessage } from "@/lib/errorUtils";
 import useUser from "@/hooks/useUser";
+import { profileQueryKeys } from "@/server/actions/queryKeys";
+
+export { profileQueryKeys };
 
 export const useGetUserProfile = () => {
 	return useQuery({
-		queryKey: ["userProfile"],
+		queryKey: profileQueryKeys.userProfile(),
 		queryFn: () => profileApi.getUserProfile(),
 		select(data) {
 			return data.data as UserType;
@@ -23,7 +26,7 @@ export const useGetUserProfile = () => {
 
 export const useGetThirdUserProfile = (userId: string) => {
 	return useQuery({
-		queryKey: ["thirdUserProfile", userId],
+		queryKey: profileQueryKeys.thirdUserProfile(userId),
 		queryFn: () => profileApi.getThirdUserProfile({ user_id: userId }),
 		select(data) {
 			return data.data as UserType;
@@ -39,8 +42,8 @@ export const useGetUserMedia = (targetUserId: string) => {
 	if (targetUserId && !isOwnProfile && !targetUserId.trim()) {
 		throw new Error("Invalid user ID provided");
 	}
-	return useQuery<any, Error, any, ["userMedia", string]>({
-		queryKey: ["userMedia", targetUserId],
+	return useQuery<any, Error, any>({
+		queryKey: profileQueryKeys.media.user(targetUserId),
 		queryFn: () => {
 			if (isOwnProfile) {
 				return profileApi.getUserMedia();
@@ -64,9 +67,9 @@ export const useGetUserReactions = (targetUserId?: string) => {
 		throw new Error("Invalid user ID provided");
 	}
 
-	return useInfiniteQuery<any, Error, any, ["userReactions"], number>({
+	return useInfiniteQuery<any, Error, any, ReturnType<typeof profileQueryKeys.reactions.all>, number>({
 		// queryKey: ["userReactions", targetUserId || (userInfo?.userId ?? "")],
-		queryKey: ["userReactions"],
+		queryKey: profileQueryKeys.reactions.all(),
 		queryFn: ({ pageParam = 1 }) => {
 			if (isOwnProfile) {
 				return profileApi.getUserReactions({ page: pageParam as number });
@@ -108,7 +111,7 @@ export const useCreateMedia = () => {
 		onSuccess: (data) => {
 			const message = data?.message || "Media uploaded successfully";
 			showToast("success", message);
-			queryClient.invalidateQueries({ queryKey: ["userMedia"] });
+			queryClient.invalidateQueries({ queryKey: profileQueryKeys.media.all() });
 		},
 	});
 };
@@ -125,10 +128,10 @@ export const useUpdateMedia = () => {
 			profileApi.updateMedia(params),
 		onSuccess: (data, variables) => {
 			queryClient.invalidateQueries({
-				queryKey: ["userMedia", variables.media_id],
+				queryKey: profileQueryKeys.media.detail(variables.media_id),
 			});
-			queryClient.invalidateQueries({ queryKey: ["userMedia"] });
-			queryClient.invalidateQueries({ queryKey: ["userProfile"] });
+			queryClient.invalidateQueries({ queryKey: profileQueryKeys.media.all() });
+			queryClient.invalidateQueries({ queryKey: profileQueryKeys.userProfile() });
 
 			console.log("[Update Media data]", data);
 			const message = data?.message || "Media updated successfully";
@@ -151,22 +154,22 @@ export const useDeleteMedia = () => {
 			profileApi.deleteMedia({ media_id }),
 		onMutate: async ({ media_id }) => {
 			// Optimistic update: cancel queries and remove from cache
-			await queryClient.cancelQueries({ queryKey: ["userMedia"] });
-			const previousMedia = queryClient.getQueryData(["userMedia"]);
+			await queryClient.cancelQueries({ queryKey: profileQueryKeys.media.all() });
+			const previousMedia = queryClient.getQueryData(profileQueryKeys.media.all());
 
-			queryClient.setQueryData(["userMedia"], (old: any) =>
+			queryClient.setQueryData(profileQueryKeys.media.all(), (old: any) =>
 				old?.filter((item: any) => item.id !== media_id)
 			);
 
 			return { previousMedia };
 		},
 		onError: (error: any, _variables, context) => {
-			queryClient.setQueryData(["userMedia"], (context as any)?.previousMedia);
+			queryClient.setQueryData(profileQueryKeys.media.all(), (context as any)?.previousMedia);
 			const message = error?.message || "Failed to delete image";
 			showToast("error", message);
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["userMedia"] });
+			queryClient.invalidateQueries({ queryKey: profileQueryKeys.media.all() });
 		},
 	});
 };
@@ -178,7 +181,7 @@ export const useMakeProfilePicture = () => {
 		mutationFn: async (params: MakeProfileOrCoverParams) =>
 			profileApi.makeProfilePicture(params),
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["userProfile"] });
+			queryClient.invalidateQueries({ queryKey: profileQueryKeys.userProfile() });
 			const message = "Image updated successfully";
 			showToast("info", message);
 		},
@@ -201,7 +204,7 @@ export const useMakeReactionInvisible = () => {
 		mutationFn: async (params: { reaction_id: string }) =>
 			profileApi.makeReactionInvisible(params),
 		onSuccess: (data) => {
-			queryClient.invalidateQueries({ queryKey: ["userReactions"] });
+			queryClient.invalidateQueries({ queryKey: profileQueryKeys.reactions.all() });
 			const message = data?.message || "Reaction updated successfully";
 			showToast("info", message);
 		},
@@ -225,8 +228,8 @@ export const useUploadImage = () => {
 		onSuccess: (data) => {
 			const message = data?.message || "Media uploaded successfully";
 			showToast("success", message);
-			queryClient.invalidateQueries({ queryKey: ["userProfile"] });
-			queryClient.invalidateQueries({ queryKey: ["userMedia"] });
+			queryClient.invalidateQueries({ queryKey: profileQueryKeys.userProfile() });
+			queryClient.invalidateQueries({ queryKey: profileQueryKeys.media.all() });
 		},
 	});
 };
@@ -245,7 +248,7 @@ export const useUpdateUserInfo = () => {
 			console.log("[Update Info data]", data);
 			const message = data?.message || "Profile updated successfully";
 			showToast("success", message);
-			queryClient.invalidateQueries({ queryKey: ["userProfile"] });
+			queryClient.invalidateQueries({ queryKey: profileQueryKeys.userProfile() });
 		},
 	});
 };

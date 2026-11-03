@@ -2,10 +2,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { matchApi } from ".";
 import { showToast } from "@/lib/utils";
 import { extractErrorMessage } from "@/lib/errorUtils";
+import { chatQueryKeys, homeQueryKeys } from "@/server/actions/queryKeys";
+
+export { homeQueryKeys };
 
 export const useGetMatchingFive = () => {
 	return useQuery({
-		queryKey: ["getMatchingFive"],
+		queryKey: homeQueryKeys.matchingFive(),
 		queryFn: () => matchApi.getMatchingFive(),
 		select(data) {
 			return data.data as UserType[];
@@ -41,7 +44,7 @@ export const useCreateNewSession = () => {
 			console.log("[Create Session data]", data);
 			const message = data?.data?.message || "Matching session started";
 			showToast("success", message);
-			queryClient.invalidateQueries({ queryKey: ["getMatchingFive"] });
+			queryClient.invalidateQueries({ queryKey: homeQueryKeys.matchingFive() });
 		},
 	});
 };
@@ -59,7 +62,7 @@ export const useKnowMore = () => {
 		},
 		onSuccess: () => {
 			queryClient.invalidateQueries({
-				queryKey: ["user_chats"],
+				queryKey: chatQueryKeys.lists(),
 			});
 		},
 	});

@@ -176,7 +176,7 @@ function PhotoUpload() {
 				</p>
 			</div>
 
-			<div className="border-[2px] border-dashed border-[#121212] border-opacity-30 mt-2 w-[94%] max-w-[300px] h-[300px] lg:h-[310px] overflow-hidden rounded-lg px-6 py-3 relative">
+			<div className="border-[2px] border-dashed border-border-variant/30 mt-2 w-[94%] max-w-[300px] h-[300px] lg:h-[310px] overflow-hidden rounded-lg px-6 py-3 relative">
 				{isUploadPhoto ? (
 					<div
 						className="w-full h-full row-flex cursor-pointer hover:border-dotted transition duration-500"
@@ -213,7 +213,7 @@ function PhotoUpload() {
 
 								<div className="flex-column items-center gap-2.5">
 									<UploadIcon className="size-8" />
-									<p className="badge !bg-secondary !text-[#fff] !px-5 !rounded-full capitalize mt-1">
+									<p className="badge !bg-secondary !text-white !px-5 !rounded-full capitalize mt-1">
 										Browse
 									</p>
 									<p className="text-xs tracking-wide font-semibold text-center">
