@@ -11,6 +11,7 @@ import FallbackLoader from "@/components/fallback/FallbackLoader";
 import withActiveStatusProtection from "@/hocs/withActiveStatusProtection";
 import UserPreference from "../_components/dropdown-actions";
 import FabulousThree from "./FabulousThree";
+import TakeABreak from "./TakeABreak";
 
 function Home() {
 	const { mutateAsync: checkSessionStatus, isPending: isCheckingSession } =
@@ -25,6 +26,11 @@ function Home() {
 
 	// Check session status on mount
 	useEffect(() => {
+		if (currentHomeScreen === "break") {
+			isLoadingRef.current = false;
+			return;
+		}
+
 		const checkSession = async () => {
 			try {
 				const res = await checkSessionStatus();
@@ -37,13 +43,13 @@ function Home() {
 					sessionStatus === "active"
 						? "active"
 						: sessionStatus === "ready"
-						? "ready"
-						: "expired";
+							? "ready"
+							: "expired";
 				dispatch(setCurrentHomeScreen(newState));
 				isLoadingRef.current = false;
 			} catch (error) {
 				console.error("Session check failed:", error);
-				dispatch(setCurrentHomeScreen("new"));
+				isLoadingRef.current = false;
 			}
 		};
 
@@ -51,9 +57,10 @@ function Home() {
 		const timer = setInterval(() => checkSession(), 60000); // Check every 60 seconds
 
 		return () => clearInterval(timer);
-	}, []);
+	}, [currentHomeScreen]);
 
 	useEffect(() => {
+		if (currentHomeScreen === "break") return;
 		// Initialize to "ready" for first daily visit
 		const lastVisit = localStorage.getItem("lastVisit");
 		const today = new Date().toDateString();
@@ -61,7 +68,7 @@ function Home() {
 			dispatch(setCurrentHomeScreen("ready"));
 			localStorage.setItem("lastVisit", today);
 		}
-	}, [dispatch]);
+	}, [dispatch, currentHomeScreen]);
 
 	if (isCheckingSession && isLoadingRef.current)
 		return (
@@ -73,22 +80,23 @@ function Home() {
 		<>
 			<TimerProvider>
 				<div
-					className={cn(
-						"px-3 py-4 md:px-4 cursor-pointer w-max block relative",
-						{
-							hidden: currentHomeScreen === "active",
-						}
-					)}
+					className={cn("pt-5 px-3 pb-3", {
+						hidden: currentHomeScreen === "break",
+					})}
 				>
 					<UserPreference />
 				</div>
 
+				{true && <FabulousThree />}
+
 				{currentHomeScreen === "ready" && <ReadyState />}
 				{currentHomeScreen === "active" && <FabulousThree />}
 				{currentHomeScreen === "expired" && <CountdownToNextSession />}
+				{currentHomeScreen === "break" && <TakeABreak />}
 			</TimerProvider>
 		</>
 	);
 }
 
-export default withActiveStatusProtection(Home);
+// export default withActiveStatusProtection(Home);
+export default Home;

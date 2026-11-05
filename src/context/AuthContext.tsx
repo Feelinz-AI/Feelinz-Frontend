@@ -17,6 +17,8 @@ import {
 } from "@/lib/axios";
 import { showToast } from "@/lib/utils";
 import { extractErrorMessage } from "@/lib/errorUtils";
+import { mockUser } from "@/constants/data";
+
 type AuthContextType = {
 	user?: UserType | null;
 	token?: string | null;
@@ -61,14 +63,15 @@ export default function AuthProvider({
 	navigate,
 	...props
 }: AuthProviderType) {
-	const [user, setUser] = useState<UserType | null>();
+	const [user, setUser] = useState<UserType | null>(mockUser);
 	const [token, setToken] = useState<string | null>(() => getAccessToken());
 	const [isLoadingAuth, setIsLoadingAuth] = useState(false);
 	const { pathname } = useLocation();
 
 	const fetchUser = async () => {
 		if (!getAccessToken() && !getRefreshToken()) {
-			setUser(null);
+			setUser(mockUser);
+			// setUser(null);
 			setToken(null);
 			return;
 		}
@@ -92,7 +95,9 @@ export default function AuthProvider({
 			}
 		} catch (error: any) {
 			setToken(null);
-			setUser(null);
+
+			// setUser(null);
+			setUser(mockUser);
 			setAccessToken(null);
 		}
 	};

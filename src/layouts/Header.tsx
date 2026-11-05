@@ -4,7 +4,7 @@ import { ArrowBack, Logo, LogoIcon, NotificationIcon } from "@/constants/icons";
 import { useEffect, useRef } from "react";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import BackArrow from "@/components/reuseables/BackArrow";
-import MoreActions from "@/app/_components/more-actions";
+import MoreActions, { MoreOptions } from "@/app/_components/more-actions";
 
 interface HeaderProps {
 	headerTitle?: string;
@@ -13,7 +13,7 @@ interface HeaderProps {
 
 function Header({ headerTitle }: HeaderProps) {
 	const { selectedTab, isHeaderVariant } = useAppSelector(
-		(state) => state.appState
+		(state) => state.appState,
 	);
 	const headerRef = useRef<HTMLDivElement | null>(null);
 	const isNewNotification = true;
@@ -23,7 +23,7 @@ function Header({ headerTitle }: HeaderProps) {
 			if (headerRef.current) {
 				document.documentElement.style.setProperty(
 					"--header-height",
-					`${headerRef.current.offsetHeight}px`
+					`${headerRef.current.offsetHeight}px`,
 				);
 			}
 		};
@@ -61,16 +61,20 @@ function Header({ headerTitle }: HeaderProps) {
 					{headerTitle ? headerTitle : selectedTab}
 				</h3>
 
-				<Link to="/notifications" className="relative">
-					<CustomIcon
-						icon={NotificationIcon}
-						className="text-foreground stroke-variant"
-					/>
+				<div className="row-flex gap-3.5 sm:gap-4">
+					<Link to="/notifications" className="relative">
+						<CustomIcon
+							icon={NotificationIcon}
+							className="text-foreground stroke-variant"
+						/>
 
-					{isNewNotification && (
-						<div className="absolute top-0 right-[3px] size-2 rounded-full clip-circle bg-accent" />
-					)}
-				</Link>
+						{isNewNotification && (
+							<div className="absolute top-0 right-[3px] size-2 rounded-full clip-circle bg-accent" />
+						)}
+					</Link>
+
+					<MoreOptions />
+				</div>
 			</div>
 		</header>
 	);

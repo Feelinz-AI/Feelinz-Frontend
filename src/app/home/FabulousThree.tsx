@@ -9,14 +9,19 @@ import { useCallback, useEffect, useState } from "react";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
 import { useNavigate } from "react-router-dom";
 import { useTimer } from "@/context/TimerContext";
-import { FeaturedIcon, Star, StarFilled } from "@/constants/icons";
+import { FeaturedIcon, HeartFill, LikedIcon } from "@/constants/icons";
 import { Modal } from "@/components/ui/components/Modal";
-import { useRetrieveRandomChat } from "@/server/actions/chat/useChat";
+import {
+	useGetAllUserChats,
+	useRetrieveRandomChat,
+} from "@/server/actions/chat/useChat";
+import { cn } from "@/lib/utils";
 import useEmptyState from "@/hooks/useEmptyState";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import useCheckActiveChats from "@/hooks/useCheckActiveChats";
 import images from "@/constants/images";
+import { mockDiscoveryProfiles, mockUserChats } from "@/constants/data";
 import useUser from "@/hooks/useUser";
 
 const FabulousThree = () => {
@@ -24,27 +29,36 @@ const FabulousThree = () => {
 	const dispatch = useAppDispatch();
 	const navigate = useNavigate();
 	const {
-		data: profiles = [],
-		isLoading,
+		data: profiles = mockDiscoveryProfiles,
 		isError,
 		error,
 	} = useGetMatchingFive();
+	const { data: fetchedChats } = useGetAllUserChats();
+
+	const userChats = fetchedChats ?? userInfo?.chats ?? mockUserChats;
+	const activeChatsCount = userInfo?.active_chats ?? userChats.length;
+	const isTwoSlotsFull = activeChatsCount >= 2;
+
 	const { mutateAsync: knowMoreMutation, isPending: isRequestingChat } =
 		useKnowMore();
 	const { mutateAsync: heartUserMutation } = useHeartUser();
 	const { mutateAsync: retrieveRandomChat } = useRetrieveRandomChat();
+
 	const [heartedProfiles, setHeartedProfiles] = useState<string[]>(() => {
 		const saved = localStorage.getItem("heartedProfiles");
 		return saved ? JSON.parse(saved) : [];
 	});
 
-	// 15-second timer
 	const { createTimer, resetTimer } = useTimer();
 	const { timeLeft } = createTimer({
 		key: "fabulousFiveTimer",
-		initialTime: 15,
+		initialTime: 30,
 		formatType: "seconds",
 	});
+
+	const formattedTime = `${String(
+		Math.floor(Math.max(0, timeLeft) / 60),
+	).padStart(2, "0")}:${String(Math.max(0, timeLeft) % 60).padStart(2, "0")}`;
 
 	const [openProfileModal, setOpenProfileModal] = useState(false);
 	const [selectedProfile, setSelectedProfile] = useState<UserType | null>(null);
@@ -64,10 +78,10 @@ const FabulousThree = () => {
 				dispatch(setCurrentHomeScreen("expired"));
 				return;
 			}
-			// if (selectedProfile) {
-			// 	dispatch(setCurrentHomeScreen("expired"));
-			// 	return;
-			// }
+			if (selectedProfile) {
+				dispatch(setCurrentHomeScreen("expired"));
+				return;
+			}
 
 			// fetch random chat if activeChats < 3
 			try {
@@ -83,7 +97,7 @@ const FabulousThree = () => {
 				dispatch(setCurrentHomeScreen("expired"));
 			}
 		};
-		handleExpiration();
+		// handleExpiration();
 
 		return () => {
 			localStorage.removeItem("fabulousFiveTimer");
@@ -115,7 +129,7 @@ const FabulousThree = () => {
 				setHeartedProfiles(heartedProfiles); // Revert on error
 			}
 		},
-		[heartedProfiles, heartUserMutation]
+		[heartedProfiles, heartUserMutation],
 	);
 
 	const handleKnowMore = useCallback(async () => {
@@ -141,17 +155,18 @@ const FabulousThree = () => {
 
 	const { emptyState } = useEmptyState({
 		data: profiles,
-		isError,
+		// isError,
+		isError: isError && !profiles?.length,
 		error,
 		noResultTitle: "No profiles available!",
 		noResultSubText: "Try again later",
 	});
 
-	if (isLoading) {
+	if (false) {
 		return (
-			<div className="page-container h-full !py-6">
-				<div className="flex-column gap-4 w-full pt-4 pb-6">
-					<div className="skeleton w-[80px] mx-auto h-6 rounded-sm mb-4" />
+			<div className="page-container !py-4">
+				<div className="flex-column gap-5 w-full pb-6">
+					<div className="skeleton w-full h-12 rounded-xl" />
 
 					{Array.from({ length: 3 }).map((_, idx) => (
 						<PickLoader key={idx} />
@@ -162,66 +177,122 @@ const FabulousThree = () => {
 	}
 
 	return (
-		<div className="page-container h-full !pt-0">
-			<div className="w-full flex-column gap-8 md:gap-12">
-				<div className="sticky top-0 pt-6 pb-4 md:pt-9 bg-background -mx-[4rem] z-10">
-					<h1 className="text-center">{timeLeft} s</h1>
+		<div className="page-container !pt-2">
+			<div className="w-full flex-column gap-4 md:gap-6">
+				<div className="sticky top-0 z-20 bg-background py-2">
+					<div className="row-flex-btwn rounded-xl bg-amber-100/80 px-4 py-3 sm:px-5 sm:py-3.5">
+						<p className="text-sm sm:text-base font-normal text-foreground tracking-normal">
+							Your Serendipitous Seven
+						</p>
+						<span className="text-lg sm:text-xl font-bold tabular-nums tracking-normal text-foreground">
+							{formattedTime}
+						</span>
+					</div>
 				</div>
-
-				{/* TOP-3 PICKS */}
 
 				{emptyState ? (
 					emptyState
 				) : (
-					<ul className="flex-column gap-6 pb-9">
-						{profiles?.map((profile: UserType) => (
-							<li
-								key={profile.id}
-								className="rounded-xl border bg-card shadow-card"
-							>
-								<div className="grid grid-cols-[1fr,max-content] items-center gap-4 py-2.5 px-3 border-b border-input">
-									<h3 className="max-sm:text-[0.9rem] max-sm:leading-[18px]">
-										{profile.occupation
-											? `${profile.occupation}`
-											: "Unknown Occupation "}
-									</h3>
-									<div
-										className="badge !text-[0.9rem] !py-2 !px-3.5 !font-medium min-w-[85px] bg-secondary text-white hover:brightness-75"
-										onClick={() => {
-											setSelectedProfile(profile);
-											handleCheck();
-										}}
-									>
-										Say Hello
-									</div>
-								</div>
-								<img
-									src={
-										profile.avatar ||
-										profile.cover_pic ||
-										images.fallback_profile
-									}
-									alt={"User's profile"}
-									className="w-full h-[400px] md:h-[450px] object-center object-cover rounded-none overflow-hidden"
-								/>
-								<div className="flex justify-end gap-4 py-2.5 px-3">
-									<button onClick={() => handleHeartClick(profile.id)}>
-										<CustomIcon
-											icon={
-												heartedProfiles.includes(profile.id) ? StarFilled : Star
-											}
-											iconSize="md"
-											className={
-												heartedProfiles.includes(profile.id)
-													? "fill-yellow-400"
-													: ""
-											}
-										/>
-									</button>
-								</div>
-							</li>
-						))}
-					</ul>
+					<div className="flex-column pb-9">
+						<ul className="flex-column gap-7">
+							{profiles?.map((profile: UserType, index: number) => {
+								const isHearted = heartedProfiles.includes(profile.id);
+								const isAlreadyInChat =
+									Boolean(profile.in_chat) ||
+									Boolean(profile.chat_id) ||
+									Boolean(
+										userChats.some(
+											(chat) =>
+												chat.other_user?.id === profile.id &&
+												chat.status !== "expired",
+										),
+									);
+								const isAskDisabled = isAlreadyInChat || isTwoSlotsFull;
+								const actionLabel = isAlreadyInChat
+									? "Already in Chat"
+									: isTwoSlotsFull
+										? "Two slots full"
+										: "Ask Her Name";
+
+								return (
+									<li key={profile.id} className="flex-column">
+										<div className="relative overflow-hidden rounded-2xl bg-background-100 shadow-card">
+											<img
+												src={
+													profile.avatar ||
+													profile.cover_pic ||
+													images.fallback_profile
+												}
+												alt={profile.occupation || "User's profile"}
+												className="w-full h-[380px] sm:h-[430px] md:h-[460px] object-center object-cover"
+											/>
+
+											<div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+
+											<div className="absolute bottom-3.5 left-4 right-4">
+												<h3 className="text-base sm:text-lg font-bold text-white tracking-normal drop-shadow-sm">
+													{profile.occupation
+														? profile.occupation
+														: "Unknown Occupation"}
+												</h3>
+											</div>
+										</div>
+
+										<div className="mt-3 grid grid-cols-2 gap-3">
+											<button
+												type="button"
+												onClick={() => handleHeartClick(profile.id)}
+												className={cn(
+													"row-flex gap-2 rounded-xl py-3 px-4 text-sm sm:text-base font-semibold text-foreground transition active:scale-[0.99]",
+													isHearted
+														? "bg-amber-200/90 ring-1 ring-accent"
+														: "bg-amber-100/80 hover:bg-amber-200/70",
+												)}
+											>
+												<CustomIcon
+													icon={isHearted ? HeartFill : LikedIcon}
+													iconSize="sm"
+													className={cn(
+														"size-4 sm:size-5",
+														isHearted
+															? "text-foreground fill-foreground"
+															: "text-foreground",
+													)}
+												/>
+												<span>Cute</span>
+											</button>
+
+											<button
+												type="button"
+												disabled={isAskDisabled}
+												onClick={() => {
+													if (isAskDisabled) return;
+													setSelectedProfile(profile);
+													handleCheck();
+												}}
+												className={cn(
+													"row-flex rounded-xl py-3 px-4 text-sm sm:text-base font-semibold transition",
+													isAskDisabled
+														? "bg-muted text-white cursor-not-allowed"
+														: "bg-secondary text-secondary-foreground hover:opacity-90 active:scale-[0.99]",
+												)}
+											>
+												{actionLabel}
+											</button>
+										</div>
+
+										<p className="mt-2.5 text-center text-xs sm:text-sm text-foreground-100">
+											{index + 1} of {profiles.length}
+										</p>
+									</li>
+								);
+							})}
+						</ul>
+
+						<p className="mt-6 text-center text-sm text-foreground-100">
+							Cute is private. Only you know.
+						</p>
+					</div>
 				)}
 			</div>
 

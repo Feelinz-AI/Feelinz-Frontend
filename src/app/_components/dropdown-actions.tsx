@@ -9,7 +9,6 @@ import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { genders, religions_preference, zodiac_signs } from "@/constants/data";
 import { SelectItem } from "@/components/ui/select";
 import { Box, Slider } from "@mui/material/";
-import { Filter } from "@/constants/icons";
 import { Label } from "@/components/ui/label";
 import {
 	useGetUserPreference,
@@ -20,6 +19,12 @@ import { UserPreferenceSchema } from "@/schema/validation";
 import { ICountry, IState } from "country-state-city";
 import { selectStyles } from "@/constants";
 import { useUserLocation } from "@/context/LocationContext";
+import { cn, showToast } from "@/lib/utils";
+import {
+	setBreakDuration,
+	setCurrentHomeScreen,
+} from "@/redux/features/appSlice";
+import { useAppDispatch, useAppSelector } from "@/types";
 import Select from "react-select";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 
@@ -66,12 +71,28 @@ function UserPreference() {
 
 	return (
 		<>
-			<div
-				className="text-base row-flex-start gap-3.5"
-				onClick={() => setModalParam("preference")}
-			>
-				<Filter className="size-5" />
-				<p className="flex-1">Preference</p>
+			<div className="flex-column items-center gap-3.5 w-full">
+				<h2 className="text-xl sm:text-2xl font-bold text-center text-foreground tracking-tight">
+					Serendipitous Seven
+				</h2>
+
+				<div className="row-flex gap-14 sm:gap-20">
+					<button
+						type="button"
+						onClick={() => setModalParam("preference")}
+						className="text-sm sm:text-base font-semibold text-foreground underline underline-offset-4 transition hover:opacity-75"
+					>
+						Preferences
+					</button>
+
+					<button
+						type="button"
+						onClick={() => setModalParam("take-break")}
+						className="text-sm sm:text-base font-semibold text-foreground underline underline-offset-4 transition hover:opacity-75"
+					>
+						Take a Break
+					</button>
+				</div>
 			</div>
 
 			{modalParam === "preference" && (
@@ -94,21 +115,50 @@ function UserPreference() {
 					/>
 				</Modal>
 			)}
+
+			{modalParam === "take-break" && (
+				<Modal
+					openModal={modalParam === "take-break"}
+					setOpenModal={() => setModalParam(null)}
+				>
+					<TakeBreakModal
+						closeModal={() => setModalParam(null)}
+						setOpenModal={setModalParam}
+					/>
+				</Modal>
+			)}
 		</>
 	);
 }
 
 export default UserPreference;
 
-// @ts-ignore
+const BREAK_OPTIONS = ["1 Week", "1 Month", "1 Quarter"] as const;
+
 const TakeBreakModal = ({
 	closeModal,
-	setOpenModal,
 }: {
 	closeModal: () => void;
-	setOpenModal: any;
+	setOpenModal?: any;
 }) => {
-	const [duration, setDuration] = useState<number | null>(null);
+	const dispatch = useAppDispatch();
+	const { breakDuration } = useAppSelector((state) => state.appState);
+	const [duration, setDuration] = useState<string | null>(
+		() => breakDuration || localStorage.getItem("breakDuration"),
+	);
+
+	const handleSubmitBreak = () => {
+		if (!duration) {
+			showToast("info", "Please select a break duration");
+			return;
+		}
+
+		dispatch(setBreakDuration(duration));
+		dispatch(setCurrentHomeScreen("break"));
+		showToast("success", `Break set for ${duration}`);
+		closeModal();
+	};
+
 	return (
 		<div className="flex-column gap-1">
 			<h3 className="text-base font-semibold">Need Some Time Away?</h3>
@@ -116,39 +166,39 @@ const TakeBreakModal = ({
 				How long would you like to take a break?
 			</p>
 
-			{/* Options */}
 			<div className="mt-4 px-1 flex-column gap-5">
-				{["1 Week", "1 Month", "1 Quarter"]?.map(
-					(option: any, index: number) => {
-						return (
-							<div
-								key={index}
-								className="row-flex-start border border-border gap-2 py-3 px-3 rounded-md bg-background-subtle"
-							>
-								<input
-									type="radio"
-									name={`option-${index}`}
-									// checked={answers[currentQuestion?.id]?.id === index}
-									checked={duration === index}
-									onChange={() => setDuration(index)}
-									className="aspect-square size-5 rounded-full border border-input-200 ring-offset-background focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-								/>
+				{BREAK_OPTIONS.map((option, index) => {
+					const isSelected = duration === option;
 
-								<p className="font-light tracking-tighter mt-px">{option}</p>
-							</div>
-						);
-					},
-				)}
+					return (
+						<div
+							key={index}
+							onClick={() => setDuration(option)}
+							className={cn(
+								"row-flex-start cursor-pointer border gap-2.5 py-3 px-3 rounded-md bg-background-subtle transition",
+								isSelected ? "border-secondary" : "border-border",
+							)}
+						>
+							<input
+								type="radio"
+								name="break-duration"
+								checked={isSelected}
+								onChange={() => setDuration(option)}
+								className="aspect-square size-5 cursor-pointer accent-secondary rounded-full border border-input-200 ring-offset-background focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+							/>
+
+							<p className="font-light tracking-tighter mt-px">{option}</p>
+						</div>
+					);
+				})}
 			</div>
 
 			<CustomSubmit
 				actionText="Submit"
 				cancelText="Cancel"
-				handleSubmit={() => setOpenModal("confirm")}
+				handleSubmit={handleSubmitBreak}
 				handleClose={closeModal}
 			/>
-
-			<></>
 		</div>
 	);
 };

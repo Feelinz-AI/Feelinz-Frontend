@@ -73,7 +73,7 @@ const statusMessages: Record<string, JSX.Element> = {
 };
 
 const withActiveStatusProtection = <P extends object>(
-	WrappedComponent: React.ComponentType<P>
+	WrappedComponent: React.ComponentType<P>,
 ) => {
 	const ProtectedComponent = (props: P) => {
 		const { user } = useAuth();

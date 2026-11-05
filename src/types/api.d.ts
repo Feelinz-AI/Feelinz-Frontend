@@ -83,6 +83,9 @@ interface UserType {
 	userId: string | null;
 	full_name: string | null;
 	is_email_verified: boolean;
+	in_chat?: boolean;
+	chat_id?: string | null;
+	chats?: UserChats[];
 }
 
 interface UserInfoParams {

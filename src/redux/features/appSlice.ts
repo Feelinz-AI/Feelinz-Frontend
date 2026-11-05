@@ -1,12 +1,35 @@
 import { PayloadAction, createSlice } from "@reduxjs/toolkit";
 
+export type HomeScreenType = "ready" | "active" | "expired" | "break";
+
 type StateProp = {
 	openMenu: boolean;
 	screenSize: number;
 	isNetwork: boolean;
 	isHeaderVariant: boolean;
 	selectedTab: string;
-	currentHomeScreen: "ready" | "active" | "expired";
+	currentHomeScreen: HomeScreenType;
+	breakDuration: string | null;
+};
+
+const getInitialHomeScreen = (): HomeScreenType => {
+	if (typeof window === "undefined") return "expired";
+	const savedBreak = localStorage.getItem("breakDuration");
+	const savedScreen = localStorage.getItem("currentSessionState");
+	if (savedScreen === "break" || savedBreak) return "break";
+	if (
+		savedScreen === "ready" ||
+		savedScreen === "active" ||
+		savedScreen === "expired"
+	) {
+		return savedScreen;
+	}
+	return "expired";
+};
+
+const getInitialBreakDuration = (): string | null => {
+	if (typeof window === "undefined") return null;
+	return localStorage.getItem("breakDuration");
 };
 
 const initialAppState: StateProp = {
@@ -15,7 +38,8 @@ const initialAppState: StateProp = {
 	isNetwork: true,
 	isHeaderVariant: false,
 	selectedTab: "explore",
-	currentHomeScreen: "expired",
+	currentHomeScreen: getInitialHomeScreen(),
+	breakDuration: getInitialBreakDuration(),
 };
 
 const appSlice = createSlice({
@@ -39,6 +63,15 @@ const appSlice = createSlice({
 		},
 		setCurrentHomeScreen: (state, { payload }) => {
 			state.currentHomeScreen = payload;
+			localStorage.setItem("currentSessionState", payload);
+		},
+		setBreakDuration: (state, { payload }: PayloadAction<string | null>) => {
+			state.breakDuration = payload;
+			if (payload) {
+				localStorage.setItem("breakDuration", payload);
+			} else {
+				localStorage.removeItem("breakDuration");
+			}
 		},
 	},
 });
@@ -51,4 +84,5 @@ export const {
 	setSelectedTab,
 	setIsHeaderVariant,
 	setCurrentHomeScreen,
+	setBreakDuration,
 } = appSlice.actions;

@@ -8,7 +8,8 @@ import { ReactNode, useState } from "react";
 import { genders, morePopoverList } from "@/constants/data";
 import { SelectItem } from "@/components/ui/select";
 import { useTheme } from "@/context/ThemeContext";
-import { MenuIcon } from "@/constants/icons";
+import { useAuth } from "@/context/AuthContext";
+import { Close, Ellipsis, MenuIcon } from "@/constants/icons";
 import { cn } from "@/lib/utils";
 import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
 import { useNavigate } from "react-router-dom";
@@ -16,6 +17,7 @@ import * as yup from "yup";
 
 import useHandleClickOutside from "@/hooks/useHandleClickOutside";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
+import CustomIcon from "@/components/reuseables/CustomIcon";
 import usePopoverActions from "@/hooks/usePopoverActions";
 import InfoModal from "./info-modal";
 
@@ -67,14 +69,14 @@ function MoreActions({
 							title="More"
 							className={cn(
 								"row-flex-start group gap-3 transition-all group text-grey cursor-pointer",
-								openPopover && "text-foreground"
+								openPopover && "text-foreground",
 							)}
 							onClick={() => setOpenPopover(!openPopover)}
 						>
 							<MenuIcon
 								className={cn(
 									"size-6",
-									openPopover ? "stroke-variant" : "stroke-grey"
+									openPopover ? "stroke-variant" : "stroke-grey",
 								)}
 							/>
 
@@ -96,7 +98,7 @@ function MoreActions({
 								<Icon
 									className={cn(
 										"size-5 stroke-grey",
-										isActive && "text-foreground stroke-variant"
+										isActive && "text-foreground stroke-variant",
 									)}
 								/>
 							)}
@@ -143,6 +145,103 @@ function MoreActions({
 }
 
 export default MoreActions;
+
+export function MoreOptions() {
+	const navigate = useNavigate();
+	const { handleLogout } = useAuth();
+	const [openModal, setOpenModal] = useState<"options" | "help" | false>(false);
+
+	const options = [
+		{
+			label: "Support",
+			onClick: () => setOpenModal("help"),
+		},
+		{
+			label: "Dark Mode",
+			onClick: () => null,
+		},
+		{
+			label: "Settings",
+			onClick: () => {
+				setOpenModal(false);
+				navigate("/settings");
+			},
+		},
+		{
+			label: "Sign Out",
+			onClick: () => {
+				setOpenModal(false);
+				handleLogout();
+			},
+		},
+	];
+
+	return (
+		<>
+			<button
+				type="button"
+				onClick={() => setOpenModal("options")}
+				aria-label="More options"
+				className="row-flex cursor-pointer active:scale-95"
+			>
+				<CustomIcon
+					icon={Ellipsis}
+					className="size-5 rotate-90 text-foreground [&_path]:fill-foreground"
+				/>
+			</button>
+
+			{openModal === "options" && (
+				<Modal
+					openModal={openModal === "options"}
+					setOpenModal={() => setOpenModal(false)}
+					modalStyles="max-w-xs sm:max-w-sm sm:min-w-[340px] rounded-2xl p-6"
+				>
+					<div className="flex-column">
+						<div className="row-flex-btwn">
+							<h3 className="text-lg sm:text-xl font-bold text-foreground tracking-normal">
+								More options
+							</h3>
+
+							<button
+								type="button"
+								onClick={() => setOpenModal(false)}
+								aria-label="Close"
+								className="icon-div group active:scale-95"
+							>
+								<Close
+									size={20}
+									className="cursor-pointer text-foreground transition-colors group-hover:text-foreground-100"
+								/>
+							</button>
+						</div>
+
+						<div className="mt-7 mb-2 flex-column items-center gap-5">
+							{options.map((option) => (
+								<button
+									key={option.label}
+									type="button"
+									onClick={option.onClick}
+									className="text-sm sm:text-base font-semibold text-foreground underline underline-offset-4 transition hover:opacity-75"
+								>
+									{option.label}
+								</button>
+							))}
+						</div>
+					</div>
+				</Modal>
+			)}
+
+			{openModal === "help" && (
+				<Modal
+					openModal={openModal === "help"}
+					setOpenModal={() => setOpenModal(false)}
+				>
+					<Help closeModal={() => setOpenModal(false)} />
+				</Modal>
+			)}
+		</>
+	);
+}
 
 // @ts-ignore
 const Help = ({ closeModal }: { closeModal: () => void }) => {

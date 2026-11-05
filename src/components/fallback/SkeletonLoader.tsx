@@ -166,18 +166,15 @@ export const PostDetailsSkeleton = () => {
 
 export const PickLoader = () => {
 	return (
-		<div className="rounded-xl border bg-card shadow-card">
-			<div className="flex flex-row justify-between items-center gap-4 py-2.5 px-3 md:px-3.5 border-b border-input">
-				<div className="skeleton h-4 w-1/3" />
-				<div className="skeleton h-4 w-[80px] md:w-[150px] rounded-sm" />
+		<div className="flex-column gap-3">
+			<div className="skeleton h-[380px] sm:h-[430px] w-full rounded-2xl" />
+
+			<div className="grid grid-cols-2 gap-3">
+				<div className="skeleton h-11 w-full rounded-xl" />
+				<div className="skeleton h-11 w-full rounded-xl" />
 			</div>
 
-			<div className="skeleton h-52 w-full"></div>
-
-			<div className="row-flex-btwn gap-4 py-2.5 px-3">
-				<div className="skeleton size-5 rounded-full" />
-				<div className="skeleton size-5 rounded-full" />
-			</div>
+			<div className="skeleton h-4 w-12 mx-auto rounded-sm" />
 		</div>
 	);
 };

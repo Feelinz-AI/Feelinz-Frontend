@@ -21,7 +21,7 @@ const ReadyState = () => {
 				throw new Error(res?.message || "Failed to create session");
 			// localStorage.setItem("activeChats", activeChats.toString());
 			dispatch(setCurrentHomeScreen("active"));
-			resetTimer("fabulousFiveTimer", 15); // Reset timer to 15 seconds
+			resetTimer("fabulousFiveTimer", 30); // Reset timer to 30 seconds
 		} catch (error) {
 			console.error("Failed to create session:", error);
 		}
@@ -44,8 +44,8 @@ const ReadyState = () => {
 							{user?.gender === "male"
 								? "ladies"
 								: user?.gender === "female"
-								? "guys"
-								: "people"}{" "}
+									? "guys"
+									: "people"}{" "}
 							for you to bump into today... make mama proud
 						</p>
 

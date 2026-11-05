@@ -39,6 +39,7 @@ import {
 	Loader2 as LoadMoreIcon,
 	Check as CheckIcon,
 	CurrencyIcon as SubscriptionIcon,
+	Brain as BrainIcon,
 } from "lucide-react";
 
 export { default as Logo } from "@/assets/svgs/logo-black.svg?react";
@@ -117,4 +118,5 @@ export {
 	HeartFill,
 	DislikeFill,
 	SubscriptionIcon,
+	BrainIcon,
 };

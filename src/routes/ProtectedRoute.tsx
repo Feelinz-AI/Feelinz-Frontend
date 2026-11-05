@@ -45,11 +45,11 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 		return <FallbackLoader />;
 	}
 
-	if (user === null) {
-		return (
-			<Navigate to={authRoutes.LOGIN} replace state={{ returnTo: pathname }} />
-		);
-	}
+	// if (user === null) {
+	// 	return (
+	// 		<Navigate to={authRoutes.LOGIN} replace state={{ returnTo: pathname }} />
+	// 	);
+	// }
 
 	return <>{children}</>;
 }

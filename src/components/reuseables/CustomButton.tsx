@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 import { FC, RefObject, useRef, useState } from "react";
-import { SuccessParticles } from "../motion-primitives/particle-button";
+// import { SuccessParticles } from "../motion-primitives/particle-button";
 import ClipLoader from "react-spinners/ClipLoader";
 
 const buttonVariants = cva(
@@ -27,7 +27,7 @@ const buttonVariants = cva(
 			variant: "default",
 			size: "default",
 		},
-	}
+	},
 );
 
 type ButtonVariantsProps = VariantProps<typeof buttonVariants>;
@@ -71,11 +71,11 @@ const CustomButton: FC<ButtonProps> = ({
 
 	return (
 		<>
-			{showParticles && (
+			{/* {showParticles && (
 				<SuccessParticles
 					buttonRef={buttonRef as RefObject<HTMLButtonElement>}
 				/>
-			)}
+			)} */}
 
 			<button
 				ref={buttonRef}
@@ -87,7 +87,7 @@ const CustomButton: FC<ButtonProps> = ({
 					className,
 					Icon && "gap-2",
 					showParticles && "scale-95",
-					"transition-transform duration-100"
+					"transition-transform duration-100",
 				)}
 			>
 				{isLoading ? (
@@ -98,7 +98,7 @@ const CustomButton: FC<ButtonProps> = ({
 						data-testid="loader"
 						className={cn(
 							"row-flex text-white",
-							variant === "outline" && "invert"
+							variant === "outline" && "invert",
 						)}
 					/>
 				) : (
