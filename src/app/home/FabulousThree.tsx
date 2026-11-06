@@ -216,7 +216,7 @@ const FabulousThree = () => {
 
 								return (
 									<li key={profile.id} className="flex-column">
-										<div className="relative overflow-hidden rounded-2xl bg-background-100 shadow-card">
+										<div className="relative overflow-hidden rounded-xl bg-background-100 shadow-card">
 											<img
 												src={
 													profile.avatar ||
@@ -224,7 +224,7 @@ const FabulousThree = () => {
 													images.fallback_profile
 												}
 												alt={profile.occupation || "User's profile"}
-												className="w-full h-[380px] sm:h-[430px] md:h-[460px] object-center object-cover"
+												className="w-full h-[420px] sm:h-[460px] md:h-[480px] object-center object-cover"
 											/>
 
 											<div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />

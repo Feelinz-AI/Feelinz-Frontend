@@ -48,6 +48,13 @@ export const zodiac_signs = [
 	{ label: "All of the above", value: "all" },
 ];
 
+export const location_preference = [
+	{ label: "Lagos", value: "lagos" },
+	{ label: "Port Harcourt", value: "portharcourt" },
+	{ label: "Abuja", value: "abuja" },
+	{ label: "Enugu", value: "enugu" },
+];
+
 export const religions = [
 	{ label: "Christian", value: "christianity" },
 	{ label: "Muslim", value: "muslim" },
@@ -693,3 +700,272 @@ export const mockDiscoveryProfiles: UserType[] = [
 		chat_id: "chat-disc-007",
 	},
 ];
+
+export const mockChannels: Channel[] = [
+	{
+		id: 1,
+		name: "Intentional Dating",
+		image:
+			"https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=400&q=80",
+		is_favorited: true,
+		created_at: "2026-01-01T00:00:00.000000Z",
+		updated_at: "2026-01-01T00:00:00.000000Z",
+	},
+	{
+		id: 2,
+		name: "Communication & Chemistry",
+		image:
+			"https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&w=400&q=80",
+		is_favorited: false,
+		created_at: "2026-01-01T00:00:00.000000Z",
+		updated_at: "2026-01-01T00:00:00.000000Z",
+	},
+	{
+		id: 3,
+		name: "Modern Romance",
+		image:
+			"https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80",
+		is_favorited: true,
+		created_at: "2026-01-01T00:00:00.000000Z",
+		updated_at: "2026-01-01T00:00:00.000000Z",
+	},
+	{
+		id: 4,
+		name: "Dating Etiquette",
+		image:
+			"https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=400&q=80",
+		is_favorited: false,
+		created_at: "2026-01-01T00:00:00.000000Z",
+		updated_at: "2026-01-01T00:00:00.000000Z",
+	},
+	{
+		id: 5,
+		name: "All the Single Ladies",
+		image:
+			"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
+		is_favorited: false,
+		created_at: "2026-01-01T00:00:00.000000Z",
+		updated_at: "2026-01-01T00:00:00.000000Z",
+	},
+];
+
+export const mockArticles: ArticleType[] = [
+	{
+		id: "art-exp-001",
+		channel_id: 1,
+		title: "The Art of Slow Introductions: Why Less Conversation Is More",
+		caption:
+			"Dating is better when attention isn't scattered across dozens of dead-end chats.",
+		content: `### The Fatigue of Constant Scrolling
+
+In modern dating, more options often translate to less presence. When your inbox is filled with fifteen half-conversations, genuine interest gets diluted into polite pleasantries and abandoned threads.
+
+Feelinz was built on a different premise: **two active conversations at a time**.
+
+#### 1. Deliberate Attention
+When your conversational bandwidth is intentionally constrained, each message carries weight. You stop skimming and start reading. You notice how someone phrases their thoughts, the tempo of their replies, and the sincerity behind their words.
+
+#### 2. The 48-Hour Rhythm
+Introductions are not meant to linger in limbo for weeks. A finite window creates urgency without anxiety—either a spark warrants taking the conversation into the real world or exchanging numbers, or you let it close gracefully without guilt or ghosting.
+
+#### 3. Moving at Human Speed
+Connection doesn't require constant availability; it requires undivided attention when you are present. Step away when you need to, and bring your full self when you return.`,
+		image:
+			"https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1200&q=80",
+		published_at: "2026-10-28T09:00:00.000000Z",
+		created_at: "2026-10-28T09:00:00.000000Z",
+		updated_at: "2026-10-28T09:00:00.000000Z",
+		channel: {
+			id: 1,
+			name: "Intentional Dating",
+			image:
+				"https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=400&q=80",
+			is_favorited: true,
+			created_at: "2026-01-01T00:00:00.000000Z",
+			updated_at: "2026-01-01T00:00:00.000000Z",
+		},
+		reactions: [
+			{
+				id: "rxn-001",
+				user_id: "usr-auth-001",
+				article_id: "art-exp-001",
+				type: "like",
+				created_at: "2026-10-29T11:00:00.000000Z",
+			},
+		],
+		is_bookmarked: true,
+	},
+	{
+		id: "art-exp-002",
+		channel_id: 2,
+		title: "Before You Reply: How Pausing Changes Dating Communication",
+		caption:
+			"Why taking thirty seconds before hitting send builds deeper emotional resonance.",
+		content: `### Speed Isn't Sincerity
+
+Instant messaging taught us to respond instantly, often confusing immediacy with intimacy. But the best conversations are built on contemplation.
+
+#### The Reflexive Response vs. The Considered Thought
+When you receive a message that touches on someone's values, career, or family, the reflexive instinct is often to reply with a quick quip or an emoji. 
+
+Try this instead:
+- Read the message twice.
+- Put your phone face down for one minute.
+- Ask yourself what part of their message resonated most.
+
+#### Vulnerability Requires Space
+Nobody shares meaningful feelings in a hurried burst between meetings. Giving yourself space to write a thoughtful response signals to the other person that their words matter to you.`,
+		image:
+			"https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=80",
+		published_at: "2026-10-30T14:30:00.000000Z",
+		created_at: "2026-10-30T14:30:00.000000Z",
+		updated_at: "2026-10-30T14:30:00.000000Z",
+		channel: {
+			id: 2,
+			name: "Communication & Chemistry",
+			image:
+				"https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&w=400&q=80",
+			is_favorited: false,
+			created_at: "2026-01-01T00:00:00.000000Z",
+			updated_at: "2026-01-01T00:00:00.000000Z",
+		},
+		reactions: [],
+		is_bookmarked: false,
+	},
+	{
+		id: "art-exp-003",
+		channel_id: 3,
+		title: "What We Look For When Profiles Stay Minimal",
+		caption:
+			"When there are no 2,000-word bios, attention turns to gestures, tone, and shared reactions.",
+		content: `### The Over-Engineered Profile Problem
+
+Traditional dating profiles read like curated resumes. Users polish five witty bullet points, stage six photo angles, and list their favorite sitcoms. By the time a conversation begins, you're talking to a persona rather than a person.
+
+#### What Matters at First Sight?
+In Serendipitous Seven, you see an approved portrait and an occupation. That's it.
+
+1. **Curiosity Over Checklist:** You don't filter out someone because they like a genre of music you dislike.
+2. **First Impressions Stay Clean:** Without twenty prompts to overanalyze, your intuition guides whether you Cute or Ask Her Name.
+3. **Progressive Unfolding:** Getting to know someone should happen in conversation, not on an appraisal sheet.`,
+		image:
+			"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1200&q=80",
+		published_at: "2026-11-01T10:15:00.000000Z",
+		created_at: "2026-11-01T10:15:00.000000Z",
+		updated_at: "2026-11-01T10:15:00.000000Z",
+		channel: {
+			id: 3,
+			name: "Modern Romance",
+			image:
+				"https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80",
+			is_favorited: true,
+			created_at: "2026-01-01T00:00:00.000000Z",
+			updated_at: "2026-01-01T00:00:00.000000Z",
+		},
+		reactions: [],
+		is_bookmarked: true,
+	},
+	{
+		id: "art-exp-004",
+		channel_id: 1,
+		title: "The Dignity of Moving On: Why Feelinz Has No Swipe-Left",
+		caption:
+			"Rejection doesn't need to be an active motion. Sometimes stillness is enough.",
+		content: `### Non-Selection vs. Active Rejection
+
+In the swipe paradigm, every person you bypass must be violently swiped away into oblivion. It turns human faces into playing cards discarded onto a table.
+
+#### A Quiet Horizon
+On Feelinz:
+- If someone doesn't pique your interest right now, you simply do nothing.
+- You don't dismiss them; their 30 seconds conclude naturally.
+- They remain whole, undamaged by an explicit swipe of denial.
+
+Dating culture improves when we strip out gamified cruelty and replace it with quiet discernment.`,
+		image:
+			"https://images.unsplash.com/photo-1499209974431-9dddcece7f88?auto=format&fit=crop&w=1200&q=80",
+		published_at: "2026-11-02T16:00:00.000000Z",
+		created_at: "2026-11-02T16:00:00.000000Z",
+		updated_at: "2026-11-02T16:00:00.000000Z",
+		channel: {
+			id: 1,
+			name: "Intentional Dating",
+			image:
+				"https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=400&q=80",
+			is_favorited: true,
+			created_at: "2026-01-01T00:00:00.000000Z",
+			updated_at: "2026-01-01T00:00:00.000000Z",
+		},
+		reactions: [
+			{
+				id: "rxn-002",
+				user_id: "usr-auth-001",
+				article_id: "art-exp-004",
+				type: "like",
+				created_at: "2026-11-03T08:20:00.000000Z",
+			},
+		],
+		is_bookmarked: false,
+	},
+	{
+		id: "art-exp-005",
+		channel_id: 4,
+		title: "Navigating the First Call After 48 Hours of Chat",
+		caption:
+			"How to transition from thoughtful text exchanges into authentic voice conversations.",
+		content: `### Moving From Words on Screen to Voice in Ear
+
+The two-day countdown is approaching zero. You've exchanged stories, laughs, and insights. Now comes the moment to step off the app.
+
+#### Setting the Expectation
+- Don't ambush with an unexpected video dial.
+- Propose a simple 15-minute introductory voice note or phone call.
+- Remember: the goal isn't an interview; it's hearing someone's natural cadence and laughter.
+
+Real intimacy begins when digital boundaries yield to genuine human interaction.`,
+		image:
+			"https://images.unsplash.com/photo-1516726817505-f5ed825624d8?auto=format&fit=crop&w=1200&q=80",
+		published_at: "2026-11-04T08:45:00.000000Z",
+		created_at: "2026-11-04T08:45:00.000000Z",
+		updated_at: "2026-11-04T08:45:00.000000Z",
+		channel: {
+			id: 4,
+			name: "Dating Etiquette",
+			image:
+				"https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=400&q=80",
+			is_favorited: false,
+			created_at: "2026-01-01T00:00:00.000000Z",
+			updated_at: "2026-01-01T00:00:00.000000Z",
+		},
+		reactions: [],
+		is_bookmarked: false,
+	},
+];
+
+export const mockPaginatedArticles: PaginatedResponse = {
+	message: "Articles fetched successfully",
+	status: 200,
+	data: {
+		current_page: 1,
+		data: mockArticles,
+		first_page_url: "https://api.feelinz.site/explore?page=1",
+		from: 1,
+		last_page: 1,
+		last_page_url: "https://api.feelinz.site/explore?page=1",
+		links: [
+			{ url: null, label: "&laquo; Previous", active: false },
+			{
+				url: "https://api.feelinz.site/explore?page=1",
+				label: "1",
+				active: true,
+			},
+			{ url: null, label: "Next &raquo;", active: false },
+		],
+		next_page_url: null,
+		path: "https://api.feelinz.site/explore",
+		per_page: 15,
+		prev_page_url: null,
+		to: 5,
+		total: 5,
+	},
+};

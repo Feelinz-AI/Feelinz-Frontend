@@ -66,6 +66,7 @@ export const UserPreferenceSchema = yup.object().shape({
 	country: yup.mixed().optional(),
 	state: yup.mixed().optional(),
 	city: yup.mixed().optional(),
+	location: yup.string().optional(),
 	height: yup.string().optional(),
 	size: yup.string().optional(),
 	zodiac: yup

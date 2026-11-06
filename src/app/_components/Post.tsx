@@ -46,7 +46,7 @@ function Post({ post }: { post: ArticleType }) {
 
 		if (post.reactions?.length) {
 			const userReactionObject = post.reactions?.find(
-				(reaction) => reaction.user_id === userInfo?.userId
+				(reaction) => reaction.user_id === userInfo?.userId,
 			);
 			if (!userReactionObject) {
 				setReaction(null);
@@ -56,8 +56,8 @@ function Post({ post }: { post: ArticleType }) {
 				userReactionObject?.type === "like"
 					? "like"
 					: userReactionObject?.type === "unlike"
-					? "dislike"
-					: null;
+						? "dislike"
+						: null;
 			setReaction(userReaction);
 		}
 	}, [post]);
@@ -101,8 +101,8 @@ function Post({ post }: { post: ArticleType }) {
 							<h3 className="leading-5 break-words">{article.title}</h3>
 						</Link>
 						{article.channel.name && (
-							<span className="text-xs font-medium tracking-wide italic text-foreground-100 ">
-								@{article.channel.name}
+							<span className="text-xs font-medium tracking-wide text-foreground-100 ">
+								{article.channel.name}
 							</span>
 						)}
 					</div>

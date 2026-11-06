@@ -4,9 +4,9 @@ import { showToast } from "./utils";
 export const CLIENT_URL = import.meta.env.CLIENT_URL || "http://localhost:5173";
 
 export const API_BASE_URL =
-	import.meta.env.API_BASE_URL || "http://localhost:5173";
+	import.meta.env.API_BASE_URL || "https://api.feelinz.ai";
 
-export const API_URL = `${API_BASE_URL}/api/v1`;
+export const API_URL = `${API_BASE_URL}/v1`;
 
 let inMemoryAccessToken: string | null = null;
 let inMemoryRefreshToken: string | null = null;

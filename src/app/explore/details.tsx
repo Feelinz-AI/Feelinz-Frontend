@@ -21,12 +21,14 @@ import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import images from "@/constants/images";
 import useBookmarkToggle from "@/hooks/useBookmarkToggle";
 import MDEditor from "@uiw/react-md-editor";
+import { mockArticles } from "@/constants/data";
 
 function PostDetails() {
 	const { id: article_id } = useParams();
 	const { screenSize } = useAppSelector((state) => state.appState);
 
 	const { data, isLoading, isError, error } = useGetArticleById(article_id!);
+
 	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
 	const [isSubscribedToChannel, setIsSubscribedToChannel] =
 		useState<boolean>(false);
@@ -34,26 +36,30 @@ function PostDetails() {
 	const { mutateAsync: toggleChannelSubscription } = useSubscribeToChannel();
 
 	const post = useMemo(() => {
-		if (!data) return null;
+		const targetArticle =
+			data ||
+			mockArticles.find((art) => art.id === article_id) ||
+			mockArticles[0];
+		if (!targetArticle) return null;
 		return {
-			id: String(data.id),
+			id: String(targetArticle.id),
 			channel: {
-				id: data.channel.id,
-				image: data.channel.image || images.default_channel,
-				is_favorited: data.channel.is_favorited ?? false,
-				name: data.channel.name || "All the Single Ladies",
+				id: targetArticle.channel.id,
+				image: targetArticle.channel.image || images.default_channel,
+				is_favorited: targetArticle.channel.is_favorited ?? false,
+				name: targetArticle.channel.name || "",
 			},
-			caption: data.caption,
-			content: data.content,
-			banner: data.image,
-			is_bookmarked: data?.is_bookmarked ?? false,
-			title: data.title,
-			published_at: data.created_at
-				? dayjs(data.created_at).format("MMM DD, YYYY")
+			caption: targetArticle.caption,
+			content: targetArticle.content,
+			banner: targetArticle.image,
+			is_bookmarked: targetArticle?.is_bookmarked ?? false,
+			title: targetArticle.title,
+			published_at: targetArticle.created_at
+				? dayjs(targetArticle.created_at).format("MMM DD, YYYY")
 				: "",
-			reactions: data.reactions,
+			reactions: targetArticle.reactions,
 		};
-	}, [data]);
+	}, [data, article_id]);
 
 	const { handleBookmarkToggle, element: bookmarkElement } = useBookmarkToggle({
 		isBookmarked,
@@ -61,15 +67,15 @@ function PostDetails() {
 		article: post!,
 	});
 
-	useEffect(() => {
-		if (isError) {
-			showToast(
-				"error",
-				"Failed to load article details",
-				error?.message || "Please try again later."
-			);
-		}
-	}, [isError, error]);
+	// useEffect(() => {
+	// 	if (isError && !mockArticles.some((art) => art.id === article_id)) {
+	// 		showToast(
+	// 			"error",
+	// 			"Failed to load article details",
+	// 			error?.message || "Please try again later.",
+	// 		);
+	// 	}
+	// }, [isError, error, article_id]);
 
 	useEffect(() => {
 		if (post) {
@@ -102,7 +108,7 @@ function PostDetails() {
 		);
 	}
 
-	if (isError || !post) {
+	if (isError && !post) {
 		return (
 			<div className="max-w-2xl mx-auto py-8 text-center h-[722vh] md:h-[80vh] grid place-items-center">
 				<div>
@@ -121,7 +127,7 @@ function PostDetails() {
 				className={cn(
 					screenSize < 768
 						? "fixed inset-0 z-[200] overflow-y-auto mb-[3.5rem] bg-background"
-						: ""
+						: "",
 				)}
 			>
 				{/* BANNER */}
@@ -161,7 +167,7 @@ function PostDetails() {
 								icon={isSubscribedToChannel ? StarFilled : Star}
 								className={cn(
 									"size-6",
-									isSubscribedToChannel ? "fill-yellow-400" : ""
+									isSubscribedToChannel ? "fill-yellow-400" : "",
 								)}
 							/>
 

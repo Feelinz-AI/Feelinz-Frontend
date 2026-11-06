@@ -4,28 +4,28 @@ import CustomFormField, {
 import FormWrapper from "@/components/forms/FormWrapper";
 import { Modal } from "@/components/ui/components/Modal";
 import { useFormik } from "formik";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { genders, religions_preference, zodiac_signs } from "@/constants/data";
-import { SelectItem } from "@/components/ui/select";
+import {
+	genders,
+	location_preference,
+	religions_preference,
+	zodiac_signs,
+} from "@/constants/data";
 import { Box, Slider } from "@mui/material/";
-import { Label } from "@/components/ui/label";
+import { SelectItem } from "@/components/ui/select";
 import {
 	useGetUserPreference,
 	useMutateUserPreference,
 } from "@/server/actions/utils/useUtils";
 import { InferType } from "yup";
 import { UserPreferenceSchema } from "@/schema/validation";
-import { ICountry, IState } from "country-state-city";
-import { selectStyles } from "@/constants";
-import { useUserLocation } from "@/context/LocationContext";
 import { cn, showToast } from "@/lib/utils";
 import {
 	setBreakDuration,
 	setCurrentHomeScreen,
 } from "@/redux/features/appSlice";
 import { useAppDispatch, useAppSelector } from "@/types";
-import Select from "react-select";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 
 const MODAL_TYPES = ["take-break", "preference", "confirm"] as const;
@@ -37,37 +37,6 @@ function UserPreference() {
 		"modal",
 		parseAsStringLiteral(MODAL_TYPES).withOptions({ shallow: true }),
 	);
-	const { countries, states, cities, handleCountryChange, handleStateChange } =
-		useUserLocation();
-
-	const [selectedCountry, setSelectedCountry] = useState<ICountry | null>(null);
-	const [selectedState, setSelectedState] = useState<IState | null>(null);
-
-	useEffect(() => {
-		if (!userPreference || selectedCountry || selectedState) return;
-		try {
-			const country =
-				countries.find((c) => c.name === userPreference.country) || null;
-			const state = states.find((s) => s.name === userPreference.state) || null;
-
-			setSelectedCountry(country);
-			setSelectedState(state);
-
-			if (country) handleCountryChange(country);
-			if (country && state) handleStateChange(country, state);
-		} catch (error: any) {
-			console.log("Error", error);
-		}
-	}, [
-		userPreference,
-		selectedCountry,
-		selectedState,
-		countries,
-		states,
-		cities,
-		handleCountryChange,
-		handleStateChange,
-	]);
 
 	return (
 		<>
@@ -103,14 +72,6 @@ function UserPreference() {
 				>
 					<UserPreferenceForm
 						userPreference={userPreference}
-						countries={countries}
-						states={states}
-						selectedCountry={selectedCountry}
-						selectedState={selectedState}
-						setSelectedCountry={setSelectedCountry}
-						setSelectedState={setSelectedState}
-						handleCountryChange={handleCountryChange}
-						handleStateChange={handleStateChange}
 						closeModal={() => setModalParam(null)}
 					/>
 				</Modal>
@@ -203,57 +164,21 @@ const TakeBreakModal = ({
 	);
 };
 
-const minDistance = 10;
+const minDistance = 5;
 
 export const UserPreferenceForm = ({
 	closeModal,
 	userPreference,
-	countries,
-	states,
-	selectedCountry,
-	selectedState,
-	setSelectedCountry,
-	setSelectedState,
-	handleCountryChange,
-	handleStateChange,
 }: {
 	userPreference?: UserPreferenceType;
-	countries: ICountry[];
-	states: IState[];
-	selectedCountry: ICountry | null;
-	selectedState: IState | null;
 	closeModal: () => void;
-	handleCountryChange: (country: ICountry) => void;
-	handleStateChange: (country: ICountry, state: IState) => void;
-	setSelectedCountry: React.Dispatch<React.SetStateAction<ICountry | null>>;
-	setSelectedState: React.Dispatch<React.SetStateAction<IState | null>>;
 }) => {
 	const { mutateAsync: mutateUserPreference, isPending } =
 		useMutateUserPreference();
-	const [ageRange, setAgeRange] = useState<number[]>([]);
-
-	const countryOptions = useMemo(
-		() =>
-			countries.map((country) => ({
-				label: country.name,
-				value: country.name,
-				country,
-			})),
-		[countries],
-	);
-
-	const stateOptions = useMemo(
-		() =>
-			states.map((state) => ({
-				label: state.name,
-				value: state.name,
-				state,
-			})),
-		[states],
-	);
+	const [ageRange, setAgeRange] = useState<number[]>([21, 55]);
 
 	useEffect(() => {
-		setAgeRange([userPreference?.min_age || 25, userPreference?.max_age || 60]);
+		setAgeRange([userPreference?.min_age || 21, userPreference?.max_age || 55]);
 	}, [userPreference]);
 
 	const handleChange = (
@@ -280,12 +205,14 @@ export const UserPreferenceForm = ({
 	const getAgeText = (value: number) => `${value} years`;
 
 	const onSubmit = async (values: InferType<typeof UserPreferenceSchema>) => {
+		const selectedLocation = values.location || "";
 		const data = {
 			type: userPreference ? "update" : "create",
 			min_age: ageRange[0],
 			max_age: ageRange[1],
-			country: selectedCountry?.name,
-			state: selectedState?.name,
+			location: selectedLocation,
+			city: selectedLocation,
+			state: selectedLocation,
 			zodiac: values.zodiac,
 			faith: values.religion,
 		} as any;
@@ -298,32 +225,30 @@ export const UserPreferenceForm = ({
 
 			closeModal();
 		} catch (error: any) {
-			const message = error?.message || "Error updating password";
+			const message = error?.message || "Error updating preferences";
 			console.log("Error", message);
 		}
 	};
+
+	const initialLocation =
+		userPreference?.location ||
+		userPreference?.city ||
+		userPreference?.state ||
+		"";
+
+	const matchedLocationOption = location_preference.find(
+		(loc) =>
+			loc.value.toLowerCase() === initialLocation.toLowerCase() ||
+			loc.label.toLowerCase() === initialLocation.toLowerCase() ||
+			initialLocation.toLowerCase().includes(loc.value.toLowerCase()) ||
+			initialLocation.toLowerCase().includes(loc.label.toLowerCase()),
+	);
 
 	const { values, errors, touched, handleBlur, handleSubmit, setFieldValue } =
 		useFormik({
 			initialValues: {
 				age_range: "",
-				country: userPreference?.country
-					? ({
-							label: userPreference.country,
-							value: userPreference.country,
-							country:
-								countries.find((c) => c.name === userPreference.country) ||
-								null,
-						} as any)
-					: "",
-				state: userPreference?.state
-					? ({
-							label: userPreference.state,
-							value: userPreference.state,
-							states:
-								states.find((s) => s.name === userPreference.state) || null,
-						} as any)
-					: "",
+				location: matchedLocationOption?.value || "",
 				zodiac: userPreference?.zodiac || "",
 				religion: userPreference?.faith || "",
 			},
@@ -357,14 +282,13 @@ export const UserPreferenceForm = ({
 						<p className="labelStyles">Age range</p>
 
 						<div className="w-max mx-auto mt-5 mb-4 grid grid-cols-[max-content,1fr,max-content] place-items-center gap-3 ">
-							<p className="text-base font-medium">18</p>
-							{/* <Box sx={{ width: { xs: 200, sm: 280 }, marginTop: "4px" }}> */}
+							<p className="text-base font-medium">21</p>
 							<Box
 								sx={{
 									width: { xs: 200, sm: 280 },
 									marginTop: "4px",
 									"@media (max-width: 380px)": {
-										width: 180, // Apply 200px width when screen size is below 380px
+										width: 180,
 									},
 								}}
 							>
@@ -375,94 +299,39 @@ export const UserPreferenceForm = ({
 									valueLabelDisplay="auto"
 									getAriaValueText={getAgeText}
 									disableSwap
-									min={18}
-									max={80}
+									min={21}
+									max={55}
 									step={1}
 								/>
 							</Box>
-							<p className="text-base font-medium">80</p>
+							<p className="text-base font-medium">55</p>
 						</div>
 					</>
 				)}
 			/>
 
 			<CustomFormField
-				fieldType={FormFieldType.SKELETON}
-				name="country"
-				errors={errors}
+				fieldType={FormFieldType.SELECT}
+				name="location"
+				label="Location/City"
+				labelStyles="labelStyles"
 				onBlur={handleBlur}
-				touched={touched}
-				renderSkeleton={() => (
-					<>
-						<Label className="labelStyles">Country</Label>
-						<Select
-							name="country"
-							isSearchable
-							className="basic-multi-select"
-							styles={selectStyles}
-							defaultValue={values.country || null}
-							classNames={{
-								control: (state) =>
-									state.isFocused ? "border-gray-400" : "border-gray-200",
-							}}
-							placeholder={"Select Country"}
-							onChange={(item: any) => {
-								const selected_country = {
-									label: item.label,
-									value: item.label,
-									country: item.country,
-								};
-								setFieldValue("country", selected_country);
-								setSelectedCountry(item.country);
-								handleCountryChange(item.country);
-							}}
-							options={countryOptions}
-						/>
-					</>
-				)}
-			/>
-
-			<CustomFormField
-				fieldType={FormFieldType.SKELETON}
-				name="state"
 				errors={errors}
-				onBlur={handleBlur}
 				touched={touched}
-				renderSkeleton={() => (
-					<>
-						<Label className="labelStyles">State/Region</Label>
-						<Select
-							name="state"
-							isSearchable
-							className="basic-multi-select"
-							styles={selectStyles}
-							defaultValue={values.state || null}
-							placeholder={"Select State/Region"}
-							isDisabled={
-								!userPreference ? !values.country?.value : !selectedCountry
-							}
-							onChange={(item: any) => {
-								if (!selectedCountry) return;
-								const selected_state = {
-									label: item.label,
-									value: item.label,
-									state: item.state,
-								};
-
-								setFieldValue("state", selected_state);
-								setSelectedState(item.state);
-								handleStateChange(selectedCountry!, item.state);
-							}}
-							options={stateOptions}
-						/>
-					</>
-				)}
+				field={{
+					value: values.location,
+					placeholder: "Select Location/City",
+				}}
+				selectList={location_preference}
+				onChange={(value: any) => {
+					setFieldValue("location", value);
+				}}
 			/>
 
 			<CustomFormField
 				fieldType={FormFieldType.SELECT}
 				name="religion"
-				label="Religion"
+				label="Faith"
 				labelStyles="labelStyles"
 				onBlur={handleBlur}
 				errors={errors}

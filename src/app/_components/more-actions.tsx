@@ -47,7 +47,7 @@ function MoreActions({
 		// 2: () => setOpenModal("invite"),
 		// 1: () => null,
 		1: () => navigate("/settings"),
-		2: () => navigate("/subscription"),
+		// 2: () => navigate("/subscription"),
 	};
 
 	const { handleItemClick } = usePopoverActions({
@@ -148,17 +148,15 @@ export default MoreActions;
 
 export function MoreOptions() {
 	const navigate = useNavigate();
-	const { handleLogout } = useAuth();
-	const [openModal, setOpenModal] = useState<"options" | "help" | false>(false);
+	const { handleLogout, isLoadingAuth } = useAuth();
+	const [openModal, setOpenModal] = useState<
+		"options" | "help" | "logout" | false
+	>(false);
 
 	const options = [
 		{
 			label: "Support",
 			onClick: () => setOpenModal("help"),
-		},
-		{
-			label: "Dark Mode",
-			onClick: () => null,
 		},
 		{
 			label: "Settings",
@@ -169,10 +167,7 @@ export function MoreOptions() {
 		},
 		{
 			label: "Sign Out",
-			onClick: () => {
-				setOpenModal(false);
-				handleLogout();
-			},
+			onClick: () => setOpenModal("logout"),
 		},
 	];
 
@@ -237,6 +232,25 @@ export function MoreOptions() {
 					setOpenModal={() => setOpenModal(false)}
 				>
 					<Help closeModal={() => setOpenModal(false)} />
+				</Modal>
+			)}
+
+			{openModal === "logout" && (
+				<Modal
+					openModal={openModal === "logout"}
+					setOpenModal={() => setOpenModal(false)}
+				>
+					<InfoModal
+						description="Are you sure you want to logout?"
+						action={async () => {
+							await handleLogout();
+							setOpenModal(false);
+						}}
+						actionText="Log Out"
+						cancelText="Cancel"
+						closeModal={() => setOpenModal(false)}
+						isLoading={isLoadingAuth}
+					/>
 				</Modal>
 			)}
 		</>
