@@ -34,9 +34,7 @@ function ChatListing({ chats, onSelectChat }: ChatListingProps) {
 		<div className="w-full h-full overflow-y-auto bg-background">
 			<div className="max-w-md mx-auto px-4 py-8 sm:py-12 flex flex-col">
 				<div className="text-center">
-					<h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-						Chat
-					</h1>
+					<h2 className="">Chat</h2>
 					<p className="text-sm text-foreground-100 mt-2 font-normal">
 						Room for two. Attention for each.
 					</p>
@@ -118,4 +116,3 @@ function ChatListing({ chats, onSelectChat }: ChatListingProps) {
 }
 
 export default ChatListing;
-

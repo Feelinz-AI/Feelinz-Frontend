@@ -44,10 +44,10 @@ function PostDetails() {
 		return {
 			id: String(targetArticle.id),
 			channel: {
-				id: targetArticle.channel.id,
-				image: targetArticle.channel.image || images.default_channel,
-				is_favorited: targetArticle.channel.is_favorited ?? false,
-				name: targetArticle.channel.name || "",
+				id: targetArticle.channel?.id,
+				image: targetArticle.channel?.image || images.default_channel,
+				is_favorited: targetArticle.channel?.is_favorited ?? false,
+				name: targetArticle.channel?.name || "",
 			},
 			caption: targetArticle.caption,
 			content: targetArticle.content,
@@ -80,14 +80,14 @@ function PostDetails() {
 	useEffect(() => {
 		if (post) {
 			setIsBookmarked(post.is_bookmarked);
-			setIsSubscribedToChannel(post.channel.is_favorited);
+			setIsSubscribedToChannel(post.channel?.is_favorited);
 		}
 	}, [post]);
 
 	const handleSubscribeToggle = async () => {
 		try {
 			await toggleChannelSubscription({
-				channel_id: String(post?.channel.id),
+				channel_id: String(post?.channel?.id),
 			});
 		} catch (error: any) {}
 	};
@@ -160,8 +160,8 @@ function PostDetails() {
 				{/* CONTENT */}
 				<div className="max-w-2xl mx-auto sm:mt-3 mb-5">
 					<div className="grid grid-cols-[max-content_1fr_max-content] items-center gap-3.5 py-3 px-4 border-b border-border">
-						<AvatarWrapper src={post.channel.image} />
-						<h3 className="flex-1">{post.channel.name}</h3>
+						<AvatarWrapper src={post.channel?.image} />
+						<h3 className="flex-1">{post.channel?.name}</h3>
 
 						<div className="row-flex gap-2 md:gap-3">
 							<CustomIcon

@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
 import { useAppSelector } from "@/types";
-import { ArrowBack, Logo, LogoIcon, NotificationIcon } from "@/constants/icons";
+import { Logo, NotificationIcon } from "@/constants/icons";
 import { useEffect, useRef } from "react";
 import CustomIcon from "@/components/reuseables/CustomIcon";
-import BackArrow from "@/components/reuseables/BackArrow";
-import MoreActions, { MoreOptions } from "@/app/_components/more-actions";
+import { Ellipsis } from "lucide-react";
+import MoreActions from "@/app/_components/more-actions";
 
 interface HeaderProps {
 	headerTitle?: string;
@@ -31,7 +31,10 @@ function Header({ headerTitle }: HeaderProps) {
 		updateHeaderHeight();
 		window.addEventListener("resize", updateHeaderHeight);
 
-		return () => window.removeEventListener("resize", updateHeaderHeight);
+		return () => {
+			window.removeEventListener("resize", updateHeaderHeight);
+			// document.documentElement.style.setProperty("--header-height", "0px");
+		};
 	}, []);
 
 	return (
@@ -41,7 +44,7 @@ function Header({ headerTitle }: HeaderProps) {
 			style={{ height: "var(--header-height)" }}
 		>
 			<div className="h-full row-flex-btwn gap-6 py-2.5 px-3 sm:py-3 sm:px-4 mx-auto md:w-[90%]">
-				{isHeaderVariant ? (
+				{/* {isHeaderVariant ? (
 					<div className="block md:hidden ml-0.5">
 						<BackArrow>
 							<CustomIcon icon={ArrowBack} className="size-5" />
@@ -51,10 +54,11 @@ function Header({ headerTitle }: HeaderProps) {
 					<div className="block md:hidden ml-0.5">
 						<MoreActions triggerComp={<CustomIcon icon={LogoIcon} />} />
 					</div>
-				)}
+				)} */}
 
-				<Link to="/home" className="md:block hidden">
+				<Link to="/home" className="block visible md:invisible">
 					<Logo className="w-16" />
+					{/* <MoreActions triggerComp={<CustomIcon icon={LogoIcon} />} /> */}
 				</Link>
 
 				<h3 className="font-medium text-center capitalize hidden">
@@ -73,7 +77,8 @@ function Header({ headerTitle }: HeaderProps) {
 						)}
 					</Link>
 
-					<MoreOptions />
+					{/* <MoreOptions /> */}
+					<MoreActions triggerComp={<CustomIcon icon={Ellipsis} />} />
 				</div>
 			</div>
 		</header>

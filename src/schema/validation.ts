@@ -1,23 +1,15 @@
 import * as yup from "yup";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
-import { genders, religions, zodiac_signs } from "@/constants/data";
+import {
+	genders,
+	location_preference,
+	religions,
+	zodiac_signs,
+} from "@/constants/data";
 dayjs.extend(customParseFormat);
 
 const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/;
-
-// Schema for select-like fields (country, state, city)
-const selectSchema = yup.mixed().optional();
-// .test(
-//   "is-valid-select",
-//   "Invalid selection format",
-//   (value) =>
-//     value === "" ||
-//     value == null ||
-//     (typeof value === "string" && value.length > 0) ||
-//     (typeof value === "object" &&
-//       value != null &&
-//       "value" in value &&
 //       typeof value.value === "string")
 // );
 
@@ -49,7 +41,7 @@ export const UserProfileSchema = yup.object().shape({
 		.string()
 		.oneOf(
 			genders.map((level) => level.value),
-			"Please select a valid gender"
+			"Please select a valid gender",
 		)
 		.nullable()
 		.required("Gender is required"),
@@ -61,7 +53,7 @@ export const UserPreferenceSchema = yup.object().shape({
 		.optional()
 		.matches(
 			/^\d{1,3}-\d{1,3}$/,
-			"Age range must be in the format 'min-max' (e.g., '18-25')"
+			"Age range must be in the format 'min-max' (e.g., '18-25')",
 		),
 	country: yup.mixed().optional(),
 	state: yup.mixed().optional(),
@@ -74,7 +66,7 @@ export const UserPreferenceSchema = yup.object().shape({
 		.optional()
 		.oneOf(
 			zodiac_signs.map((sign) => sign.value),
-			"Invalid zodiac sign"
+			"Invalid zodiac sign",
 		),
 	religion: yup.string().optional(),
 });
@@ -85,7 +77,7 @@ export const EditBioSchema = yup.object().shape({
 		.required("First name is required")
 		.matches(
 			/^[a-zA-Z\s-]+$/,
-			"First name can only contain letters, spaces, or hyphens"
+			"First name can only contain letters, spaces, or hyphens",
 		)
 		.min(2, "First name must be at least 2 characters")
 		.max(50, "First name cannot exceed 50 characters"),
@@ -94,7 +86,7 @@ export const EditBioSchema = yup.object().shape({
 		.required("Gender is required")
 		.oneOf(
 			genders.map((level) => level.value),
-			"Invalid gender selection"
+			"Invalid gender selection",
 		),
 	age: yup
 		.string()
@@ -111,8 +103,13 @@ export const EditBioSchema = yup.object().shape({
 	//  .test("max-age", "Date of birth cannot be in the future", (value) => {
 	// return value ? dayjs(value).isBefore(dayjs()) || dayjs(value).isSame(dayjs(), "day") : false;
 	// }),
-	country: selectSchema,
-	state: selectSchema,
+	location: yup
+		.string()
+		.optional()
+		.oneOf(
+			[...location_preference.map((level) => level.value), ""],
+			"Invalid location selection",
+		),
 	occupation: yup
 		.string()
 		.optional()
@@ -122,7 +119,7 @@ export const EditBioSchema = yup.object().shape({
 		.optional()
 		.oneOf(
 			religions.map((level) => level.value),
-			"Invalid faith selection"
+			"Invalid faith selection",
 		),
 });
 
@@ -138,7 +135,7 @@ export const ChangePasswordSchema = yup.object().shape({
 		.matches(
 			// /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/,
 			passwordRegex,
-			"Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character"
+			"Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character",
 		),
 	password_confirmation: yup
 		.string()

@@ -50,6 +50,7 @@ const Footer = ({ isVisible }: { isVisible: boolean }) => {
 						? value === "chat"
 						: isHomeTab || selectedTab.includes(value);
 					const isNewChat = value === "chat" && true;
+					const strokeWidth = isActive && value === "explore";
 
 					return (
 						<div
@@ -65,6 +66,7 @@ const Footer = ({ isVisible }: { isVisible: boolean }) => {
 						>
 							{Icon && (
 								<Icon
+									{...(strokeWidth && { strokeWidth: 1.2 })}
 									className={cn(
 										"size-6 text-grey mx-auto",
 										isActive && "text-foreground stroke-variant",

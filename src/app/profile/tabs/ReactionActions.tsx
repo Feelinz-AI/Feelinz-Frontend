@@ -5,22 +5,42 @@ import { useMakeReactionInvisible } from "@/server/actions/profile/useProfile";
 import { PopoverComponent } from "@/components/ui/components/PopoverComponent";
 import { DotsVertical } from "@/constants/icons";
 import { Modal } from "@/components/ui/components/Modal";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useReactToArticle } from "@/server/actions/explore/useExplore";
 import { BtnLoader } from "@/components/fallback/FallbackLoader";
+import { toggleHideReaction } from "@/constants/data";
 
-const popoverList = [
-	{ label: "Change reaction", showLoader: true },
-	{ label: "Make Invisible", showLoader: false },
-];
+interface ReactionActionsProps {
+	reaction: ReactionType;
+	isHidden?: boolean;
+	onToggleHide?: () => void;
+}
 
-const ReactionActions = ({ reaction }: { reaction: ReactionType }) => {
+const ReactionActions = ({
+	reaction,
+	isHidden = false,
+	onToggleHide,
+}: ReactionActionsProps) => {
 	const { mutateAsync: makeReactionInvisible, isPending } =
 		useMakeReactionInvisible();
 	const { mutateAsync: toggleReactToArticle } = useReactToArticle();
-	const [openModal, setOpenModal] = useState<"make-invisible" | false>(false);
+	const [openModal, setOpenModal] = useState<"toggle-visibility" | false>(
+		false,
+	);
 
-	const onClickHandlers: { [index: number]: () => any } = {
+	const popoverList = useMemo(
+		() => [
+			{ label: "Change reaction", showLoader: true },
+			// { label: "Make Invisible", showLoader: false },
+			{
+				label: isHidden ? "Show in public" : "Hide from public",
+				showLoader: false,
+			},
+		],
+		[isHidden],
+	);
+
+	const onClickHandlers: Record<number, () => void | Promise<void>> = {
 		0: async () => {
 			const reaction_type = reaction.type === "like" ? "dislike" : "like";
 			await toggleReactToArticle({
@@ -28,10 +48,22 @@ const ReactionActions = ({ reaction }: { reaction: ReactionType }) => {
 				reaction_type,
 			});
 		},
-		1: () => setOpenModal("make-invisible"),
+		1: () => setOpenModal("toggle-visibility"),
 	};
-	const handleMakeInvisible = async () => {
-		await makeReactionInvisible({ reaction_id: reaction.id });
+
+	const handleToggleVisibility = async () => {
+		if (onToggleHide) {
+			onToggleHide();
+		} else {
+			toggleHideReaction(reaction.id);
+		}
+
+		try {
+			await makeReactionInvisible({ reaction_id: reaction.id });
+		} catch {
+			// Mock fallback handled by toggleHideReaction
+		}
+		setOpenModal(false);
 	};
 
 	const { handleItemClick, loadingStates } = usePopoverActions({
@@ -57,10 +89,14 @@ const ReactionActions = ({ reaction }: { reaction: ReactionType }) => {
 
 			<>
 				{openModal && (
-					<Modal openModal={openModal === "make-invisible"}>
+					<Modal openModal={openModal === "toggle-visibility"}>
 						<InfoModal
-							description="Are you sure you want to make this reaction invisible?"
-							action={() => handleMakeInvisible()}
+							description={
+								isHidden
+									? "Are you sure you want to show this reaction on your public profile?"
+									: "Are you sure you want to hide this reaction from public views?"
+							}
+							action={handleToggleVisibility}
 							isLoading={isPending}
 							closeModal={() => setOpenModal(false)}
 						/>

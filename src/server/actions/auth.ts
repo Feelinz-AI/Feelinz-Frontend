@@ -16,7 +16,7 @@ const login = async (params: {
 };
 
 const register = async (
-	params: RegisterUserParams
+	params: RegisterUserParams,
 ): Promise<AxiosResponse["data"]> => {
 	const { email, password, password_confirmation } = params;
 
@@ -87,7 +87,7 @@ const resendOtp = async (
 		email: string;
 		user_id: string;
 	},
-	signal?: AbortSignal
+	signal?: AbortSignal,
 ): Promise<AxiosResponse["data"]> => {
 	try {
 		const response = await axiosBaseUrl.post(`/auth/email/resend`, params, {
@@ -126,7 +126,7 @@ const resetPassword = async (params: {
 				headers: {
 					Authorization: `Bearer ${params.reset_token}`,
 				},
-			}
+			},
 		);
 
 		return response.data;
@@ -136,10 +136,11 @@ const resetPassword = async (params: {
 };
 
 const userInfoRegister = async (
-	payload: UserInfoParams
+	payload: UserInfoParams,
 ): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await axiosInstance.put(`/user`, payload);
+		// const response = await axiosInstance.put("/user", payload);
+		const response = await axiosInstance.put("/onboarding/profile", payload);
 
 		return response.data;
 	} catch (error) {
@@ -148,7 +149,7 @@ const userInfoRegister = async (
 };
 
 const makePayment = async (
-	payload: SubscriptionParams
+	payload: SubscriptionParams,
 ): Promise<AxiosResponse["data"]> => {
 	try {
 		const response = await axiosInstance.post(`/payment/init`, payload);

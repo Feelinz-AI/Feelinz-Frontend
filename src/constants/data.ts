@@ -1,4 +1,4 @@
-import { BookmarkOutline, Settings, SubscriptionIcon } from "./icons";
+import { BookmarkOutline, Settings } from "./icons";
 
 export const morePopoverList = [
 	{
@@ -13,10 +13,10 @@ export const morePopoverList = [
 		label: "Settings",
 		icon: Settings,
 	},
-	{
-		label: "Subscriptions",
-		icon: SubscriptionIcon,
-	},
+	// {
+	// 	label: "Subscriptions",
+	// 	icon: SubscriptionIcon,
+	// },
 ];
 
 export const genders = [
@@ -521,23 +521,6 @@ export interface PublicViewItem {
 	title: string;
 	caption?: string;
 }
-
-export const defaultMockViews: PublicViewItem[] = [
-	{
-		id: "view-001",
-		type: "liked",
-		channelName: "Green Flags",
-		title: "They make plans—and then keep them.",
-		caption: "Reliability is romantic in ways people underestimate.",
-	},
-	{
-		id: "view-002",
-		type: "liked",
-		channelName: "A Talented Mr. Right",
-		title: "Confidence without performance.",
-		caption: "You do not need to dominate the room to be secure in yourself.",
-	},
-];
 
 export const mockDefaultMessages: MessageResponseType[] =
 	mockChatMessages["chat-disc-007"];
@@ -1647,6 +1630,44 @@ export const mockUserReactions: ReactionType[] = [
 		article: mockArticles[5],
 	},
 ];
+
+export const defaultMockViews: PublicViewItem[] = mockUserReactions.map(
+	(reaction) => ({
+		id: String(reaction.id),
+		type: reaction.type === "unlike" ? "disliked" : "liked",
+		channelName: reaction.article?.channel?.name || "General",
+		title: reaction.article?.title || "",
+		caption:
+			reaction.article?.caption ||
+			(reaction.article?.content
+				? reaction.article.content.slice(0, 110) + "..."
+				: ""),
+	}),
+);
+
+export const getHiddenReactionIds = (): string[] => {
+	try {
+		const stored = localStorage.getItem("feelinz_hidden_reactions");
+		return stored ? JSON.parse(stored) : [];
+	} catch {
+		return [];
+	}
+};
+
+export const toggleHideReaction = (reactionId: string): boolean => {
+	try {
+		const hidden = getHiddenReactionIds();
+		const isCurrentlyHidden = hidden.includes(reactionId);
+		const updated = isCurrentlyHidden
+			? hidden.filter((id) => id !== reactionId)
+			: [...hidden, reactionId];
+		localStorage.setItem("feelinz_hidden_reactions", JSON.stringify(updated));
+		window.dispatchEvent(new Event("feelinz_reactions_updated"));
+		return !isCurrentlyHidden;
+	} catch {
+		return false;
+	}
+};
 
 export const mockPaginatedReactions = {
 	message: "User reactions fetched successfully",

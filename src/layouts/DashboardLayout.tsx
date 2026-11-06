@@ -1,6 +1,8 @@
 import { Outlet, useLocation } from "react-router-dom";
 import { createContext, Suspense, useEffect, useRef, useState } from "react";
 
+import { cn } from "@/lib/utils";
+import { isConversationRoute, isProfileRoute } from "@/lib/routes";
 import Footer from "./Footer";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 import Sidebar from "./Sidebar";
@@ -18,8 +20,10 @@ export default function DashboardLayout() {
 
 	const [isVisible, setIsVisible] = useState(true);
 	const [lastScrollY, setLastScrollY] = useState(0);
-	const isConversationPage =
-		pathname.startsWith("/chat/") && pathname !== "/chat";
+	const isConversationPage = isConversationRoute(pathname);
+	const isProfilePage = isProfileRoute(pathname);
+
+	const hideHeader = [isConversationPage, isProfilePage].some(Boolean);
 
 	useEffect(() => {
 		const handleScroll = () => {
@@ -56,16 +60,20 @@ export default function DashboardLayout() {
 
 	return (
 		<>
-			<Header />
-
-			<div className="md:grid grid-cols-[280px_1fr] xl:grid-cols-[400px_1fr] overflow-hidden h-[calc(100svh-var(--header-height))]">
-				<div className="overflow-x-hidden relative hidden overflow-y-auto md:block border-r border-border">
+			<div
+				className={cn(
+					"md:grid grid-cols-[280px_1fr] xl:grid-cols-[400px_1fr] overflow-hidden h-[100svh]",
+					// hideHeader ? "h-[100svh]" : "h-[calc(100svh-var(--header-height))]",
+				)}
+			>
+				<div className="overflow-x-hidden relative hidden h-svh overflow-y-auto md:flex flex-col border-r border-border">
 					<Sidebar />
 				</div>
 
 				<ScrollContext.Provider value={{ scrollRef }}>
 					<div ref={scrollRef} className="page-height">
 						<Suspense fallback={<FallbackLoader />}>
+							{!hideHeader && <Header />}
 							<Outlet />
 						</Suspense>
 					</div>

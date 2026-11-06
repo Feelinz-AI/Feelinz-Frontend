@@ -1,5 +1,11 @@
 import { StylesConfig } from "react-select";
-import { ChatIcon, Home, MenuIcon, SearchIcon, UserIcon } from "./icons";
+import {
+	ChatIcon,
+	Home,
+	MenuIcon,
+	SearchIcon,
+	UserIcon,
+} from "./icons";
 
 export const authRoutes = {
 	ROOT: "/",
@@ -41,7 +47,7 @@ export const footerTabs = [
 export const sidebarLinks = [
 	{
 		icon: Home,
-		label: "Home",
+		label: "Serendipity",
 		href: "/home",
 		tag: "home",
 	},
@@ -102,13 +108,13 @@ export const selectStyles: StylesConfig<OptionType, false> = {
 		backgroundColor: state.isFocused
 			? "var(--accent)"
 			: state.isSelected
-			? "var(--secondary)"
-			: "transparent",
+				? "var(--secondary)"
+				: "transparent",
 		color: state.isFocused
 			? "var(--accent-foreground)"
 			: state.isSelected
-			? "var(--secondary-foreground)"
-			: "var(--foreground)",
+				? "var(--secondary-foreground)"
+				: "var(--foreground)",
 		"&:active": {
 			backgroundColor: "var(--accent)",
 		},

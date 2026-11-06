@@ -2,7 +2,7 @@ import FallbackLoader from "@/components/fallback/FallbackLoader";
 import { authRoutes } from "@/constants";
 import { useAuth } from "@/context/AuthContext";
 import { PropsWithChildren, useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 
 function ProtectedRoute({ children }: PropsWithChildren) {
 	const { user } = useAuth();
@@ -45,11 +45,11 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 		return <FallbackLoader />;
 	}
 
-	// if (user === null) {
-	// 	return (
-	// 		<Navigate to={authRoutes.LOGIN} replace state={{ returnTo: pathname }} />
-	// 	);
-	// }
+	if (user === null) {
+		return (
+			<Navigate to={authRoutes.LOGIN} replace state={{ returnTo: pathname }} />
+		);
+	}
 
 	return <>{children}</>;
 }

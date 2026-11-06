@@ -21,6 +21,7 @@ import {
 import { InferType } from "yup";
 import { UserPreferenceSchema } from "@/schema/validation";
 import { cn, showToast } from "@/lib/utils";
+import { getLocationValue } from "@/lib";
 import {
 	setBreakDuration,
 	setCurrentHomeScreen,
@@ -41,9 +42,7 @@ function UserPreference() {
 	return (
 		<>
 			<div className="flex-column items-center gap-3.5 w-full">
-				<h2 className="text-xl sm:text-2xl font-bold text-center text-foreground tracking-tight">
-					Serendipitous Seven
-				</h2>
+				<h2 className="text-center">Serendipitous Seven</h2>
 
 				<div className="row-flex gap-14 sm:gap-20">
 					<button
@@ -230,25 +229,13 @@ export const UserPreferenceForm = ({
 		}
 	};
 
-	const initialLocation =
-		userPreference?.location ||
-		userPreference?.city ||
-		userPreference?.state ||
-		"";
-
-	const matchedLocationOption = location_preference.find(
-		(loc) =>
-			loc.value.toLowerCase() === initialLocation.toLowerCase() ||
-			loc.label.toLowerCase() === initialLocation.toLowerCase() ||
-			initialLocation.toLowerCase().includes(loc.value.toLowerCase()) ||
-			initialLocation.toLowerCase().includes(loc.label.toLowerCase()),
-	);
+	const initialLocationValue = getLocationValue(userPreference);
 
 	const { values, errors, touched, handleBlur, handleSubmit, setFieldValue } =
 		useFormik({
 			initialValues: {
 				age_range: "",
-				location: matchedLocationOption?.value || "",
+				location: initialLocationValue,
 				zodiac: userPreference?.zodiac || "",
 				religion: userPreference?.faith || "",
 			},

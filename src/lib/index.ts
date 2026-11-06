@@ -1,4 +1,5 @@
 import Hashids from "hashids";
+import { location_preference } from "@/constants/data";
 
 export const truncateText = (str: string, length: number = 140): string => {
 	return str.length > length ? `${str.substring(0, length - 2)}...` : str;
@@ -74,7 +75,7 @@ export async function encryptObject(obj: object) {
 	const cipherBuffer = await crypto.subtle.encrypt(
 		{ name: "AES-GCM", iv },
 		key,
-		encoded
+		encoded,
 	);
 
 	// Combine IV + ciphertext in Base64
@@ -88,7 +89,7 @@ export async function encryptObject(obj: object) {
 export async function decryptObject(encryptedBase64: string) {
 	if (!encryptedBase64) return {};
 	const combined = Uint8Array.from(atob(encryptedBase64), (c) =>
-		c.charCodeAt(0)
+		c.charCodeAt(0),
 	);
 	const iv = combined.slice(0, 12);
 	const data = combined.slice(12);
@@ -97,7 +98,7 @@ export async function decryptObject(encryptedBase64: string) {
 	const decryptedBuffer = await crypto.subtle.decrypt(
 		{ name: "AES-GCM", iv },
 		key,
-		data
+		data,
 	);
 
 	const decoded = new TextDecoder().decode(decryptedBuffer);
@@ -122,7 +123,7 @@ export const getMimeType = (url: string): string => {
 // Function to calculate time left in hours or minutes
 export const calculateTimeLeft = (
 	createdAt: string | null,
-	expiresAt: string | null
+	expiresAt: string | null,
 ): { hours: number; minutes: number; unit: "hours" | "minutes" | null } => {
 	if (!createdAt || !expiresAt) {
 		return { hours: 0, minutes: 0, unit: null };
@@ -153,3 +154,58 @@ export const calculateTimeLeft = (
 
 	return { hours: 0, minutes: minutesLeft, unit: "minutes" };
 };
+
+export interface LocationSourceLike {
+	location?: string | null;
+	city?: string | null;
+	state?: string | null;
+}
+
+export type LocationInput = string | LocationSourceLike | null | undefined;
+
+export function resolveLocationOption(source?: LocationInput) {
+	if (!source) return null;
+	const raw =
+		typeof source === "string"
+			? source
+			: source.location || source.city || source.state || "";
+	const trimmed = raw.trim();
+	if (!trimmed) return null;
+
+	const normalized = trimmed.toLowerCase();
+	return (
+		location_preference.find(
+			(loc) =>
+				loc.value.toLowerCase() === normalized ||
+				loc.label.toLowerCase() === normalized ||
+				normalized.includes(loc.value.toLowerCase()) ||
+				normalized.includes(loc.label.toLowerCase()),
+		) || null
+	);
+}
+
+export function formatLocation(
+	source?: LocationInput,
+	fallback: string = "N/A",
+): string {
+	if (!source) return fallback;
+	const raw =
+		typeof source === "string"
+			? source
+			: source.location || source.city || source.state || "";
+	const matched = resolveLocationOption(source);
+	return matched?.label || raw || fallback;
+}
+
+export function getLocationValue(
+	source?: LocationInput,
+	fallback: string = "",
+): string {
+	if (!source) return fallback;
+	const raw =
+		typeof source === "string"
+			? source
+			: source.location || source.city || source.state || "";
+	const matched = resolveLocationOption(source);
+	return matched?.value || raw || fallback;
+}

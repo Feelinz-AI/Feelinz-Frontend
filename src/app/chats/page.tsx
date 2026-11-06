@@ -7,7 +7,7 @@ import {
 } from "@/server/actions/chat/useChat";
 import { setChatLog } from "@/redux/features/chatSlice";
 import { useAppDispatch } from "@/types";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { getActiveChats, getStoredChatMessages } from "@/constants/data";
 
 import ChatListing from "./chat-listing";
@@ -18,7 +18,6 @@ import withActiveStatusProtection from "@/hocs/withActiveStatusProtection";
 
 function ChatPage() {
 	const { chat_id } = useParams();
-	const navigate = useNavigate();
 	const dispatch = useAppDispatch();
 	const retrievedActiveChatIndex = localStorage.getItem("activeChatIndex");
 	const [activeChatIndex, setActiveChatIndex] = useState<number>(
@@ -159,10 +158,10 @@ function ChatPage() {
 		return (
 			<ChatListing
 				chats={chats}
-				onSelectChat={(index: number, selectedChatId: string) => {
+				onSelectChat={(index: number) => {
 					setActiveChatIndex(index);
 					localStorage.setItem("activeChatIndex", index.toString());
-					navigate(`/chat/${selectedChatId}`);
+					// navigate(`/chat/${selectedChatId}`);
 				}}
 			/>
 		);

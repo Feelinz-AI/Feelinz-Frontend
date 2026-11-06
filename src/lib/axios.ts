@@ -1,5 +1,4 @@
-import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
-import { showToast } from "./utils";
+import axios, { InternalAxiosRequestConfig } from "axios";
 
 export const CLIENT_URL = import.meta.env.CLIENT_URL || "http://localhost:5173";
 
@@ -13,10 +12,29 @@ let inMemoryRefreshToken: string | null = null;
 
 export const setAccessToken = (token: string | null) => {
 	inMemoryAccessToken = token;
+	try {
+		if (token) {
+			sessionStorage.setItem("feelinz-access-token", token);
+		} else {
+			sessionStorage.removeItem("feelinz-access-token");
+		}
+	} catch (error) {
+		void error;
+	}
 };
 
 export const getAccessToken = (): string | null => {
-	return inMemoryAccessToken;
+	if (inMemoryAccessToken) return inMemoryAccessToken;
+	try {
+		const stored = sessionStorage.getItem("feelinz-access-token");
+		if (stored) {
+			inMemoryAccessToken = stored;
+			return stored;
+		}
+	} catch (error) {
+		void error;
+	}
+	return null;
 };
 
 export const setRefreshToken = (token: string | null) => {
@@ -27,7 +45,9 @@ export const setRefreshToken = (token: string | null) => {
 		} else {
 			sessionStorage.removeItem("feelinz-refresh-token");
 		}
-	} catch {}
+	} catch (error) {
+		void error;
+	}
 };
 
 export const getRefreshToken = (): string | null => {
@@ -38,7 +58,9 @@ export const getRefreshToken = (): string | null => {
 			inMemoryRefreshToken = stored;
 			return stored;
 		}
-	} catch {}
+	} catch (error) {
+		void error;
+	}
 	return null;
 };
 
@@ -58,6 +80,8 @@ export const axiosBaseUrl = axios.create({
 api.interceptors.request.use(
 	(config: InternalAxiosRequestConfig) => {
 		const token = getAccessToken();
+
+		console.log("TOKEN", token);
 		if (token && config.headers) {
 			config.headers.Authorization = `Bearer ${token}`;
 		}
@@ -66,22 +90,22 @@ api.interceptors.request.use(
 	(error) => Promise.reject(error),
 );
 
-let isRefreshing = false;
-let failedQueue: Array<{
-	resolve: (token: string) => void;
-	reject: (error: any) => void;
-}> = [];
+// let isRefreshing = false;
+// let failedQueue: Array<{
+// 	resolve: (token: string) => void;
+// 	reject: (error: any) => void;
+// }> = [];
 
-const processQueue = (error: any, token: string | null = null) => {
-	failedQueue.forEach((prom) => {
-		if (error) {
-			prom.reject(error);
-		} else if (token) {
-			prom.resolve(token);
-		}
-	});
-	failedQueue = [];
-};
+// const processQueue = (error: any, token: string | null = null) => {
+// 	failedQueue.forEach((prom) => {
+// 		if (error) {
+// 			prom.reject(error);
+// 		} else if (token) {
+// 			prom.resolve(token);
+// 		}
+// 	});
+// 	failedQueue = [];
+// };
 
 // api.interceptors.response.use(
 // 	(response) => response,

@@ -9,8 +9,8 @@ function makeQueryClient() {
 				refetchOnReconnect: true,
 				retry: 1,
 				retryDelay: 300,
-				staleTime: 1000 * 60 * 3, // 3 minutes
-				gcTime: 1000 * 60 * 10,   // 10 minutes
+				staleTime: 1000 * 60 * 5, // 5 minutes
+				gcTime: 1000 * 60 * 10, // 10 minutes
 			},
 		},
 	});

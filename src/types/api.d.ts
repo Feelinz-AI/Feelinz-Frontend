@@ -24,6 +24,7 @@ interface UserPreferenceType {
 	country: string | null;
 	state: string | null;
 	city: string | null;
+	location?: string | null;
 	education: string | null;
 	zodiac: string | null;
 	location: string | null;
@@ -62,6 +63,7 @@ interface UserType {
 	country: string | null;
 	state: string | null;
 	city: string | null;
+	location?: string | null;
 	zodiac: string | null;
 	faith: string | null;
 	height: string | null;

@@ -31,6 +31,7 @@ interface UpdateAllUserProfileParams {
 	country: string;
 	state: string;
 	city: string;
+	location?: string;
 	zodiac: string;
 	faith: string;
 	height: string;
@@ -62,4 +63,6 @@ interface ReactionType {
 	updated_at: string;
 	user: UserType;
 	article: ArticleType;
+
+	is_hidden?: boolean;
 }

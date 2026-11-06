@@ -8,18 +8,8 @@ import {
 } from "@/redux/features/appSlice";
 import { Outlet, useLocation } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
-import { matchPath } from "react-router-dom";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
-
-const headerVariantPaths = [
-	// "/chat", should be conversation path
-	"/friends",
-	"/notifications",
-	"/bookmarks",
-	"/settings",
-	"/profile/:user_id",
-	"/profile/:user_id/:chat_id",
-];
+import { isHeaderVariantRoute } from "@/lib/routes";
 
 function LayoutProvider() {
 	const dispatch = useAppDispatch();
@@ -28,15 +18,13 @@ function LayoutProvider() {
 	const path = pathname.split("/")[1];
 
 	const isHeaderVariant = useMemo(() => {
-		return headerVariantPaths.some(
-			(path) => !!matchPath({ path, end: false }, pathname),
-		);
+		return isHeaderVariantRoute(pathname);
 	}, [pathname]);
 
 	useEffect(() => {
 		dispatch(setIsHeaderVariant(isHeaderVariant));
 		dispatch(setSelectedTab(path === "" ? "Home" : path));
-	}, [pathname, isHeaderVariant, path]);
+	}, [dispatch, isHeaderVariant, path]);
 
 	useEffect(() => {
 		const updateNetwork = () => {
@@ -58,7 +46,7 @@ function LayoutProvider() {
 			window.removeEventListener("online", updateNetwork);
 			window.removeEventListener("offline", updateNetwork);
 		};
-	}, []);
+	}, [dispatch]);
 
 	return (
 		<>

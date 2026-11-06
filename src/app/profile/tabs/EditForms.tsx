@@ -5,17 +5,13 @@ import FormWrapper from "@/components/forms/FormWrapper";
 import CustomButton from "@/components/reuseables/CustomButton";
 import { useUpdateUserInfo } from "@/server/actions/profile/useProfile";
 import { useFormik } from "formik";
-import { religions, genders } from "@/constants/data";
+import { religions, genders, location_preference } from "@/constants/data";
 import { Label } from "@/components/ui/label";
-import { selectStyles } from "@/constants";
-import { useUserLocation } from "@/context/LocationContext";
-import { useEffect, useState } from "react";
-import { ICountry, IState } from "country-state-city";
 import { DatePicker } from "@/components/ui/components/DatePicker";
 import { InferType } from "yup";
 import { EditBioSchema } from "@/schema/validation";
 import dayjs from "dayjs";
-import Select from "react-select";
+import { getLocationValue } from "@/lib";
 
 export const EditProfileModal = ({
 	closeModal,
@@ -25,38 +21,23 @@ export const EditProfileModal = ({
 	closeModal: () => void;
 }) => {
 	const { mutateAsync: updateMutation, isPending } = useUpdateUserInfo();
-	const { countries, states, handleCountryChange, handleStateChange } =
-		useUserLocation();
-	const [selectedCountry, setSelectedCountry] = useState<ICountry | null>(null);
-	const [selectedState, setSelectedState] = useState<IState | null>(null);
 
-	useEffect(() => {
-		if (!profile || selectedCountry || selectedState) return;
-
-		const country = countries.find((c) => c.name === profile.country) || null;
-		const state = states.find((s) => s.name === profile.state) || null;
-
-		setSelectedCountry(country);
-		setSelectedState(state);
-
-		if (country) handleCountryChange(country);
-		if (country && state) handleStateChange(country, state);
-	}, [profile]);
+	const initialLocation = getLocationValue(profile);
 
 	const onSubmit = async (
 		values: InferType<typeof EditBioSchema>,
-		actions: any
+		actions: { resetForm: () => void },
 	) => {
 		try {
-			const data: any = {
+			const data: Partial<UpdateAllUserProfileParams> = {
 				first_name: values.first_name,
 				gender: values.gender,
 				dob: values.age,
 				faith: values.faith,
 				occupation: values.occupation,
-
-				country: selectedCountry?.name,
-				state: selectedState?.name,
+				// location: values.location,
+				// city: values.location,
+				state: values.location,
 			};
 			const res = await updateMutation(data);
 
@@ -65,7 +46,9 @@ export const EditProfileModal = ({
 
 			actions?.resetForm();
 			closeModal();
-		} catch (error: any) {}
+		} catch {
+			// Mutation error handled by hook
+		}
 	};
 
 	const {
@@ -84,21 +67,7 @@ export const EditProfileModal = ({
 				? dayjs(profile?.dob, "YYYY-MM-DD").format("DD-MM-YYYY")
 				: "",
 			faith: profile?.faith || "",
-			country: profile?.country
-				? ({
-						label: profile.country,
-						value: profile.country,
-						country: countries.find((c) => c.name === profile.country) || null,
-				  } as any)
-				: "",
-			state: profile?.state
-				? ({
-						label: profile.state,
-						value: profile.state,
-						states: states.find((s) => s.name === profile.state) || null,
-				  } as any)
-				: "",
-
+			location: initialLocation,
 			occupation: profile.occupation || "",
 		},
 		validationSchema: EditBioSchema,
@@ -160,8 +129,10 @@ export const EditProfileModal = ({
 										? dayjs(values.age, "DD-MM-YYYY").toDate()
 										: new Date()
 								}
-								onChange={(date: any) => {
-									const formattedDate = dayjs(date).format("DD-MM-YYYY");
+								onChange={(date: unknown) => {
+									const formattedDate = dayjs(date as Date).format(
+										"DD-MM-YYYY",
+									);
 									setFieldValue("age", formattedDate);
 								}}
 							/>
@@ -184,82 +155,21 @@ export const EditProfileModal = ({
 				/>
 
 				<CustomFormField
-					fieldType={FormFieldType.SKELETON}
-					name="country"
-					errors={errors}
+					fieldType={FormFieldType.SELECT}
+					name="location"
+					label="Location/City"
+					labelStyles="labelStyles"
 					onBlur={handleBlur}
-					touched={touched}
-					renderSkeleton={() => (
-						<>
-							<Label className="labelStyles">Country of residence</Label>
-							<Select
-								name="country"
-								isSearchable
-								className="basic-multi-select"
-								styles={selectStyles}
-								defaultValue={values.country || null}
-								classNames={{
-									control: (state) =>
-										state.isFocused ? "border-gray-400" : "border-gray-200",
-								}}
-								placeholder={"Select Country"}
-								onChange={(item: any) => {
-									const selected_country = {
-										label: item.label,
-										value: item.label,
-										country: item.country,
-									};
-									setFieldValue("country", selected_country);
-									setSelectedCountry(item.country);
-									handleCountryChange(item.country);
-								}}
-								options={countries.map((country) => ({
-									label: country.name,
-									value: country.name,
-									country,
-								}))}
-							/>
-						</>
-					)}
-				/>
-
-				<CustomFormField
-					fieldType={FormFieldType.SKELETON}
-					name="state"
 					errors={errors}
-					onBlur={handleBlur}
 					touched={touched}
-					renderSkeleton={() => (
-						<>
-							<Label className="labelStyles">State/Province of residence</Label>
-							<Select
-								name="state"
-								isSearchable
-								className="basic-multi-select"
-								styles={selectStyles}
-								defaultValue={values.state || null}
-								placeholder={"Select State/Region"}
-								isDisabled={!selectedCountry}
-								onChange={(item: any) => {
-									if (!selectedCountry) return;
-									const selected_state = {
-										label: item.label,
-										value: item.label,
-										state: item.state,
-									};
-
-									setFieldValue("state", selected_state);
-									setSelectedState(item.state);
-									handleStateChange(selectedCountry!, item.state);
-								}}
-								options={states.map((state) => ({
-									label: state.name,
-									value: state.name,
-									state: state,
-								}))}
-							/>
-						</>
-					)}
+					field={{
+						value: values.location,
+						placeholder: "Select Location/City",
+					}}
+					selectList={location_preference}
+					onChange={(value: string) => {
+						setFieldValue("location", value);
+					}}
 				/>
 
 				<div className="row-flex-btwn gap-3">
@@ -274,7 +184,7 @@ export const EditProfileModal = ({
 							value: values.gender,
 							placeholder: "",
 						}}
-						onChange={(value: any) => {
+						onChange={(value: string) => {
 							setFieldValue("gender", value);
 						}}
 						selectList={genders}
@@ -291,7 +201,7 @@ export const EditProfileModal = ({
 							value: values.faith,
 							placeholder: "Select",
 						}}
-						onChange={(value: any) => {
+						onChange={(value: string) => {
 							setFieldValue("faith", value);
 						}}
 						selectList={religions}

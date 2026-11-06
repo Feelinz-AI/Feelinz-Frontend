@@ -26,7 +26,6 @@ export const useGetAllUserChats = () => {
 			return response.length >= 4 ? response.slice(0, 3) : response;
 		},
 		refetchOnMount: true,
-		refetchOnWindowFocus: true,
 	});
 };
 
@@ -40,7 +39,6 @@ export const useGetUserChatMessages = (chat_id: string) => {
 		},
 		retry: 1,
 		refetchOnMount: false,
-		refetchOnWindowFocus: false,
 	});
 };
 

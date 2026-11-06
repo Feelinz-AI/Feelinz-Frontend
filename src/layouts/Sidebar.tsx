@@ -3,7 +3,7 @@ import { animateFn, linksAni } from "@/lib/animate";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { SidebarLinksProp } from "@/types";
-import { LogOut } from "@/constants/icons";
+import { Logo, LogOut } from "@/constants/icons";
 import { useAuth } from "@/context/AuthContext";
 import { BtnLoader } from "@/components/fallback/FallbackLoader";
 import images from "@/constants/images";
@@ -16,14 +16,18 @@ function Sidebar() {
 	const { handleLogout, isLoadingAuth, user } = useAuth();
 	return (
 		<>
-			<nav className="flex-column mx-auto justify-center gap-10 px-[max(4rem,_15%)] mt-[max(4.4rem,env(safe-area-inset-top))] mb-6 text-base">
+			<Link to="/home" className="block w-full pt-3 px-8">
+				<Logo className="w-16" />
+			</Link>
+
+			<nav className="flex-1 flex-column mx-auto mb-6 w-full gap-10 px-[min(3rem,_10%)] mt-[max(4.4rem,env(safe-area-inset-top))] text-base">
 				{sidebarLinks.map((link, idx) => (
 					<NavLinks key={idx} {...link} idx={idx} />
 				))}
 			</nav>
 
 			{user && (
-				<div className="absolute inset-x-0 bottom-6 mx-4">
+				<div className="mt-auto mb-4 mx-4">
 					<div className="row-flex-start gap-4 transition-all">
 						<Link to={`/profile/`}>
 							{user?.cover_pic ? (
@@ -94,7 +98,7 @@ function NavLinks({ href, label, icon: Icon, idx, tag }: NavLinkProps) {
 			{...animateFn(linksAni, idx)}
 			className={cn(
 				"row-flex-start gap-3 transition-all group text-grey",
-				isActive && "text-foreground"
+				isActive && "text-foreground",
 			)}
 		>
 			{Icon && (
@@ -102,7 +106,7 @@ function NavLinks({ href, label, icon: Icon, idx, tag }: NavLinkProps) {
 					<Icon
 						className={cn(
 							"size-6 stroke-grey",
-							isActive && "text-foreground stroke-variant"
+							isActive && "text-foreground stroke-variant",
 						)}
 					/>
 

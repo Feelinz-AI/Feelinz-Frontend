@@ -377,7 +377,6 @@ const FabulousThree = () => {
 							handleSubmit={() => null}
 							handleClose={() => {
 								setOpenProfileModal(false);
-								setSelectedProfile(null);
 							}}
 							actionText="Proceed"
 							cancelText="Stop"

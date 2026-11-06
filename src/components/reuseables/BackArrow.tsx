@@ -25,6 +25,7 @@ function BackArrow({
 					<CustomIcon
 						icon={icon}
 						iconBgVariant={"show-bg"}
+						className="size-5"
 						containerClassName="bg-background shadow-blur"
 					/>
 

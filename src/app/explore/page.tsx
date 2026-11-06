@@ -175,9 +175,7 @@ function ExploreContent() {
 		<div className="page-container">
 			<div className="flex-column gap-6">
 				<div className="flex-column items-center gap-1.5 pt-2 text-center">
-					<h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-						Explore
-					</h1>
+					<h2 className="">Explore</h2>
 					<p className="text-sm sm:text-base text-foreground-100">
 						A little more perspective.
 					</p>

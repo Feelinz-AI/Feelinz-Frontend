@@ -14,6 +14,7 @@ import Chat from "./chat";
 import ChatInput from "./chat-input";
 import InfoModal from "../_components/info-modal";
 import CustomIcon from "@/components/reuseables/CustomIcon";
+import BackArrow from "@/components/reuseables/BackArrow";
 
 interface ConversationViewProps {
 	activeChat: UserChats;
@@ -171,8 +172,10 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 
 	return (
 		<div className="size-full flex flex-col bg-background overflow-hidden relative">
-			<div className="flex-shrink-0 w-full bg-background border-b border-border/80 z-20">
-				<div className="py-4 px-4 flex flex-col items-center justify-center text-center">
+			<div className="flex-shrink-0 w-full bg-background border-b border-border/80 z-20 flex items-center pt-3 pb-4 px-4">
+				<BackArrow onHandleGoBack={() => navigate("/chat")} />
+
+				<div className="flex-1 flex flex-col items-center justify-center text-center">
 					<h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
 						{otherUserName}
 					</h1>
@@ -197,13 +200,13 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 						</button>
 					</div>
 				</div>
-
-				{!isPendingConsent && (
-					<div className="w-full bg-warning-bg/40 border-y border-warning-border/30 py-1.5 px-4 text-center text-xs sm:text-sm text-foreground font-normal">
-						{formatRemainingCountdown(activeChat?.expires_at)}
-					</div>
-				)}
 			</div>
+
+			{!isPendingConsent && (
+				<div className="w-full bg-warning-bg/40 border-y border-warning-border/30 py-1.5 px-4 text-center text-xs sm:text-sm text-foreground font-normal">
+					{formatRemainingCountdown(activeChat?.expires_at)}
+				</div>
+			)}
 
 			<div className="flex-1 w-full overflow-y-auto px-4 py-4 sm:py-6">
 				<div className="max-w-2xl mx-auto w-full flex flex-col">

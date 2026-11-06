@@ -37,7 +37,6 @@ export const useGetAllBookmarks = () => {
 		},
 		initialPageParam: 1,
 		// placeholderData: keepPreviousData, // Maintain previous data while fetching new pages
-		refetchOnWindowFocus: false,
 		staleTime: 5 * 60 * 1000, // Cache for 5 minutes
 		retry: 2, // Retry failed requests twice
 	});
@@ -114,7 +113,7 @@ export const useMutateUserPreference = () => {
 
 	return useMutation({
 		mutationFn: (
-			params: CreatePreferenceParams & { type: "create" | "update" }
+			params: CreatePreferenceParams & { type: "create" | "update" },
 		) => utilsApi.mutateUserPreference(params),
 		onError: (error: any) => {
 			console.error("[Mutate User Preference Error]", error);

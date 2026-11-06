@@ -42,7 +42,6 @@ export const useGetAllArticles = ({ searchValue }: { searchValue: string }) => {
 		},
 		initialPageParam: 1,
 		// placeholderData: keepPreviousData, // Maintain previous data while fetching new pages
-		refetchOnWindowFocus: false,
 		staleTime: 5 * 60 * 1000, // Cache for 5 minutes
 		retry: 2, // Retry failed requests twice
 	});
@@ -77,7 +76,9 @@ export const useReactToArticle = () => {
 			queryClient.invalidateQueries({
 				queryKey: exploreQueryKeys.infiniteAll(),
 			});
-			queryClient.invalidateQueries({ queryKey: profileQueryKeys.reactions.all() });
+			queryClient.invalidateQueries({
+				queryKey: profileQueryKeys.reactions.all(),
+			});
 		},
 
 		// @ts-ignore
@@ -110,7 +111,9 @@ export const useBookmarkArticle = () => {
 			queryClient.invalidateQueries({
 				queryKey: exploreQueryKeys.detail(variables.article_id),
 			});
-			queryClient.invalidateQueries({ queryKey: utilsQueryKeys.bookmarks.all() });
+			queryClient.invalidateQueries({
+				queryKey: utilsQueryKeys.bookmarks.all(),
+			});
 		},
 	});
 };

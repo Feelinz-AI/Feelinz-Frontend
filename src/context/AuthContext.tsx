@@ -411,6 +411,7 @@ export default function AuthProvider({
 			);
 
 			showToast("error", message);
+			navigate("/verify-photo");
 		} finally {
 			setIsLoadingAuth(false);
 		}

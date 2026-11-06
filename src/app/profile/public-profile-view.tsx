@@ -1,7 +1,11 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import images from "@/constants/images";
-import { defaultMockViews, PublicViewItem } from "@/constants/data";
+import {
+	defaultMockViews,
+	getHiddenReactionIds,
+	PublicViewItem,
+} from "@/constants/data";
 import { useGetUserReactions } from "@/server/actions/profile/useProfile";
 
 interface PublicProfileViewProps {
@@ -19,6 +23,19 @@ export default function PublicProfileView({
 }: PublicProfileViewProps) {
 	const navigate = useNavigate();
 
+	const [hiddenIds, setHiddenIds] = useState<string[]>(() =>
+		getHiddenReactionIds(),
+	);
+
+	useEffect(() => {
+		const handleUpdate = () => {
+			setHiddenIds(getHiddenReactionIds());
+		};
+		window.addEventListener("feelinz_reactions_updated", handleUpdate);
+		return () =>
+			window.removeEventListener("feelinz_reactions_updated", handleUpdate);
+	}, []);
+
 	const { data: userReactionsData } = useGetUserReactions(
 		targetUserId || undefined,
 	);
@@ -29,8 +46,9 @@ export default function PublicProfileView({
 				(page: { data?: { data?: unknown[] } }) => page?.data?.data || [],
 			) || [];
 
+		let rawViews: PublicViewItem[];
 		if (flattened.length > 0) {
-			return (
+			rawViews = (
 				flattened as Array<{
 					id: string | number;
 					type?: string;
@@ -52,10 +70,12 @@ export default function PublicProfileView({
 						? item.article.content.slice(0, 110) + "..."
 						: ""),
 			}));
+		} else {
+			rawViews = defaultMockViews;
 		}
 
-		return defaultMockViews;
-	}, [userReactionsData]);
+		return rawViews.filter((view) => !hiddenIds.includes(view.id));
+	}, [userReactionsData, hiddenIds]);
 
 	const displayName =
 		profile?.first_name || (profile as { name?: string })?.name || "User";

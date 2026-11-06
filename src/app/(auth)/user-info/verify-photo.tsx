@@ -5,6 +5,8 @@ import { useUploadImage } from "@/server/actions/profile/useProfile";
 import { useLocation, useNavigate } from "react-router-dom";
 import { MAX_FILE_SIZE, MAX_FILE_SIZE_MB } from "@/constants";
 import CustomButton from "@/components/reuseables/CustomButton";
+import BackArrow from "@/components/reuseables/BackArrow";
+import { useAuth } from "@/context/AuthContext";
 import Webcam from "react-webcam";
 
 interface ImageSource {
@@ -20,12 +22,21 @@ const videoConstraints = {
 
 function PhotoUpload() {
 	const navigate = useNavigate();
+	const { handleLogout } = useAuth();
 	const { state } = useLocation();
 	const [file, setFile] = useState<File | null>(null);
 	const [imgSrc, setImgSrc] = useState<ImageSource | null>(null);
 	const [verifyPhotoType, setVerifyPhotoType] = useState<"selfie" | "profile">(
 		state?.type || "profile"
 	);
+
+	const handleBackToLogin = async () => {
+		try {
+			await handleLogout();
+		} catch {
+			navigate("/signin");
+		}
+	};
 
 	const { mutateAsync: verifySelfie, isPending } = useUploadImage();
 	const fileInputRef = useRef<HTMLInputElement>(null);
@@ -68,7 +79,7 @@ function PhotoUpload() {
 					setFile(file);
 				})
 				.catch(() => console.error("Error processing image."));
-		} catch (error) {
+		} catch {
 			console.error("An unexpected error occurred while capturing the image.");
 		}
 	}, [verifyPhotoType]);
@@ -98,7 +109,7 @@ function PhotoUpload() {
 			} else {
 				navigate("/explore", { replace: true });
 			}
-		} catch (error: any) {
+		} catch (error: unknown) {
 			console.log(error);
 		}
 	};
@@ -133,6 +144,10 @@ function PhotoUpload() {
 
 	return (
 		<>
+			<div className="w-full flex items-center justify-start -mb-2 hidden">
+				<BackArrow onHandleGoBack={handleBackToLogin} />
+			</div>
+
 			<div
 				className={cn(
 					"mt-3 md:mt-2 flex-column w-[80%] gap-4 relative overflow-hidden",
