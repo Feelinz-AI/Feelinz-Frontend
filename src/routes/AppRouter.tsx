@@ -85,6 +85,8 @@ const AppRouter = () => {
 							</Route>
 							<Route path="/profile">
 								<Route index element={<Profile />} />
+								<Route path="public" element={<Profile />} />
+								<Route path=":user_id" element={<Profile />} />
 								<Route path=":user_id/:chat_id" element={<Profile />} />
 								<Route path=":user_id/:chat_id/*" element={<Profile />} />
 							</Route>

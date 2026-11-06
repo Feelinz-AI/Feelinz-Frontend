@@ -6,10 +6,11 @@ interface PreviewMediaProps {
 	handleRemove: (file: File) => void;
 }
 
-export const getFileType = (file: File) => {
+export const getFileType = (file: File | string) => {
 	if (!file) return "unknown";
 	try {
-		const extension = file.name.split(".").pop()?.toLowerCase();
+		const fileName = typeof file === "string" ? file : file.name;
+		const extension = fileName.split(".").pop()?.toLowerCase();
 		if (!extension) return "unknown";
 
 		if (["jpg", "jpeg", "png", "gif", "webp"].includes(extension))

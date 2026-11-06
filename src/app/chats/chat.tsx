@@ -5,39 +5,40 @@ import { BeatLoader } from "react-spinners";
 import { DocumentIcon, FileIcon } from "@/constants/icons";
 import dayjs from "dayjs";
 
-function Chat({ chat }: { chat: any }) {
+function Chat({ chat }: { chat: MessageType }) {
 	const you = chat?.outgoing;
 	const isLoading = chat?.loading;
-	// @ts-ignore
-	const error = chat?.error;
 
 	const elemRef = useRef<HTMLDivElement>(null);
 
 	return (
 		<div
 			ref={elemRef}
-			className={`group relative mt-4 mb-8 flex w-full items-center first:mt-2 last:mb-7 ${
-				you ? "flex-row-reverse you" : "flex-row other"
-			} !justify-start`}
+			className={cn(
+				"group relative mb-5 flex w-full flex-col",
+				you ? "items-end" : "items-start",
+			)}
 		>
 			<div
 				className={cn(
-					"relative w-max max-w-[70%] lg:max-w-[50%] bg-opacity-80 px-4",
+					"relative w-max max-w-[85%] sm:max-w-[75%] px-4 sm:px-5 py-3 sm:py-3.5",
 					you
-						? "rounded-s-md rounded-ee-lg bg-chat-background text-foreground"
-						: `bg-transparent border border-border text-foreground-100 rounded-r-md rounded-es-lg`,
-					isLoading ? "py-1.5" : "py-2 pl-3"
+						? "rounded-2xl rounded-tr-sm bg-warning-bg text-foreground"
+						: "rounded-2xl rounded-tl-sm bg-background-100 text-foreground",
+					isLoading ? "py-2" : "",
 				)}
 			>
 				{isLoading ? (
 					<BeatLoader size={7} color={"var(--foreground-100)"} />
 				) : (
 					<>
-						<p className={`break-words text-sm leading-5`}>{chat?.message}</p>
+						<p className="break-words text-sm sm:text-base leading-relaxed">
+							{chat?.message}
+						</p>
 
 						{Array.isArray(chat?.attachments) &&
 							chat?.attachments?.length > 0 &&
-							chat.attachments.map((file: File, idx: number) => {
+							chat.attachments.map((file: string | File, idx: number) => {
 								return (
 									<div
 										key={idx}
@@ -52,18 +53,28 @@ function Chat({ chat }: { chat: any }) {
 			</div>
 
 			<div
-				className={`chat-timestamp absolute top-full mt-1.5 text-xs font-light text-foreground-100 ${
-					you ? "right-2" : "left-2"
-				}`}
+				className={cn(
+					"mt-1 text-xs text-foreground-100 font-normal",
+					you ? "text-right pr-1" : "text-left pl-1",
+				)}
 			>
-				{chat?.timestamp && dayjs(chat.timestamp).format("h:mmA").toLowerCase()}
+				{you ? (
+					<span>
+						{chat?.timestamp
+							? `${dayjs(chat.timestamp).format("h:mmA").toLowerCase()} · `
+							: ""}
+						Sent
+					</span>
+				) : (
+					chat?.timestamp && dayjs(chat.timestamp).format("h:mmA").toLowerCase()
+				)}
 			</div>
 		</div>
 	);
 }
 export default Chat;
 
-const AttachmentDisplay = ({ file }: { file: File }) => {
+const AttachmentDisplay = ({ file }: { file: File | string }) => {
 	const fileType = getFileType(file);
 	const fileUrl = typeof file === "string" ? file : URL.createObjectURL(file);
 

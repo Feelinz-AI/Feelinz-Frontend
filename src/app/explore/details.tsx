@@ -6,7 +6,7 @@ import {
 	StarFilled,
 } from "@/constants/icons";
 import { useEffect, useMemo, useState } from "react";
-import { cn, showToast } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { useAppSelector } from "@/types";
 import {
 	useGetArticleById,
@@ -120,6 +120,8 @@ function PostDetails() {
 			</div>
 		);
 	}
+
+	if (!post) return null;
 
 	return (
 		<>

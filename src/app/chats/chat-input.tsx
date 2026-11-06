@@ -38,8 +38,8 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 	const textareaRef = useRef<HTMLTextAreaElement>(null!);
 
 	useEffect(() => {
-		if (text === "") {
-			textareaRef && textareaRef.current.setAttribute("rows", "1");
+		if (text === "" && textareaRef.current) {
+			textareaRef.current.setAttribute("rows", "1");
 		}
 	}, [text]);
 
@@ -48,33 +48,12 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 		setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
 	};
 
-	// @ts-ignore
-	const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-		const selectedFiles = event.target.files;
-
-		if (!selectedFiles) return;
-
-		const selectedFilesArray = Array.from(selectedFiles);
-		const validFiles: File[] = [];
-		const previewFiles: string[] = [];
-
-		selectedFilesArray.forEach((file) => {
-			previewFiles.push(URL.createObjectURL(file));
-			validFiles.push(file);
-		});
-
-		if (validFiles.length > 0) {
-			setFiles((prevFiles) => [...prevFiles, ...validFiles]);
-		}
-	};
-
-	const handleEmojiSelect = (emoji: any) => {
+	const handleEmojiSelect = (emoji: { unified: string }) => {
 		const symbol = emoji.unified.split("_");
-		const codeArray: number[] = symbol.map((sym: any) => parseInt(sym, 16));
-		// symbol.forEach((sym: any) => codeArray.push(`0x${sym}`));
+		const codeArray: number[] = symbol.map((sym: string) => parseInt(sym, 16));
 
 		const em = String.fromCodePoint(...codeArray);
-		setText(text + em);
+		setText((prev) => prev + em);
 	};
 
 	const handleSubmit = async (
@@ -134,8 +113,8 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 			// });
 
 			// dispatch(setChatLog([...updatedChatLog]));
-		} catch (error: any) {
-			const errorMsg = error?.message;
+		} catch (error: unknown) {
+			const errorMsg = (error as Error)?.message;
 
 			const responseError = {
 				type: "error",
@@ -187,95 +166,72 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 	return (
 		<div
 			className={cn(
-				"chat-footer flex-column gap-3 mt-auto w-full py-2.5 md:pb-3.5 px-3 md:pl-4 md:pr-5 border-t border-border"
+				"chat-footer flex-column w-full py-3 px-4 sm:px-6 border-t border-border bg-background",
 			)}
 		>
-			<PreviewMedia preview={files} handleRemove={handleRemoveFile} />
+			<div className="max-w-2xl mx-auto w-full flex flex-col gap-2 relative">
+				<PreviewMedia preview={files} handleRemove={handleRemoveFile} />
 
-			<div className="flex items-end relative w-full gap-2.5 sm:gap-4">
-				<>
-					<CustomIcon
-						icon={Emoji}
-						title="emoji"
-						ref={triggerRef}
-						iconBgVariant={"show-bg"}
-						iconSize={"sm"}
-						iconBgColor={"grey"}
-						action={() => setShowEmoji(!showEmoji)}
-					/>
+				<div className="flex items-center justify-between text-xs sm:text-sm">
+					<span className="font-medium text-foreground">Write a message</span>
 
-					{showEmoji && (
-						<div
-							ref={contentRef}
-							className={cn(
-								"showPicker absolute overflow-auto left-0",
-								false ? "bottom-[130%]" : "bottom-[110%]"
-							)}
-						>
-							<Picker
-								ref={contentRef}
-								data={data}
-								emojiSize={18}
-								emojiButtonSize={30}
-								maxFrequentRows={0}
-								previewPosition="top"
-								perLine={screenSize >= 420 ? 12 : 8}
-								navPosition="bottom"
-								onEmojiSelect={handleEmojiSelect}
-							/>
-						</div>
-					)}
-				</>
-
-				{/* <div title="Attach Files" className="">
-					<input
-						type="file"
-						id="file"
-						className="hidden"
-						multiple
-						onChange={handleFileChange}
-					/>
-
-					<label htmlFor="file">
+					<div className="flex items-center gap-2 relative">
 						<CustomIcon
-							icon={CameraIcon}
+							icon={Emoji}
+							title="emoji"
+							ref={triggerRef}
 							iconBgVariant={"show-bg"}
+							iconSize={"sm"}
 							iconBgColor={"grey"}
-							className="size-5 sm:size-6"
+							action={() => setShowEmoji(!showEmoji)}
 						/>
-					</label>
-				</div> */}
 
-				<form className="row-flex w-full gap-4" onSubmit={handleSubmit}>
-					<div className="w-full flex-1 bg-chat-background rounded-md py-2 px-3 ">
+						{showEmoji && (
+							<div
+								ref={contentRef}
+								className="showPicker absolute overflow-auto right-0 bottom-[120%] z-50 shadow-xl rounded-xl"
+							>
+								<Picker
+									ref={contentRef}
+									data={data}
+									emojiSize={18}
+									emojiButtonSize={30}
+									maxFrequentRows={0}
+									previewPosition="top"
+									perLine={screenSize >= 420 ? 12 : 8}
+									navPosition="bottom"
+									onEmojiSelect={handleEmojiSelect}
+								/>
+							</div>
+						)}
+					</div>
+				</div>
+
+				<form className="flex flex-col gap-2 w-full" onSubmit={handleSubmit}>
+					<div className="w-full rounded-xl border border-input-100 bg-background focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all p-3 shadow-xs">
 						<Textarea
-							typeof="text"
 							ref={textareaRef}
 							value={text}
 							onChange={handleInputChange}
 							onKeyDown={handleKeyDown}
-							placeholder="Message..."
-							className="remove-scrollbar min-h-[30px] md:min-h-[60px] p-0 flex-1 resize-none !whitespace-pre-wrap shadow-none border-none"
+							placeholder="Write a message..."
+							className="remove-scrollbar w-full min-h-[50px] max-h-[110px] p-0 resize-none whitespace-pre-wrap shadow-none border-none bg-transparent text-sm text-foreground focus-visible:ring-0 leading-relaxed"
 						/>
 					</div>
 
 					<button
 						type="submit"
 						title="Send"
-						disabled={!activeChat || isSending}
-						className="disabled:cursor-not-allowed self-end bg-secondary rounded-full size-8 grid place-items-center"
+						disabled={!activeChat || (!text.trim() && files.length === 0) || isSending}
+						className="w-full bg-primary text-primary-foreground font-semibold py-2.5 sm:py-3 rounded-xl transition shadow-sm hover:opacity-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-[0.99]"
 					>
 						{isSending ? (
 							<LoadMoreIcon className="size-5 animate-spin" />
 						) : (
-							<CustomIcon
-								icon={Send}
-								iconColor={"white"}
-								className={cn(
-									"size-4 ml-1",
-									!activeChat && "!cursor-not-allowed"
-								)}
-							/>
+							<span className="flex items-center gap-1.5">
+								<CustomIcon icon={Send} className="size-4" />
+								<span>Send</span>
+							</span>
 						)}
 					</button>
 				</form>

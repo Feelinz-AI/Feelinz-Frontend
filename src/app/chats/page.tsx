@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ChatSkeletonLoader } from "@/components/fallback/SkeletonLoader";
 import {
@@ -7,34 +7,48 @@ import {
 } from "@/server/actions/chat/useChat";
 import { setChatLog } from "@/redux/features/chatSlice";
 import { useAppDispatch } from "@/types";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import { mockChatMessages, mockUserChats } from "@/constants/data";
 
-import ChatBody from "./chat-body";
-import ChatInput from "./chat-input";
+import ChatListing from "./chat-listing";
+import ConversationView from "./conversation-view";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 import useEmptyState from "@/hooks/useEmptyState";
-import ChatHeader from "./chat-header";
 import withActiveStatusProtection from "@/hocs/withActiveStatusProtection";
 
 function ChatPage() {
 	const { chat_id } = useParams();
+	const navigate = useNavigate();
 	const dispatch = useAppDispatch();
 	const retrievedActiveChatIndex = localStorage.getItem("activeChatIndex");
 	const [activeChatIndex, setActiveChatIndex] = useState<number>(
-		retrievedActiveChatIndex ? parseInt(retrievedActiveChatIndex) : 0
+		retrievedActiveChatIndex ? parseInt(retrievedActiveChatIndex) : 0,
 	);
 
 	const [isLoading, setIsLoading] = useState(true);
 	const {
-		data: chats = [],
+		data: apiChats = [],
 		isLoading: isFetchingChats,
 		isError,
 		error,
 	} = useGetAllUserChats();
 
+	const chats = useMemo(() => {
+		if (apiChats && apiChats.length > 0) return apiChats;
+		return mockUserChats;
+	}, [apiChats]);
+
 	const activeChat = chats[activeChatIndex] || null;
-	const { data: chatMessages = [], isLoading: isFetchingChatMsgs } =
+	const { data: apiChatMessages = [], isLoading: isFetchingChatMsgs } =
 		useGetUserChatMessages(activeChat?.chat_id || "");
+
+	const chatMessages = useMemo(() => {
+		if (apiChatMessages && apiChatMessages.length > 0) return apiChatMessages;
+		if (activeChat?.chat_id && mockChatMessages[activeChat.chat_id]) {
+			return mockChatMessages[activeChat.chat_id];
+		}
+		return mockChatMessages["chat-disc-007"] || [];
+	}, [apiChatMessages, activeChat?.chat_id]);
 	const hasUserChatMessagesFetched = useRef(false);
 
 	useEffect(() => {
@@ -95,7 +109,7 @@ function ChatPage() {
 
 	const { emptyState } = useEmptyState({
 		data: chats,
-		isError,
+		isError: isError && chats.length === 0,
 		error,
 		noResultTitle: "No Chats",
 		noResultSubText:
@@ -110,26 +124,33 @@ function ChatPage() {
 		);
 	}
 
+	if (!chat_id) {
+		return (
+			<ChatListing
+				chats={chats}
+				onSelectChat={(index: number, selectedChatId: string) => {
+					setActiveChatIndex(index);
+					localStorage.setItem("activeChatIndex", index.toString());
+					navigate(`/chat/${selectedChatId}`);
+				}}
+			/>
+		);
+	}
+
 	return (
 		<div className={cn("size-full bg-background overflow-hidden flex-column")}>
 			{isFetchingChatMsgs && hasUserChatMessagesFetched.current ? (
 				<ChatSkeletonLoader />
-			) : isError || chats.length === 0 ? (
+			) : (isError && chats.length === 0) || chats.length === 0 || !activeChat ? (
 				emptyState
 			) : (
-				<>
-					<ChatHeader
-						activeChatIndex={activeChatIndex}
-						chats={chats}
-						setActiveChatIndex={(index: number) => setActiveChatIndex(index)}
-					/>
-					<ChatBody
-						chats={chats}
-						chatMessages={chatMessages}
-						activeChatIndex={activeChatIndex}
-					/>
-					<ChatInput activeChat={chats[activeChatIndex]} />
-				</>
+				<ConversationView
+					activeChat={activeChat}
+					chats={chats}
+					chatMessages={chatMessages}
+					activeChatIndex={activeChatIndex}
+					setActiveChatIndex={(index: number) => setActiveChatIndex(index)}
+				/>
 			)}
 		</div>
 	);

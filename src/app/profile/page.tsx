@@ -33,40 +33,100 @@ import CustomAvatars from "@/components/reuseables/CustomAvatars";
 import CustomButton from "@/components/reuseables/CustomButton";
 import useCheckActiveChats from "@/hooks/useCheckActiveChats";
 import useHandleImageUpload from "@/hooks/useHandleImageUpload";
+import PublicProfileView from "./public-profile-view";
+import {
+	mockDiscoveryProfiles,
+	mockUser,
+	mockUserChats,
+} from "@/constants/data";
 
 function ProfileContent() {
-	const {
-		user_id,
-		chat_id,
-		"*": _extraPath,
-	} = useParams<{
+	const { user_id, chat_id } = useParams<{
 		user_id?: string;
 		chat_id?: string;
-		"*"?: string;
 	}>();
-	const {
-		data: userProfile,
-		isLoading,
-		isError,
-		error,
-	} = user_id ? useGetThirdUserProfile(user_id) : useGetUserProfile();
 	const { userInfo } = useUser();
 	const navigate = useNavigate();
 
-	const isMyProfile = useMemo(
-		() =>
-			userProfile?.id != null &&
-			userInfo?.userId != null &&
-			userProfile.id === userInfo.userId,
-		[userProfile, userInfo]
+	const isConnectedView = Boolean(
+		user_id && user_id !== "public" && user_id !== userInfo?.userId,
 	);
+
+	const {
+		data: thirdUserProfile,
+		isLoading: isThirdLoading,
+		isError: isThirdError,
+		error: thirdError,
+	} = useGetThirdUserProfile(isConnectedView && user_id ? user_id : "");
+
+	const {
+		data: ownUserProfile,
+		isLoading: isOwnLoading,
+		isError: isOwnError,
+		error: ownError,
+	} = useGetUserProfile();
+
+	const userProfile = isConnectedView ? thirdUserProfile : ownUserProfile;
+	const isLoading = isConnectedView ? isThirdLoading : isOwnLoading;
+	const isError = isConnectedView ? isThirdError : isOwnError;
+	const error = isConnectedView ? thirdError : ownError;
+
+	const isMyProfile = useMemo(
+		() => !isConnectedView,
+		[isConnectedView],
+	);
+
+	const [viewParam, setViewParam] = useQueryState(
+		"view",
+		parseAsString.withOptions({ shallow: true }),
+	);
+
+	const isOwnPublicView = Boolean(
+		user_id === "public" ||
+		viewParam === "public" ||
+		(user_id && user_id === userInfo?.userId),
+	);
+
+	const isPublicProfileView = isConnectedView || isOwnPublicView;
+
+	const mockConnectedUser = useMemo(() => {
+		if (!isConnectedView) return null;
+		const foundInDiscovery = mockDiscoveryProfiles.find(
+			(p) => p.id === user_id || p.userId === user_id,
+		);
+		if (foundInDiscovery) return foundInDiscovery;
+
+		const foundInChats = mockUserChats.find(
+			(c) => c.other_user.id === user_id || c.chat_id === chat_id,
+		);
+		if (foundInChats) {
+			return {
+				id: foundInChats.other_user.id,
+				first_name: foundInChats.other_user.first_name,
+				last_name: foundInChats.other_user.name.split(" ")[1] || "",
+				occupation: foundInChats.other_user.occupation,
+				avatar: foundInChats.other_user.avatar,
+				gender:
+					(foundInChats.other_user as { gender?: string })?.gender ||
+					"female",
+			} as Partial<UserType>;
+		}
+		return null;
+	}, [isConnectedView, user_id, chat_id]);
+
+	const resolvedProfile = useMemo(() => {
+		if (isConnectedView) {
+			return userProfile || mockConnectedUser;
+		}
+		return userProfile || userInfo || mockUser;
+	}, [isConnectedView, userProfile, mockConnectedUser, userInfo]);
 
 	const { state } = useLocation();
 	const newChatRequest = state?.newChatRequest;
 	const defaultTab = isMyProfile ? "bio" : "media";
 	const [tabParam, setTabParam] = useQueryState(
 		"tab",
-		parseAsString.withDefault(defaultTab).withOptions({ shallow: true })
+		parseAsString.withDefault(defaultTab).withOptions({ shallow: true }),
 	);
 
 	const activeTab = useMemo(() => {
@@ -79,16 +139,11 @@ function ProfileContent() {
 		return defaultTab;
 	}, [tabParam, isMyProfile, defaultTab]);
 
-	const [viewParam, setViewParam] = useQueryState(
-		"view",
-		parseAsString.withOptions({ shallow: true })
-	);
-
 	const [profileImage, setProfileImage] = useState<string | null>(
 		userProfile?.avatar || images.fallback_profile
 	);
 	const [bannerImage, setBannerImage] = useState<string | null>(
-		userProfile?.cover_pic!
+		userProfile?.cover_pic || null
 	);
 
 	const activeImage = useMemo(() => {
@@ -112,8 +167,8 @@ function ProfileContent() {
 			if (newChatRequest && chat_id) {
 				acceptChatMutation({ chat_id: chat_id })
 					.then(() => navigate(`/chat/${chat_id}`))
-					.catch((err: any) => {
-						console.error("Failed to accept chat:", err);
+					.catch((err: unknown) => {
+						void err;
 					});
 			} else {
 				navigate(`/chat/${chat_id}`);
@@ -172,6 +227,21 @@ function ProfileContent() {
 		noResultTitle: "No Profile",
 		noResultSubText: "You don't have a profile yet.",
 	});
+
+	if (isPublicProfileView) {
+		if (isLoading && !mockConnectedUser && !userInfo) {
+			return <ProfileHeaderSkeleton />;
+		}
+
+		return (
+			<PublicProfileView
+				profile={resolvedProfile}
+				isConnectedView={isConnectedView}
+				chatId={chat_id}
+				targetUserId={isConnectedView ? user_id : userInfo?.userId}
+			/>
+		);
+	}
 
 	if (isLoading) {
 		return <ProfileHeaderSkeleton />;
@@ -265,6 +335,16 @@ function ProfileContent() {
 							</h2>
 							{userProfile?.paid && <CustomIcon icon={VerifiedIcon} />}
 						</div>
+
+						{isMyProfile && (
+							<button
+								type="button"
+								onClick={() => setViewParam("public")}
+								className="text-xs sm:text-sm text-foreground underline underline-offset-4 hover:opacity-80 transition cursor-pointer text-left mt-0.5"
+							>
+								View Public Profile
+							</button>
+						)}
 
 						{!isMyProfile && (
 							<p className="text-sm">

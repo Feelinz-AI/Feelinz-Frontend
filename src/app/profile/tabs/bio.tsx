@@ -1,6 +1,7 @@
 import { Modal } from "@/components/ui/components/Modal";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useNavigate } from "react-router-dom";
 
 import { useMemo } from "react";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
@@ -10,6 +11,7 @@ import { calculateAge } from "@/lib";
 const MODAL_STATES = ["edit-profile"] as const;
 export type ModalStateType = (typeof MODAL_STATES)[number];
 function Bio({ userProfile }: { userProfile: UserType }) {
+	const navigate = useNavigate();
 	const [modalParam, setModalParam] = useQueryState(
 		"modal",
 		parseAsStringLiteral(MODAL_STATES).withOptions({ shallow: true }),
@@ -47,7 +49,13 @@ function Bio({ userProfile }: { userProfile: UserType }) {
 			<div className="flex-column gap-10">
 				<ul className="min-[500px]:grid-cols-[repeat(auto-fit,_minmax(280px,_1fr))] grid-cols-1 grid gap-x-4 gap-y-4">
 					<li className="w-full pt-3.5 pb-4 px-3 flex-column gap-6 rounded-md border border-border max-w-[550px] mx-auto">
-						<div className="row-flex !justify-end">
+						<div className="row-flex !justify-end gap-4">
+							<p
+								className="link text-end"
+								onClick={() => navigate("/profile?view=public")}
+							>
+								View Public Profile
+							</p>
 							<p
 								className="link text-end"
 								onClick={() => setModalParam("edit-profile")}

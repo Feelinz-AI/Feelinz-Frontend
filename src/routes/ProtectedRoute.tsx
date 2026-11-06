@@ -2,7 +2,7 @@ import FallbackLoader from "@/components/fallback/FallbackLoader";
 import { authRoutes } from "@/constants";
 import { useAuth } from "@/context/AuthContext";
 import { PropsWithChildren, useEffect, useRef, useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 function ProtectedRoute({ children }: PropsWithChildren) {
 	const { user } = useAuth();

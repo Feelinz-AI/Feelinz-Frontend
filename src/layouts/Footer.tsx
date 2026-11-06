@@ -20,7 +20,7 @@ const Footer = ({ isVisible }: { isVisible: boolean }) => {
 			if (footerRef.current) {
 				document.documentElement.style.setProperty(
 					"--footer-height",
-					`${footerRef.current.offsetHeight}px`
+					`${footerRef.current.offsetHeight}px`,
 				);
 			}
 		};
@@ -37,20 +37,24 @@ const Footer = ({ isVisible }: { isVisible: boolean }) => {
 			className={cn(
 				"bg-background md:hidden w-full z-[300] fixed inset-0 top-auto drop-shadow-[0_1px_4px_rgb(0_0_0_/_0.08)] border-t border-border",
 				"transition-transform duration-300",
-				!isVisible && "max-md:translate-y-full"
+				!isVisible && "max-md:translate-y-full",
 			)}
 		>
 			<div className="flex flex-row justify-around gap-4 px-4 max-h-[60px] min-h-14 pb-1">
 				{footerTabs.map(({ icon: Icon, href, value }, index) => {
 					const isHomeTab = pathname === "/" && value === "home";
-					const isActive = isHomeTab || selectedTab.includes(value);
+					const isChatProfile =
+						pathname.startsWith("/profile/") && pathname.split("/").length >= 4;
+					const isActive = isChatProfile
+						? value === "chat"
+						: isHomeTab || selectedTab.includes(value);
 					const isNewChat = value === "chat" && true;
 
 					return (
 						<div
 							className={cn(
 								"relative row-flex",
-								isActive ? "text-foreground" : "cursor-pointer"
+								isActive ? "text-foreground" : "cursor-pointer",
 							)}
 							onClick={() => {
 								dispatch(setSelectedTab(value));
@@ -62,7 +66,7 @@ const Footer = ({ isVisible }: { isVisible: boolean }) => {
 								<Icon
 									className={cn(
 										"size-6 text-grey mx-auto",
-										isActive && "text-foreground stroke-variant"
+										isActive && "text-foreground stroke-variant",
 									)}
 								/>
 							)}

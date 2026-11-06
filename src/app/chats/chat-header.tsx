@@ -12,7 +12,7 @@ import {
 import { setSelectedChat } from "@/redux/features/chatSlice";
 import { useAppDispatch } from "@/types";
 import { calculateTimeLeft } from "@/lib";
-import { LockIcon, UnLockIcon } from "@/constants/icons";
+import { ArrowBack, LockIcon, UnLockIcon } from "@/constants/icons";
 
 import InfoModal from "../_components/info-modal";
 import usePopoverActions from "@/hooks/usePopoverActions";
@@ -59,14 +59,16 @@ const ChatHeader = ({
 	// );
 
 	useEffect(() => {
-		activeChat && dispatch(setSelectedChat(activeChat));
-	}, [activeChat]);
+		if (activeChat) {
+			dispatch(setSelectedChat(activeChat));
+		}
+	}, [activeChat, dispatch]);
 
 	const popoverList = useMemo(() => {
 		return ["View Profile", "Block", "Report", "Delete"];
 	}, []);
 
-	const onClickHandlers: { [index: number]: () => any } = {
+	const onClickHandlers: { [index: number]: () => void } = {
 		0: () => {
 			if (activeChat) {
 				if (activeChat.status === "pending")
@@ -110,7 +112,17 @@ const ChatHeader = ({
 	return (
 		<>
 			<div className="chat-header">
-				<div className="w-full bg-chat-background">
+				<div className="w-full bg-chat-background flex items-center">
+					<button
+						type="button"
+						onClick={() => navigate("/chat")}
+						className="px-3.5 py-3 text-foreground-100 hover:text-foreground flex items-center gap-1.5 text-xs sm:text-sm font-medium border-r border-input-100 transition flex-shrink-0"
+						title="Back to conversation slots"
+					>
+						<CustomIcon icon={ArrowBack} className="size-4" />
+						<span className="hidden sm:inline">All Chats</span>
+					</button>
+
 					<ul className="row-flex-start w-full overflow-x-auto overflow-y-clip remove-scrollbar">
 						{chats.map((chat, idx) => {
 							const isActive = activeChatIndex === idx;
@@ -125,6 +137,7 @@ const ChatHeader = ({
 									onClick={() => {
 										setActiveChatIndex(idx);
 										localStorage.setItem("activeChatIndex", idx.toString());
+										navigate(`/chat/${chat.chat_id}`);
 									}}
 									className={cn(
 										"py-2 md:py-3 flex-1 h-full flex-shrink-0 min-w-[130px] xl:min-w-[150px] w-full max-w-max border-l first:border-l-0 border-input-100 last:border-none first:px-3 px-3.5 row-flex-start gap-2.5 cursor-pointer user-select-none transition",
@@ -259,7 +272,7 @@ const ChatHeader = ({
 
 export default ChatHeader;
 
-const ReportForm = ({
+export const ReportForm = ({
 	activeChat,
 	closeModal,
 }: {
@@ -268,12 +281,12 @@ const ReportForm = ({
 }) => {
 	const { mutateAsync: reportUser, isPending: isReporting } = useReportUser();
 
-	const onSubmit = async (values: any) => {
+	const onSubmit = async (values: { reason: string }) => {
 		try {
 			await reportUser({ chat_id: activeChat.chat_id, reason: values.reason });
 
 			closeModal();
-		} catch (error: any) {
+		} catch (error) {
 			console.error("Error", error);
 		}
 	};

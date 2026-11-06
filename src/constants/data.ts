@@ -94,26 +94,356 @@ export const mockUserChats: UserChats[] = [
 		chat_id: "chat-disc-007",
 		other_user: {
 			id: "usr-disc-007",
-			name: "Somto Okeke",
-			first_name: "Somto",
-			occupation: "Creative Director",
-			location: "Lagos, Nigeria",
+			name: "Teni Adesina",
+			first_name: "Teni",
+			occupation: "Creative director",
+			location: "Abuja, Nigeria",
 			avatar:
 				"https://images.unsplash.com/photo-1534751516642-a1af1ef26a56?auto=format&fit=crop&w=800&q=80",
 		},
-		last_message: "Hello! Would love to know your thoughts on design.",
+		last_message:
+			"I love how intentional Feelinz is with the 48-hour rhythm. Are you free for coffee this weekend in Maitama?",
 		status: "active",
-		expires_at: "2026-11-06T05:00:00.000000Z",
+		expires_at: new Date(Date.now() + 28 * 60 * 60 * 1000).toISOString(),
 		is_consented: true,
-		created_at: "2026-11-04T05:00:00.000000Z",
+		created_at: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
+	},
+	{
+		chat_id: "chat-disc-001",
+		other_user: {
+			id: "usr-disc-001",
+			name: "Amara Nwosu",
+			first_name: "Amara",
+			occupation: "Architect",
+			location: "Lagos, Nigeria",
+			avatar:
+				"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+		},
+		last_message:
+			"That sounds wonderful. Let's do Sunday afternoon at The Jazzhole in Ikoyi.",
+		status: "active",
+		expires_at: new Date(Date.now() + 40 * 60 * 60 * 1000).toISOString(),
+		is_consented: true,
+		created_at: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
 	},
 ];
 
+export const mockChatMessages: Record<string, MessageResponseType[]> = {
+	"chat-disc-007": [
+		{
+			id: 101,
+			chat_id: "chat-disc-007",
+			message:
+				"Hello Somto. I noticed your work as a Creative Director—rare to see someone bridge editorial design and cultural storytelling so effortlessly.",
+			sender_id: "usr-auth-001",
+			sender: {
+				id: "usr-auth-001",
+				first_name: "Tobi",
+			},
+			type: "text",
+			created_at: new Date(Date.now() - 19 * 60 * 60 * 1000).toISOString(),
+			updated_at: new Date(Date.now() - 19 * 60 * 60 * 1000).toISOString(),
+			chat: {
+				id: "chat-disc-007",
+				user_one: "usr-auth-001",
+				user_two: "usr-disc-007",
+				status: "active",
+				expires_at: new Date(Date.now() + 28 * 60 * 60 * 1000).toISOString(),
+				created_at: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
+				updated_at: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
+			},
+		},
+		{
+			id: 102,
+			chat_id: "chat-disc-007",
+			message:
+				"Hello Tobi! Thank you so much. Coming from a Product Architect, that truly means a lot. What kind of spaces or systems do you design?",
+			sender_id: "usr-disc-007",
+			sender: {
+				id: "usr-disc-007",
+				first_name: "Somto",
+			},
+			type: "text",
+			created_at: new Date(Date.now() - 16 * 60 * 60 * 1000).toISOString(),
+			updated_at: new Date(Date.now() - 16 * 60 * 60 * 1000).toISOString(),
+			chat: {
+				id: "chat-disc-007",
+				user_one: "usr-auth-001",
+				user_two: "usr-disc-007",
+				status: "active",
+				expires_at: new Date(Date.now() + 28 * 60 * 60 * 1000).toISOString(),
+				created_at: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
+				updated_at: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
+			},
+		},
+		{
+			id: 103,
+			chat_id: "chat-disc-007",
+			message:
+				"I focus on human-scale spatial design and digital interfaces that respect attention spans. Less noise, more stillness—pretty much why I appreciate Feelinz.",
+			sender_id: "usr-auth-001",
+			sender: {
+				id: "usr-auth-001",
+				first_name: "Tobi",
+			},
+			type: "text",
+			created_at: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(),
+			updated_at: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(),
+			chat: {
+				id: "chat-disc-007",
+				user_one: "usr-auth-001",
+				user_two: "usr-disc-007",
+				status: "active",
+				expires_at: new Date(Date.now() + 28 * 60 * 60 * 1000).toISOString(),
+				created_at: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
+				updated_at: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
+			},
+		},
+		{
+			id: 104,
+			chat_id: "chat-disc-007",
+			message:
+				"Couldn't agree more. Modern dating apps usually feel like a noisy casino. Having just two active conversations makes every sentence feel deliberate.",
+			sender_id: "usr-disc-007",
+			sender: {
+				id: "usr-disc-007",
+				first_name: "Somto",
+			},
+			type: "text",
+			created_at: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
+			updated_at: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
+			chat: {
+				id: "chat-disc-007",
+				user_one: "usr-auth-001",
+				user_two: "usr-disc-007",
+				status: "active",
+				expires_at: new Date(Date.now() + 28 * 60 * 60 * 1000).toISOString(),
+				created_at: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
+				updated_at: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
+			},
+		},
+		{
+			id: 105,
+			chat_id: "chat-disc-007",
+			message:
+				"Exactly. You don't have twenty conversations going cold. You actually listen and reply with care.",
+			sender_id: "usr-auth-001",
+			sender: {
+				id: "usr-auth-001",
+				first_name: "Tobi",
+			},
+			type: "text",
+			created_at: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
+			updated_at: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
+			chat: {
+				id: "chat-disc-007",
+				user_one: "usr-auth-001",
+				user_two: "usr-disc-007",
+				status: "active",
+				expires_at: new Date(Date.now() + 28 * 60 * 60 * 1000).toISOString(),
+				created_at: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
+				updated_at: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
+			},
+		},
+		{
+			id: 106,
+			chat_id: "chat-disc-007",
+			message:
+				"I love how intentional Feelinz is with the 48-hour rhythm. Are you free for coffee this weekend in Maitama?",
+			sender_id: "usr-disc-007",
+			sender: {
+				id: "usr-disc-007",
+				first_name: "Somto",
+			},
+			type: "text",
+			created_at: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
+			updated_at: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
+			chat: {
+				id: "chat-disc-007",
+				user_one: "usr-auth-001",
+				user_two: "usr-disc-007",
+				status: "active",
+				expires_at: new Date(Date.now() + 28 * 60 * 60 * 1000).toISOString(),
+				created_at: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
+				updated_at: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
+			},
+		},
+	],
+	"chat-disc-001": [
+		{
+			id: 201,
+			chat_id: "chat-disc-001",
+			message:
+				"Hello Amara! Always exciting to connect with a fellow architect in Lagos. What projects are currently keeping your sketchbooks full?",
+			sender_id: "usr-auth-001",
+			sender: {
+				id: "usr-auth-001",
+				first_name: "Tobi",
+			},
+			type: "text",
+			created_at: new Date(Date.now() - 7 * 60 * 60 * 1000).toISOString(),
+			updated_at: new Date(Date.now() - 7 * 60 * 60 * 1000).toISOString(),
+			chat: {
+				id: "chat-disc-001",
+				user_one: "usr-auth-001",
+				user_two: "usr-disc-001",
+				status: "active",
+				expires_at: new Date(Date.now() + 40 * 60 * 60 * 1000).toISOString(),
+				created_at: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
+				updated_at: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
+			},
+		},
+		{
+			id: 202,
+			chat_id: "chat-disc-001",
+			message:
+				"Hi Tobi! Great to meet you. Right now I'm working on a low-energy residential pavilion in Epe using rammed earth and local timber.",
+			sender_id: "usr-disc-001",
+			sender: {
+				id: "usr-disc-001",
+				first_name: "Amara",
+			},
+			type: "text",
+			created_at: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
+			updated_at: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
+			chat: {
+				id: "chat-disc-001",
+				user_one: "usr-auth-001",
+				user_two: "usr-disc-001",
+				status: "active",
+				expires_at: new Date(Date.now() + 40 * 60 * 60 * 1000).toISOString(),
+				created_at: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
+				updated_at: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
+			},
+		},
+		{
+			id: 203,
+			chat_id: "chat-disc-001",
+			message:
+				"Rammed earth in Epe? That's incredible. Climate-responsive architecture in Nigeria is so underappreciated.",
+			sender_id: "usr-auth-001",
+			sender: {
+				id: "usr-auth-001",
+				first_name: "Tobi",
+			},
+			type: "text",
+			created_at: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
+			updated_at: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
+			chat: {
+				id: "chat-disc-001",
+				user_one: "usr-auth-001",
+				user_two: "usr-disc-001",
+				status: "active",
+				expires_at: new Date(Date.now() + 40 * 60 * 60 * 1000).toISOString(),
+				created_at: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
+				updated_at: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
+			},
+		},
+		{
+			id: 204,
+			chat_id: "chat-disc-001",
+			message:
+				"It really is! People assume luxury must always mean imported marble and steel. Sustainable local materials age with so much more dignity.",
+			sender_id: "usr-disc-001",
+			sender: {
+				id: "usr-disc-001",
+				first_name: "Amara",
+			},
+			type: "text",
+			created_at: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
+			updated_at: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
+			chat: {
+				id: "chat-disc-001",
+				user_one: "usr-auth-001",
+				user_two: "usr-disc-001",
+				status: "active",
+				expires_at: new Date(Date.now() + 40 * 60 * 60 * 1000).toISOString(),
+				created_at: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
+				updated_at: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
+			},
+		},
+		{
+			id: 205,
+			chat_id: "chat-disc-001",
+			message:
+				"You have wonderful taste. I'd love to hear more about your pavilion plans over a quiet tea or coffee if you're open to it.",
+			sender_id: "usr-auth-001",
+			sender: {
+				id: "usr-auth-001",
+				first_name: "Tobi",
+			},
+			type: "text",
+			created_at: new Date(Date.now() - 90 * 60 * 1000).toISOString(),
+			updated_at: new Date(Date.now() - 90 * 60 * 1000).toISOString(),
+			chat: {
+				id: "chat-disc-001",
+				user_one: "usr-auth-001",
+				user_two: "usr-disc-001",
+				status: "active",
+				expires_at: new Date(Date.now() + 40 * 60 * 60 * 1000).toISOString(),
+				created_at: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
+				updated_at: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
+			},
+		},
+		{
+			id: 206,
+			chat_id: "chat-disc-001",
+			message:
+				"That sounds wonderful. Let's do Sunday afternoon at The Jazzhole in Ikoyi.",
+			sender_id: "usr-disc-001",
+			sender: {
+				id: "usr-disc-001",
+				first_name: "Amara",
+			},
+			type: "text",
+			created_at: new Date(Date.now() - 25 * 60 * 1000).toISOString(),
+			updated_at: new Date(Date.now() - 25 * 60 * 1000).toISOString(),
+			chat: {
+				id: "chat-disc-001",
+				user_one: "usr-auth-001",
+				user_two: "usr-disc-001",
+				status: "active",
+				expires_at: new Date(Date.now() + 40 * 60 * 60 * 1000).toISOString(),
+				created_at: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
+				updated_at: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
+			},
+		},
+	],
+};
+
+export interface PublicViewItem {
+	id: string;
+	type: "liked" | "disliked" | string;
+	channelName: string;
+	title: string;
+	caption?: string;
+}
+
+export const defaultMockViews: PublicViewItem[] = [
+	{
+		id: "view-001",
+		type: "liked",
+		channelName: "Green Flags",
+		title: "They make plans—and then keep them.",
+		caption: "Reliability is romantic in ways people underestimate.",
+	},
+	{
+		id: "view-002",
+		type: "liked",
+		channelName: "A Talented Mr. Right",
+		title: "Confidence without performance.",
+		caption: "You do not need to dominate the room to be secure in yourself.",
+	},
+];
+
+export const mockDefaultMessages: MessageResponseType[] =
+	mockChatMessages["chat-disc-007"];
+
 export const mockUser: UserType = {
 	id: "usr-auth-001",
-	first_name: "Tobi",
+	first_name: "Claude",
 	last_name: "Adeyemi",
-	email: "tobi.adeyemi@feelinz.ai",
+	email: "claude.adeyemi@feelinz.ai",
 	paid: true,
 	phone: "+2348034567890",
 	avatar:
@@ -132,8 +462,8 @@ export const mockUser: UserType = {
 	faith: "christianity",
 	height: "182cm",
 	size: "Athletic",
-	education: "B.Sc. Computer Science",
-	occupation: "Product Architect",
+	education: "B.Sc. Architecture",
+	occupation: "Architect",
 	role: "user",
 	social_id: null,
 	social_type: null,
@@ -141,7 +471,7 @@ export const mockUser: UserType = {
 	is_verified: 1,
 	created_at: "2026-01-10T09:00:00.000000Z",
 	updated_at: "2026-03-15T14:30:00.000000Z",
-	active_chats: 1,
+	active_chats: 2,
 	roles: [
 		{
 			id: 2,
@@ -189,8 +519,8 @@ export const mockUser: UserType = {
 	userId: "usr-auth-001",
 	full_name: "Tobi Adeyemi",
 	is_email_verified: true,
-	in_chat: false,
-	chat_id: null,
+	in_chat: true,
+	chat_id: "chat-disc-007",
 	chats: mockUserChats,
 };
 
@@ -227,7 +557,7 @@ export const mockDiscoveryProfiles: UserType[] = [
 		is_verified: 1,
 		created_at: "2026-01-12T10:15:00.000000Z",
 		updated_at: "2026-03-10T11:20:00.000000Z",
-		active_chats: 0,
+		active_chats: 1,
 		roles: [
 			{
 				id: 2,
@@ -264,8 +594,8 @@ export const mockDiscoveryProfiles: UserType[] = [
 		userId: "usr-disc-001",
 		full_name: "Amara Nwosu",
 		is_email_verified: true,
-		in_chat: false,
-		chat_id: null,
+		in_chat: true,
+		chat_id: "chat-disc-001",
 	},
 	{
 		id: "usr-disc-002",
@@ -629,9 +959,9 @@ export const mockDiscoveryProfiles: UserType[] = [
 	},
 	{
 		id: "usr-disc-007",
-		first_name: "Somto",
-		last_name: "Okeke",
-		email: "somto.okeke@example.com",
+		first_name: "Teni",
+		last_name: "Adesina",
+		email: "teni.adesina@example.com",
 		paid: true,
 		phone: "+2348099012307",
 		avatar:
@@ -651,7 +981,7 @@ export const mockDiscoveryProfiles: UserType[] = [
 		height: "174cm",
 		size: "Athletic",
 		education: "B.A. Visual Arts",
-		occupation: "Creative Director",
+		occupation: "Creative director",
 		role: "user",
 		social_id: null,
 		social_type: null,
@@ -694,10 +1024,82 @@ export const mockDiscoveryProfiles: UserType[] = [
 			updated_at: "2026-03-24T18:20:00.000000Z",
 		},
 		userId: "usr-disc-007",
-		full_name: "Somto Okeke",
+		full_name: "Teni Adesina",
 		is_email_verified: true,
 		in_chat: true,
 		chat_id: "chat-disc-007",
+	},
+	{
+		id: "usr-disc-008",
+		first_name: "Claude",
+		last_name: "Adeyemi",
+		email: "claude.adeyemi@feelinz.ai",
+		paid: true,
+		phone: "+2348034567890",
+		avatar:
+			"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+		cover_pic:
+			"https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80",
+		selfie:
+			"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+		bio: null,
+		dob: "1996-04-18",
+		gender: "male",
+		country: "Nigeria",
+		state: "Lagos",
+		city: "Victoria Island",
+		zodiac: "aries",
+		faith: "christianity",
+		height: "182cm",
+		size: "Athletic",
+		education: "B.Sc. Architecture",
+		occupation: "Architect",
+		role: "user",
+		social_id: null,
+		social_type: null,
+		status: "active",
+		is_verified: 1,
+		created_at: "2026-01-10T09:00:00.000000Z",
+		updated_at: "2026-03-15T14:30:00.000000Z",
+		active_chats: 1,
+		roles: [
+			{
+				id: 2,
+				name: "user",
+				guard_name: "web",
+				created_at: "2026-01-01T00:00:00.000000Z",
+				updated_at: "2026-01-01T00:00:00.000000Z",
+				pivot: {
+					model_type: "App\\Models\\User",
+					model_id: "usr-disc-008",
+					role_id: 2,
+				},
+			},
+		],
+		current_plan: null,
+		user_preference: {
+			id: 208,
+			user_id: "usr-disc-008",
+			min_age: 23,
+			max_age: 34,
+			height: null,
+			size: null,
+			country: "Nigeria",
+			state: "Lagos",
+			city: "Lekki",
+			education: null,
+			zodiac: "all",
+			location: "Lagos, Nigeria",
+			faith: "all",
+			is_verified: 1,
+			created_at: "2026-01-10T09:10:00.000000Z",
+			updated_at: "2026-03-15T14:30:00.000000Z",
+		},
+		userId: "usr-disc-008",
+		full_name: "Claude Adeyemi",
+		is_email_verified: true,
+		in_chat: false,
+		chat_id: null,
 	},
 ];
 
