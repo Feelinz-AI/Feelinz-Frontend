@@ -19,6 +19,8 @@ function Home() {
 	const { currentHomeScreen } = useAppSelector((state) => state.appState);
 	const dispatch = useAppDispatch();
 	const isLoadingRef = useRef(true);
+	const currentHomeScreenRef = useRef(currentHomeScreen);
+	currentHomeScreenRef.current = currentHomeScreen;
 
 	useEffect(() => {
 		localStorage.setItem("currentSessionState", currentHomeScreen);
@@ -26,7 +28,7 @@ function Home() {
 
 	// Check session status on mount
 	useEffect(() => {
-		if (currentHomeScreen === "break") {
+		if (currentHomeScreenRef.current === "break") {
 			isLoadingRef.current = false;
 			return;
 		}
@@ -46,9 +48,9 @@ function Home() {
 							? "ready"
 							: "expired";
 				dispatch(setCurrentHomeScreen(newState));
-				isLoadingRef.current = false;
 			} catch (error) {
 				console.error("Session check failed:", error);
+			} finally {
 				isLoadingRef.current = false;
 			}
 		};
@@ -57,10 +59,10 @@ function Home() {
 		const timer = setInterval(() => checkSession(), 60000); // Check every 60 seconds
 
 		return () => clearInterval(timer);
-	}, [currentHomeScreen]);
+	}, [checkSessionStatus, dispatch]);
 
 	useEffect(() => {
-		if (currentHomeScreen === "break") return;
+		if (currentHomeScreenRef.current === "break") return;
 		// Initialize to "ready" for first daily visit
 		const lastVisit = localStorage.getItem("lastVisit");
 		const today = new Date().toDateString();
@@ -68,7 +70,7 @@ function Home() {
 			dispatch(setCurrentHomeScreen("ready"));
 			localStorage.setItem("lastVisit", today);
 		}
-	}, [dispatch, currentHomeScreen]);
+	}, [dispatch]);
 
 	if (isCheckingSession && isLoadingRef.current)
 		return (

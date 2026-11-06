@@ -65,12 +65,7 @@ export const religions = [
 ];
 
 export const religions_preference = [
-	{ label: "Christianity", value: "christianity" },
-	{ label: "Muslim", value: "muslim" },
-	{
-		label: "Other",
-		value: "other",
-	},
+	...religions,
 	{
 		label: "All of the above",
 		value: "all",
@@ -87,6 +82,66 @@ export const test_plan = {
 	is_active: true,
 	created_at: "2025-08-11T17:03:12.000000Z",
 	updated_at: "2025-08-11T17:03:12.000000Z",
+};
+
+export const mockNotifications: NotificationType[] = [
+	{
+		id: "notif-001",
+		type: "new_chat_request",
+		notifiable_type: "App\\Models\\User",
+		notifiable_id: "usr-auth-001",
+		data: {
+			type: "new_chat_request",
+			chat_id: "chat-disc-007",
+			sender_id: "usr-disc-007",
+			sender_name: "Teni",
+			message: "Teni sent you a message.",
+			content: "",
+			article_id: "",
+		},
+		read_at: null,
+		created_at: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
+		updated_at: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
+	},
+	{
+		id: "notif-002",
+		type: "new_channel_post",
+		notifiable_type: "App\\Models\\User",
+		notifiable_id: "usr-auth-001",
+		data: {
+			type: "new_channel_post",
+			chat_id: "",
+			sender_id: "",
+			sender_name: "",
+			message: "New post in Breakfast Club.",
+			content: "",
+			article_id: "art-exp-001",
+		},
+		read_at: null,
+		created_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+		updated_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+	},
+];
+
+export const getStoredNotifications = (): NotificationType[] => {
+	if (typeof window === "undefined") return mockNotifications;
+	const saved = localStorage.getItem("feelinz_notifications");
+	if (saved) {
+		try {
+			return JSON.parse(saved);
+		} catch {}
+	}
+	return mockNotifications;
+};
+
+export const saveStoredNotifications = (notifications: NotificationType[]) => {
+	if (typeof window !== "undefined") {
+		localStorage.setItem(
+			"feelinz_notifications",
+			JSON.stringify(notifications),
+		);
+		window.dispatchEvent(new Event("feelinz_notifications_updated"));
+	}
 };
 
 export const mockUserChats: UserChats[] = [
@@ -108,25 +163,67 @@ export const mockUserChats: UserChats[] = [
 		is_consented: true,
 		created_at: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
 	},
-	{
-		chat_id: "chat-disc-001",
-		other_user: {
-			id: "usr-disc-001",
-			name: "Amara Nwosu",
-			first_name: "Amara",
-			occupation: "Architect",
-			location: "Lagos, Nigeria",
-			avatar:
-				"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
-		},
-		last_message:
-			"That sounds wonderful. Let's do Sunday afternoon at The Jazzhole in Ikoyi.",
-		status: "active",
-		expires_at: new Date(Date.now() + 40 * 60 * 60 * 1000).toISOString(),
-		is_consented: true,
-		created_at: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
-	},
+	// {
+	// 	chat_id: "chat-disc-001",
+	// 	other_user: {
+	// 		id: "usr-disc-001",
+	// 		name: "Amara Nwosu",
+	// 		first_name: "Amara",
+	// 		occupation: "Architect",
+	// 		location: "Lagos, Nigeria",
+	// 		avatar:
+	// 			"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+	// 	},
+	// 	last_message:
+	// 		"That sounds wonderful. Let's do Sunday afternoon at The Jazzhole in Ikoyi.",
+	// 	status: "active",
+	// 	expires_at: new Date(Date.now() + 40 * 60 * 60 * 1000).toISOString(),
+	// 	is_consented: true,
+	// 	created_at: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
+	// },
 ];
+
+export const getActiveChats = (): UserChats[] => {
+	if (typeof window === "undefined") return mockUserChats;
+	const saved = localStorage.getItem("feelinz_user_chats");
+	if (saved) {
+		try {
+			return JSON.parse(saved);
+		} catch {}
+	}
+	return mockUserChats;
+};
+
+export const saveActiveChats = (chats: UserChats[]) => {
+	if (typeof window !== "undefined") {
+		localStorage.setItem("feelinz_user_chats", JSON.stringify(chats));
+		window.dispatchEvent(new Event("feelinz_chats_updated"));
+	}
+};
+
+export const getStoredChatMessages = (
+	chatId: string,
+): MessageResponseType[] => {
+	if (typeof window !== "undefined") {
+		const saved = localStorage.getItem(`feelinz_msgs_${chatId}`);
+		if (saved) {
+			try {
+				return JSON.parse(saved);
+			} catch {}
+		}
+	}
+	return mockChatMessages[chatId || "chat-disc-007"] || [];
+};
+
+export const saveStoredChatMessages = (
+	chatId: string,
+	msgs: MessageResponseType[],
+) => {
+	if (typeof window !== "undefined") {
+		localStorage.setItem(`feelinz_msgs_${chatId}`, JSON.stringify(msgs));
+		window.dispatchEvent(new Event("feelinz_msgs_updated"));
+	}
+};
 
 export const mockChatMessages: Record<string, MessageResponseType[]> = {
 	"chat-disc-007": [
@@ -594,8 +691,8 @@ export const mockDiscoveryProfiles: UserType[] = [
 		userId: "usr-disc-001",
 		full_name: "Amara Nwosu",
 		is_email_verified: true,
-		in_chat: true,
-		chat_id: "chat-disc-001",
+		in_chat: false,
+		chat_id: null,
 	},
 	{
 		id: "usr-disc-002",
@@ -1152,6 +1249,41 @@ export const mockChannels: Channel[] = [
 ];
 
 export const mockArticles: ArticleType[] = [
+	{
+		id: "art-exp-000a",
+		channel_id: 5,
+		title: "If he likes you, must it always look obvious?",
+		caption:
+			"Interest can be quiet. Confusion should not become a full-time job.",
+		content:
+			"Interest can be quiet. Confusion should not become a full-time job. Clarity early can save two people weeks of guessing.",
+		published_at: "2026-10-28T09:00:00.000000Z",
+		created_at: "2026-10-28T09:00:00.000000Z",
+		updated_at: "2026-10-28T09:00:00.000000Z",
+		channel: {
+			id: 5,
+			name: "All the Single Ladies",
+		},
+		reactions: [],
+		is_bookmarked: false,
+	},
+	{
+		id: "art-exp-000b",
+		channel_id: 5,
+		title: "A boundary can sound like rejection and still be kindness.",
+		caption: "Clarity early can save two people weeks of guessing.",
+		content:
+			"A boundary can sound like rejection and still be kindness. Clarity early can save two people weeks of guessing.",
+		published_at: "2026-10-28T09:00:00.000000Z",
+		created_at: "2026-10-28T09:00:00.000000Z",
+		updated_at: "2026-10-28T09:00:00.000000Z",
+		channel: {
+			id: 5,
+			name: "All the Single Ladies",
+		},
+		reactions: [],
+		is_bookmarked: false,
+	},
 	{
 		id: "art-exp-001",
 		channel_id: 1,

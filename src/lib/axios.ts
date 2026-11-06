@@ -83,125 +83,125 @@ const processQueue = (error: any, token: string | null = null) => {
 	failedQueue = [];
 };
 
-api.interceptors.response.use(
-	(response) => response,
-	async (error: AxiosError) => {
-		const originalRequest = error.config as
-			| (InternalAxiosRequestConfig & {
-					_retry?: boolean;
-			  })
-			| undefined;
+// api.interceptors.response.use(
+// 	(response) => response,
+// 	async (error: AxiosError) => {
+// 		const originalRequest = error.config as
+// 			| (InternalAxiosRequestConfig & {
+// 					_retry?: boolean;
+// 			  })
+// 			| undefined;
 
-		if (!originalRequest || originalRequest.method === "options") {
-			return Promise.reject(error);
-		}
+// 		if (!originalRequest || originalRequest.method === "options") {
+// 			return Promise.reject(error);
+// 		}
 
-		const requestUrl = originalRequest.url || "";
-		const isRefreshRequest =
-			requestUrl.includes("/auth/refresh") || requestUrl.includes("/refresh");
-		const isAuthBypass =
-			requestUrl.includes("/auth/login") ||
-			requestUrl.includes("/auth/register") ||
-			requestUrl.includes("/auth/authenticate") ||
-			requestUrl.includes("/login-with-google") ||
-			requestUrl.includes("/auth/password") ||
-			requestUrl.includes("/auth/email") ||
-			requestUrl.includes("/login") ||
-			requestUrl.includes("/logout");
+// 		const requestUrl = originalRequest.url || "";
+// 		const isRefreshRequest =
+// 			requestUrl.includes("/auth/refresh") || requestUrl.includes("/refresh");
+// 		const isAuthBypass =
+// 			requestUrl.includes("/auth/login") ||
+// 			requestUrl.includes("/auth/register") ||
+// 			requestUrl.includes("/auth/authenticate") ||
+// 			requestUrl.includes("/login-with-google") ||
+// 			requestUrl.includes("/auth/password") ||
+// 			requestUrl.includes("/auth/email") ||
+// 			requestUrl.includes("/login") ||
+// 			requestUrl.includes("/logout");
 
-		if (error.response?.status === 401) {
-			const isAlreadyOnAuthPage =
-				typeof window !== "undefined" &&
-				[
-					"/signin",
-					"/signup",
-					"/verify-otp",
-					"/verify-pin",
-					"/recover-password",
-					"/update-password",
-				].some((path) => window.location.pathname.startsWith(path));
+// 		if (error.response?.status === 401) {
+// 			const isAlreadyOnAuthPage =
+// 				typeof window !== "undefined" &&
+// 				[
+// 					"/signin",
+// 					"/signup",
+// 					"/verify-otp",
+// 					"/verify-pin",
+// 					"/recover-password",
+// 					"/update-password",
+// 				].some((path) => window.location.pathname.startsWith(path));
 
-			if (isRefreshRequest || isAuthBypass || originalRequest._retry) {
-				setAccessToken(null);
-				setRefreshToken(null);
-				if (!isAuthBypass && !isAlreadyOnAuthPage) {
-					showToast("error", "Session expired. Please log in again.");
-					if (typeof window !== "undefined") {
-						window.location.replace("/signin");
-					}
-				}
-				return Promise.reject(error);
-			}
+// 			if (isRefreshRequest || isAuthBypass || originalRequest._retry) {
+// 				setAccessToken(null);
+// 				setRefreshToken(null);
+// 				if (!isAuthBypass && !isAlreadyOnAuthPage) {
+// 					showToast("error", "Session expired. Please log in again.");
+// 					if (typeof window !== "undefined") {
+// 						window.location.replace("/signin");
+// 					}
+// 				}
+// 				return Promise.reject(error);
+// 			}
 
-			if (isRefreshing) {
-				return new Promise((resolve, reject) => {
-					failedQueue.push({
-						resolve: (newToken: string) => {
-							if (originalRequest.headers) {
-								originalRequest.headers.Authorization = `Bearer ${newToken}`;
-							}
-							resolve(api(originalRequest));
-						},
-						reject: (err: any) => reject(err),
-					});
-				});
-			}
+// 			if (isRefreshing) {
+// 				return new Promise((resolve, reject) => {
+// 					failedQueue.push({
+// 						resolve: (newToken: string) => {
+// 							if (originalRequest.headers) {
+// 								originalRequest.headers.Authorization = `Bearer ${newToken}`;
+// 							}
+// 							resolve(api(originalRequest));
+// 						},
+// 						reject: (err: any) => reject(err),
+// 					});
+// 				});
+// 			}
 
-			originalRequest._retry = true;
-			isRefreshing = true;
+// 			originalRequest._retry = true;
+// 			isRefreshing = true;
 
-			try {
-				const refreshToken = getRefreshToken();
-				const response = await axios.post(
-					`${API_URL}/auth/refresh`,
-					refreshToken ? { refresh_token: refreshToken, refreshToken } : {},
-					{ withCredentials: true },
-				);
+// 			try {
+// 				const refreshToken = getRefreshToken();
+// 				const response = await axios.post(
+// 					`${API_URL}/auth/refresh`,
+// 					refreshToken ? { refresh_token: refreshToken, refreshToken } : {},
+// 					{ withCredentials: true },
+// 				);
 
-				const newAccessToken =
-					response?.data?.token ||
-					response?.data?.accessToken ||
-					response?.data?.data?.token ||
-					response?.data?.data?.accessToken;
-				const newRefreshToken =
-					response?.data?.refreshToken ||
-					response?.data?.refresh_token ||
-					response?.data?.data?.refreshToken;
+// 				const newAccessToken =
+// 					response?.data?.token ||
+// 					response?.data?.accessToken ||
+// 					response?.data?.data?.token ||
+// 					response?.data?.data?.accessToken;
+// 				const newRefreshToken =
+// 					response?.data?.refreshToken ||
+// 					response?.data?.refresh_token ||
+// 					response?.data?.data?.refreshToken;
 
-				if (!newAccessToken) {
-					throw new Error("No access token returned from refresh endpoint");
-				}
+// 				if (!newAccessToken) {
+// 					throw new Error("No access token returned from refresh endpoint");
+// 				}
 
-				setAccessToken(newAccessToken);
-				if (newRefreshToken) {
-					setRefreshToken(newRefreshToken);
-				}
+// 				setAccessToken(newAccessToken);
+// 				if (newRefreshToken) {
+// 					setRefreshToken(newRefreshToken);
+// 				}
 
-				processQueue(null, newAccessToken);
+// 				processQueue(null, newAccessToken);
 
-				if (originalRequest.headers) {
-					originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-				}
+// 				if (originalRequest.headers) {
+// 					originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+// 				}
 
-				return api(originalRequest);
-			} catch (refreshError) {
-				processQueue(refreshError, null);
-				setAccessToken(null);
-				setRefreshToken(null);
-				if (!isAlreadyOnAuthPage) {
-					showToast("error", "Session expired. Please log in again.");
-					if (typeof window !== "undefined") {
-						window.location.replace("/signin");
-					}
-				}
-				return Promise.reject(refreshError);
-			} finally {
-				isRefreshing = false;
-			}
-		}
+// 				return api(originalRequest);
+// 			} catch (refreshError) {
+// 				processQueue(refreshError, null);
+// 				setAccessToken(null);
+// 				setRefreshToken(null);
+// 				if (!isAlreadyOnAuthPage) {
+// 					showToast("error", "Session expired. Please log in again.");
+// 					if (typeof window !== "undefined") {
+// 						window.location.replace("/signin");
+// 					}
+// 				}
+// 				return Promise.reject(refreshError);
+// 			} finally {
+// 				isRefreshing = false;
+// 			}
+// 		}
 
-		return Promise.reject(error);
-	},
-);
+// 		return Promise.reject(error);
+// 	},
+// );
 
 export default api;

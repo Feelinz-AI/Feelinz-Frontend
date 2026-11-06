@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
-import { FC, RefObject, useRef, useState } from "react";
+import { FC, useRef, useState } from "react";
 // import { SuccessParticles } from "../motion-primitives/particle-button";
 import ClipLoader from "react-spinners/ClipLoader";
 

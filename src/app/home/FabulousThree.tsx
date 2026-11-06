@@ -1,4 +1,3 @@
-import { PickLoader } from "@/components/fallback/SkeletonLoader";
 import {
 	useGetMatchingFive,
 	useHeartUser,
@@ -21,8 +20,15 @@ import CustomIcon from "@/components/reuseables/CustomIcon";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import useCheckActiveChats from "@/hooks/useCheckActiveChats";
 import images from "@/constants/images";
-import { mockDiscoveryProfiles, mockUserChats } from "@/constants/data";
+import {
+	getActiveChats,
+	getStoredNotifications,
+	mockDiscoveryProfiles,
+	saveActiveChats,
+	saveStoredNotifications,
+} from "@/constants/data";
 import useUser from "@/hooks/useUser";
+import { PickLoader } from "@/components/fallback/SkeletonLoader";
 
 const FabulousThree = () => {
 	const { userInfo } = useUser();
@@ -35,12 +41,33 @@ const FabulousThree = () => {
 	} = useGetMatchingFive();
 	const { data: fetchedChats } = useGetAllUserChats();
 
-	const userChats = fetchedChats ?? userInfo?.chats ?? mockUserChats;
-	const activeChatsCount = userInfo?.active_chats ?? userChats.length;
-	const isTwoSlotsFull = activeChatsCount >= 2;
+	const [userChats, setUserChats] = useState<UserChats[]>(() => {
+		if (fetchedChats && fetchedChats.length > 0) return fetchedChats;
+		return getActiveChats();
+	});
 
-	const { mutateAsync: knowMoreMutation, isPending: isRequestingChat } =
-		useKnowMore();
+	useEffect(() => {
+		if (fetchedChats && fetchedChats.length > 0) {
+			setUserChats(fetchedChats);
+		}
+	}, [fetchedChats]);
+
+	useEffect(() => {
+		const handleChatsUpdate = () => {
+			setUserChats(getActiveChats());
+		};
+		window.addEventListener("feelinz_chats_updated", handleChatsUpdate);
+		return () =>
+			window.removeEventListener("feelinz_chats_updated", handleChatsUpdate);
+	}, []);
+
+	const activeChatsCount = userChats.filter(
+		(chat) => chat.status !== "expired",
+	).length;
+	const isTwoSlotsFull = activeChatsCount >= 2;
+	// const activeChatsCount = userInfo?.active_chats ?? userChats.length;
+
+	const { mutateAsync: knowMoreMutation } = useKnowMore();
 	const { mutateAsync: heartUserMutation } = useHeartUser();
 	const { mutateAsync: retrieveRandomChat } = useRetrieveRandomChat();
 
@@ -68,41 +95,11 @@ const FabulousThree = () => {
 	});
 
 	useEffect(() => {
-		if (timeLeft > 0) return;
-		const activeChats = userInfo?.active_chats || 0;
-
-		const handleExpiration = async () => {
+		if (timeLeft <= 0) {
 			resetTimer("nextSessionTimer", 24 * 60 * 60);
-
-			if (activeChats >= 3 || profiles?.length === 0) {
-				dispatch(setCurrentHomeScreen("expired"));
-				return;
-			}
-			if (selectedProfile) {
-				dispatch(setCurrentHomeScreen("expired"));
-				return;
-			}
-
-			// fetch random chat if activeChats < 3
-			try {
-				const res = await retrieveRandomChat();
-				if (res?.status !== 200) {
-					throw new Error(res?.message || "Failed to retrieve random chat");
-				}
-				navigate(`/chat/${res.data.id}`, { replace: true });
-				dispatch(setCurrentHomeScreen("expired"));
-				resetTimer("nextSessionTimer", 24 * 60 * 60);
-			} catch (err) {
-				console.error("Failed to retrieve random chat:", err);
-				dispatch(setCurrentHomeScreen("expired"));
-			}
-		};
-		// handleExpiration();
-
-		return () => {
-			localStorage.removeItem("fabulousFiveTimer");
-		};
-	}, [timeLeft, profiles, retrieveRandomChat, navigate, dispatch]);
+			dispatch(setCurrentHomeScreen("expired"));
+		}
+	}, [timeLeft, dispatch, resetTimer]);
 
 	useEffect(() => {
 		const timeout = setTimeout(() => {
@@ -132,26 +129,92 @@ const FabulousThree = () => {
 		[heartedProfiles, heartUserMutation],
 	);
 
-	const handleKnowMore = useCallback(async () => {
-		try {
-			const res = await knowMoreMutation({
-				profile_id: selectedProfile?.id!,
-			});
-			if (res?.status !== 200) {
-				throw new Error(res?.message || "Failed to initiate chat");
+	const handleAskHerName = useCallback(
+		(profile: UserType) => {
+			if (isTwoSlotsFull) return;
+
+			try {
+				knowMoreMutation({ profile_id: profile.id }).catch(() => {});
+			} catch (error) {
+				void error;
 			}
-			const chat_id = res?.data?.id;
-			if (chat_id) {
-				setOpenProfileModal(false);
-				setSelectedProfile(null);
-				dispatch(setCurrentHomeScreen("expired"));
-				resetTimer("nextSessionTimer", 24 * 60 * 60);
-				navigate(`/chat/${chat_id}`, { replace: true });
+
+			// const chat_id = res?.data?.id;
+			// if (chat_id) {
+			// 	setOpenProfileModal(false);
+			// 	setSelectedProfile(null);
+			// 	dispatch(setCurrentHomeScreen("expired"));
+			// 	resetTimer("nextSessionTimer", 24 * 60 * 60);
+			// 	navigate(`/chat/${chat_id}`, { replace: true });
+
+			const chatId =
+				profile.chat_id || `chat-disc-${profile.id.replace("usr-disc-", "")}`;
+			const displayName =
+				profile.first_name ||
+				(profile as { name?: string }).name?.split(" ")[0] ||
+				"Amara";
+
+			const existingChats = getActiveChats();
+			const alreadyExists = existingChats.some(
+				(c) => c.chat_id === chatId || c.other_user.id === profile.id,
+			);
+
+			if (!alreadyExists) {
+				const newChat: UserChats = {
+					chat_id: chatId,
+					status: "pending",
+					is_consented: false,
+					last_message: "",
+					created_at: new Date().toISOString(),
+					expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
+					other_user: {
+						id: profile.id,
+						name: displayName,
+						first_name: displayName,
+						occupation: profile.occupation || "",
+						location:
+							(profile as { location?: string }).location || "Lagos, Nigeria",
+						avatar: profile.avatar || profile.selfie || "",
+					},
+				};
+				saveActiveChats([newChat, ...existingChats]);
+
+				const senderName =
+					userInfo?.first_name ||
+					(userInfo as { name?: string })?.name ||
+					"Tobi";
+				const notifications = getStoredNotifications();
+				const newNotif: NotificationType = {
+					id: `notif-${Date.now()}`,
+					type: "new_chat_request",
+					notifiable_type: "App\\Models\\User",
+					notifiable_id: profile.id,
+					data: {
+						type: "new_chat_request",
+						chat_id: chatId,
+						sender_id: userInfo?.id || "usr-auth-001",
+						sender_name: senderName,
+						message: `${senderName} sent you a message.`,
+						content: "",
+						article_id: "",
+					},
+					read_at: null,
+					created_at: new Date().toISOString(),
+					updated_at: new Date().toISOString(),
+				};
+				saveStoredNotifications([newNotif, ...notifications]);
 			}
-		} catch (err) {
-			console.error("Error initiating chat:", err);
-		}
-	}, [knowMoreMutation, selectedProfile, navigate, dispatch]);
+
+			if (typeof window !== "undefined") {
+				if (!localStorage.getItem(`feelinz_msgs_${chatId}`)) {
+					localStorage.setItem(`feelinz_msgs_${chatId}`, JSON.stringify([]));
+				}
+			}
+
+			navigate(`/chat/${chatId}`);
+		},
+		[isTwoSlotsFull, knowMoreMutation, userInfo, navigate],
+	);
 
 	const { emptyState } = useEmptyState({
 		data: profiles,
@@ -267,8 +330,9 @@ const FabulousThree = () => {
 												disabled={isAskDisabled}
 												onClick={() => {
 													if (isAskDisabled) return;
-													setSelectedProfile(profile);
-													handleCheck();
+													// 	setSelectedProfile(profile);
+													// handleCheck();
+													handleAskHerName(profile);
 												}}
 												className={cn(
 													"row-flex rounded-xl py-3 px-4 text-sm sm:text-base font-semibold transition",
@@ -312,8 +376,9 @@ const FabulousThree = () => {
 						</div>
 
 						<CustomSubmit
-							handleSubmit={handleKnowMore}
-							isLoading={isRequestingChat}
+							// handleSubmit={handleKnowMore}
+							// isLoading={isRequestingChat}
+							handleSubmit={() => null}
 							handleClose={() => {
 								setOpenProfileModal(false);
 								setSelectedProfile(null);

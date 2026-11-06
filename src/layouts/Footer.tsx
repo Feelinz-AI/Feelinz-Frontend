@@ -42,7 +42,8 @@ const Footer = ({ isVisible }: { isVisible: boolean }) => {
 		>
 			<div className="flex flex-row justify-around gap-4 px-4 max-h-[60px] min-h-14 pb-1">
 				{footerTabs.map(({ icon: Icon, href, value }, index) => {
-					const isHomeTab = pathname === "/" && value === "home";
+					const isHomeTab =
+						(pathname === "/" || pathname === "/home") && value === "home";
 					const isChatProfile =
 						pathname.startsWith("/profile/") && pathname.split("/").length >= 4;
 					const isActive = isChatProfile

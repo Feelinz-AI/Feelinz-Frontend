@@ -17,14 +17,17 @@ const ReadyState = () => {
 		try {
 			const res = await createNewSession();
 
-			if (res?.status !== 200)
-				throw new Error(res?.message || "Failed to create session");
-			// localStorage.setItem("activeChats", activeChats.toString());
-			dispatch(setCurrentHomeScreen("active"));
-			resetTimer("fabulousFiveTimer", 30); // Reset timer to 30 seconds
+			if (res?.status === 200) {
+				dispatch(setCurrentHomeScreen("active"));
+				// localStorage.setItem("activeChats", activeChats.toString());
+				resetTimer("fabulousFiveTimer", 30); // Reset timer to 30 seconds
+				return;
+			}
 		} catch (error) {
 			console.error("Failed to create session:", error);
 		}
+		dispatch(setCurrentHomeScreen("active"));
+		resetTimer("fabulousFiveTimer", 30);
 	};
 
 	return (
@@ -40,7 +43,7 @@ const ReadyState = () => {
 
 						<p className="leading-5 max-w-[50ch] text-center px-1">
 							Based on your partner preferences, our algorithm has carefully
-							selected 3 amazing{" "}
+							selected 7 amazing{" "}
 							{user?.gender === "male"
 								? "ladies"
 								: user?.gender === "female"

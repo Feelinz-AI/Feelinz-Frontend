@@ -42,7 +42,7 @@ function Post({ post }: { post: ArticleType }) {
 
 	useEffect(() => {
 		setIsBookmarked(post.is_bookmarked ?? false);
-		setIsSubscribedToChannel(post.channel.is_favorited ?? false);
+		setIsSubscribedToChannel(post.channel?.is_favorited ?? false);
 
 		if (post.reactions?.length) {
 			const userReactionObject = post.reactions?.find(
@@ -60,15 +60,15 @@ function Post({ post }: { post: ArticleType }) {
 						: null;
 			setReaction(userReaction);
 		}
-	}, [post]);
+	}, [post, userInfo?.userId]);
 
 	const article = useMemo(() => {
 		return {
 			id: String(post.id),
 			channel: {
-				id: post.channel.id,
-				image: post.channel.image || images.default_channel,
-				name: post.channel.name,
+				id: post.channel?.id,
+				image: post.channel?.image || images.default_channel,
+				name: post.channel?.name,
 			},
 			caption: post.caption,
 			content: post.content,
@@ -85,24 +85,26 @@ function Post({ post }: { post: ArticleType }) {
 	const handleSubscribeToggle = async () => {
 		try {
 			await toggleChannelSubscription({
-				channel_id: String(article.channel.id),
+				channel_id: String(article.channel?.id),
 			});
 		} catch (error: any) {}
 	};
 
 	return (
 		<>
-			<li className="flex-column gap-2 pb-4 border-b border-border rounded shadow-sm mt-3">
+			<li className="flex-column gap-2 pb-4 border-b border-border last:border-none rounded shadow-sm mt-3">
 				<div className="grid grid-cols-[max-content_2fr_max-content] items-center gap-4 mb-1 px-1.5">
-					<AvatarWrapper src={article.channel.image} />
+					<AvatarWrapper src={article.channel?.image} />
 
 					<div className="flex-column gap-1.5">
 						<Link to={`/explore/${article.id}`} className="w-fit pr-1">
-							<h3 className="leading-5 break-words">{article.title}</h3>
+							<h3 className="break-words font-semibold leading-tight group-hover:opacity-80 transition">
+								{article.title}
+							</h3>
 						</Link>
-						{article.channel.name && (
-							<span className="text-xs font-medium tracking-wide text-foreground-100 ">
-								{article.channel.name}
+						{article.channel?.name && (
+							<span className="text-xs font-normal tracking-wide text-foreground-100">
+								{article.channel?.name}
 							</span>
 						)}
 					</div>
@@ -124,9 +126,9 @@ function Post({ post }: { post: ArticleType }) {
 					</div>
 				</div>
 
-				<p className="inline-block pr-1 my-1 px-1.5">
+				<p className="inline-block px-1 text-sm sm:text-base mt-2.5 leading-relaxed font-normal">
 					{article.caption
-						? truncateText(article.caption, 200) + "..."
+						? article.caption + "..."
 						: truncateText(article.content || "")}
 
 					<Link to={`/explore/${article.id}`} className="link ml-1">
@@ -134,7 +136,7 @@ function Post({ post }: { post: ArticleType }) {
 					</Link>
 				</p>
 
-				<div className="w-full h-[360px] md:h-[420px]">
+				<div className="w-full h-[360px] md:h-[420px] mt-3 rounded-xl overflow-hidden bg-background-100 border border-border/60">
 					<img
 						src={article.image}
 						alt=""

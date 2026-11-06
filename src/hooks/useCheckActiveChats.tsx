@@ -6,21 +6,23 @@ import InfoModal from "@/app/_components/info-modal";
 function useCheckActiveChats({
 	callback,
 	isLoading,
+	slotsCount,
 }: {
 	callback: () => void;
 	isLoading?: boolean;
+	slotsCount?: number;
 }) {
 	const { userInfo } = useUser();
 	const [openModal, setOpenModal] = useState(false);
-	// const activeChats = 3;
 
 	const handleCheck = useCallback(() => {
-		if (userInfo && userInfo?.active_chats >= 3) {
+		const count = slotsCount ?? userInfo?.active_chats ?? 0;
+		if (count >= 2) {
 			setOpenModal(true);
 		} else {
 			callback();
 		}
-	}, [userInfo, callback]);
+	}, [userInfo, slotsCount, callback]);
 
 	const handleModalAction = useCallback(() => {
 		setOpenModal(false);

@@ -53,7 +53,7 @@ function Header({ headerTitle }: HeaderProps) {
 					</div>
 				)}
 
-				<Link to="/" className="md:block hidden">
+				<Link to="/home" className="md:block hidden">
 					<Logo className="w-16" />
 				</Link>
 

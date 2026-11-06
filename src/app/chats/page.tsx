@@ -8,7 +8,7 @@ import {
 import { setChatLog } from "@/redux/features/chatSlice";
 import { useAppDispatch } from "@/types";
 import { useNavigate, useParams } from "react-router-dom";
-import { mockChatMessages, mockUserChats } from "@/constants/data";
+import { getActiveChats, getStoredChatMessages } from "@/constants/data";
 
 import ChatListing from "./chat-listing";
 import ConversationView from "./conversation-view";
@@ -33,22 +33,53 @@ function ChatPage() {
 		error,
 	} = useGetAllUserChats();
 
+	const [storedChats, setStoredChats] = useState<UserChats[]>(() =>
+		getActiveChats(),
+	);
+
+	useEffect(() => {
+		const handleUpdate = () => {
+			setStoredChats(getActiveChats());
+		};
+		window.addEventListener("feelinz_chats_updated", handleUpdate);
+		return () =>
+			window.removeEventListener("feelinz_chats_updated", handleUpdate);
+	}, []);
+
 	const chats = useMemo(() => {
 		if (apiChats && apiChats.length > 0) return apiChats;
-		return mockUserChats;
-	}, [apiChats]);
+		return storedChats;
+	}, [apiChats, storedChats]);
 
 	const activeChat = chats[activeChatIndex] || null;
 	const { data: apiChatMessages = [], isLoading: isFetchingChatMsgs } =
 		useGetUserChatMessages(activeChat?.chat_id || "");
 
+	const [storedMessages, setStoredMessages] = useState<MessageResponseType[]>(
+		[],
+	);
+
+	useEffect(() => {
+		if (activeChat?.chat_id) {
+			setStoredMessages(getStoredChatMessages(activeChat.chat_id));
+		}
+	}, [activeChat?.chat_id]);
+
+	useEffect(() => {
+		const handleMsgUpdate = () => {
+			if (activeChat?.chat_id) {
+				setStoredMessages(getStoredChatMessages(activeChat.chat_id));
+			}
+		};
+		window.addEventListener("feelinz_msgs_updated", handleMsgUpdate);
+		return () =>
+			window.removeEventListener("feelinz_msgs_updated", handleMsgUpdate);
+	}, [activeChat?.chat_id]);
+
 	const chatMessages = useMemo(() => {
 		if (apiChatMessages && apiChatMessages.length > 0) return apiChatMessages;
-		if (activeChat?.chat_id && mockChatMessages[activeChat.chat_id]) {
-			return mockChatMessages[activeChat.chat_id];
-		}
-		return mockChatMessages["chat-disc-007"] || [];
-	}, [apiChatMessages, activeChat?.chat_id]);
+		return storedMessages;
+	}, [apiChatMessages, storedMessages]);
 	const hasUserChatMessagesFetched = useRef(false);
 
 	useEffect(() => {
@@ -141,7 +172,9 @@ function ChatPage() {
 		<div className={cn("size-full bg-background overflow-hidden flex-column")}>
 			{isFetchingChatMsgs && hasUserChatMessagesFetched.current ? (
 				<ChatSkeletonLoader />
-			) : (isError && chats.length === 0) || chats.length === 0 || !activeChat ? (
+			) : (isError && chats.length === 0) ||
+			  chats.length === 0 ||
+			  !activeChat ? (
 				emptyState
 			) : (
 				<ConversationView

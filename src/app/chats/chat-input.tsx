@@ -1,5 +1,5 @@
 import { Textarea } from "@/components/ui/textarea";
-import { cn, showToast } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { useAppDispatch, useAppSelector } from "@/types";
 import { Emoji, LoadMoreIcon, Send } from "@/constants/icons";
 import {
@@ -12,19 +12,31 @@ import {
 } from "react";
 import { setChatLog } from "@/redux/features/chatSlice";
 import { useSendMessage } from "@/server/actions/chat/useChat";
-
+import { useAuth } from "@/context/AuthContext";
+import {
+	getActiveChats,
+	getStoredChatMessages,
+	saveActiveChats,
+	saveStoredChatMessages,
+} from "@/constants/data";
+import PreviewMedia from "./previews";
 import data from "@emoji-mart/data";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import Picker from "@emoji-mart/react";
 import useHandleClickOutside from "@/hooks/useHandleClickOutside";
-import PreviewMedia from "./previews";
 
 function ChatInput({ activeChat }: { activeChat: UserChats }) {
+	const { user } = useAuth();
 	const { chatLog } = useAppSelector((state) => state.chat);
 	const { screenSize } = useAppSelector((state) => state.appState);
 	const [files, setFiles] = useState<File[]>([]);
 	const [text, setText] = useState("");
 	const [showEmoji, setShowEmoji] = useState(false);
+
+	const isPending =
+		activeChat?.status === "pending" || activeChat?.is_consented === false;
+	const hasSentOpeningMessage = isPending && chatLog.some((m) => m.outgoing);
+	const isLocked = hasSentOpeningMessage;
 
 	const { mutateAsync: sendMessageMutation, isPending: isSending } =
 		useSendMessage();
@@ -57,63 +69,69 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 	};
 
 	const handleSubmit = async (
-		e: FormEvent<HTMLFormElement> | KeyboardEvent<HTMLTextAreaElement>
+		e: FormEvent<HTMLFormElement> | KeyboardEvent<HTMLTextAreaElement>,
 	) => {
 		e.preventDefault();
-		if (!text && files.length === 0) return;
-
-		if (activeChat?.status === "pending") {
-			showToast(
-				"info",
-				`${
-					activeChat?.other_user?.first_name || "User"
-				} is yet to provide consent`
-			);
-			setText("");
-			setFiles([]);
-			return;
-		}
-
+		if (isLocked) return;
 		const msg = text.trim();
-		const chat = {
+		if (!msg && files.length === 0) return;
+
+		const newMessage: MessageType = {
 			type: "msg",
+			id: `msg-${Date.now()}`,
+			chat_id: activeChat.chat_id,
 			message: msg,
-			outgoing: "true",
+			outgoing: true,
+			incoming: false,
+			timestamp: new Date().toISOString(),
 			// ...(files.length > 0 && { attachments: files }),
-			timestamp: Date.now(),
 		};
 
-		// const newChatLog = [...chatLog, { ...chat, loading: true }];
-		const newChatLog = [...chatLog, chat];
+		const updatedChatLog = [...chatLog, newMessage];
+		dispatch(setChatLog(updatedChatLog));
 
-		dispatch(setChatLog(newChatLog));
+		const stored = getStoredChatMessages(activeChat.chat_id);
+		const newApiMsg: MessageResponseType = {
+			id: Date.now(),
+			chat_id: activeChat.chat_id,
+			message: msg,
+			sender_id: user?.userId || "usr-auth-001",
+			type: "text",
+			sender: {
+				id: user?.userId || "usr-auth-001",
+				first_name: user?.first_name || "Tobi",
+			},
+			chat: {
+				id: activeChat.chat_id,
+				user_one: user?.userId || "usr-auth-001",
+				user_two: activeChat.other_user.id,
+				status: activeChat.status,
+				expires_at: activeChat.expires_at,
+				created_at: activeChat.created_at,
+				updated_at: new Date().toISOString(),
+			},
+			created_at: new Date().toISOString(),
+			updated_at: new Date().toISOString(),
+		};
+		saveStoredChatMessages(activeChat.chat_id, [...stored, newApiMsg]);
+
+		const currentActiveChats = getActiveChats();
+		const updatedChats = currentActiveChats.map((c) =>
+			c.chat_id === activeChat.chat_id ? { ...c, last_message: msg } : c,
+		);
+		saveActiveChats(updatedChats);
 
 		setText("");
 		setFiles([]);
 
 		try {
-			const payload = {
+			await sendMessageMutation({
 				chat_id: activeChat.chat_id,
 				message: msg,
 				// attachments: files.map((file) => URL.createObjectURL(file)),
-			};
-			await sendMessageMutation(payload);
-
-			// if (res?.status !== 200)
-			// 	throw new Error(res?.message || "Error sending message");
-
-			// // Create new array without loading field from the last message
-			// const updatedChatLog = newChatLog.map((msg: any, index: number) => {
-			// 	if (index === newChatLog.length - 1) {
-			// 		// Remove loading field from the last message
-			// 		const { loading, ...messageWithoutLoading } = msg;
-			// 		return messageWithoutLoading;
-			// 	}
-			// 	return msg;
-			// });
-
-			// dispatch(setChatLog([...updatedChatLog]));
+			});
 		} catch (error: unknown) {
+			console.log("Send message mutation fallback:", error);
 			const errorMsg = (error as Error)?.message;
 
 			const responseError = {
@@ -135,14 +153,11 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 
 			// Reset height to calculate scroll height
 			textarea.style.height = "auto";
-
 			const lineHeight = parseInt(
 				window.getComputedStyle(textarea).lineHeight,
-				10
+				10,
 			);
-			const maxHeight = lineHeight * 6; // Maximum height for 6 rows
-
-			// Set the new height, capping at maxHeight
+			const maxHeight = lineHeight * 6;
 			textarea.style.height = `${Math.min(textarea.scrollHeight, maxHeight)}px`;
 
 			// Toggle `overflowY` based on whether content exceeds maxHeight
@@ -152,6 +167,7 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 	};
 
 	const handleInputChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
+		if (isLocked) return;
 		setText(e.target.value);
 		adjustTextAreaHeight();
 	};
@@ -212,18 +228,33 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 						<Textarea
 							ref={textareaRef}
 							value={text}
+							disabled={isLocked}
 							onChange={handleInputChange}
 							onKeyDown={handleKeyDown}
-							placeholder="Write a message..."
-							className="remove-scrollbar w-full min-h-[50px] max-h-[110px] p-0 resize-none whitespace-pre-wrap shadow-none border-none bg-transparent text-sm text-foreground focus-visible:ring-0 leading-relaxed"
+							placeholder={
+								isPending
+									? "Say hello the way you would in person."
+									: "Write a message..."
+							}
+							className="remove-scrollbar w-full min-h-[50px] max-h-[110px] p-0 resize-none whitespace-pre-wrap shadow-none border-none bg-transparent text-sm text-foreground focus-visible:ring-0 leading-relaxed disabled:cursor-not-allowed"
 						/>
 					</div>
 
 					<button
 						type="submit"
 						title="Send"
-						disabled={!activeChat || (!text.trim() && files.length === 0) || isSending}
-						className="w-full bg-primary text-primary-foreground font-semibold py-2.5 sm:py-3 rounded-xl transition shadow-sm hover:opacity-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-[0.99]"
+						disabled={
+							isLocked ||
+							!activeChat ||
+							(!text.trim() && files.length === 0) ||
+							isSending
+						}
+						className={cn(
+							"w-full font-semibold py-2.5 sm:py-3 rounded-xl transition shadow-xs flex items-center justify-center text-sm sm:text-base",
+							isLocked || (!text.trim() && files.length === 0)
+								? "bg-amber-200/70 text-foreground/40 cursor-not-allowed"
+								: "bg-primary text-foreground hover:opacity-95 active:scale-[0.99]",
+						)}
 					>
 						{isSending ? (
 							<LoadMoreIcon className="size-5 animate-spin" />
@@ -239,4 +270,5 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 		</div>
 	);
 }
+
 export default ChatInput;

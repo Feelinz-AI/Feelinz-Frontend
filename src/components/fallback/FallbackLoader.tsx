@@ -17,7 +17,6 @@ type LoaderProps = {
 const FallbackLoader = ({
 	loading = true,
 	label,
-	spinner,
 	containerStyles,
 }: LoaderProps) => {
 	if (!loading) return null;
