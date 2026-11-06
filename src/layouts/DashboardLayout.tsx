@@ -18,7 +18,8 @@ export default function DashboardLayout() {
 
 	const [isVisible, setIsVisible] = useState(true);
 	const [lastScrollY, setLastScrollY] = useState(0);
-	const isChatPage = pathname.startsWith("/chat");
+	const isConversationPage =
+		pathname.startsWith("/chat/") && pathname !== "/chat";
 
 	useEffect(() => {
 		const handleScroll = () => {
@@ -70,7 +71,7 @@ export default function DashboardLayout() {
 					</div>
 				</ScrollContext.Provider>
 
-				{!isChatPage && <Footer isVisible={isVisible} />}
+				{!isConversationPage && <Footer isVisible={isVisible} />}
 			</div>
 		</>
 	);

@@ -59,7 +59,7 @@ function Home() {
 		const timer = setInterval(() => checkSession(), 60000); // Check every 60 seconds
 
 		return () => clearInterval(timer);
-	}, [checkSessionStatus, dispatch]);
+	}, [checkSessionStatus]);
 
 	useEffect(() => {
 		if (currentHomeScreenRef.current === "break") return;

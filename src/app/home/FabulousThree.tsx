@@ -10,15 +10,11 @@ import { useNavigate } from "react-router-dom";
 import { useTimer } from "@/context/TimerContext";
 import { FeaturedIcon, HeartFill, LikedIcon } from "@/constants/icons";
 import { Modal } from "@/components/ui/components/Modal";
-import {
-	useGetAllUserChats,
-	useRetrieveRandomChat,
-} from "@/server/actions/chat/useChat";
+import { useGetAllUserChats } from "@/server/actions/chat/useChat";
 import { cn } from "@/lib/utils";
 import useEmptyState from "@/hooks/useEmptyState";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
-import useCheckActiveChats from "@/hooks/useCheckActiveChats";
 import images from "@/constants/images";
 import {
 	getActiveChats,
@@ -69,7 +65,7 @@ const FabulousThree = () => {
 
 	const { mutateAsync: knowMoreMutation } = useKnowMore();
 	const { mutateAsync: heartUserMutation } = useHeartUser();
-	const { mutateAsync: retrieveRandomChat } = useRetrieveRandomChat();
+	// const { mutateAsync: retrieveRandomChat } = useRetrieveRandomChat();
 
 	const [heartedProfiles, setHeartedProfiles] = useState<string[]>(() => {
 		const saved = localStorage.getItem("heartedProfiles");
@@ -90,9 +86,9 @@ const FabulousThree = () => {
 	const [openProfileModal, setOpenProfileModal] = useState(false);
 	const [selectedProfile, setSelectedProfile] = useState<UserType | null>(null);
 
-	const { handleCheck, element } = useCheckActiveChats({
-		callback: () => setOpenProfileModal(true),
-	});
+	// const { handleCheck, element } = useCheckActiveChats({
+	// 	callback: () => setOpenProfileModal(true),
+	// });
 
 	useEffect(() => {
 		if (timeLeft <= 0) {
@@ -389,7 +385,7 @@ const FabulousThree = () => {
 					</div>
 				</Modal>
 
-				{element}
+				{/* {element} */}
 			</>
 		</div>
 	);

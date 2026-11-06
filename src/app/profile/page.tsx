@@ -66,29 +66,6 @@ function ProfileContent() {
 		error: ownError,
 	} = useGetUserProfile();
 
-	const userProfile = isConnectedView ? thirdUserProfile : ownUserProfile;
-	const isLoading = isConnectedView ? isThirdLoading : isOwnLoading;
-	const isError = isConnectedView ? isThirdError : isOwnError;
-	const error = isConnectedView ? thirdError : ownError;
-
-	const isMyProfile = useMemo(
-		() => !isConnectedView,
-		[isConnectedView],
-	);
-
-	const [viewParam, setViewParam] = useQueryState(
-		"view",
-		parseAsString.withOptions({ shallow: true }),
-	);
-
-	const isOwnPublicView = Boolean(
-		user_id === "public" ||
-		viewParam === "public" ||
-		(user_id && user_id === userInfo?.userId),
-	);
-
-	const isPublicProfileView = isConnectedView || isOwnPublicView;
-
 	const mockConnectedUser = useMemo(() => {
 		if (!isConnectedView) return null;
 		const foundInDiscovery = mockDiscoveryProfiles.find(
@@ -114,12 +91,43 @@ function ProfileContent() {
 		return null;
 	}, [isConnectedView, user_id, chat_id]);
 
+	const fallbackOwnUser = useMemo(() => (userInfo || mockUser) as UserType, [userInfo]);
+
+	const userProfile = isConnectedView
+		? thirdUserProfile || mockConnectedUser
+		: ownUserProfile || fallbackOwnUser;
+	const isLoading = isConnectedView
+		? isThirdLoading && !mockConnectedUser
+		: isOwnLoading && !ownUserProfile && !fallbackOwnUser;
+	const isError = isConnectedView
+		? isThirdError && !mockConnectedUser
+		: isOwnError && !ownUserProfile && !fallbackOwnUser;
+	const error = isConnectedView ? thirdError : ownError;
+
+	const isMyProfile = useMemo(
+		() => !isConnectedView,
+		[isConnectedView],
+	);
+
+	const [viewParam, setViewParam] = useQueryState(
+		"view",
+		parseAsString.withOptions({ shallow: true }),
+	);
+
+	const isOwnPublicView = Boolean(
+		user_id === "public" ||
+		viewParam === "public" ||
+		(user_id && user_id === userInfo?.userId),
+	);
+
+	const isPublicProfileView = isConnectedView || isOwnPublicView;
+
 	const resolvedProfile = useMemo(() => {
 		if (isConnectedView) {
 			return userProfile || mockConnectedUser;
 		}
-		return userProfile || userInfo || mockUser;
-	}, [isConnectedView, userProfile, mockConnectedUser, userInfo]);
+		return userProfile || fallbackOwnUser;
+	}, [isConnectedView, userProfile, mockConnectedUser, fallbackOwnUser]);
 
 	const { state } = useLocation();
 	const newChatRequest = state?.newChatRequest;
@@ -179,8 +187,8 @@ function ProfileContent() {
 
 	useEffect(() => {
 		if (userProfile) {
-			setProfileImage(userProfile.avatar);
-			setBannerImage(userProfile.cover_pic);
+			setProfileImage(userProfile.avatar || null);
+			setBannerImage(userProfile.cover_pic || null);
 		}
 	}, [userProfile]);
 
@@ -196,7 +204,7 @@ function ProfileContent() {
 					type,
 				});
 			},
-			[]
+			[uploadImage],
 		),
 	});
 
@@ -374,7 +382,7 @@ function ProfileContent() {
 									emptyState
 								) : (
 									<div className="flex-column gap-4 mt-7">
-										<Bio userProfile={userProfile!} />
+										<Bio userProfile={userProfile as UserType} />
 									</div>
 								)}
 							</TabsContent>

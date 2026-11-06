@@ -58,13 +58,13 @@ const CountdownToNextSession = () => {
 				isLoadingRef.current = false;
 			} catch (error) {
 				console.error("Session check failed:", error);
-							// dispatch(setCurrentHomeScreen("new"));
+				// dispatch(setCurrentHomeScreen("new"));
 				isLoadingRef.current = false;
 			}
 		};
 
 		checkSession();
-	}, [checkSessionStatus, resetTimer]);
+	}, [checkSessionStatus]);
 
 	if (isLoadingRef.current)
 		return (

@@ -57,7 +57,7 @@ function Header({ headerTitle }: HeaderProps) {
 					<Logo className="w-16" />
 				</Link>
 
-				<h3 className="font-medium block text-center capitalize md:hidden">
+				<h3 className="font-medium text-center capitalize hidden">
 					{headerTitle ? headerTitle : selectedTab}
 				</h3>
 

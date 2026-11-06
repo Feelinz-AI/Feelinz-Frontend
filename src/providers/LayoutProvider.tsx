@@ -12,7 +12,7 @@ import { matchPath } from "react-router-dom";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 
 const headerVariantPaths = [
-	"/chat",
+	// "/chat", should be conversation path
 	"/friends",
 	"/notifications",
 	"/bookmarks",
@@ -29,7 +29,7 @@ function LayoutProvider() {
 
 	const isHeaderVariant = useMemo(() => {
 		return headerVariantPaths.some(
-			(path) => !!matchPath({ path, end: false }, pathname)
+			(path) => !!matchPath({ path, end: false }, pathname),
 		);
 	}, [pathname]);
 

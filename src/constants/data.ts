@@ -129,7 +129,9 @@ export const getStoredNotifications = (): NotificationType[] => {
 	if (saved) {
 		try {
 			return JSON.parse(saved);
-		} catch {}
+		} catch (error) {
+			void error;
+		}
 	}
 	return mockNotifications;
 };
@@ -189,7 +191,9 @@ export const getActiveChats = (): UserChats[] => {
 	if (saved) {
 		try {
 			return JSON.parse(saved);
-		} catch {}
+		} catch (error) {
+			void error;
+		}
 	}
 	return mockUserChats;
 };
@@ -209,7 +213,9 @@ export const getStoredChatMessages = (
 		if (saved) {
 			try {
 				return JSON.parse(saved);
-			} catch {}
+			} catch (error) {
+				void error;
+			}
 		}
 	}
 	return mockChatMessages[chatId || "chat-disc-007"] || [];
@@ -614,7 +620,7 @@ export const mockUser: UserType = {
 		updated_at: "2026-03-15T14:30:00.000000Z",
 	},
 	userId: "usr-auth-001",
-	full_name: "Tobi Adeyemi",
+	full_name: "Claude Adeyemi",
 	is_email_verified: true,
 	in_chat: true,
 	chat_id: "chat-disc-007",
@@ -1499,7 +1505,173 @@ export const mockPaginatedArticles: PaginatedResponse = {
 		path: "https://api.feelinz.site/explore",
 		per_page: 15,
 		prev_page_url: null,
-		to: 5,
-		total: 5,
+		to: mockArticles.length,
+		total: mockArticles.length,
+	},
+};
+
+export const mockUserMedia: MediaType[] = [
+	{
+		id: "med-auth-001",
+		user_id: "usr-auth-001",
+		type: "Media",
+		path: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+		mime_type: "image/jpeg",
+		size: 1245000,
+		tag: "profile",
+		created_at: "2026-02-14T11:20:00.000000Z",
+		updated_at: "2026-02-14T11:20:00.000000Z",
+		user: mockUser,
+	},
+	{
+		id: "med-auth-002",
+		user_id: "usr-auth-001",
+		type: "Media",
+		path: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80",
+		mime_type: "image/jpeg",
+		size: 2180000,
+		tag: "gallery",
+		created_at: "2026-02-18T14:10:00.000000Z",
+		updated_at: "2026-02-18T14:10:00.000000Z",
+		user: mockUser,
+	},
+	{
+		id: "med-auth-003",
+		user_id: "usr-auth-001",
+		type: "Media",
+		path: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1000&q=80",
+		mime_type: "image/jpeg",
+		size: 1890000,
+		tag: "gallery",
+		created_at: "2026-02-22T09:30:00.000000Z",
+		updated_at: "2026-02-22T09:30:00.000000Z",
+		user: mockUser,
+	},
+	{
+		id: "med-auth-004",
+		user_id: "usr-auth-001",
+		type: "Media",
+		path: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80",
+		mime_type: "image/jpeg",
+		size: 2450000,
+		tag: "cover",
+		created_at: "2026-02-28T16:45:00.000000Z",
+		updated_at: "2026-02-28T16:45:00.000000Z",
+		user: mockUser,
+	},
+	{
+		id: "med-auth-005",
+		user_id: "usr-auth-001",
+		type: "Media",
+		path: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1000&q=80",
+		mime_type: "image/jpeg",
+		size: 1520000,
+		tag: "gallery",
+		created_at: "2026-03-05T08:15:00.000000Z",
+		updated_at: "2026-03-05T08:15:00.000000Z",
+		user: mockUser,
+	},
+	{
+		id: "med-auth-006",
+		user_id: "usr-auth-001",
+		type: "Media",
+		path: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80",
+		mime_type: "image/jpeg",
+		size: 1380000,
+		tag: "gallery",
+		created_at: "2026-03-12T17:00:00.000000Z",
+		updated_at: "2026-03-12T17:00:00.000000Z",
+		user: mockUser,
+	},
+];
+
+export const mockUserReactions: ReactionType[] = [
+	{
+		id: "react-auth-001",
+		channel_image:
+			"https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
+		user_id: "usr-auth-001",
+		article_id: "art-exp-000a",
+		type: "like",
+		created_at: "2026-03-10T14:00:00.000000Z",
+		updated_at: "2026-03-10T14:00:00.000000Z",
+		user: mockUser,
+		article: mockArticles[0],
+	},
+	{
+		id: "react-auth-002",
+		channel_image:
+			"https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=800&q=80",
+		user_id: "usr-auth-001",
+		article_id: "art-exp-000b",
+		type: "like",
+		created_at: "2026-03-12T18:30:00.000000Z",
+		updated_at: "2026-03-12T18:30:00.000000Z",
+		user: mockUser,
+		article: mockArticles[1],
+	},
+	{
+		id: "react-auth-003",
+		channel_image:
+			"https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80",
+		user_id: "usr-auth-001",
+		article_id: "art-exp-001",
+		type: "like",
+		created_at: "2026-03-13T11:15:00.000000Z",
+		updated_at: "2026-03-13T11:15:00.000000Z",
+		user: mockUser,
+		article: mockArticles[2],
+	},
+	{
+		id: "react-auth-004",
+		channel_image:
+			"https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
+		user_id: "usr-auth-001",
+		article_id: "art-exp-002",
+		type: "unlike",
+		created_at: "2026-03-14T09:45:00.000000Z",
+		updated_at: "2026-03-14T09:45:00.000000Z",
+		user: mockUser,
+		article: mockArticles[3],
+	},
+	{
+		id: "react-auth-005",
+		channel_image:
+			"https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=800&q=80",
+		user_id: "usr-auth-001",
+		article_id: "art-exp-004",
+		type: "like",
+		created_at: "2026-03-15T16:20:00.000000Z",
+		updated_at: "2026-03-15T16:20:00.000000Z",
+		user: mockUser,
+		article: mockArticles[5],
+	},
+];
+
+export const mockPaginatedReactions = {
+	message: "User reactions fetched successfully",
+	status: 200,
+	data: {
+		current_page: 1,
+		data: mockUserReactions,
+		first_page_url: "https://api.feelinz.site/user/reactions?page=1",
+		from: 1,
+		last_page: 1,
+		last_page_url: "https://api.feelinz.site/user/reactions?page=1",
+		links: [
+			{ url: null, label: "&laquo; Previous", active: false },
+			{
+				url: "https://api.feelinz.site/user/reactions?page=1",
+				label: "1",
+				active: true,
+			},
+			{ url: null, label: "Next &raquo;", active: false },
+		],
+		next_page_url: null,
+		path: "https://api.feelinz.site/user/reactions",
+		per_page: 10,
+		prev_page_url: null,
+		to: mockUserReactions.length,
+		total: mockUserReactions.length,
 	},
 };

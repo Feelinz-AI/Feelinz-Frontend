@@ -16,7 +16,6 @@ import {
 } from "@/server/actions/profile/useProfile";
 import { useAppSelector } from "@/types";
 import { authRoutes } from "@/constants";
-import { getMimeType } from "@/lib";
 import { cn, showToast } from "@/lib/utils";
 import { Link, useParams } from "react-router-dom";
 
@@ -29,6 +28,7 @@ import advancedFormat from "dayjs/plugin/advancedFormat";
 import CustomButton from "@/components/reuseables/CustomButton";
 import useHandleImageUpload from "@/hooks/useHandleImageUpload";
 import images from "@/constants/images";
+import { mockUserMedia } from "@/constants/data";
 
 dayjs.extend(advancedFormat);
 
@@ -46,65 +46,29 @@ function Media({ isMyProfile }: Props) {
 	const [openModal, setOpenModal] = useState(false);
 	const [activeImage, setActiveImage] = useState<MediaType | null>(null);
 	const [currentIndex, setCurrentIndex] = useState(0);
-	const [_file, setFile] = useState<File | null>(null);
+	const [, setFile] = useState<File | null>(null);
 	const { data, isLoading, isError, error } = useGetUserMedia(user_id!);
 	const { mutateAsync: createMedia } = useCreateMedia();
 
 	const { userMedia, canAddMedia } = useMemo(() => {
-		// Initialize profile and cover picture objects
-		// @ts-ignore
-		const profile_pic: MediaType = {
-			id: `avatar-${userInfo?.userId ?? ""}`,
-			path: userInfo?.avatar ?? "",
-			mime_type: userInfo?.avatar ? getMimeType(userInfo.avatar) : "image/png",
-			tag: "avatar",
-			created_at: userInfo?.created_at ?? "",
-			updated_at: userInfo?.updated_at ?? "",
-		};
-
-		// @ts-ignore
-		const cover_pic: MediaType = {
-			id: `cover-${userInfo?.userId ?? ""}`,
-			path: userInfo?.cover_pic ?? "",
-			mime_type: userInfo?.cover_pic
-				? getMimeType(userInfo.cover_pic)
-				: "image/jpeg",
-			tag: "cover",
-			created_at: userInfo?.created_at ?? "",
-			updated_at: userInfo?.updated_at ?? "",
-		};
-
-		// Combine media, ensuring no duplicates
 		const fetchedMedia: MediaType[] = Array.isArray(data?.data)
 			? data.data
 			: [];
 		const userMedia: MediaType[] = [];
 
-		// Add profile picture if avatar exists and not already in fetchedMedia
-		// if (
-		// 	userInfo?.avatar &&
-		// 	!fetchedMedia.some((media) => media.path === userInfo.avatar)
-		// ) {
-		// 	userMedia.push(profile_pic);
-		// }
-		// if (
-		// 	userInfo?.cover_pic &&
-		// 	!fetchedMedia.some((media) => media.path === userInfo.cover_pic)
-		// ) {
-		// 	userMedia.push(cover_pic);
-		// }
+		if (fetchedMedia.length > 0) {
+			userMedia.push(...fetchedMedia);
+		} else if (isMyProfile || !user_id) {
+			userMedia.push(...mockUserMedia);
+		}
 
-		// Add fetched media
-		userMedia.push(...fetchedMedia);
-
-		// Limit check
 		const canAddMedia = userMedia.length < 5;
 
 		return {
 			userMedia,
 			canAddMedia,
 		};
-	}, [data?.data, userInfo]);
+	}, [data?.data, isMyProfile, user_id]);
 
 	const { handleUploadImage } = useHandleImageUpload({
 		apiCallback: async (file) => {
@@ -197,7 +161,7 @@ function Media({ isMyProfile }: Props) {
 
 	return (
 		<>
-			{isLoading ? (
+			{isLoading && userMedia.length === 0 ? (
 				<div className="grid gap-x-3 gap-y-4 grid-cols-2 sm:grid-cols-[repeat(auto-fit,_minmax(190px,_1fr)]  [grid-auto-rows:_minmax(190px,_250px)]">
 					{Array.from({ length: screenSize < 648 ? 2 : 4 }).map((_, idx) => (
 						<div
@@ -224,7 +188,7 @@ function Media({ isMyProfile }: Props) {
 						</div>
 					)}
 
-					{isError || userMedia.length === 0 ? (
+					{userMedia.length === 0 || (isError && userMedia.length === 0) ? (
 						emptyState
 					) : (
 						<div className="media-container grid  gap-x-3 gap-y-4 grid-cols-2 sm:grid-cols-[repeat(auto-fit,_minmax(190px,_1fr)] [grid-auto-rows:_minmax(190px,_250px)]">
@@ -249,7 +213,7 @@ function Media({ isMyProfile }: Props) {
 								</div>
 							)}
 
-							{userMedia?.map((media: any, idx: number) => {
+							{userMedia?.map((media: MediaType, idx: number) => {
 								const isUserMedia = media?.user_id === userInfo?.userId;
 
 								return (
