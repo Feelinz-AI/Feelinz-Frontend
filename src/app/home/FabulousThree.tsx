@@ -17,6 +17,7 @@ import CustomIcon from "@/components/reuseables/CustomIcon";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import images from "@/constants/images";
 import {
+	DEFAULT_COUNTER,
 	getActiveChats,
 	getStoredNotifications,
 	mockDiscoveryProfiles,
@@ -75,7 +76,7 @@ const FabulousThree = () => {
 	const { createTimer, resetTimer } = useTimer();
 	const { timeLeft } = createTimer({
 		key: "fabulousFiveTimer",
-		initialTime: 30,
+		initialTime: DEFAULT_COUNTER,
 		formatType: "seconds",
 	});
 
@@ -84,7 +85,6 @@ const FabulousThree = () => {
 	).padStart(2, "0")}:${String(Math.max(0, timeLeft) % 60).padStart(2, "0")}`;
 
 	const [openProfileModal, setOpenProfileModal] = useState(false);
-	const [selectedProfile, setSelectedProfile] = useState<UserType | null>(null);
 
 	// const { handleCheck, element } = useCheckActiveChats({
 	// 	callback: () => setOpenProfileModal(true),

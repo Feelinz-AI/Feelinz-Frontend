@@ -1,5 +1,7 @@
 import { BookmarkOutline, Settings } from "./icons";
 
+export const DEFAULT_COUNTER = 30;
+
 export const morePopoverList = [
 	{
 		label: "Bookmarks",
@@ -84,24 +86,30 @@ export const test_plan = {
 	updated_at: "2025-08-11T17:03:12.000000Z",
 };
 
+// NOTIFICATIONS
 export const mockNotifications: NotificationType[] = [
 	{
 		id: "notif-001",
-		type: "new_chat_request",
+		type: "new_message",
 		notifiable_type: "App\\Models\\User",
 		notifiable_id: "usr-auth-001",
 		data: {
-			type: "new_chat_request",
+			type: "new_message",
 			chat_id: "chat-disc-007",
 			sender_id: "usr-disc-007",
 			sender_name: "Teni",
 			message: "Teni sent you a message.",
-			content: "",
+			content:
+				"I love how intentional Feelinz is with the 48-hour rhythm. Are you free for coffee this weekend in Maitama?",
 			article_id: "",
+			sender_avatar:
+				"https://images.unsplash.com/photo-1534751516642-a1af1ef26a56?auto=format&fit=crop&w=800&q=80",
+			sender_occupation: "Creative director",
+			status: "active",
 		},
 		read_at: null,
-		created_at: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
-		updated_at: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
+		created_at: new Date(Date.now() - 25 * 60 * 1000).toISOString(),
+		updated_at: new Date(Date.now() - 25 * 60 * 1000).toISOString(),
 	},
 	{
 		id: "notif-002",
@@ -112,14 +120,114 @@ export const mockNotifications: NotificationType[] = [
 			type: "new_channel_post",
 			chat_id: "",
 			sender_id: "",
-			sender_name: "",
+			sender_name: "Breakfast Club",
 			message: "New post in Breakfast Club.",
-			content: "",
+			content: "Green Flags: They make plans—and then keep them.",
 			article_id: "art-exp-001",
 		},
 		read_at: null,
 		created_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
 		updated_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+	},
+	{
+		id: "notif-003",
+		type: "new_chat_request",
+		notifiable_type: "App\\Models\\User",
+		notifiable_id: "usr-auth-001",
+		data: {
+			type: "new_chat_request",
+			chat_id: "chat-disc-001",
+			sender_id: "usr-disc-001",
+			sender_name: "Amara",
+			message: "Amara requested an introduction.",
+			content:
+				"Hello Tobi! Noticed your architectural work and human-scale design approach.",
+			article_id: "",
+			sender_avatar:
+				"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+			sender_occupation: "Architect",
+			status: "pending",
+		},
+		read_at: null,
+		created_at: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
+		updated_at: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
+	},
+	{
+		id: "notif-004",
+		type: "new_chat_request_accept",
+		notifiable_type: "App\\Models\\User",
+		notifiable_id: "usr-auth-001",
+		data: {
+			type: "new_chat_request_accept",
+			chat_id: "chat-disc-007",
+			sender_id: "usr-disc-007",
+			sender_name: "Teni",
+			message: "Teni accepted your chat request.",
+			content:
+				"You can now message each other. Your 48-hour window has started.",
+			article_id: "",
+			sender_avatar:
+				"https://images.unsplash.com/photo-1534751516642-a1af1ef26a56?auto=format&fit=crop&w=800&q=80",
+			sender_occupation: "Creative director",
+			status: "accepted",
+		},
+		read_at: new Date(Date.now() - 18 * 60 * 60 * 1000).toISOString(),
+		created_at: new Date(Date.now() - 18 * 60 * 60 * 1000).toISOString(),
+		updated_at: new Date(Date.now() - 18 * 60 * 60 * 1000).toISOString(),
+	},
+	{
+		id: "notif-005",
+		type: "new_session",
+		notifiable_type: "App\\Models\\User",
+		notifiable_id: "usr-auth-001",
+		data: {
+			type: "new_session",
+			chat_id: "",
+			sender_id: "",
+			sender_name: "Feelinz",
+			message: "Your Serendipitous Seven is ready.",
+			content: "7 new profiles curated for your 30-second daily session.",
+			article_id: "",
+		},
+		read_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+		created_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+		updated_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+	},
+	{
+		id: "notif-006",
+		type: "verify_account",
+		notifiable_type: "App\\Models\\User",
+		notifiable_id: "usr-auth-001",
+		data: {
+			type: "verify_account",
+			chat_id: "",
+			sender_id: "",
+			sender_name: "Feelinz Verification",
+			message: "Your profile has been verified.",
+			content: "Lifetime verification confirmed. Welcome to Feelinz.",
+			article_id: "",
+		},
+		read_at: new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString(),
+		created_at: new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString(),
+		updated_at: new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString(),
+	},
+	{
+		id: "notif-007",
+		type: "expired_chat",
+		notifiable_type: "App\\Models\\User",
+		notifiable_id: "usr-auth-001",
+		data: {
+			type: "expired_chat",
+			chat_id: "chat-expired-001",
+			sender_id: "usr-disc-003",
+			sender_name: "Chioma",
+			message: "Conversation with Chioma has ended.",
+			content: "The 48-hour window closed. Expired chats cannot be reopened.",
+			article_id: "",
+		},
+		read_at: new Date(Date.now() - 72 * 60 * 60 * 1000).toISOString(),
+		created_at: new Date(Date.now() - 72 * 60 * 60 * 1000).toISOString(),
+		updated_at: new Date(Date.now() - 72 * 60 * 60 * 1000).toISOString(),
 	},
 ];
 
@@ -146,6 +254,57 @@ export const saveStoredNotifications = (notifications: NotificationType[]) => {
 	}
 };
 
+export const getUnreadNotificationsCount = (): number => {
+	const notifs = getStoredNotifications();
+	return notifs.filter((n) => !n.read_at).length;
+};
+
+export const markNotificationAsRead = (id: string) => {
+	const notifs = getStoredNotifications();
+	const now = new Date().toISOString();
+	const updated = notifs.map((n) =>
+		n.id === id ? { ...n, read_at: n.read_at || now, updated_at: now } : n,
+	);
+	saveStoredNotifications(updated);
+};
+
+export const markAllNotificationsAsRead = () => {
+	const notifs = getStoredNotifications();
+	const now = new Date().toISOString();
+	const updated = notifs.map((n) => ({
+		...n,
+		read_at: n.read_at || now,
+		updated_at: now,
+	}));
+	saveStoredNotifications(updated);
+};
+
+export const updateNotificationStatus = (
+	id: string,
+	status: "pending" | "accepted" | "rejected",
+) => {
+	const notifs = getStoredNotifications();
+	const now = new Date().toISOString();
+	const updated = notifs.map((n) =>
+		n.id === id
+			? {
+					...n,
+					read_at: n.read_at || now,
+					updated_at: now,
+					data: { ...n.data, status },
+				}
+			: n,
+	);
+	saveStoredNotifications(updated);
+};
+
+export const deleteStoredNotification = (id: string) => {
+	const notifs = getStoredNotifications();
+	const updated = notifs.filter((n) => n.id !== id);
+	saveStoredNotifications(updated);
+};
+
+// USER CHATS
 export const mockUserChats: UserChats[] = [
 	{
 		chat_id: "chat-disc-007",

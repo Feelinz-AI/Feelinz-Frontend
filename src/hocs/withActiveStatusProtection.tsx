@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Modal } from "@/components/ui/components/Modal";
 import { useNavigate } from "react-router-dom";
@@ -76,35 +76,34 @@ const withActiveStatusProtection = <P extends object>(
 	WrappedComponent: React.ComponentType<P>,
 ) => {
 	const ProtectedComponent = (props: P) => {
-		const { user } = useAuth();
-		// const { data: userInfo, isLoading } = useGetUserProfile();
-		const [openModal, setOpenModal] = useState(false);
+		const { user, isLoadingAuth } = useAuth();
 		const navigate = useNavigate();
 
-		const userStatus = useMemo(() => user?.status || "inactive", [user]);
-
-		useEffect(() => {
-			if (userStatus !== "active") setOpenModal(true);
-		}, [userStatus]);
+		const normalizedStatus = useMemo(
+			() => (user?.status || "inactive").toLowerCase(),
+			[user?.status],
+		);
+		const isActive = normalizedStatus === "active";
 
 		const description = useMemo(() => {
-			if (!user) return statusMessages.default;
-			return statusMessages[userStatus] || statusMessages.default;
-		}, [userStatus]);
+			return statusMessages[normalizedStatus] || statusMessages.default;
+		}, [normalizedStatus]);
 
-		if (user === undefined) {
+		if (user === undefined || isLoadingAuth) {
 			return <FallbackLoader />;
 		}
 
-		if (openModal) {
+		if (!isActive) {
 			return (
-				<Modal openModal={openModal}>
-					<InfoModal
-						description={description}
-						action={() => navigate("/explore", { replace: true })}
-						actionText="Ok"
-					/>
-				</Modal>
+				<div className="relative min-h-[50vh] w-full flex items-center justify-center">
+					<Modal openModal={true}>
+						<InfoModal
+							description={description}
+							action={() => navigate("/explore", { replace: true })}
+							actionText="Ok"
+						/>
+					</Modal>
+				</div>
 			);
 		}
 

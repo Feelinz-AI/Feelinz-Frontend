@@ -1,6 +1,9 @@
 import { useAppDispatch } from "@/types";
 import { PostSkeleton } from "@/components/fallback/SkeletonLoader";
-import { useGetAllArticles } from "@/server/actions/explore/useExplore";
+import {
+	useGetAllArticles,
+	useGetAllChannels,
+} from "@/server/actions/explore/useExplore";
 import { useInView } from "react-intersection-observer";
 import {
 	Fragment,
@@ -55,6 +58,7 @@ function ExploreContent() {
 		isError,
 		error,
 	} = useGetAllArticles({ searchValue: debouncedSearch });
+	const { data: channelsData } = useGetAllChannels();
 
 	const flattenedArticles = useMemo(() => {
 		const apiArticles =
@@ -91,7 +95,12 @@ function ExploreContent() {
 
 	const availableChannels = useMemo(() => {
 		const channelsMap = new Map<string, { id: number; name: string }>();
-		mockChannels.forEach((ch) =>
+		const baseChannels =
+			Array.isArray(channelsData) && channelsData.length > 0
+				? channelsData
+				: mockChannels;
+
+		baseChannels.forEach((ch) =>
 			channelsMap.set(String(ch.id), { id: ch.id, name: ch.name }),
 		);
 		mockArticles.forEach((art) => {
@@ -103,7 +112,7 @@ function ExploreContent() {
 			}
 		});
 		return Array.from(channelsMap.values());
-	}, []);
+	}, [channelsData]);
 
 	useEffect(() => {
 		if (inView && hasNextPage && !isFetchingNextPage) {

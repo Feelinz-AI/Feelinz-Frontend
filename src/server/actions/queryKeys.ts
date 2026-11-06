@@ -13,6 +13,8 @@ export const exploreQueryKeys = {
 	infiniteAll: () => [...exploreQueryKeys.all, "infinite"] as const,
 	details: () => [...exploreQueryKeys.all, "detail"] as const,
 	detail: (article_id: string) => [...exploreQueryKeys.all, article_id] as const,
+	channels: () => ["channels"] as const,
+	channel: (id: string | number) => ["channels", id] as const,
 };
 
 export const profileQueryKeys = {

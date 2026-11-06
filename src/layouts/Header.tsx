@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
 import { useAppSelector } from "@/types";
 import { Logo, NotificationIcon } from "@/constants/icons";
-import { useEffect, useRef } from "react";
-import CustomIcon from "@/components/reuseables/CustomIcon";
+import { getUnreadNotificationsCount } from "@/constants/data";
+import { useEffect, useRef, useState } from "react";
 import { Ellipsis } from "lucide-react";
+import CustomIcon from "@/components/reuseables/CustomIcon";
 import MoreActions from "@/app/_components/more-actions";
 
 interface HeaderProps {
@@ -12,11 +13,28 @@ interface HeaderProps {
 }
 
 function Header({ headerTitle }: HeaderProps) {
-	const { selectedTab, isHeaderVariant } = useAppSelector(
-		(state) => state.appState,
-	);
+	const { selectedTab } = useAppSelector((state) => state.appState);
 	const headerRef = useRef<HTMLDivElement | null>(null);
-	const isNewNotification = true;
+	const [unreadCount, setUnreadCount] = useState<number>(() =>
+		getUnreadNotificationsCount(),
+	);
+
+	useEffect(() => {
+		const handleNotificationUpdate = () => {
+			setUnreadCount(getUnreadNotificationsCount());
+		};
+		window.addEventListener(
+			"feelinz_notifications_updated",
+			handleNotificationUpdate,
+		);
+		return () =>
+			window.removeEventListener(
+				"feelinz_notifications_updated",
+				handleNotificationUpdate,
+			);
+	}, []);
+
+	const isNewNotification = unreadCount > 0;
 
 	useEffect(() => {
 		const updateHeaderHeight = () => {

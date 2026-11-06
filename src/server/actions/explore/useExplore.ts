@@ -58,6 +58,29 @@ export const useGetArticleById = (article_id: string) => {
 	});
 };
 
+export const useGetAllChannels = () => {
+	return useQuery({
+		queryKey: exploreQueryKeys.channels(),
+		queryFn: () => exploreApi.getAllChannels(),
+		select: (data) => {
+			return (data?.data ?? data) as Channel[];
+		},
+		staleTime: 5 * 60 * 1000,
+		retry: 2,
+	});
+};
+
+export const useGetChannelById = (channel_id: string | number) => {
+	return useQuery({
+		queryKey: exploreQueryKeys.channel(channel_id),
+		queryFn: () => exploreApi.getChannelById({ channel_id }),
+		enabled: !!channel_id,
+		select: (data) => {
+			return (data?.data ?? data) as Channel;
+		},
+	});
+};
+
 // MUTATIONS
 export const useReactToArticle = () => {
 	const queryClient = useQueryClient();

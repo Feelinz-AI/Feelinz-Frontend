@@ -16,13 +16,13 @@ function SignIn() {
 	const { handleLogin, isLoadingAuth } = useAuth();
 
 	const onSubmit = async (values: InferType<typeof SignInSchema>) => {
-		const returnTo = location.state?.returnTo || "/";
+		const returnTo = location.state?.returnTo || "/explore";
 
 		await handleLogin(
 			values?.email,
 			values?.password,
 			values.rememberMe,
-			returnTo
+			returnTo,
 		);
 	};
 

@@ -24,6 +24,11 @@ interface NotificationData {
 	message: string;
 	content: string;
 	type: string;
+
+	// TODO: These are the new fields
+	sender_avatar?: string;
+	sender_occupation?: string;
+	status?: "pending" | "accepted" | "rejected" | string;
 }
 
 interface NotificationType {

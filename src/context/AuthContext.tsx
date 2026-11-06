@@ -57,21 +57,21 @@ type AuthProviderType = PropsWithChildren & {
 	navigate: NavigateFunction;
 };
 
-const fetchUserPaths = ["/home", "/chat", "/explore"];
+const fetchUserPaths = ["/home", "/chat"];
 export default function AuthProvider({
 	children,
 	navigate,
 	...props
 }: AuthProviderType) {
-	const [user, setUser] = useState<UserType | null>(mockUser);
+	const [user, setUser] = useState<UserType | null>(null);
 	const [token, setToken] = useState<string | null>(() => getAccessToken());
 	const [isLoadingAuth, setIsLoadingAuth] = useState(false);
 	const { pathname } = useLocation();
 
 	const fetchUser = async () => {
 		if (!getAccessToken() && !getRefreshToken()) {
-			setUser(mockUser);
-			// setUser(null);
+			// setUser(mockUser);
+			setUser(null);
 			setToken(null);
 			return;
 		}
@@ -96,8 +96,8 @@ export default function AuthProvider({
 		} catch (error: any) {
 			setToken(null);
 
-			// setUser(null);
-			setUser(mockUser);
+			setUser(null);
+			// setUser(mockUser);
 			setAccessToken(null);
 		}
 	};
@@ -127,9 +127,12 @@ export default function AuthProvider({
 		): Promise<UserType> => {
 			const currentUser = {
 				...user,
+				is_verified: true,
+				status: "active",
 				userId: user.id,
 				full_name: `${user.first_name || "Unknown"} ${user.last_name}`,
-				is_email_verified: ssoAuth || Boolean(user.is_verified),
+				// is_email_verified: ssoAuth || Boolean(user.is_verified),
+				is_email_verified: true,
 			};
 
 			setUser(currentUser);
@@ -174,7 +177,8 @@ export default function AuthProvider({
 			);
 
 			showToast("success", message);
-			navigate(returnTo || "/explore");
+			// navigate(returnTo || "/explore");
+			navigate(returnTo && returnTo !== "/" ? returnTo : "/explore");
 		} catch (error: any) {
 			// null - request made and it failed
 			let message = "Error signing in";
@@ -190,7 +194,7 @@ export default function AuthProvider({
 		}
 	};
 
-	const handleGoogleResponse = async (response: any, returnTo: string) => {
+	const handleGoogleResponse = async (response: any, _returnTo: string) => {
 		setIsLoadingAuth(true);
 		try {
 			// Send the Google ID token to backend
@@ -209,12 +213,12 @@ export default function AuthProvider({
 			if (user) {
 				setUserSession(user, authToken, false, refreshToken);
 
-				if (user?.first_name && user?.dob && user?.gender) {
-					navigate("/explore", { replace: true });
-				} else {
-					sessionStorage.setItem("ssoRedirect", JSON.stringify(true));
-					navigate(returnTo || "/user-info", { replace: true });
-				}
+				navigate("/explore", { replace: true });
+				// if (user?.first_name && user?.dob && user?.gender) {
+				// } else {
+				// 	sessionStorage.setItem("ssoRedirect", JSON.stringify(true));
+				// 	navigate(returnTo || "/user-info", { replace: true });
+				// }
 			}
 		} catch (error: any) {
 			const message = error?.message || "Failed to authenticate with Google";

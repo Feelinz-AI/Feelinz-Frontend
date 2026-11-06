@@ -131,7 +131,7 @@
 		@apply !border !border-red-500 bg-red-100 font-semibold text-red-500;
 	}
 	.link {
-		@apply font-medium text-accent cursor-pointer w-max;
+		@apply font-medium text-amber-500 cursor-pointer w-max;
 	}
 
 	/* UTILITIES STYLES */
@@ -178,7 +178,7 @@
 	}
 
 	.page-container {
-		@apply max-w-2xl lg:max-w-3xl mx-auto pt-5 md:pt-10 pb-[4rem] md:pb-[3rem] px-3 md:px-4;
+		@apply max-w-2xl lg:max-w-3xl mx-auto pt-5 md:pt-10 pb-[4rem] md:pb-[3rem] px-3.5 md:px-4;
 	}
 	.page-height {
 		/* @apply w-full h-full md:h-[calc(100svh-(var(--header-height)+var(--footer-height)))] flex-1 overflow-x-clip overflow-y-auto; */

@@ -104,6 +104,32 @@ const deleteArticle = async ({
 	}
 };
 
+const getAllChannels = async (): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await api.get("/channel/");
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+		throw error;
+	}
+};
+
+const getChannelById = async ({
+	channel_id,
+}: {
+	channel_id: string | number;
+}): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await api.get(`/channel/${channel_id}`);
+
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+		throw error;
+	}
+};
+
 export const exploreApi = {
 	getAllArticles,
 	getArticleById,
@@ -111,4 +137,6 @@ export const exploreApi = {
 	bookmarkArticle,
 	addChannelToFavorite,
 	reactToArticle,
+	getAllChannels,
+	getChannelById,
 };

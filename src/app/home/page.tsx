@@ -83,13 +83,13 @@ function Home() {
 			<TimerProvider>
 				<div
 					className={cn("pt-6 md:pt-10 px-3 pb-3", {
-						hidden: currentHomeScreen === "break",
+						hidden: currentHomeScreen !== "active",
 					})}
 				>
 					<UserPreference />
 				</div>
 
-				{true && <FabulousThree />}
+				{/* {true && <FabulousThree />} */}
 
 				{currentHomeScreen === "ready" && <ReadyState />}
 				{currentHomeScreen === "active" && <FabulousThree />}
@@ -100,5 +100,4 @@ function Home() {
 	);
 }
 
-// export default withActiveStatusProtection(Home);
-export default Home;
+export default withActiveStatusProtection(Home);

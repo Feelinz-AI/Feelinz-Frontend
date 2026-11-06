@@ -22,8 +22,7 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 		},
 		{
 			path: "/signup",
-			// shouldRedirect: (user) => !!user && !!user.is_verified,
-			shouldRedirect: (user) => !!user,
+			shouldRedirect: (user) => !!user && !!user.is_verified,
 		},
 		{ path: "/verify-pin", shouldRedirect: (user) => !!user },
 		{ path: "/recover-password", shouldRedirect: (user) => !!user },

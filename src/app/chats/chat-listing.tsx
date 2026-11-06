@@ -31,7 +31,7 @@ function ChatListing({ chats, onSelectChat }: ChatListingProps) {
 	const emptySlotsCount = Math.max(0, maxSlots - occupiedSlots);
 
 	return (
-		<div className="w-full h-full overflow-y-auto bg-background">
+		<div className="w-full h-[calc(100svh-(var(--header-height)))] overflow-y-auto bg-background">
 			<div className="max-w-md mx-auto px-4 py-8 sm:py-12 flex flex-col">
 				<div className="text-center">
 					<h2 className="">Chat</h2>
