@@ -12,12 +12,11 @@ import {
 import { truncateText } from "@/lib";
 import { Link } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
-import { useSubscribeToChannel } from "@/server/actions/explore/useExplore";
-
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import useBookmarkToggle from "@/hooks/useBookmarkToggle";
 import useReactToggle from "@/hooks/useReactToggle";
+import useSubscribeToggle from "@/hooks/useSubscribeToggle";
 import dayjs from "dayjs";
 import useUser from "@/hooks/useUser";
 import CustomShare from "@/components/reuseables/CustomShare";
@@ -38,7 +37,12 @@ function Post({ post }: { post: ArticleType }) {
 		setReaction,
 		article: post,
 	});
-	const { mutateAsync: toggleChannelSubscription } = useSubscribeToChannel();
+	const { handleSubscribeToggle } = useSubscribeToggle({
+		isSubscribed: isSubscribedToChannel,
+		setIsSubscribed: setIsSubscribedToChannel,
+		channelId: String(post.channel?.id || ""),
+		postId: String(post.id),
+	});
 
 	useEffect(() => {
 		setIsBookmarked(post.is_bookmarked ?? false);
@@ -82,14 +86,6 @@ function Post({ post }: { post: ArticleType }) {
 		};
 	}, [post]);
 
-	const handleSubscribeToggle = async () => {
-		try {
-			await toggleChannelSubscription({
-				channel_id: String(article.channel?.id),
-			});
-		} catch (error: any) {}
-	};
-
 	return (
 		<>
 			<li className="flex-column gap-2 pb-4 border-b border-border last:border-none rounded shadow-sm mt-3">
@@ -115,7 +111,7 @@ function Post({ post }: { post: ArticleType }) {
 					<div className="row-flex gap-2 md:gap-3 shrink-0">
 						<button
 							className="transition-all duration-300"
-							onClick={handleSubscribeToggle}
+							onClick={() => handleSubscribeToggle()}
 						>
 							<CustomIcon
 								icon={isSubscribedToChannel ? StarFilled : Star}

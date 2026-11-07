@@ -2,16 +2,17 @@ import {
 	ArrowBack,
 	BookmarkFill,
 	BookmarkOutline,
+	Dislike,
+	DislikeFill,
+	Heart,
+	HeartFill,
 	Star,
 	StarFilled,
 } from "@/constants/icons";
 import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useAppSelector } from "@/types";
-import {
-	useGetArticleById,
-	useSubscribeToChannel,
-} from "@/server/actions/explore/useExplore";
+import { useGetArticleById } from "@/server/actions/explore/useExplore";
 import { useParams } from "react-router-dom";
 import { PostDetailsSkeleton } from "@/components/fallback/SkeletonLoader";
 import dayjs from "dayjs";
@@ -20,20 +21,23 @@ import CustomIcon from "@/components/reuseables/CustomIcon";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import images from "@/constants/images";
 import useBookmarkToggle from "@/hooks/useBookmarkToggle";
+import useReactToggle from "@/hooks/useReactToggle";
+import useSubscribeToggle from "@/hooks/useSubscribeToggle";
+import useUser from "@/hooks/useUser";
 import MDEditor from "@uiw/react-md-editor";
 import { mockArticles } from "@/constants/data";
 
 function PostDetails() {
 	const { id: article_id } = useParams();
 	const { screenSize } = useAppSelector((state) => state.appState);
+	const { userInfo } = useUser();
 
 	const { data, isLoading, isError, error } = useGetArticleById(article_id!);
 
 	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
 	const [isSubscribedToChannel, setIsSubscribedToChannel] =
 		useState<boolean>(false);
-
-	const { mutateAsync: toggleChannelSubscription } = useSubscribeToChannel();
+	const [reaction, setReaction] = useState<ArticleReactionType>(null);
 
 	const post = useMemo(() => {
 		const targetArticle =
@@ -67,30 +71,45 @@ function PostDetails() {
 		article: post!,
 	});
 
-	// useEffect(() => {
-	// 	if (isError && !mockArticles.some((art) => art.id === article_id)) {
-	// 		showToast(
-	// 			"error",
-	// 			"Failed to load article details",
-	// 			error?.message || "Please try again later.",
-	// 		);
-	// 	}
-	// }, [isError, error, article_id]);
+	const { handleReaction } = useReactToggle({
+		reaction,
+		setReaction,
+		article: post!,
+	});
+
+	const { handleSubscribeToggle } = useSubscribeToggle({
+		isSubscribed: isSubscribedToChannel,
+		setIsSubscribed: setIsSubscribedToChannel,
+		channelId: String(post?.channel?.id || ""),
+		postId: String(post?.id || ""),
+	});
 
 	useEffect(() => {
 		if (post) {
 			setIsBookmarked(post.is_bookmarked);
 			setIsSubscribedToChannel(post.channel?.is_favorited);
-		}
-	}, [post]);
 
-	const handleSubscribeToggle = async () => {
-		try {
-			await toggleChannelSubscription({
-				channel_id: String(post?.channel?.id),
-			});
-		} catch (error: any) {}
-	};
+			if (post.reactions?.length) {
+				const userReactionObject = post.reactions.find(
+					(r: any) => r.user_id === userInfo?.userId,
+				);
+				if (!userReactionObject) {
+					setReaction(null);
+				} else {
+					const userReaction =
+						userReactionObject.type === "like"
+							? "like"
+							: userReactionObject.type === "unlike" ||
+								  userReactionObject.type === "dislike"
+								? "dislike"
+								: null;
+					setReaction(userReaction);
+				}
+			} else {
+				setReaction(null);
+			}
+		}
+	}, [post, userInfo?.userId]);
 
 	// @ts-ignore
 	const paragraphs = useMemo(() => {
@@ -194,6 +213,38 @@ function PostDetails() {
 							source={post?.content || ""}
 							style={{ whiteSpace: "pre-wrap" }}
 						/>
+					</div>
+
+					<div className="row-flex-btwn gap-5 py-4 border-t border-border mt-6 px-4">
+						<div className="row-flex-start gap-3">
+							<CustomIcon
+								icon={reaction === "like" ? HeartFill : Heart}
+								iconBgVariant={"show-bg"}
+								iconBgColor={"grey"}
+								iconSize={"sm"}
+								action={() =>
+									handleReaction(reaction === "like" ? null : "like")
+								}
+							/>
+							<CustomIcon
+								icon={reaction === "dislike" ? DislikeFill : Dislike}
+								iconBgVariant={"show-bg"}
+								iconBgColor={"grey"}
+								iconSize={"sm"}
+								action={() =>
+									handleReaction(reaction === "dislike" ? null : "dislike")
+								}
+							/>
+							<CustomIcon
+								icon={isBookmarked ? BookmarkFill : BookmarkOutline}
+								iconBgVariant={"show-bg"}
+								iconBgColor={"grey"}
+								iconSize={"sm"}
+								action={handleBookmarkToggle}
+							/>
+						</div>
+
+						<p className="text-sm text-foreground-100">{post.published_at}</p>
 					</div>
 				</div>
 			</div>
