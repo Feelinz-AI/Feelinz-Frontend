@@ -2,8 +2,9 @@ import InfoModal from "@/app/_components/info-modal";
 import { Modal } from "@/components/ui/components/Modal";
 import { toggleBookmarkPost } from "@/redux/features/postSlice";
 import { useBookmarkArticle } from "@/server/actions/explore/useExplore";
-import { useAppDispatch, useAppSelector } from "@/types";
+import { useAppDispatch } from "@/types";
 import { useState } from "react";
+import { addStoredBookmark, removeStoredBookmark } from "@/constants/data";
 
 interface Props {
 	isBookmarked: boolean | null;
@@ -15,15 +16,17 @@ function useBookmarkToggle({ isBookmarked, article, setIsBookmarked }: Props) {
 	const { mutateAsync: toggleBookmartArticleMutation } = useBookmarkArticle();
 	const dispatch = useAppDispatch();
 
-	// @ts-ignore
-	const { posts } = useAppSelector((state) => state.postSlice);
-	// const is__article_bookmarked = posts.includes(article.id);
-
 	const handleBookmark = async (
 		action: "add" | "remove",
 		callback?: () => void
 	) => {
 		setIsBookmarked(action === "add");
+
+		if (action === "add") {
+			addStoredBookmark(article as any);
+		} else {
+			removeStoredBookmark(String(article.id));
+		}
 
 		try {
 			dispatch(toggleBookmarkPost(article.id));
@@ -35,9 +38,6 @@ function useBookmarkToggle({ isBookmarked, article, setIsBookmarked }: Props) {
 			callback?.();
 		} catch (error: any) {
 			console.error("Error updating bookmark:", error);
-			dispatch(toggleBookmarkPost(article.id));
-			setIsBookmarked(action !== "add");
-			// showToast("error", `Failed to ${action} bookmark. Please try again.`);
 		}
 	};
 

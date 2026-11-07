@@ -1587,7 +1587,7 @@ Dating culture improves when we strip out gamified cruelty and replace it with q
 				created_at: "2026-11-03T08:20:00.000000Z",
 			},
 		],
-		is_bookmarked: false,
+		is_bookmarked: true,
 	},
 	{
 		id: "art-exp-005",
@@ -1650,6 +1650,80 @@ export const mockPaginatedArticles: PaginatedResponse = {
 		to: mockArticles.length,
 		total: mockArticles.length,
 	},
+};
+
+export type BookmarkItemType = {
+	id: string;
+	article_id: string;
+	user_id: string;
+	created_at: string;
+	article: ArticleType;
+};
+
+export const mockBookmarks: BookmarkItemType[] = mockArticles
+	.filter((art) => art.is_bookmarked)
+	.map((art) => ({
+		id: `bm-${art.id}`,
+		article_id: art.id,
+		user_id: "usr-auth-001",
+		created_at: art.created_at,
+		article: {
+			...art,
+			is_bookmarked: true,
+		},
+	}));
+
+export const getStoredBookmarks = (): BookmarkItemType[] => {
+	if (typeof window === "undefined") return mockBookmarks;
+	const saved = localStorage.getItem("feelinz_bookmarks");
+	if (saved) {
+		try {
+			const parsed = JSON.parse(saved);
+			if (Array.isArray(parsed)) return parsed;
+		} catch (error) {
+			void error;
+		}
+	}
+	return mockBookmarks;
+};
+
+export const saveStoredBookmarks = (bookmarks: BookmarkItemType[]) => {
+	if (typeof window !== "undefined") {
+		localStorage.setItem("feelinz_bookmarks", JSON.stringify(bookmarks));
+		window.dispatchEvent(new Event("feelinz_bookmarks_updated"));
+	}
+};
+
+export const addStoredBookmark = (article: ArticleType) => {
+	const current = getStoredBookmarks();
+	const exists = current.some(
+		(b) =>
+			String(b.article_id) === String(article.id) ||
+			String(b.article?.id) === String(article.id),
+	);
+	if (!exists) {
+		const newBookmark: BookmarkItemType = {
+			id: `bm-${article.id}`,
+			article_id: String(article.id),
+			user_id: "usr-auth-001",
+			created_at: new Date().toISOString(),
+			article: {
+				...article,
+				is_bookmarked: true,
+			},
+		};
+		saveStoredBookmarks([newBookmark, ...current]);
+	}
+};
+
+export const removeStoredBookmark = (articleId: string) => {
+	const current = getStoredBookmarks();
+	const updated = current.filter(
+		(b) =>
+			String(b.article_id) !== String(articleId) &&
+			String(b.article?.id) !== String(articleId),
+	);
+	saveStoredBookmarks(updated);
 };
 
 export const mockUserMedia: MediaType[] = [

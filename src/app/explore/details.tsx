@@ -222,9 +222,7 @@ function PostDetails() {
 								iconBgVariant={"show-bg"}
 								iconBgColor={"grey"}
 								iconSize={"sm"}
-								action={() =>
-									handleReaction(reaction === "like" ? null : "like")
-								}
+								action={() => handleReaction(reaction === "like" ? null : "like")}
 							/>
 							<CustomIcon
 								icon={reaction === "dislike" ? DislikeFill : Dislike}

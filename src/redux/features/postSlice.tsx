@@ -27,9 +27,7 @@ const postSlice = createSlice({
 
 		toggleSubscribeToChannel: (
 			state,
-			action: PayloadAction<
-				{ channel_id?: string | number; post_id?: string } | string
-			>,
+			action: PayloadAction<{ channel_id?: string | number; post_id?: string } | string>,
 		) => {
 			const payload = action.payload;
 			const channelIdStr =

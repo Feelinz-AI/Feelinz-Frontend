@@ -87,13 +87,16 @@ const updateArticleInCache = (
 	articleId: string,
 	updater: (article: ArticleType) => ArticleType,
 ) => {
-	queryClient.setQueryData(exploreQueryKeys.detail(articleId), (old: any) => {
-		if (!old) return old;
-		if (old.data) {
-			return { ...old, data: updater(old.data) };
-		}
-		return updater(old);
-	});
+	queryClient.setQueryData(
+		exploreQueryKeys.detail(articleId),
+		(old: any) => {
+			if (!old) return old;
+			if (old.data) {
+				return { ...old, data: updater(old.data) };
+			}
+			return updater(old);
+		},
+	);
 
 	queryClient.setQueriesData(
 		{ queryKey: exploreQueryKeys.infiniteAll() },
@@ -315,9 +318,7 @@ export const useSubscribeToChannel = () => {
 			exploreApi.addChannelToFavorite({ channel_id }),
 		onMutate: async ({ channel_id }) => {
 			await queryClient.cancelQueries({ queryKey: exploreQueryKeys.all });
-			await queryClient.cancelQueries({
-				queryKey: exploreQueryKeys.channels(),
-			});
+			await queryClient.cancelQueries({ queryKey: exploreQueryKeys.channels() });
 
 			const previousChannels = queryClient.getQueryData(
 				exploreQueryKeys.channels(),
