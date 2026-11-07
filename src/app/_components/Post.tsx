@@ -27,6 +27,7 @@ function Post({ post }: { post: ArticleType }) {
 	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
 	const [isSubscribedToChannel, setIsSubscribedToChannel] = useState(false);
 	const [reaction, setReaction] = useState<ArticleReactionType>(null);
+
 	const { handleBookmarkToggle, element: bookmarkElement } = useBookmarkToggle({
 		isBookmarked,
 		setIsBookmarked,
@@ -37,7 +38,6 @@ function Post({ post }: { post: ArticleType }) {
 		setReaction,
 		article: post,
 	});
-
 	const { mutateAsync: toggleChannelSubscription } = useSubscribeToChannel();
 
 	useEffect(() => {
@@ -72,7 +72,7 @@ function Post({ post }: { post: ArticleType }) {
 			},
 			caption: post.caption,
 			content: post.content,
-			image: post.image || images.fallback_post_image,
+			image: post.image || "",
 			is_bookmarked: post?.is_bookmarked ?? false,
 			title: post.title || "Unknown",
 			created_at: post.created_at
@@ -97,7 +97,10 @@ function Post({ post }: { post: ArticleType }) {
 					<AvatarWrapper src={article.channel?.image} />
 
 					<div className="flex-column gap-1.5 min-w-0">
-						<Link to={`/explore/${article.id}`} className="w-fit max-w-full pr-1">
+						<Link
+							to={`/explore/${article.id}`}
+							className="w-fit max-w-full pr-1"
+						>
 							<h3 className="break-words font-semibold leading-tight group-hover:opacity-80 transition line-clamp-2">
 								{article.title}
 							</h3>
@@ -136,13 +139,15 @@ function Post({ post }: { post: ArticleType }) {
 					</Link>
 				</p>
 
-				<div className="w-full h-[260px] sm:h-[360px] md:h-[420px] mt-3 rounded-xl overflow-hidden bg-background-100 border border-border/60">
-					<img
-						src={article.image}
-						alt=""
-						className="size-full object-cover object-[center_30%]"
-					/>
-				</div>
+				{article.image && (
+					<div className="w-full h-[260px] sm:h-[360px] md:h-[420px] mt-3 rounded-xl overflow-hidden bg-background-100 border border-border/60">
+						<img
+							src={article.image}
+							alt=""
+							className="size-full object-cover object-[center_30%]"
+						/>
+					</div>
+				)}
 
 				<div className="row-flex-btwn gap-5 px-2 mt-1.5 ">
 					<div className="row-flex-start gap-3">

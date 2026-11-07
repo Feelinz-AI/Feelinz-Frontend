@@ -93,6 +93,7 @@ const FabulousThree = () => {
 	useEffect(() => {
 		if (timeLeft <= 0) {
 			resetTimer("nextSessionTimer", 24 * 60 * 60);
+			localStorage.setItem("currentSessionState", "expired");
 			dispatch(setCurrentHomeScreen("expired"));
 		}
 	}, [timeLeft, dispatch, resetTimer]);

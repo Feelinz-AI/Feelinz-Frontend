@@ -13,18 +13,44 @@ type StateProp = {
 };
 
 const getInitialHomeScreen = (): HomeScreenType => {
-	if (typeof window === "undefined") return "expired";
+	if (typeof window === "undefined") return "ready";
 	const savedBreak = localStorage.getItem("breakDuration");
-	const savedScreen = localStorage.getItem("currentSessionState");
-	if (savedScreen === "break" || savedBreak) return "break";
-	if (
-		savedScreen === "ready" ||
-		savedScreen === "active" ||
-		savedScreen === "expired"
-	) {
-		return savedScreen;
+	if (savedBreak) return "break";
+
+	const nextTarget = localStorage.getItem("nextSessionTimer_targetTime");
+	if (nextTarget) {
+		const targetMs = parseInt(nextTarget, 10);
+		if (!Number.isNaN(targetMs)) {
+			if (Date.now() < targetMs) {
+				return "expired";
+			}
+			localStorage.removeItem("nextSessionTimer");
+			localStorage.removeItem("nextSessionTimer_targetTime");
+			localStorage.setItem("currentSessionState", "ready");
+			return "ready";
+		}
 	}
-	return "expired";
+
+	const savedScreen = localStorage.getItem("currentSessionState");
+	if (savedScreen === "break") return "break";
+	if (savedScreen === "active") {
+		const activeTarget = localStorage.getItem("fabulousFiveTimer_targetTime");
+		if (activeTarget) {
+			const activeMs = parseInt(activeTarget, 10);
+			if (!Number.isNaN(activeMs) && Date.now() >= activeMs) {
+				const next24h = Date.now() + 24 * 60 * 60 * 1000;
+				localStorage.setItem("nextSessionTimer_targetTime", String(next24h));
+				localStorage.setItem("nextSessionTimer", String(24 * 60 * 60));
+				localStorage.removeItem("fabulousFiveTimer");
+				localStorage.removeItem("fabulousFiveTimer_targetTime");
+				localStorage.setItem("currentSessionState", "expired");
+				return "expired";
+			}
+		}
+		return "active";
+	}
+	if (savedScreen === "expired") return "expired";
+	return "ready";
 };
 
 const getInitialBreakDuration = (): string | null => {

@@ -26,15 +26,19 @@ const CountdownToNextSession = () => {
 
 	useEffect(() => {
 		if (timeLeft <= 0) {
-			checkSessionStatus().then((res) => {
-				const status = res?.data?.status;
-				// const countdown = res?.data?.countdown
-				if (status === "ready") {
-					dispatch(setCurrentHomeScreen("ready"));
-					localStorage.setItem("lastVisit", new Date().toDateString());
-					localStorage.setItem("nextSessionTimer", "0");
-				}
-			});
+			dispatch(setCurrentHomeScreen("ready"));
+			localStorage.removeItem("nextSessionTimer");
+			localStorage.removeItem("nextSessionTimer_targetTime");
+			localStorage.setItem("currentSessionState", "ready");
+
+			checkSessionStatus()
+				.then((res) => {
+					const status = res?.data?.status;
+					if (status && status !== "ready") {
+						dispatch(setCurrentHomeScreen(status));
+					}
+				})
+				.catch(() => {});
 		}
 	}, [timeLeft, checkSessionStatus, dispatch]);
 
@@ -53,18 +57,22 @@ const CountdownToNextSession = () => {
 				if (sessionStatus === "expired" && timeFromBackend) {
 					const timeInMilliseconds = timeStringToMilliseconds(timeFromBackend);
 					resetTimer("nextSessionTimer", Math.floor(timeInMilliseconds / 1000));
+				} else if (sessionStatus === "ready") {
+					dispatch(setCurrentHomeScreen("ready"));
+					localStorage.removeItem("nextSessionTimer");
+					localStorage.removeItem("nextSessionTimer_targetTime");
+					localStorage.setItem("currentSessionState", "ready");
 				}
 
 				isLoadingRef.current = false;
 			} catch (error) {
 				console.error("Session check failed:", error);
-				// dispatch(setCurrentHomeScreen("new"));
 				isLoadingRef.current = false;
 			}
 		};
 
 		checkSession();
-	}, [checkSessionStatus]);
+	}, [checkSessionStatus, resetTimer, dispatch]);
 
 	if (isLoadingRef.current)
 		return (

@@ -59,16 +59,48 @@ function Home() {
 		const timer = setInterval(() => checkSession(), 60000); // Check every 60 seconds
 
 		return () => clearInterval(timer);
-	}, [checkSessionStatus]);
+	}, [checkSession]);
 
 	useEffect(() => {
 		if (currentHomeScreenRef.current === "break") return;
-		// Initialize to "ready" for first daily visit
-		const lastVisit = localStorage.getItem("lastVisit");
-		const today = new Date().toDateString();
-		if (!lastVisit || lastVisit !== today) {
+
+		const nextTarget = localStorage.getItem("nextSessionTimer_targetTime");
+		if (nextTarget) {
+			const targetMs = parseInt(nextTarget, 10);
+			if (!Number.isNaN(targetMs)) {
+				if (Date.now() >= targetMs) {
+					localStorage.removeItem("nextSessionTimer");
+					localStorage.removeItem("nextSessionTimer_targetTime");
+					localStorage.setItem("currentSessionState", "ready");
+					dispatch(setCurrentHomeScreen("ready"));
+				} else {
+					dispatch(setCurrentHomeScreen("expired"));
+				}
+				return;
+			}
+		}
+
+		const saved = localStorage.getItem("currentSessionState");
+		if (saved === "active") {
+			const activeTarget = localStorage.getItem("fabulousFiveTimer_targetTime");
+			if (activeTarget) {
+				const activeMs = parseInt(activeTarget, 10);
+				if (!Number.isNaN(activeMs) && Date.now() >= activeMs) {
+					const target24h = Date.now() + 24 * 60 * 60 * 1000;
+					localStorage.setItem("nextSessionTimer_targetTime", String(target24h));
+					localStorage.setItem("nextSessionTimer", String(24 * 60 * 60));
+					localStorage.removeItem("fabulousFiveTimer");
+					localStorage.removeItem("fabulousFiveTimer_targetTime");
+					localStorage.setItem("currentSessionState", "expired");
+					dispatch(setCurrentHomeScreen("expired"));
+					return;
+				}
+			}
+			dispatch(setCurrentHomeScreen("active"));
+		} else if (saved === "expired") {
+			dispatch(setCurrentHomeScreen("expired"));
+		} else {
 			dispatch(setCurrentHomeScreen("ready"));
-			localStorage.setItem("lastVisit", today);
 		}
 	}, [dispatch]);
 

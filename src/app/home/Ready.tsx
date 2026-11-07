@@ -20,7 +20,7 @@ const ReadyState = () => {
 
 			if (res?.status === 200) {
 				dispatch(setCurrentHomeScreen("active"));
-				// localStorage.setItem("activeChats", activeChats.toString());
+				localStorage.setItem("currentSessionState", "active");
 				resetTimer("fabulousFiveTimer", DEFAULT_COUNTER); // Reset timer to 30 seconds
 				return;
 			}
@@ -28,6 +28,7 @@ const ReadyState = () => {
 			console.error("Failed to create session:", error);
 		}
 		dispatch(setCurrentHomeScreen("active"));
+		localStorage.setItem("currentSessionState", "active");
 		resetTimer("fabulousFiveTimer", DEFAULT_COUNTER);
 	};
 
