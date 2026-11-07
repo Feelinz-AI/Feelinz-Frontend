@@ -9,6 +9,7 @@ import { useMemo, useState } from "react";
 import { useReactToArticle } from "@/server/actions/explore/useExplore";
 import { BtnLoader } from "@/components/fallback/FallbackLoader";
 import { toggleHideReaction } from "@/constants/data";
+import { cn } from "@/lib/utils";
 
 interface ReactionActionsProps {
 	reaction: ReactionType;
@@ -23,15 +24,17 @@ const ReactionActions = ({
 }: ReactionActionsProps) => {
 	const { mutateAsync: makeReactionInvisible, isPending } =
 		useMakeReactionInvisible();
-	const { mutateAsync: toggleReactToArticle } = useReactToArticle();
-	const [openModal, setOpenModal] = useState<"toggle-visibility" | false>(
-		false,
-	);
+	const { mutateAsync: toggleReactToArticle, isPending: isChangingReaction } =
+		useReactToArticle();
+	const [openModal, setOpenModal] = useState<
+		"toggle-visibility" | "change-reaction" | false
+	>(false);
+
+	const isAnyLoading = isPending || isChangingReaction;
 
 	const popoverList = useMemo(
 		() => [
-			{ label: "Change reaction", showLoader: true },
-			// { label: "Make Invisible", showLoader: false },
+			{ label: "Change reaction", showLoader: false },
 			{
 				label: isHidden ? "Show in public" : "Hide from public",
 				showLoader: false,
@@ -41,14 +44,21 @@ const ReactionActions = ({
 	);
 
 	const onClickHandlers: Record<number, () => void | Promise<void>> = {
-		0: async () => {
-			const reaction_type = reaction.type === "like" ? "dislike" : "like";
+		0: () => setOpenModal("change-reaction"),
+		1: () => setOpenModal("toggle-visibility"),
+	};
+
+	const handleChangeReaction = async () => {
+		const reaction_type = reaction.type === "like" ? "dislike" : "like";
+		try {
 			await toggleReactToArticle({
 				article_id: reaction.article_id,
 				reaction_type,
 			});
-		},
-		1: () => setOpenModal("toggle-visibility"),
+		} catch {
+			// Handled by hook
+		}
+		setOpenModal(false);
 	};
 
 	const handleToggleVisibility = async () => {
@@ -76,33 +86,57 @@ const ReactionActions = ({
 			<PopoverComponent
 				trigger={<CustomIcon icon={DotsVertical} />}
 				list={popoverList}
-				renderItem={(item, index) => (
-					<li
-						className="popover-item row-flex-btwn gap-3"
-						onClick={() => handleItemClick(index, item?.showLoader)}
-					>
-						<span className="flex-1">{item?.label}</span>
-						<BtnLoader isLoading={loadingStates[index]} />
-					</li>
-				)}
+				renderItem={(item, index) => {
+					const isDisabled = Boolean(loadingStates[index] || isAnyLoading);
+					return (
+						<li
+							className={cn(
+								"popover-item row-flex-btwn gap-3 cursor-pointer",
+								isDisabled && "pointer-events-none opacity-50 cursor-not-allowed",
+							)}
+							aria-disabled={isDisabled}
+							onClick={() => {
+								if (isDisabled) return;
+								handleItemClick(index, item?.showLoader);
+							}}
+						>
+							<span className="flex-1">{item?.label}</span>
+							{(loadingStates[index] || (index === 0 && isChangingReaction) || (index === 1 && isPending)) && (
+								<BtnLoader />
+							)}
+						</li>
+					);
+				}}
 			/>
 
-			<>
-				{openModal && (
-					<Modal openModal={openModal === "toggle-visibility"}>
-						<InfoModal
-							description={
-								isHidden
-									? "Are you sure you want to show this reaction on your public profile?"
-									: "Are you sure you want to hide this reaction from public views?"
-							}
-							action={handleToggleVisibility}
-							isLoading={isPending}
-							closeModal={() => setOpenModal(false)}
-						/>
-					</Modal>
-				)}
-			</>
+			{openModal === "change-reaction" && (
+				<Modal openModal={openModal === "change-reaction"}>
+					<InfoModal
+						title="Change Reaction"
+						description={`Are you sure you want to change your reaction to ${reaction.type === "like" ? "Dislike" : "Like"}?`}
+						action={handleChangeReaction}
+						actionText="Change"
+						isLoading={isChangingReaction}
+						closeModal={() => setOpenModal(false)}
+					/>
+				</Modal>
+			)}
+
+			{openModal === "toggle-visibility" && (
+				<Modal openModal={openModal === "toggle-visibility"}>
+					<InfoModal
+						description={
+							isHidden
+								? "Are you sure you want to show this reaction on your public profile?"
+								: "Are you sure you want to hide this reaction from public views?"
+						}
+						action={handleToggleVisibility}
+						actionText={isHidden ? "Show" : "Hide"}
+						isLoading={isPending}
+						closeModal={() => setOpenModal(false)}
+					/>
+				</Modal>
+			)}
 		</>
 	);
 };

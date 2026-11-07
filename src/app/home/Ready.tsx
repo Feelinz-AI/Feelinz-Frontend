@@ -2,9 +2,10 @@ import CustomButton from "@/components/reuseables/CustomButton";
 import { DEFAULT_COUNTER } from "@/constants/data";
 import { useAuth } from "@/context/AuthContext";
 import { useTimer } from "@/context/TimerContext";
-import { setCurrentHomeScreen } from "@/redux/features/appSlice";
 import { useCreateNewSession } from "@/server/actions/home/useHome";
 import { useAppDispatch } from "@/types";
+import { clearDiscoverySession } from "@/lib/sessionTimer";
+import { setCurrentHomeScreen } from "@/redux/features/appSlice";
 
 // Countdown to Zero (Initial State)
 const ReadyState = () => {
@@ -15,6 +16,7 @@ const ReadyState = () => {
 	const { resetTimer } = useTimer();
 
 	const handleEnter = async () => {
+		clearDiscoverySession();
 		try {
 			const res = await createNewSession();
 

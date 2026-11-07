@@ -11,9 +11,14 @@ import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import MoreActions from "@/app/_components/more-actions";
 import CustomAvatars from "@/components/reuseables/CustomAvatars";
+import { Modal } from "@/components/ui/components/Modal";
+import { useState } from "react";
+import InfoModal from "@/app/_components/info-modal";
+import { getFullName } from "@/lib";
 
 function Sidebar() {
 	const { handleLogout, isLoadingAuth, user } = useAuth();
+	const [showLogoutModal, setShowLogoutModal] = useState(false);
 	return (
 		<>
 			<Link to="/home" className="block w-full pt-3 px-8">
@@ -37,7 +42,7 @@ function Sidebar() {
 								/>
 							) : (
 								<CustomAvatars
-									seed={user?.full_name || ""}
+									seed={getFullName(user)}
 									variant="initials"
 									className="size-9"
 								/>
@@ -64,13 +69,23 @@ function Sidebar() {
 									title="Logout"
 									icon={LogOut}
 									className=""
-									action={() => handleLogout()}
+									action={() => setShowLogoutModal(true)}
 								/>
 							)}
 						</div>
 					</div>
 				</div>
 			)}
+
+			<Modal openModal={showLogoutModal}>
+				<InfoModal
+					description={"Are you sure you want to logout?"}
+					action={handleLogout}
+					actionText={"Log Out"}
+					closeModal={() => setShowLogoutModal(false)}
+					isLoading={isLoadingAuth}
+				/>
+			</Modal>
 		</>
 	);
 }

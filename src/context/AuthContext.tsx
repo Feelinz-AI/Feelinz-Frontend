@@ -3,6 +3,7 @@ import {
 	PropsWithChildren,
 	useContext,
 	useEffect,
+	useRef,
 	useState,
 } from "react";
 import { authApi } from "@/server/actions/auth";
@@ -56,30 +57,32 @@ type AuthProviderType = PropsWithChildren & {
 	navigate: NavigateFunction;
 };
 
-const fetchUserPaths = ["/home", "/chat"];
+const hasStoredToken = Boolean(getAccessToken() || getRefreshToken());
 export default function AuthProvider({
 	children,
 	navigate,
 	...props
 }: AuthProviderType) {
-	const hasStoredToken = Boolean(getAccessToken() || getRefreshToken());
 	const [user, setUser] = useState<UserType | null | undefined>(
 		hasStoredToken ? undefined : null,
 	);
 	const [token, setToken] = useState<string | null>(() => getAccessToken());
 	const [isLoadingAuth, setIsLoadingAuth] = useState(hasStoredToken);
 	const { pathname } = useLocation();
+	const prevPathRef = useRef(pathname);
 
-	const fetchUser = async () => {
+	const fetchUser = async (showLoading: boolean = false) => {
 		if (!getAccessToken() && !getRefreshToken()) {
-			// setUser(mockUser);
 			setUser(null);
 			setToken(null);
 			setIsLoadingAuth(false);
 			return;
 		}
 
-		setIsLoadingAuth(true);
+		if (showLoading) {
+			setIsLoadingAuth(true);
+		}
+
 		try {
 			const res = await authApi.getAuthUser();
 
@@ -99,28 +102,30 @@ export default function AuthProvider({
 			}
 		} catch (error: any) {
 			setToken(null);
-
 			setUser(null);
-			// setUser(mockUser);
 			setAccessToken(null);
 		} finally {
-			setIsLoadingAuth(false);
+			if (showLoading) {
+				setIsLoadingAuth(false);
+			}
 		}
 	};
 
 	useEffect(() => {
-		// Run fetchUser on component mount
-		fetchUser();
+		fetchUser(true);
 	}, []);
 
 	useEffect(() => {
-		// Run fetchUser when pathname changes to a path starting with /home or /chat
-		const shouldFetchUser = fetchUserPaths.some((path) =>
-			pathname.startsWith(path),
-		);
+		const prev = prevPathRef.current;
+		prevPathRef.current = pathname;
 
-		if (shouldFetchUser && user) {
-			fetchUser();
+		const wasInChat = prev.startsWith("/chat");
+		const isInChat = pathname.startsWith("/chat");
+		const wasInHome = prev.startsWith("/home");
+		const isInHome = pathname.startsWith("/home");
+
+		if ((isInChat && !wasInChat) || (isInHome && !wasInHome)) {
+			fetchUser(false);
 		}
 	}, [pathname]);
 

@@ -39,6 +39,7 @@ import {
 	mockUser,
 	mockUserChats,
 } from "@/constants/data";
+import { getFullName } from "@/lib";
 
 function ProfileContent() {
 	const { user_id, chat_id } = useParams<{
@@ -84,14 +85,16 @@ function ProfileContent() {
 				occupation: foundInChats.other_user.occupation,
 				avatar: foundInChats.other_user.avatar,
 				gender:
-					(foundInChats.other_user as { gender?: string })?.gender ||
-					"female",
+					(foundInChats.other_user as { gender?: string })?.gender || "female",
 			} as Partial<UserType>;
 		}
 		return null;
 	}, [isConnectedView, user_id, chat_id]);
 
-	const fallbackOwnUser = useMemo(() => (userInfo || mockUser) as UserType, [userInfo]);
+	const fallbackOwnUser = useMemo(
+		() => (userInfo || mockUser) as UserType,
+		[userInfo],
+	);
 
 	const userProfile = isConnectedView
 		? thirdUserProfile || mockConnectedUser
@@ -104,10 +107,7 @@ function ProfileContent() {
 		: isOwnError && !ownUserProfile && !fallbackOwnUser;
 	const error = isConnectedView ? thirdError : ownError;
 
-	const isMyProfile = useMemo(
-		() => !isConnectedView,
-		[isConnectedView],
-	);
+	const isMyProfile = useMemo(() => !isConnectedView, [isConnectedView]);
 
 	const [viewParam, setViewParam] = useQueryState(
 		"view",
@@ -148,10 +148,10 @@ function ProfileContent() {
 	}, [tabParam, isMyProfile, defaultTab]);
 
 	const [profileImage, setProfileImage] = useState<string | null>(
-		userProfile?.avatar || images.fallback_profile
+		userProfile?.avatar || images.fallback_profile,
 	);
 	const [bannerImage, setBannerImage] = useState<string | null>(
-		userProfile?.cover_pic || null
+		userProfile?.cover_pic || null,
 	);
 
 	const activeImage = useMemo(() => {
@@ -196,7 +196,7 @@ function ProfileContent() {
 		apiCallback: useCallback(
 			async (
 				file: File,
-				target?: "profileImage" | "bannerImage" | null
+				target?: "profileImage" | "bannerImage" | null,
 			): Promise<void> => {
 				const type = target === "profileImage" ? "Profile" : "Cover";
 				await uploadImage({
@@ -210,7 +210,7 @@ function ProfileContent() {
 
 	const handleFileChange = (
 		event: ChangeEvent<HTMLInputElement>,
-		target: "profileImage" | "bannerImage" | null
+		target: "profileImage" | "bannerImage" | null,
 	) => {
 		const selectedFile = event.target.files?.[0];
 
@@ -304,19 +304,15 @@ function ProfileContent() {
 						>
 							{profileImage ? (
 								<AvatarWrapper
-									src={profileImage}
+									src={profileImage ?? undefined}
 									containerClassName={cn(
 										"relative size-24 md:size-[140px] border",
-										!isMyProfile ? "cursor-auto" : "cursor-pointer"
+										!isMyProfile ? "cursor-auto" : "cursor-pointer",
 									)}
 								/>
 							) : (
 								<CustomAvatars
-									seed={
-										userProfile?.first_name
-											? `${userProfile?.first_name} ${userProfile?.last_name}`
-											: ""
-									}
+									seed={getFullName(userProfile)}
 									variant="initials"
 									className="relative size-24 md:size-[140px] border"
 								/>
@@ -363,11 +359,15 @@ function ProfileContent() {
 				</div>
 
 				<div className="max-w-2xl mx-auto py-8 px-3">
-					<Tabs value={activeTab} onValueChange={(val) => setTabParam(val)} className="">
+					<Tabs
+						value={activeTab}
+						onValueChange={(val) => setTabParam(val)}
+						className=""
+					>
 						<TabsList
 							className={cn(
 								"grid w-full sm:max-w-max mx-auto",
-								isMyProfile ? "grid-cols-3" : "grid-cols-2"
+								isMyProfile ? "grid-cols-3" : "grid-cols-2",
 							)}
 						>
 							{isMyProfile && <TabsTrigger value="bio">Bio </TabsTrigger>}
@@ -409,10 +409,10 @@ function ProfileContent() {
 
 			{openModal && activeImage && (
 				<>
-					<img
+					{/* <img
 						className="fixed object-cover w-full z-[0] h-screen inset-0 md:left-[280px] bg-black/70"
 						src={activeImage.path}
-					/>
+					/> */}
 
 					<Modal
 						openModal={openModal}

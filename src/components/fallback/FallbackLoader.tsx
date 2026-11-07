@@ -1,11 +1,6 @@
 import { cn } from "@/lib/utils";
-import { CSSProperties, ReactNode } from "react";
+import { ReactNode } from "react";
 import { Loader2 } from "lucide-react";
-import ClipLoader from "react-spinners/ClipLoader";
-
-const override: CSSProperties = {
-	display: "block",
-};
 
 type LoaderProps = {
 	loading?: boolean;
@@ -57,21 +52,12 @@ const FallbackLoader = ({
 export default FallbackLoader;
 
 export const BtnLoader = ({
-	color,
+	className,
 	isLoading,
 }: {
-	color?: string;
-	isLoading: boolean;
+	className?: string;
+	isLoading?: boolean;
 }) => {
-	return (
-		<ClipLoader
-			loading={isLoading}
-			size={18}
-			color={color || "red"}
-			cssOverride={override}
-			aria-label="Loading"
-			data-testid="loader"
-			className="row-flex mr-1.5 text-secondary"
-		/>
-	);
+	if (isLoading === false) return null;
+	return <Loader2 className={cn("size-4 animate-spin", className)} />;
 };

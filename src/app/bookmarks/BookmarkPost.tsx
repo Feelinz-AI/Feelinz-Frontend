@@ -139,21 +139,23 @@ function BookmarkPost({
 
 				<p className="inline-block pr-1 my-1">
 					{article.caption
-						? truncateText(article.caption)
+						? article.caption
 						: truncateText(article.content || "")}
 
-					<Link to={`/explore/${article.id}`} className="link ml-1">
+					<Link to={`/explore/${article.id}`} className="link ml-1 text-sm">
 						Read More
 					</Link>
 				</p>
 
-				<div className="w-full h-[260px] sm:h-[340px] md:h-[420px] rounded-xl overflow-hidden bg-background-100 border border-border/60">
-					<img
-						src={article.image}
-						alt=""
-						className="size-full object-cover object-center"
-					/>
-				</div>
+				{article.image && (
+					<div className="w-full h-[260px] sm:h-[340px] md:h-[420px] rounded-xl overflow-hidden bg-background-100 border border-border/60">
+						<img
+							src={article.image}
+							alt=""
+							className="size-full object-cover object-center"
+						/>
+					</div>
+				)}
 
 				<div className="row-flex-btwn gap-5 px-2 my-0.5">
 					<div className="row-flex-start gap-3">

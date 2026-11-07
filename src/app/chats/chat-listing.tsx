@@ -1,21 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import images from "@/constants/images";
+import { formatRemainingChatCountdown } from "@/lib";
 
 interface ChatListingProps {
 	chats: UserChats[];
 	onSelectChat?: (index: number, chatId: string) => void;
-}
-
-function formatCountdown(expiresAt: string | null) {
-	if (!expiresAt) return "Expired";
-	const diffMs = new Date(expiresAt).getTime() - Date.now();
-	if (diffMs <= 0) return "Expired";
-	const hours = Math.floor(diffMs / (1000 * 60 * 60));
-	const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-	const seconds = Math.floor((diffMs % (1000 * 60)) / 1000);
-	const pad = (n: number) => n.toString().padStart(2, "0");
-	return `${pad(hours)}:${pad(minutes)}:${pad(seconds)} remaining`;
 }
 
 function ChatListing({ chats, onSelectChat }: ChatListingProps) {
@@ -82,7 +72,7 @@ function ChatListing({ chats, onSelectChat }: ChatListingProps) {
 													The rest is hers.
 												</span>
 											) : (
-												formatCountdown(chat.expires_at)
+												formatRemainingChatCountdown(chat.expires_at)
 											)}
 										</p>
 

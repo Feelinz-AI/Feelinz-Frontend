@@ -27,7 +27,7 @@ function PhotoUpload() {
 	const [file, setFile] = useState<File | null>(null);
 	const [imgSrc, setImgSrc] = useState<ImageSource | null>(null);
 	const [verifyPhotoType, setVerifyPhotoType] = useState<"selfie" | "profile">(
-		state?.type || "profile"
+		state?.type || "profile",
 	);
 
 	const handleBackToLogin = async () => {
@@ -51,7 +51,7 @@ function PhotoUpload() {
 				? "Upload a photo to help others recognize you. A clear, smiling photo works best!"
 				: "Use your camera to take a clear, centered photo for identity verification.",
 		}),
-		[isUploadPhoto]
+		[isUploadPhoto],
 	);
 
 	const capture = useCallback(() => {
@@ -152,7 +152,7 @@ function PhotoUpload() {
 				className={cn(
 					"mt-3 md:mt-2 flex-column w-[80%] gap-4 relative overflow-hidden",
 					isUploadPhoto &&
-						"[mask-image:linear-gradient(to_right,transparent,black_0%,black_60%,transparent)]"
+						"[mask-image:linear-gradient(to_right,transparent,black_0%,black_60%,transparent)]",
 				)}
 			>
 				<div className="row-flex-btwn relative mx-auto w-[90%]">
@@ -191,7 +191,7 @@ function PhotoUpload() {
 				</p>
 			</div>
 
-			<div className="border-[2px] border-dashed border-border-variant/30 mt-2 w-[94%] max-w-[300px] h-[300px] lg:h-[310px] overflow-hidden rounded-lg px-6 py-3 relative">
+			<div className="border-[2px] border-dashed border-border-variant/30 mt-2 w-[94%] h-[300px] lg:h-[310px] overflow-hidden rounded-lg px-6 py-3 relative">
 				{isUploadPhoto ? (
 					<div
 						className="w-full h-full row-flex cursor-pointer hover:border-dotted transition duration-500"
@@ -283,8 +283,8 @@ function PhotoUpload() {
 							? "Uploading..."
 							: "Verifying..."
 						: isUploadPhoto
-						? "Upload Photo"
-						: "Upload Selfie"
+							? "Upload Photo"
+							: "Upload Selfie"
 				}
 				className="w-full mt-4"
 				disabled={isPending || !file}

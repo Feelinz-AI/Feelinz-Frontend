@@ -21,7 +21,7 @@ function Chat({ chat }: { chat: MessageType }) {
 		>
 			<div
 				className={cn(
-					"relative w-max max-w-[85%] sm:max-w-[75%] px-4 sm:px-5 py-3 sm:py-3.5",
+					"relative max-w-[85%] sm:max-w-[75%] px-4 sm:px-5 py-3 sm:py-3.5",
 					you
 						? "rounded-2xl rounded-tr-sm bg-warning-bg text-foreground"
 						: "rounded-2xl rounded-tl-sm bg-background-100 text-foreground",

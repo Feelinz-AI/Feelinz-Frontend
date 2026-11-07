@@ -121,13 +121,14 @@ export const EditProfileModal = ({
 					onBlur={handleBlur}
 					touched={touched}
 					renderSkeleton={() => (
-						<div className="flex-column gap-0.5">
+						<div className="flex-column gap-0.5 w-full">
 							<Label className="labelStyles">Age</Label>
 							<DatePicker
+								placeholder="Select date"
 								value={
-									values.age
-										? dayjs(values.age, "DD-MM-YYYY").toDate()
-										: new Date()
+									values.age && dayjs(values.age, ["DD-MM-YYYY", "YYYY-MM-DD"]).isValid()
+										? dayjs(values.age, ["DD-MM-YYYY", "YYYY-MM-DD"]).toDate()
+										: null
 								}
 								onChange={(date: unknown) => {
 									const formattedDate = dayjs(date as Date).format(

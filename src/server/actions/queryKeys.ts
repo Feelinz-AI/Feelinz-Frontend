@@ -44,6 +44,7 @@ export const chatQueryKeys = {
 export const homeQueryKeys = {
 	all: ["home"] as const,
 	matchingFive: () => ["getMatchingFive"] as const,
+	sessionStatus: () => ["home", "sessionStatus"] as const,
 };
 
 export const utilsQueryKeys = {

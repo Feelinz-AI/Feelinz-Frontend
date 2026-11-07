@@ -19,12 +19,7 @@ import withActiveStatusProtection from "@/hocs/withActiveStatusProtection";
 function ChatPage() {
 	const { chat_id } = useParams();
 	const dispatch = useAppDispatch();
-	const retrievedActiveChatIndex = localStorage.getItem("activeChatIndex");
-	const [activeChatIndex, setActiveChatIndex] = useState<number>(
-		retrievedActiveChatIndex ? parseInt(retrievedActiveChatIndex) : 0,
-	);
 
-	const [isLoading, setIsLoading] = useState(true);
 	const {
 		data: apiChats = [],
 		isLoading: isFetchingChats,
@@ -50,12 +45,35 @@ function ChatPage() {
 		return storedChats;
 	}, [apiChats, storedChats]);
 
-	const activeChat = chats[activeChatIndex] || null;
+	const computedChatIndex = useMemo(() => {
+		if (chat_id && chats.length > 0) {
+			const idx = chats.findIndex((c) => c.chat_id === chat_id);
+			return idx !== -1 ? idx : 0;
+		}
+		const retrieved = localStorage.getItem("activeChatIndex");
+		return retrieved ? parseInt(retrieved, 10) : 0;
+	}, [chat_id, chats]);
+
+	const [activeChatIndex, setActiveChatIndex] = useState<number>(computedChatIndex);
+
+	useEffect(() => {
+		setActiveChatIndex(computedChatIndex);
+		localStorage.setItem("activeChatIndex", computedChatIndex.toString());
+	}, [computedChatIndex]);
+
+	const activeChat = useMemo(() => {
+		if (chat_id && chats.length > 0) {
+			const found = chats.find((c) => c.chat_id === chat_id);
+			if (found) return found;
+		}
+		return chats[activeChatIndex] || null;
+	}, [chat_id, chats, activeChatIndex]);
+
 	const { data: apiChatMessages = [], isLoading: isFetchingChatMsgs } =
 		useGetUserChatMessages(activeChat?.chat_id || "");
 
 	const [storedMessages, setStoredMessages] = useState<MessageResponseType[]>(
-		[],
+		() => (activeChat?.chat_id ? getStoredChatMessages(activeChat.chat_id) : []),
 	);
 
 	useEffect(() => {
@@ -77,8 +95,12 @@ function ChatPage() {
 
 	const chatMessages = useMemo(() => {
 		if (apiChatMessages && apiChatMessages.length > 0) return apiChatMessages;
+		if (activeChat?.chat_id) {
+			const fallback = getStoredChatMessages(activeChat.chat_id);
+			if (fallback.length > 0) return fallback;
+		}
 		return storedMessages;
-	}, [apiChatMessages, storedMessages]);
+	}, [apiChatMessages, storedMessages, activeChat?.chat_id]);
 	const hasUserChatMessagesFetched = useRef(false);
 
 	useEffect(() => {
@@ -106,30 +128,6 @@ function ChatPage() {
 		};
 	}, []);
 
-	useEffect(() => {
-		try {
-			if (chat_id && chats?.length > 0) {
-				const chatIndex = chats.findIndex((chat) => chat.chat_id === chat_id);
-
-				if (chatIndex !== -1) {
-					setActiveChatIndex(chatIndex);
-					localStorage.setItem("activeChatIndex", chatIndex.toString());
-				} else {
-					setActiveChatIndex(0);
-					localStorage.setItem("activeChatIndex", "0");
-				}
-			} else {
-				localStorage.setItem("activeChatIndex", "0");
-				setActiveChatIndex(0);
-			}
-		} catch (error) {
-			console.log("ERROR", error);
-		} finally {
-			setIsLoading(false);
-			hasUserChatMessagesFetched.current = false;
-		}
-	}, [chat_id, chats, setActiveChatIndex]);
-
 	// Reset chat log when no chat is selected
 	useEffect(() => {
 		if (!chats[activeChatIndex]) {
@@ -146,7 +144,7 @@ function ChatPage() {
 			"You haven't started any chats yet. Start a chat to get started.",
 	});
 
-	if (isFetchingChats || isLoading) {
+	if (isFetchingChats && chats.length === 0) {
 		return (
 			<div className="loader-full">
 				<FallbackLoader />

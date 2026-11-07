@@ -176,7 +176,7 @@ function Media({ isMyProfile }: Props) {
 						<div className="w-max flex-column items-center mx-auto">
 							<Link
 								to={authRoutes.VERIFY_PHOTO}
-								className="text-center text-base"
+								className="text-center text-base underline underline-offset-4 transition-all cursor-pointer font-medium"
 								state={{ type: "selfie" }}
 							>
 								Upload selfie picture
@@ -221,14 +221,14 @@ function Media({ isMyProfile }: Props) {
 										key={idx}
 										className={cn(
 											"relative overflow-hidden user-select-none pointer-events-auto border border-neutral-100",
-											!media?.path && "grid place-items-center"
+											!media?.path && "grid place-items-center",
 										)}
 									>
 										<img
 											src={media?.path || images.fallback_broken_image}
 											className={cn(
 												"object-cover",
-												media?.path ? "size-full" : "w-[150px] h-fit"
+												media?.path ? "size-full" : "w-[150px] h-fit",
 											)}
 											onClick={() => {
 												setActiveImage(media);
@@ -250,10 +250,10 @@ function Media({ isMyProfile }: Props) {
 
 			{openModal && activeImage && (
 				<>
-					<img
+					{/* <img
 						className="fixed object-cover w-full z-[0] h-screen inset-0 md:left-[280px] bg-black/70"
 						src={activeImage.path}
-					/>
+					/> */}
 
 					<Modal
 						openModal={openModal}

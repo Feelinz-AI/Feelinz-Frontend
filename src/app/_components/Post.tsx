@@ -21,7 +21,8 @@ import dayjs from "dayjs";
 import useUser from "@/hooks/useUser";
 import CustomShare from "@/components/reuseables/CustomShare";
 
-function Post({ post }: { post: ArticleType }) {
+function Post({ post }: { post: ArticleType | any }) {
+	const rawArticle: ArticleType = post?.article || post;
 	const { userInfo } = useUser();
 	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
 	const [isSubscribedToChannel, setIsSubscribedToChannel] = useState(false);
@@ -30,26 +31,26 @@ function Post({ post }: { post: ArticleType }) {
 	const { handleBookmarkToggle, element: bookmarkElement } = useBookmarkToggle({
 		isBookmarked,
 		setIsBookmarked,
-		article: post,
+		article: rawArticle,
 	});
 	const { handleReaction } = useReactToggle({
 		reaction,
 		setReaction,
-		article: post,
+		article: rawArticle,
 	});
 	const { handleSubscribeToggle } = useSubscribeToggle({
 		isSubscribed: isSubscribedToChannel,
 		setIsSubscribed: setIsSubscribedToChannel,
-		channelId: String(post.channel?.id || ""),
-		postId: String(post.id),
+		channelId: String(rawArticle.channel?.id || ""),
+		postId: String(rawArticle.id),
 	});
 
 	useEffect(() => {
-		setIsBookmarked(post.is_bookmarked ?? false);
-		setIsSubscribedToChannel(post.channel?.is_favorited ?? false);
+		setIsBookmarked(rawArticle.is_bookmarked ?? false);
+		setIsSubscribedToChannel(rawArticle.channel?.is_favorited ?? false);
 
-		if (post.reactions?.length) {
-			const userReactionObject = post.reactions?.find(
+		if (rawArticle.reactions?.length) {
+			const userReactionObject = rawArticle.reactions?.find(
 				(reaction) => reaction.user_id === userInfo?.userId,
 			);
 			if (!userReactionObject) {
@@ -64,27 +65,27 @@ function Post({ post }: { post: ArticleType }) {
 						: null;
 			setReaction(userReaction);
 		}
-	}, [post, userInfo?.userId]);
+	}, [rawArticle, userInfo?.userId]);
 
 	const article = useMemo(() => {
 		return {
-			id: String(post.id),
+			id: String(rawArticle.id),
 			channel: {
-				id: post.channel?.id,
-				image: post.channel?.image || images.default_channel,
-				name: post.channel?.name,
+				id: rawArticle.channel?.id,
+				image: rawArticle.channel?.image || images.default_channel,
+				name: rawArticle.channel?.name,
 			},
-			caption: post.caption,
-			content: post.content,
-			image: post.image || "",
-			is_bookmarked: post?.is_bookmarked ?? false,
-			title: post.title || "Unknown",
-			created_at: post.created_at
-				? dayjs(post.created_at).format("MMM DD, YYYY")
+			caption: rawArticle.caption,
+			content: rawArticle.content,
+			image: rawArticle.image || "",
+			is_bookmarked: rawArticle?.is_bookmarked ?? false,
+			title: rawArticle.title || "Unknown",
+			created_at: rawArticle.created_at
+				? dayjs(rawArticle.created_at).format("MMM DD, YYYY")
 				: "",
-			reactions: post.reactions,
+			reactions: rawArticle.reactions,
 		};
-	}, [post]);
+	}, [rawArticle]);
 
 	return (
 		<>
@@ -127,10 +128,11 @@ function Post({ post }: { post: ArticleType }) {
 
 				<p className="inline-block px-1 text-sm sm:text-base mt-2.5 leading-relaxed font-normal">
 					{article.caption
-						? article.caption + "..."
+						? // ? article.caption + "..."
+							article.caption
 						: truncateText(article.content || "")}
 
-					<Link to={`/explore/${article.id}`} className="link ml-1">
+					<Link to={`/explore/${article.id}`} className="link ml-1 text-sm">
 						Read More
 					</Link>
 				</p>

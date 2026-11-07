@@ -1,35 +1,35 @@
 import CustomButton from "@/components/reuseables/CustomButton";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAppDispatch } from "@/types";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
 import { useCheckSessionStatus } from "@/server/actions/home/useHome";
 import { useTimer } from "@/context/TimerContext";
-import FallbackLoader from "@/components/fallback/FallbackLoader";
-
-const timeStringToMilliseconds = (timeString: string): number => {
-	const [hours, minutes, seconds] = timeString.split(":").map(Number);
-	return (hours * 3600 + minutes * 60 + seconds) * 1000;
-};
+import {
+	clearDiscoverySession,
+	getDiscoverySessionRemainingSeconds,
+	markDiscoverySessionEnded,
+	timeStringToSeconds,
+} from "@/lib/sessionTimer";
 
 const CountdownToNextSession = () => {
 	const dispatch = useAppDispatch();
 	const { mutateAsync: checkSessionStatus } = useCheckSessionStatus();
 	const { createTimer, resetTimer } = useTimer();
-	const isLoadingRef = useRef(true);
+
+	const storedRemaining = getDiscoverySessionRemainingSeconds();
+	const initialTime = storedRemaining > 0 ? storedRemaining : 24 * 60 * 60;
 
 	const { timeLeft, formatTime } = createTimer({
 		key: "nextSessionTimer",
-		initialTime: 24 * 60 * 60,
+		initialTime,
 		formatType: "full",
 	});
 
 	useEffect(() => {
 		if (timeLeft <= 0) {
+			clearDiscoverySession();
 			dispatch(setCurrentHomeScreen("ready"));
-			localStorage.removeItem("nextSessionTimer");
-			localStorage.removeItem("nextSessionTimer_targetTime");
-			localStorage.setItem("currentSessionState", "ready");
 
 			checkSessionStatus()
 				.then((res) => {
@@ -55,31 +55,27 @@ const CountdownToNextSession = () => {
 				const timeFromBackend = res?.data?.countdown; // e.g., "22:51:02"
 
 				if (sessionStatus === "expired" && timeFromBackend) {
-					const timeInMilliseconds = timeStringToMilliseconds(timeFromBackend);
-					resetTimer("nextSessionTimer", Math.floor(timeInMilliseconds / 1000));
+					const seconds = timeStringToSeconds(timeFromBackend);
+					if (seconds > 0) {
+						markDiscoverySessionEnded(
+							Date.now() - (24 * 60 * 60 - seconds) * 1000,
+						);
+						resetTimer("nextSessionTimer", seconds);
+					}
 				} else if (sessionStatus === "ready") {
-					dispatch(setCurrentHomeScreen("ready"));
-					localStorage.removeItem("nextSessionTimer");
-					localStorage.removeItem("nextSessionTimer_targetTime");
-					localStorage.setItem("currentSessionState", "ready");
+					const localRemaining = getDiscoverySessionRemainingSeconds();
+					if (localRemaining <= 0) {
+						clearDiscoverySession();
+						dispatch(setCurrentHomeScreen("ready"));
+					}
 				}
-
-				isLoadingRef.current = false;
 			} catch (error) {
-				console.error("Session check failed:", error);
-				isLoadingRef.current = false;
+				console.error("Session check failed, preserving local timer:", error);
 			}
 		};
 
 		checkSession();
 	}, [checkSessionStatus, resetTimer, dispatch]);
-
-	if (isLoadingRef.current)
-		return (
-			<div className="h-[70vh] md:h-[80vh]">
-				<FallbackLoader />
-			</div>
-		);
 
 	return (
 		<>

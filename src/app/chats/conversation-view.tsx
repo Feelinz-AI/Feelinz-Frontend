@@ -9,6 +9,7 @@ import { setChatLog } from "@/redux/features/chatSlice";
 import { useAuth } from "@/context/AuthContext";
 import { ReportForm } from "./chat-header";
 import { mockDiscoveryProfiles } from "@/constants/data";
+import { formatRemainingChatCountdown } from "@/lib";
 import echo from "@/lib/pusher";
 import Chat from "./chat";
 import ChatInput from "./chat-input";
@@ -22,17 +23,6 @@ interface ConversationViewProps {
 	chatMessages: MessageResponseType[];
 	activeChatIndex?: number;
 	setActiveChatIndex?: (index: number) => void;
-}
-
-function formatRemainingCountdown(expiresAt: string | null) {
-	if (!expiresAt) return "Expired";
-	const diffMs = new Date(expiresAt).getTime() - Date.now();
-	if (diffMs <= 0) return "Expired";
-	const hours = Math.floor(diffMs / (1000 * 60 * 60));
-	const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-	const seconds = Math.floor((diffMs % (1000 * 60)) / 1000);
-	const pad = (n: number) => n.toString().padStart(2, "0");
-	return `${pad(hours)}:${pad(minutes)}:${pad(seconds)} remaining`;
 }
 
 function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
@@ -66,34 +56,43 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 		);
 	}, [activeChat]);
 
+	const formattedMessages: MessageType[] = useMemo(() => {
+		if (!Array.isArray(chatMessages) || chatMessages.length === 0) return [];
+		return (chatMessages as MessageResponseType[])
+			.map((chat) => ({
+				type: "msg" as const,
+				id: String(chat?.id),
+				chat_id: chat?.chat_id,
+				message: chat?.message,
+				timestamp: chat?.updated_at || chat?.created_at,
+				incoming:
+					(chat as unknown as { sender?: { id: string } }).sender?.id !==
+						user?.userId && chat.sender_id !== user?.userId,
+				outgoing:
+					(chat as unknown as { sender?: { id: string } }).sender?.id ===
+						user?.userId || chat.sender_id === user?.userId,
+			}))
+			.sort(
+				(a, b) =>
+					new Date(a.timestamp || 0).getTime() -
+					new Date(b.timestamp || 0).getTime(),
+			);
+	}, [chatMessages, user?.userId]);
+
 	useEffect(() => {
 		if (!activeChat) return;
-
-		const formattedMessages: MessageType[] =
-			Array.isArray(chatMessages) && chatMessages.length > 0
-				? (chatMessages as MessageResponseType[])
-						.map((chat) => ({
-							type: "msg" as const,
-							id: String(chat?.id),
-							chat_id: chat?.chat_id,
-							message: chat?.message,
-							timestamp: chat?.updated_at || chat?.created_at,
-							incoming:
-								(chat as unknown as { sender?: { id: string } }).sender?.id !==
-									user?.userId && chat.sender_id !== user?.userId,
-							outgoing:
-								(chat as unknown as { sender?: { id: string } }).sender?.id ===
-									user?.userId || chat.sender_id === user?.userId,
-						}))
-						.sort(
-							(a, b) =>
-								new Date(a.timestamp || 0).getTime() -
-								new Date(b.timestamp || 0).getTime(),
-						)
-				: [];
-
 		dispatch(setChatLog(formattedMessages));
-	}, [activeChat, chatMessages, user?.userId, dispatch]);
+	}, [activeChat, formattedMessages, dispatch]);
+
+	const currentChatLog = useMemo(() => {
+		if (
+			chatLog.length > 0 &&
+			chatLog.every((m) => !m.chat_id || m.chat_id === activeChat?.chat_id)
+		) {
+			return chatLog;
+		}
+		return formattedMessages;
+	}, [chatLog, activeChat?.chat_id, formattedMessages]);
 
 	useEffect(() => {
 		if (!activeChat || !user) return;
@@ -204,16 +203,16 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 
 			{!isPendingConsent && (
 				<div className="w-full bg-warning-bg/40 border-y border-warning-border/30 py-1.5 px-4 text-center text-xs sm:text-sm text-foreground font-normal">
-					{formatRemainingCountdown(activeChat?.expires_at)}
+					{formatRemainingChatCountdown(activeChat?.expires_at)}
 				</div>
 			)}
 
 			<div className="flex-1 w-full overflow-y-auto px-4 py-4 sm:py-6">
 				<div className="max-w-2xl mx-auto w-full flex flex-col">
-					{chatLog.map((chat) => (
+					{currentChatLog.map((chat) => (
 						<Chat key={chat.id} chat={chat} />
 					))}
-					{isPendingConsent && chatLog.some((m) => m.outgoing) && (
+					{isPendingConsent && currentChatLog.some((m) => m.outgoing) && (
 						<div className="py-6 text-center text-sm font-medium text-foreground leading-relaxed">
 							<p>One message sent.</p>
 							<p>{pendingConsentMessage}</p>
@@ -223,9 +222,7 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 				</div>
 			</div>
 
-			<div className="flex-shrink-0 w-full z-20">
-				<ChatInput activeChat={activeChat} />
-			</div>
+			<ChatInput activeChat={activeChat} />
 
 			<Modal
 				openModal={showOptionsModal}

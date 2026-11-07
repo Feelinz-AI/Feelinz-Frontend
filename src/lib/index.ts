@@ -2,7 +2,11 @@ import Hashids from "hashids";
 import { location_preference } from "@/constants/data";
 
 export const truncateText = (str: string, length: number = 140): string => {
-	return str.length > length ? `${str.substring(0, length - 2)}...` : str;
+	if (!str || str.length <= length) return str || "";
+	const sliced = str.slice(0, length);
+	const lastSpace = sliced.lastIndexOf(" ");
+	const trimmed = lastSpace > 0 ? sliced.slice(0, lastSpace) : sliced;
+	return `${trimmed.replace(/[,.;:!?\s]+$/, "")}...`;
 };
 
 export const convertFileToUrl = (file: File) => URL.createObjectURL(file);
@@ -208,4 +212,36 @@ export function getLocationValue(
 			: source.location || source.city || source.state || "";
 	const matched = resolveLocationOption(source);
 	return matched?.value || raw || fallback;
+}
+
+export const getFullName = <
+	T extends
+		| {
+				first_name?: string | null;
+				last_name?: string | null;
+				name?: string | null;
+				full_name?: string | null;
+		  }
+		| null
+		| undefined,
+>(
+	individual?: T,
+	fallback?: string,
+): string => {
+	if (!individual) return fallback || "";
+	if (individual.full_name) return individual.full_name;
+	if (individual.name) return individual.name;
+	const parts = [individual.first_name, individual.last_name].filter(Boolean);
+	return parts.join(" ") || fallback || "Unknown";
+};
+
+export function formatRemainingChatCountdown(expiresAt: string | null) {
+	if (!expiresAt) return "Expired";
+	const diffMs = new Date(expiresAt).getTime() - Date.now();
+	if (diffMs <= 0) return "Expired";
+	const hours = Math.floor(diffMs / (1000 * 60 * 60));
+	const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+	const seconds = Math.floor((diffMs % (1000 * 60)) / 1000);
+	const pad = (n: number) => n.toString().padStart(2, "0");
+	return `${pad(hours)}:${pad(minutes)}:${pad(seconds)} remaining`;
 }

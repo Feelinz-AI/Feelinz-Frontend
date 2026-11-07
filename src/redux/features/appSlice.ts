@@ -1,4 +1,8 @@
 import { PayloadAction, createSlice } from "@reduxjs/toolkit";
+import {
+	clearDiscoverySession,
+	getDiscoverySessionRemainingSeconds,
+} from "@/lib/sessionTimer";
 
 export type HomeScreenType = "ready" | "active" | "expired" | "break";
 
@@ -17,18 +21,16 @@ const getInitialHomeScreen = (): HomeScreenType => {
 	const savedBreak = localStorage.getItem("breakDuration");
 	if (savedBreak) return "break";
 
-	const nextTarget = localStorage.getItem("nextSessionTimer_targetTime");
-	if (nextTarget) {
-		const targetMs = parseInt(nextTarget, 10);
-		if (!Number.isNaN(targetMs)) {
-			if (Date.now() < targetMs) {
-				return "expired";
-			}
-			localStorage.removeItem("nextSessionTimer");
-			localStorage.removeItem("nextSessionTimer_targetTime");
-			localStorage.setItem("currentSessionState", "ready");
-			return "ready";
-		}
+	const remaining = getDiscoverySessionRemainingSeconds();
+	if (remaining > 0) {
+		return "expired";
+	}
+	if (
+		localStorage.getItem("nextSessionTimer_targetTime") ||
+		localStorage.getItem("discovery_session_ended_at")
+	) {
+		clearDiscoverySession();
+		return "ready";
 	}
 
 	const savedScreen = localStorage.getItem("currentSessionState");
@@ -40,6 +42,7 @@ const getInitialHomeScreen = (): HomeScreenType => {
 			if (!Number.isNaN(activeMs) && Date.now() >= activeMs) {
 				const next24h = Date.now() + 24 * 60 * 60 * 1000;
 				localStorage.setItem("nextSessionTimer_targetTime", String(next24h));
+				localStorage.setItem("discovery_session_ended_at", String(Date.now()));
 				localStorage.setItem("nextSessionTimer", String(24 * 60 * 60));
 				localStorage.removeItem("fabulousFiveTimer");
 				localStorage.removeItem("fabulousFiveTimer_targetTime");

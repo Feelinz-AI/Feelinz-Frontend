@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
 import { useNavigate } from "react-router-dom";
 import { useTimer } from "@/context/TimerContext";
+import { markDiscoverySessionEnded } from "@/lib/sessionTimer";
 import { FeaturedIcon, HeartFill, LikedIcon } from "@/constants/icons";
 import { Modal } from "@/components/ui/components/Modal";
 import { useGetAllUserChats } from "@/server/actions/chat/useChat";
@@ -92,8 +93,8 @@ const FabulousThree = () => {
 
 	useEffect(() => {
 		if (timeLeft <= 0) {
+			markDiscoverySessionEnded();
 			resetTimer("nextSessionTimer", 24 * 60 * 60);
-			localStorage.setItem("currentSessionState", "expired");
 			dispatch(setCurrentHomeScreen("expired"));
 		}
 	}, [timeLeft, dispatch, resetTimer]);

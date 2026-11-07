@@ -110,7 +110,10 @@ function Reactions({ isMyProfile }: { isMyProfile: boolean }) {
 		);
 	}
 
-	if (!flattenedReactions.length || (isError && flattenedReactions.length === 0)) {
+	if (
+		!flattenedReactions.length ||
+		(isError && flattenedReactions.length === 0)
+	) {
 		return emptyState;
 	}
 
@@ -168,9 +171,9 @@ function Reactions({ isMyProfile }: { isMyProfile: boolean }) {
 							</div>
 
 							<div className="inline-block pr-1 my-1">
-								{reaction.article.content
-									? truncateText(reaction.article.content)
-									: ""}
+								{reaction.article?.caption
+									? reaction.article?.caption
+									: truncateText(reaction.article?.content || "")}
 							</div>
 
 							<div className="flex items-center justify-between pr-1 my-1">

@@ -1,7 +1,6 @@
 import { cn } from "@/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
-import { FC, useRef, useState } from "react";
-// import { SuccessParticles } from "../motion-primitives/particle-button";
+import { FC, useRef } from "react";
 import ClipLoader from "react-spinners/ClipLoader";
 
 const buttonVariants = cva(
@@ -54,42 +53,28 @@ const CustomButton: FC<ButtonProps> = ({
 	isLoading = false,
 	disabled = false,
 	variant,
-	successDuration = 1000,
+	successDuration: _successDuration,
 	size,
 }) => {
-	const [showParticles, setShowParticles] = useState(false);
 	const buttonRef = useRef<HTMLButtonElement>(null);
 
-	const handleClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
-		setShowParticles(true);
-
-		setTimeout(() => {
-			setShowParticles(false);
-			onClick?.(e);
-		}, successDuration);
+	const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+		onClick?.(e);
 	};
 
 	return (
-		<>
-			{/* {showParticles && (
-				<SuccessParticles
-					buttonRef={buttonRef as RefObject<HTMLButtonElement>}
-				/>
-			)} */}
-
-			<button
-				ref={buttonRef}
-				type={type}
-				disabled={disabled || isLoading}
-				onClick={handleClick}
-				className={cn(
-					buttonVariants({ variant, size }),
-					className,
-					Icon && "gap-2",
-					showParticles && "scale-95",
-					"transition-transform duration-100",
-				)}
-			>
+		<button
+			ref={buttonRef}
+			type={type}
+			disabled={disabled || isLoading}
+			onClick={handleClick}
+			className={cn(
+				buttonVariants({ variant, size }),
+				className,
+				Icon && "gap-2",
+				"transition-transform duration-100",
+			)}
+		>
 				{isLoading ? (
 					<ClipLoader
 						size={20}
@@ -109,7 +94,6 @@ const CustomButton: FC<ButtonProps> = ({
 					</>
 				)}
 			</button>
-		</>
 	);
 };
 

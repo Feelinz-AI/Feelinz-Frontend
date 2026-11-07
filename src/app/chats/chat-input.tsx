@@ -1,7 +1,7 @@
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useAppDispatch, useAppSelector } from "@/types";
-import { Emoji, LoadMoreIcon, Send } from "@/constants/icons";
+import { Emoji, Send } from "@/constants/icons";
 import {
 	ChangeEvent,
 	FormEvent,
@@ -182,93 +182,188 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 	return (
 		<div
 			className={cn(
-				"chat-footer flex-column w-full py-3 px-4 sm:px-6 border-t border-border bg-background",
+				"chat-footer flex-column gap-3 mt-auto w-full py-3 px-3.5 md:pl-4 md:pr-5 border-t border-border bg-background",
 			)}
 		>
-			<div className="max-w-2xl mx-auto w-full flex flex-col gap-2 relative">
-				<PreviewMedia preview={files} handleRemove={handleRemoveFile} />
+			<PreviewMedia preview={files} handleRemove={handleRemoveFile} />
+			<form
+				className="flex items-center relative w-full gap-4 min-w-0"
+				onSubmit={handleSubmit}
+			>
+				<div className="self-end">
+					<CustomIcon
+						icon={Emoji}
+						title="emoji"
+						ref={triggerRef}
+						iconBgVariant={"show-bg"}
+						iconSize={"sm"}
+						iconBgColor={"grey"}
+						action={() => setShowEmoji(!showEmoji)}
+					/>
 
-				<div className="flex items-center justify-between text-xs sm:text-sm">
-					<span className="font-medium text-foreground">Write a message</span>
-
-					<div className="flex items-center gap-2 relative">
-						<CustomIcon
-							icon={Emoji}
-							title="emoji"
-							ref={triggerRef}
-							iconBgVariant={"show-bg"}
-							iconSize={"sm"}
-							iconBgColor={"grey"}
-							action={() => setShowEmoji(!showEmoji)}
-						/>
-
-						{showEmoji && (
-							<div
+					{showEmoji && (
+						<div
+							ref={contentRef}
+							className={cn(
+								"showPicker absolute overflow-auto left-0 z-50 shadow-xl rounded-xl",
+								false ? "bottom-[130%]" : "bottom-[120%]",
+							)}
+						>
+							<Picker
 								ref={contentRef}
-								className="showPicker absolute overflow-auto right-0 bottom-[120%] z-50 shadow-xl rounded-xl"
-							>
-								<Picker
-									ref={contentRef}
-									data={data}
-									emojiSize={18}
-									emojiButtonSize={30}
-									maxFrequentRows={0}
-									previewPosition="top"
-									perLine={screenSize >= 420 ? 12 : 8}
-									navPosition="bottom"
-									onEmojiSelect={handleEmojiSelect}
-								/>
-							</div>
-						)}
-					</div>
+								data={data}
+								emojiSize={18}
+								emojiButtonSize={30}
+								maxFrequentRows={0}
+								previewPosition="top"
+								perLine={screenSize >= 420 ? 12 : 8}
+								navPosition="bottom"
+								onEmojiSelect={handleEmojiSelect}
+							/>
+						</div>
+					)}
 				</div>
 
-				<form className="flex flex-col gap-2 w-full" onSubmit={handleSubmit}>
-					<div className="w-full rounded-xl border border-input-100 bg-background focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all p-3 shadow-xs">
-						<Textarea
-							ref={textareaRef}
-							value={text}
-							disabled={isLocked}
-							onChange={handleInputChange}
-							onKeyDown={handleKeyDown}
-							placeholder={
-								isPending
-									? "Say hello the way you would in person."
-									: "Write a message..."
-							}
-							className="remove-scrollbar w-full min-h-[50px] max-h-[110px] p-0 resize-none whitespace-pre-wrap shadow-none border-none bg-transparent text-sm text-foreground focus-visible:ring-0 leading-relaxed disabled:cursor-not-allowed"
-						/>
-					</div>
-
-					<button
-						type="submit"
-						title="Send"
-						disabled={
-							isLocked ||
-							!activeChat ||
-							(!text.trim() && files.length === 0) ||
-							isSending
+				<div
+					className={cn(
+						"min-w-0 flex-1 bg-chat-background border border-input-100 rounded-xl py-2 px-3",
+						"focus-within:border-gray-300 focus-within:ring-1 focus-within:ring-gray-300 transition-all shadow-xs",
+					)}
+				>
+					<Textarea
+						ref={textareaRef}
+						typeof="text"
+						value={text}
+						disabled={isLocked}
+						onChange={handleInputChange}
+						onKeyDown={handleKeyDown}
+						placeholder={
+							isPending
+								? "Say hello the way you would in person."
+								: "Write a message..."
 						}
 						className={cn(
-							"w-full font-semibold py-2.5 sm:py-3 rounded-xl transition shadow-xs flex items-center justify-center text-sm sm:text-base",
-							isLocked || (!text.trim() && files.length === 0)
-								? "bg-amber-200/70 text-foreground/40 cursor-not-allowed"
-								: "bg-primary text-foreground hover:opacity-95 active:scale-[0.99]",
+							"min-w-0 min-h-[30px] md:min-h-[50px] max-h-[110px] p-0 flex-1 text-sm text-foreground leading-relaxed",
+							"remove-scrollbar resize-none !whitespace-pre-wrap shadow-none border-none bg-transparent focus-visible:ring-0 disabled:cursor-not-allowed",
 						)}
-					>
-						{isSending ? (
-							<LoadMoreIcon className="size-5 animate-spin" />
-						) : (
-							<span className="flex items-center gap-1.5">
-								<CustomIcon icon={Send} className="size-4" />
-								<span>Send</span>
-							</span>
-						)}
-					</button>
-				</form>
-			</div>
+					/>
+				</div>
+
+				<button
+					type="submit"
+					title="Send"
+					disabled={
+						isLocked ||
+						!activeChat ||
+						(!text.trim() && files.length === 0) ||
+						isSending
+					}
+					className={cn(
+						"disabled:cursor-not-allowed self-end rounded-full size-8 grid place-items-center transition shadow-xs",
+						isLocked || (!text.trim() && files.length === 0)
+							? "bg-amber-200/70 text-foreground/40 cursor-not-allowed"
+							: "bg-secondary text-foreground hover:opacity-95 active:scale-[0.99]",
+					)}
+				>
+					<CustomIcon
+						icon={Send}
+						iconColor={"white"}
+						className={cn("size-4 ml-1", !activeChat && "!cursor-not-allowed")}
+					/>
+				</button>
+			</form>
 		</div>
 	);
 }
 
 export default ChatInput;
+
+{
+	/* // 	className={cn(
+		// 		"chat-footer flex-column w-full py-3 px-4 sm:px-6 border-t border-border bg-background",
+		// 	)}
+		// >
+		// 	<div className="max-w-2xl mx-auto w-full flex flex-col gap-2 relative">
+		// 		<PreviewMedia preview={files} handleRemove={handleRemoveFile} />
+
+		// 		<div className="flex items-center justify-between text-xs sm:text-sm">
+		// 			<span className="font-medium text-foreground">Write a message</span>
+
+		// 			<div className="flex items-center gap-2 relative">
+		// 				<CustomIcon
+		// 					icon={Emoji}
+		// 					title="emoji"
+		// 					ref={triggerRef}
+		// 					iconBgVariant={"show-bg"}
+		// 					iconSize={"sm"}
+		// 					iconBgColor={"grey"}
+		// 					action={() => setShowEmoji(!showEmoji)}
+		// 				/>
+
+		// 				{showEmoji && (
+		// 					<div
+		// 						ref={contentRef}
+		// 						className="showPicker absolute overflow-auto right-0 bottom-[120%] z-50 shadow-xl rounded-xl"
+		// 					>
+		// 						<Picker
+		// 							ref={contentRef}
+		// 							data={data}
+		// 							emojiSize={18}
+		// 							emojiButtonSize={30}
+		// 							maxFrequentRows={0}
+		// 							previewPosition="top"
+		// 							perLine={screenSize >= 420 ? 12 : 8}
+		// 							navPosition="bottom"
+		// 							onEmojiSelect={handleEmojiSelect}
+		// 						/>
+		// 					</div>
+		// 				)}
+		// 			</div>
+		// 		</div>
+
+		// 		<form className="flex flex-col gap-2 w-full" onSubmit={handleSubmit}>
+		// 			<div className="w-full rounded-xl border border-input-100 bg-background focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all p-3 shadow-xs">
+		// 				<Textarea
+		// 					ref={textareaRef}
+		// 					value={text}
+		// 					disabled={isLocked}
+		// 					onChange={handleInputChange}
+		// 					onKeyDown={handleKeyDown}
+		// 					placeholder={
+		// 						isPending
+		// 							? "Say hello the way you would in person."
+		// 							: "Write a message..."
+		// 					}
+		// 					className="remove-scrollbar w-full min-h-[50px] max-h-[110px] p-0 resize-none whitespace-pre-wrap shadow-none border-none bg-transparent text-sm text-foreground focus-visible:ring-0 leading-relaxed disabled:cursor-not-allowed"
+		// 				/>
+		// 			</div>
+
+		// 			<button
+		// 				type="submit"
+		// 				title="Send"
+		// 				disabled={
+		// 					isLocked ||
+		// 					!activeChat ||
+		// 					(!text.trim() && files.length === 0) ||
+		// 					isSending
+		// 				}
+		// 				className={cn(
+		// 					"w-full font-semibold py-2.5 sm:py-3 rounded-xl transition shadow-xs flex items-center justify-center text-sm sm:text-base",
+		// 					isLocked || (!text.trim() && files.length === 0)
+		// 						? "bg-amber-200/70 text-foreground/40 cursor-not-allowed"
+		// 						: "bg-primary text-foreground hover:opacity-95 active:scale-[0.99]",
+		// 				)}
+		// 			>
+		// 				{isSending ? (
+		// 					<Loader2 className="size-5 animate-spin" />
+		// 				) : (
+		// 					<span className="flex items-center gap-1.5">
+		// 						<CustomIcon icon={Send} className="size-4" />
+		// 						<span>Send</span>
+		// 					</span>
+		// 				)}
+		// 			</button>
+		// 		</form>
+		// 	</div>
+		// </div> */
+}

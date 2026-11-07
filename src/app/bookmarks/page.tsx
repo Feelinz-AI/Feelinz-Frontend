@@ -6,7 +6,7 @@ import { useGetAllBookmarks } from "@/server/actions/utils/useUtils";
 import { LoadMoreIcon } from "@/constants/icons";
 import BackArrow from "@/components/reuseables/BackArrow";
 import useEmptyState from "@/hooks/useEmptyState";
-import BookmarkPost from "./BookmarkPost";
+import Post from "@/app/_components/Post";
 import { getStoredBookmarks } from "@/constants/data";
 
 const Bookmarks = () => {
@@ -106,7 +106,7 @@ const Bookmarks = () => {
 				<>
 					<ul className="mt-2 flex-column gap-6 lg:gap-8 w-full">
 						{bookmarksList.map((post: any) => (
-							<BookmarkPost post={post} key={post.id} />
+							<Post post={post} key={post.id} />
 						))}
 					</ul>
 

@@ -108,7 +108,7 @@
 
 @layer utilities {
 	.row-flex {
-		@apply flex flex-row flex-nowrap items-center justify-center align-middle;
+		@apply flex flex-row items-center justify-center align-middle;
 	}
 	.row-flex-start {
 		@apply row-flex !justify-start;
@@ -118,6 +118,9 @@
 	}
 	.flex-column {
 		@apply flex flex-col;
+	}
+	.flex-column-center {
+		@apply flex flex-col items-center justify-center;
 	}
 
 	/* TOAST STYLES */
@@ -148,7 +151,7 @@
 		@apply w-full h-[250px] grid place-items-center relative;
 	}
 	.loader-full {
-		@apply w-full h-[calc(100vh-50px)] grid place-items-center relative;
+		@apply w-full grid place-items-center relative h-[calc(100svh-var(--header-height))];
 	}
 	.loader-screen {
 		@apply w-full h-svh overflow-hidden grid place-items-center relative;

@@ -61,7 +61,7 @@ function Header({ headerTitle }: HeaderProps) {
 			className="sticky top-0 bg-background drop-shadow-[0_1px_8px_rgb(0_0_0_/_0.04)] z-[99] !max-h-[55px] w-full"
 			style={{ height: "var(--header-height)" }}
 		>
-			<div className="h-full row-flex-btwn gap-6 py-2.5 px-3 sm:py-3 sm:px-4 mx-auto md:w-[90%]">
+			<div className="h-full row-flex-btwn gap-6 py-2.5 px-3 sm:py-3 sm:px-4">
 				{/* {isHeaderVariant ? (
 					<div className="block md:hidden ml-0.5">
 						<BackArrow>
@@ -76,7 +76,6 @@ function Header({ headerTitle }: HeaderProps) {
 
 				<Link to="/home" className="block visible md:invisible">
 					<Logo className="w-16" />
-					{/* <MoreActions triggerComp={<CustomIcon icon={LogoIcon} />} /> */}
 				</Link>
 
 				<h3 className="font-medium text-center capitalize hidden">
@@ -96,7 +95,10 @@ function Header({ headerTitle }: HeaderProps) {
 					</Link>
 
 					{/* <MoreOptions /> */}
-					<MoreActions triggerComp={<CustomIcon icon={Ellipsis} />} />
+
+					<div className="block md:hidden">
+						<MoreActions triggerComp={<CustomIcon icon={Ellipsis} />} />
+					</div>
 				</div>
 			</div>
 		</header>

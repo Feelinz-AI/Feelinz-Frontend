@@ -16,6 +16,20 @@ export const useGetMatchingFive = () => {
 	});
 };
 
+export const useSessionStatusQuery = (enabled: boolean = true) => {
+	return useQuery({
+		queryKey: homeQueryKeys.sessionStatus(),
+		queryFn: async () => {
+			const res = await matchApi.checkSessionStatus();
+			return res?.data;
+		},
+		refetchInterval: 60000,
+		refetchOnWindowFocus: true,
+		enabled,
+		staleTime: 30000,
+	});
+};
+
 export const useCheckSessionStatus = () => {
 	return useMutation({
 		mutationFn: () => matchApi.checkSessionStatus(),

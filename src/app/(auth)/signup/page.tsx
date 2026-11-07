@@ -118,7 +118,7 @@ function SignUp() {
 								"group",
 								errors?.["hasAgreedToTerms"] &&
 									touched?.["hasAgreedToTerms"] &&
-									"is-error flex-column gap-1",
+									"is-error flex-column gap-1"
 							)}
 						>
 							<div className="mt-3.5 row-flex-btwn gap-4 ml-px text-xs">

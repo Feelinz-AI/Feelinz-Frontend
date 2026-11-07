@@ -90,7 +90,11 @@ const withActiveStatusProtection = <P extends object>(
 		}, [normalizedStatus]);
 
 		if (user === undefined || isLoadingAuth) {
-			return <FallbackLoader />;
+			return (
+				<div className="loader-full">
+					<FallbackLoader />
+				</div>
+			);
 		}
 
 		if (!isActive) {
