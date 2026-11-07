@@ -52,30 +52,31 @@ interface UserType {
 	first_name: string;
 	last_name: string;
 	email: string;
+	dob: string | null;
+	gender: string | null;
+	country: string | null;
+	state: string | null;
+	zodiac: string | null;
+	faith: string | null;
+	occupation: string | null;
+	role: string;
+	status: string;
+	is_verified: number;
+	created_at: string;
+
 	paid: boolean;
 	phone: string | null;
 	avatar: string | null;
 	cover_pic: string | null;
 	selfie: string | null;
 	bio: string | null;
-	dob: string | null;
-	gender: string | null;
-	country: string | null;
-	state: string | null;
 	city: string | null;
 	location?: string | null;
-	zodiac: string | null;
-	faith: string | null;
 	height: string | null;
 	size: string | null;
 	education: string | null;
-	occupation: string | null;
-	role: string;
 	social_id: string | null;
 	social_type: string | null;
-	status: string;
-	is_verified: number;
-	created_at: string;
 	updated_at: string;
 	active_chats: number;
 	roles: Role[];
@@ -88,6 +89,15 @@ interface UserType {
 	in_chat?: boolean;
 	chat_id?: string | null;
 	chats?: UserChats[];
+
+	// "fee_status": "WAIVED",
+	// "registration_stage": "SET_PASSWORD",
+	// "profile_photo": null,
+	// "verification_selfie": null,
+	// "pending_profile_photo": null,
+	// "photo_reviewed_at": null,
+	// "version": 1,
+	// "access_level": null,
 }
 
 interface UserInfoParams {

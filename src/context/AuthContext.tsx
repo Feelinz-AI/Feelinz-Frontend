@@ -175,7 +175,7 @@ export default function AuthProvider({
 
 			if (!user) throw new Error("Error signing in");
 
-			setUserSession(
+			await setUserSession(
 				{ ...user, active_chats: res?.data?.active_chats },
 				authToken,
 				false,
@@ -183,8 +183,9 @@ export default function AuthProvider({
 			);
 
 			showToast("success", message);
-			// navigate(returnTo || "/explore");
-			navigate(returnTo && returnTo !== "/" ? returnTo : "/explore");
+			navigate(returnTo && returnTo !== "/" ? returnTo : "/explore", {
+				replace: true,
+			});
 		} catch (error: any) {
 			// null - request made and it failed
 			let message = "Error signing in";

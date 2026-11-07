@@ -1,5 +1,5 @@
-import { PropsWithChildren, useRef, useMemo, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { PropsWithChildren, useMemo } from "react";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { getAccessToken, getRefreshToken } from "@/lib/axios";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
@@ -12,8 +12,6 @@ interface RouteCondition {
 function AuthProtectedRoute({ children }: PropsWithChildren) {
 	const { user, isLoadingAuth } = useAuth();
 	const { pathname } = useLocation();
-	const navigate = useNavigate();
-	const hasRedirected = useRef(false);
 
 	const hasToken = Boolean(getAccessToken() || getRefreshToken());
 	const isCheckingAuth =
@@ -34,46 +32,37 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 		{ path: "/verify-otp", shouldRedirect: (user) => !!user.is_email_verified },
 	];
 
-	// Convert routes to Set for O(1) lookup
 	const AUTH_ROUTES_SET = useMemo(
 		() => new Set(PROTECTED_ROUTES.map((route) => route.path)),
 		[],
 	);
 
-	// Memoize route conditions to avoid recalculating
 	const routeConfig = useMemo(
 		() => PROTECTED_ROUTES.find((route) => route.path === pathname),
 		[pathname],
 	);
 
-	useEffect(() => {
-		if (hasRedirected.current || isCheckingAuth) {
-			return;
-		}
-		const ssoRedirect = sessionStorage.getItem("ssoRedirect");
-		const shouldRedirect = ssoRedirect ? JSON.parse(ssoRedirect) : false;
-
-		// Check if the current path requires a redirect
-		if (user && AUTH_ROUTES_SET.has(pathname)) {
-			if (routeConfig?.shouldRedirect?.(user)) {
-				if (shouldRedirect && !isLoadingAuth && pathname !== "/user-info") {
-					hasRedirected.current = true;
-					sessionStorage.removeItem("ssoRedirect");
-					navigate("/user-info", { replace: true });
-				} else {
-					hasRedirected.current = true;
-					navigate("/explore", { replace: true });
-				}
-			}
-		}
-
-		return () => {
-			hasRedirected.current = false;
-		};
-	}, [user, pathname, routeConfig, navigate, isCheckingAuth, isLoadingAuth, AUTH_ROUTES_SET]);
-
 	if (isCheckingAuth) {
 		return <FallbackLoader />;
+	}
+
+	if (
+		user &&
+		AUTH_ROUTES_SET.has(pathname) &&
+		routeConfig?.shouldRedirect?.(user)
+	) {
+		const ssoRedirect =
+			typeof window !== "undefined"
+				? sessionStorage.getItem("ssoRedirect")
+				: null;
+		const shouldRedirectSSO = ssoRedirect ? JSON.parse(ssoRedirect) : false;
+
+		if (shouldRedirectSSO && pathname !== "/user-info") {
+			sessionStorage.removeItem("ssoRedirect");
+			return <Navigate to="/user-info" replace />;
+		}
+
+		return <Navigate to="/explore" replace />;
 	}
 
 	return children;

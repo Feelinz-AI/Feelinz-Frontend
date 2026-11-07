@@ -10,10 +10,11 @@ import CustomFormField, {
 import { Envelope, LockIcon } from "@/constants/icons";
 import { SignInSchema } from "@/schema/authSchema";
 import GoogleAuth from "../GoogleAuth";
+import FallbackLoader from "@/components/fallback/FallbackLoader";
 
 function SignIn() {
 	const location = useLocation();
-	const { handleLogin, isLoadingAuth } = useAuth();
+	const { handleLogin, isLoadingAuth, user } = useAuth();
 
 	const onSubmit = async (values: InferType<typeof SignInSchema>) => {
 		const returnTo = location.state?.returnTo || "/explore";
@@ -44,6 +45,14 @@ function SignIn() {
 		validationSchema: SignInSchema,
 		onSubmit,
 	});
+
+	if (user && user.is_verified) {
+		return (
+			<div className="w-full flex justify-center py-12">
+				<FallbackLoader />
+			</div>
+		);
+	}
 
 	return (
 		<>
