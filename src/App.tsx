@@ -1,8 +1,8 @@
 import { BrowserRouter as Router, useNavigate } from "react-router-dom";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v7";
 import AuthProvider from "./context/AuthContext";
-import AppRouter from "./routes/AppRouter";
-import GlobalProvider from "./providers/GlobalProvider";
+import AppRouter from "./components/routes/AppRouter";
+import GlobalProvider from "./components/providers/GlobalProvider";
 import UserLocationProvider from "./context/LocationContext";
 
 import "@/styles/globals.css";

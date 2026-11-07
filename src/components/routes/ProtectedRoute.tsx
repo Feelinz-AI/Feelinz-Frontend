@@ -1,32 +1,23 @@
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 import { authRoutes } from "@/constants";
 import { useAuth } from "@/context/AuthContext";
-import { PropsWithChildren, useEffect, useRef, useState } from "react";
+import { getAccessToken, getRefreshToken } from "@/lib/axios";
+import { PropsWithChildren, useEffect, useRef } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 
 function ProtectedRoute({ children }: PropsWithChildren) {
-	const { user } = useAuth();
+	const { user, isLoadingAuth } = useAuth();
 	const { pathname } = useLocation();
 	const hasRedirected = useRef(false);
 	const navigate = useNavigate();
 
-	const [isLoading, setIsLoading] = useState(true);
-	const prevUserVerified = useRef<boolean | null>(null);
+	const hasToken = Boolean(getAccessToken() || getRefreshToken());
+	const isCheckingAuth =
+		isLoadingAuth || user === undefined || (hasToken && user === null);
 
 	useEffect(() => {
-		// Skip if already redirected in this cycle
+		if (isCheckingAuth) return;
 		if (hasRedirected.current) return;
-
-		// Reset hasRedirected if user or verification state changes
-		if (
-			user === null ||
-			(user && prevUserVerified.current !== !!user.is_verified)
-		) {
-			hasRedirected.current = false;
-		}
-
-		// Update previous verification state
-		prevUserVerified.current = user ? !!user.is_verified : null;
 
 		if (user && !user.is_verified) {
 			hasRedirected.current = true;
@@ -34,18 +25,16 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 			return;
 		}
 
-		setIsLoading(false);
-
 		return () => {
 			hasRedirected.current = false;
 		};
-	}, [user, pathname, authRoutes]);
+	}, [user, pathname, isCheckingAuth, navigate]);
 
-	if (user === undefined || isLoading) {
+	if (isCheckingAuth) {
 		return <FallbackLoader />;
 	}
 
-	if (user === null) {
+	if (!user) {
 		return (
 			<Navigate to={authRoutes.LOGIN} replace state={{ returnTo: pathname }} />
 		);

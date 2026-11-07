@@ -93,23 +93,23 @@ function Post({ post }: { post: ArticleType }) {
 	return (
 		<>
 			<li className="flex-column gap-2 pb-4 border-b border-border last:border-none rounded shadow-sm mt-3">
-				<div className="grid grid-cols-[max-content_2fr_max-content] items-center gap-4 mb-1 px-1.5">
+				<div className="grid grid-cols-[max-content_1fr_max-content] items-center gap-2 sm:gap-4 mb-1 px-1.5">
 					<AvatarWrapper src={article.channel?.image} />
 
-					<div className="flex-column gap-1.5">
-						<Link to={`/explore/${article.id}`} className="w-fit pr-1">
-							<h3 className="break-words font-semibold leading-tight group-hover:opacity-80 transition">
+					<div className="flex-column gap-1.5 min-w-0">
+						<Link to={`/explore/${article.id}`} className="w-fit max-w-full pr-1">
+							<h3 className="break-words font-semibold leading-tight group-hover:opacity-80 transition line-clamp-2">
 								{article.title}
 							</h3>
 						</Link>
 						{article.channel?.name && (
-							<span className="text-xs font-normal tracking-wide text-foreground-100">
+							<span className="text-xs font-normal tracking-wide text-foreground-100 truncate">
 								{article.channel?.name}
 							</span>
 						)}
 					</div>
 
-					<div className="row-flex gap-2 md:gap-3">
+					<div className="row-flex gap-2 md:gap-3 shrink-0">
 						<button
 							className="transition-all duration-300"
 							onClick={handleSubscribeToggle}
@@ -136,7 +136,7 @@ function Post({ post }: { post: ArticleType }) {
 					</Link>
 				</p>
 
-				<div className="w-full h-[360px] md:h-[420px] mt-3 rounded-xl overflow-hidden bg-background-100 border border-border/60">
+				<div className="w-full h-[260px] sm:h-[360px] md:h-[420px] mt-3 rounded-xl overflow-hidden bg-background-100 border border-border/60">
 					<img
 						src={article.image}
 						alt=""

@@ -17,7 +17,6 @@ import {
 } from "@/lib/axios";
 import { showToast } from "@/lib/utils";
 import { extractErrorMessage } from "@/lib/errorUtils";
-import { mockUser } from "@/constants/data";
 
 type AuthContextType = {
 	user?: UserType | null;
@@ -63,9 +62,12 @@ export default function AuthProvider({
 	navigate,
 	...props
 }: AuthProviderType) {
-	const [user, setUser] = useState<UserType | null>(null);
+	const hasStoredToken = Boolean(getAccessToken() || getRefreshToken());
+	const [user, setUser] = useState<UserType | null | undefined>(
+		hasStoredToken ? undefined : null,
+	);
 	const [token, setToken] = useState<string | null>(() => getAccessToken());
-	const [isLoadingAuth, setIsLoadingAuth] = useState(false);
+	const [isLoadingAuth, setIsLoadingAuth] = useState(hasStoredToken);
 	const { pathname } = useLocation();
 
 	const fetchUser = async () => {
@@ -73,9 +75,11 @@ export default function AuthProvider({
 			// setUser(mockUser);
 			setUser(null);
 			setToken(null);
+			setIsLoadingAuth(false);
 			return;
 		}
 
+		setIsLoadingAuth(true);
 		try {
 			const res = await authApi.getAuthUser();
 
@@ -99,6 +103,8 @@ export default function AuthProvider({
 			setUser(null);
 			// setUser(mockUser);
 			setAccessToken(null);
+		} finally {
+			setIsLoadingAuth(false);
 		}
 	};
 
@@ -122,7 +128,7 @@ export default function AuthProvider({
 		async (
 			user: any,
 			authToken: string,
-			ssoAuth?: boolean,
+			_ssoAuth?: boolean,
 			refreshToken?: string,
 		): Promise<UserType> => {
 			const currentUser = {

@@ -2,10 +2,10 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 
 import AuthProtectedRoute from "./AuthProtectedRoute";
-import LayoutProvider from "@/providers/LayoutProvider";
-import NotFound from "@/layouts/NotFound";
+import LayoutProvider from "@/components/providers/LayoutProvider";
+import NotFound from "@/components/layouts/NotFound";
 
-import AuthLayout from "@/layouts/AuthLayout";
+import AuthLayout from "@/components/layouts/AuthLayout";
 import SignIn from "@/app/(auth)/signin/page";
 import SignUp from "@/app/(auth)/signup/page";
 import VerifyOTP from "@/app/(auth)/verify-otp/page";

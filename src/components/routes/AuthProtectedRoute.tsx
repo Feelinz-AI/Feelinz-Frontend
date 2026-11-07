@@ -1,6 +1,7 @@
-import { PropsWithChildren, useRef, useMemo, useEffect, useState } from "react";
+import { PropsWithChildren, useRef, useMemo, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
+import { getAccessToken, getRefreshToken } from "@/lib/axios";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 
 interface RouteCondition {
@@ -13,7 +14,10 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 	const { pathname } = useLocation();
 	const navigate = useNavigate();
 	const hasRedirected = useRef(false);
-	const [isLoading, setIsLoading] = useState(true);
+
+	const hasToken = Boolean(getAccessToken() || getRefreshToken());
+	const isCheckingAuth =
+		isLoadingAuth || user === undefined || (hasToken && user === null);
 
 	const PROTECTED_ROUTES: RouteCondition[] = [
 		{
@@ -31,7 +35,10 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 	];
 
 	// Convert routes to Set for O(1) lookup
-	const AUTH_ROUTES_SET = new Set(PROTECTED_ROUTES.map((route) => route.path));
+	const AUTH_ROUTES_SET = useMemo(
+		() => new Set(PROTECTED_ROUTES.map((route) => route.path)),
+		[],
+	);
 
 	// Memoize route conditions to avoid recalculating
 	const routeConfig = useMemo(
@@ -40,8 +47,7 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 	);
 
 	useEffect(() => {
-		// Skip if already redirected or no user data
-		if (hasRedirected.current || user === undefined) {
+		if (hasRedirected.current || isCheckingAuth) {
 			return;
 		}
 		const ssoRedirect = sessionStorage.getItem("ssoRedirect");
@@ -61,16 +67,12 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 			}
 		}
 
-		setIsLoading(false);
-
-		// Cleanup to prevent stale redirects
 		return () => {
 			hasRedirected.current = false;
 		};
-	}, [user, pathname, routeConfig, navigate, routeConfig]);
+	}, [user, pathname, routeConfig, navigate, isCheckingAuth, isLoadingAuth, AUTH_ROUTES_SET]);
 
-	// Show loader while user data is loading
-	if (user === undefined || isLoading) {
+	if (isCheckingAuth) {
 		return <FallbackLoader />;
 	}
 

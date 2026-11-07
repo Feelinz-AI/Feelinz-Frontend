@@ -40,7 +40,7 @@ const getArticleById = async ({
 
 //MUTATIONS
 const reactToArticle = async (
-	data: ReactToArticleParams
+	data: ReactToArticleParams,
 ): Promise<AxiosResponse["data"]> => {
 	const { article_id, reaction_type } = data;
 	const payload = {
@@ -48,8 +48,8 @@ const reactToArticle = async (
 			reaction_type === "like"
 				? "Like"
 				: reaction_type === "dislike"
-				? "Unlike"
-				: "Clear",
+					? "Unlike"
+					: "Clear",
 	};
 
 	try {
@@ -106,7 +106,7 @@ const deleteArticle = async ({
 
 const getAllChannels = async (): Promise<AxiosResponse["data"]> => {
 	try {
-		const response = await api.get("/channel/");
+		const response = await api.get("/channel");
 
 		return response.data;
 	} catch (error) {

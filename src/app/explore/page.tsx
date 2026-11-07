@@ -6,7 +6,6 @@ import {
 } from "@/server/actions/explore/useExplore";
 import { useInView } from "react-intersection-observer";
 import {
-	Fragment,
 	Suspense,
 	useCallback,
 	useContext,
@@ -16,11 +15,10 @@ import {
 import { parseAsString, useQueryState } from "nuqs";
 import { useDebounce } from "@/hooks/useDebounce";
 import { setPosts } from "@/redux/features/postSlice";
-import { LoadMoreIcon } from "@/constants/icons";
+import { DocumentIcon, LoadMoreIcon } from "@/constants/icons";
 import { debounce } from "lodash";
-import { ScrollContext } from "@/layouts/DashboardLayout";
+import { ScrollContext } from "@/components/layouts/DashboardLayout";
 import Search from "@/components/reuseables/Search";
-import useEmptyState from "@/hooks/useEmptyState";
 import Post from "../_components/Post";
 import { mockArticles, mockChannels } from "@/constants/data";
 import {
@@ -30,6 +28,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 function ExploreContent() {
@@ -56,7 +55,7 @@ function ExploreContent() {
 		isFetchingNextPage,
 		isLoading,
 		isError,
-		error,
+		refetch,
 	} = useGetAllArticles({ searchValue: debouncedSearch });
 	const { data: channelsData } = useGetAllChannels();
 
@@ -125,22 +124,6 @@ function ExploreContent() {
 		return availableChannels.find((ch) => String(ch.id) === channelParam)?.name;
 	}, [channelParam, availableChannels]);
 
-	const { emptyState } = useEmptyState({
-		data: flattenedArticles,
-		isError: isError && flattenedArticles.length === 0,
-		error,
-		noResultTitle: searchParam
-			? `No results for "${searchParam}"`
-			: activeChannelName
-				? `No articles found in ${activeChannelName}`
-				: "No articles found",
-		noResultSubText: searchParam
-			? "Try a different search term."
-			: activeChannelName
-				? "Try selecting another channel or viewing all channels."
-				: "Check back later for new content.",
-	});
-
 	useEffect(() => {
 		dispatch(setPosts(flattenedArticles));
 	}, [flattenedArticles, dispatch]);
@@ -181,8 +164,8 @@ function ExploreContent() {
 	}, [isLoading, flattenedArticles, scrollRef]);
 
 	return (
-		<div className="page-container">
-			<div className="flex-column gap-6">
+		<div className="page-container w-full">
+			<div className="flex-column gap-5 sm:gap-6 w-full">
 				<div className="flex-column items-center gap-1.5 pt-2 text-center">
 					<h2 className="">Explore</h2>
 					<p className="text-sm sm:text-base text-foreground-100">
@@ -209,10 +192,10 @@ function ExploreContent() {
 								setChannelParam(val === "all" ? null : val)
 							}
 						>
-							<SelectTrigger className="w-full h-11 rounded-xl border border-input-100 bg-background px-4 py-2 text-sm text-foreground shadow-sm transition hover:border-foreground-100">
+							<SelectTrigger className="w-full h-11 rounded-xl border border-input-100 bg-background px-4 py-2 text-sm text-foreground shadow-xs transition hover:border-foreground-100 focus:ring-1 focus:ring-primary/20">
 								<SelectValue placeholder="All channels" />
 							</SelectTrigger>
-							<SelectContent className="rounded-xl border border-border bg-background shadow-lg">
+							<SelectContent className="rounded-xl border border-border bg-background shadow-lg max-h-60 overflow-y-auto">
 								<SelectItem
 									value="all"
 									className="cursor-pointer py-2 font-medium"
@@ -240,39 +223,41 @@ function ExploreContent() {
 						</div>
 					</div>
 
-					<div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1 scrollbar-none">
-						<button
-							type="button"
-							onClick={() => setChannelParam(null)}
-							className={cn(
-								"whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition active:scale-95",
-								!channelParam || channelParam === "all"
-									? "bg-secondary text-secondary-foreground"
-									: "bg-background-100 text-foreground-100 hover:text-foreground",
-							)}
-						>
-							All
-						</button>
-						{availableChannels.map((channel) => {
-							const isSelected = channelParam === String(channel.id);
-							return (
-								<button
-									key={channel.id}
-									type="button"
-									onClick={() =>
-										setChannelParam(isSelected ? null : String(channel.id))
-									}
-									className={cn(
-										"whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition active:scale-95",
-										isSelected
-											? "bg-secondary text-secondary-foreground"
-											: "bg-background-100 text-foreground-100 hover:text-foreground",
-									)}
-								>
-									{channel.name}
-								</button>
-							);
-						})}
+					<div className="w-full overflow-hidden">
+						<div className="flex items-center gap-2 overflow-x-auto sm:flex-wrap pb-1.5 pt-1 px-0.5 remove-scrollbar touch-pan-x scroll-smooth">
+							<button
+								type="button"
+								onClick={() => setChannelParam(null)}
+								className={cn(
+									"shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
+									!channelParam || channelParam === "all"
+										? "bg-secondary text-secondary-foreground shadow-xs"
+										: "bg-background-100 text-foreground-100 hover:text-foreground hover:bg-background-200",
+								)}
+							>
+								All
+							</button>
+							{availableChannels.map((channel) => {
+								const isSelected = channelParam === String(channel.id);
+								return (
+									<button
+										key={channel.id}
+										type="button"
+										onClick={() =>
+											setChannelParam(isSelected ? null : String(channel.id))
+										}
+										className={cn(
+											"shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
+											isSelected
+												? "bg-secondary text-secondary-foreground shadow-xs"
+												: "bg-background-100 text-foreground-100 hover:text-foreground hover:bg-background-200",
+										)}
+									>
+										{channel.name}
+									</button>
+								);
+							})}
+						</div>
 					</div>
 				</div>
 
@@ -283,27 +268,56 @@ function ExploreContent() {
 						))}
 					</div>
 				) : flattenedArticles.length === 0 ? (
-					emptyState
+					<div className="w-full py-12 sm:py-16 px-4 flex flex-col items-center justify-center text-center">
+						<div className="size-14 sm:size-16 rounded-full bg-background-100 flex items-center justify-center text-foreground-100 mb-4 shadow-xs">
+							<DocumentIcon className="size-7 sm:size-8" />
+						</div>
+						<h3 className="text-base sm:text-lg font-semibold text-foreground tracking-tight mb-1.5">
+							{searchParam
+								? `No results for "${searchParam}"`
+								: activeChannelName
+									? `No articles found in ${activeChannelName}`
+									: "Your reading room is quiet"}
+						</h3>
+						<p className="text-xs sm:text-sm text-foreground-100 max-w-xs sm:max-w-sm leading-relaxed mb-6">
+							{searchParam
+								? "Try adjusting your search terms or exploring other topics."
+								: activeChannelName
+									? "There are currently no articles in this channel. Try browsing all channels."
+									: "No articles are available at the moment. Check back soon for fresh perspectives."}
+						</p>
+						{searchParam || (channelParam && channelParam !== "all") ? (
+							<Button
+								type="button"
+								variant="outline"
+								onClick={() => {
+									setSearchParam(null);
+									setChannelParam(null);
+								}}
+								className="rounded-full px-5 py-2 text-xs sm:text-sm font-medium border-border hover:bg-background-100 transition active:scale-95"
+							>
+								{channelParam && channelParam !== "all"
+									? "View all channels"
+									: "Clear search"}
+							</Button>
+						) : (
+							<Button
+								type="button"
+								variant="outline"
+								onClick={() => refetch()}
+								className="rounded-full px-5 py-2 text-xs sm:text-sm font-medium border-border hover:bg-background-100 transition active:scale-95"
+							>
+								Refresh
+							</Button>
+						)}
+					</div>
 				) : (
 					<>
-						{data?.pages?.length &&
-						(!channelParam || channelParam === "all") ? (
-							data.pages.map((page: PaginatedResponse, pageIndex: number) => (
-								<Fragment key={pageIndex}>
-									<ul className="flex-column gap-6 lg:gap-8">
-										{page?.data?.data?.map((article: ArticleType) => (
-											<Post key={article.id} post={article} />
-										))}
-									</ul>
-								</Fragment>
-							))
-						) : (
-							<ul className="flex-column gap-6 lg:gap-8">
-								{flattenedArticles.map((article: ArticleType) => (
-									<Post key={article.id} post={article} />
-								))}
-							</ul>
-						)}
+						<ul className="flex-column gap-6 lg:gap-8 w-full">
+							{flattenedArticles.map((article: ArticleType) => (
+								<Post key={article.id} post={article} />
+							))}
+						</ul>
 
 						<div ref={ref}>
 							{isFetchingNextPage && (
