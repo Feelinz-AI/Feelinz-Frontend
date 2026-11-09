@@ -33,7 +33,7 @@ function Home() {
 	}, [currentHomeScreen]);
 
 	useEffect(() => {
-		if (!sessionData || currentHomeScreen === "break") return;
+		if (!sessionData || currentHomeScreenRef.current === "break") return;
 
 		const sessionStatus = sessionData?.status;
 		const countdown = sessionData?.countdown;
@@ -55,9 +55,20 @@ function Home() {
 				dispatch(setCurrentHomeScreen("ready"));
 			}
 		} else if (sessionStatus === "active") {
-			dispatch(setCurrentHomeScreen("active"));
+			const remaining = getDiscoverySessionRemainingSeconds();
+			const activeTarget = localStorage.getItem("fabulousFiveTimer_targetTime");
+			const isWindowPassed = activeTarget
+				? Date.now() >= parseInt(activeTarget, 10)
+				: false;
+
+			if (remaining > 0 || isWindowPassed) {
+				markDiscoverySessionEnded();
+				dispatch(setCurrentHomeScreen("expired"));
+			} else if (currentHomeScreenRef.current !== "expired") {
+				dispatch(setCurrentHomeScreen("active"));
+			}
 		}
-	}, [sessionData, currentHomeScreen, dispatch]);
+	}, [sessionData, dispatch]);
 
 	useEffect(() => {
 		if (currentHomeScreenRef.current === "break") return;

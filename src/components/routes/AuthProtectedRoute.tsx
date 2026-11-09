@@ -10,12 +10,12 @@ interface RouteCondition {
 }
 
 function AuthProtectedRoute({ children }: PropsWithChildren) {
-	const { user, isLoadingAuth } = useAuth();
+	const { user, isCheckingAuth } = useAuth();
 	const { pathname } = useLocation();
 
 	const hasToken = Boolean(getAccessToken() || getRefreshToken());
-	const isCheckingAuth =
-		isLoadingAuth || user === undefined || (hasToken && user === null);
+	const checking =
+		Boolean(isCheckingAuth) || user === undefined || (hasToken && user === null);
 
 	const PROTECTED_ROUTES: RouteCondition[] = [
 		{
@@ -42,7 +42,7 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 		[pathname],
 	);
 
-	if (isCheckingAuth) {
+	if (checking) {
 		return <FallbackLoader />;
 	}
 

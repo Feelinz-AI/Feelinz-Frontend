@@ -34,6 +34,7 @@ const FabulousThree = () => {
 	const navigate = useNavigate();
 	const {
 		data: profiles = mockDiscoveryProfiles,
+		isLoading,
 		isError,
 		error,
 	} = useGetMatchingFive();
@@ -75,10 +76,19 @@ const FabulousThree = () => {
 	});
 
 	const { createTimer, resetTimer } = useTimer();
+
+	const handleTimerExpire = useCallback(() => {
+		markDiscoverySessionEnded();
+		// DEV/TESTING: 3 mins countdown instead of 24 hours (revert to 24 * 60 * 60 for production)
+		resetTimer("nextSessionTimer", 3 * 60);
+		dispatch(setCurrentHomeScreen("expired"));
+	}, [dispatch, resetTimer]);
+
 	const { timeLeft } = createTimer({
 		key: "fabulousFiveTimer",
 		initialTime: DEFAULT_COUNTER,
 		formatType: "seconds",
+		onExpire: handleTimerExpire,
 	});
 
 	const formattedTime = `${String(
@@ -87,17 +97,11 @@ const FabulousThree = () => {
 
 	const [openProfileModal, setOpenProfileModal] = useState(false);
 
-	// const { handleCheck, element } = useCheckActiveChats({
-	// 	callback: () => setOpenProfileModal(true),
-	// });
-
 	useEffect(() => {
 		if (timeLeft <= 0) {
-			markDiscoverySessionEnded();
-			resetTimer("nextSessionTimer", 24 * 60 * 60);
-			dispatch(setCurrentHomeScreen("expired"));
+			handleTimerExpire();
 		}
-	}, [timeLeft, dispatch, resetTimer]);
+	}, [timeLeft, handleTimerExpire]);
 
 	useEffect(() => {
 		const timeout = setTimeout(() => {
@@ -223,7 +227,7 @@ const FabulousThree = () => {
 		noResultSubText: "Try again later",
 	});
 
-	if (false) {
+	if (isLoading) {
 		return (
 			<div className="page-container !py-4">
 				<div className="flex-column gap-5 w-full pb-6">
@@ -275,15 +279,17 @@ const FabulousThree = () => {
 										? "Two slots full"
 										: "Ask Her Name";
 
+								const image =
+									profile.avatar ||
+									profile.cover_pic ||
+									images.fallback_post_image ||
+									undefined;
+
 								return (
 									<li key={profile.id} className="flex-column">
 										<div className="relative overflow-hidden rounded-xl bg-background-100 shadow-card">
 											<img
-												src={
-													profile.avatar ||
-													profile.cover_pic ||
-													images.fallback_profile
-												}
+												src={image}
 												alt={profile.occupation || "User's profile"}
 												className="w-full h-[420px] sm:h-[460px] md:h-[480px] object-center object-cover"
 											/>

@@ -45,6 +45,8 @@ export const markDiscoverySessionEnded = (endedAtMs: number = Date.now()) => {
 	localStorage.setItem("nextSessionTimer_targetTime", targetMs.toString());
 	localStorage.setItem("nextSessionTimer", remaining.toString());
 	localStorage.setItem("currentSessionState", remaining > 0 ? "expired" : "ready");
+	localStorage.removeItem("fabulousFiveTimer");
+	localStorage.removeItem("fabulousFiveTimer_targetTime");
 };
 
 export const clearDiscoverySession = () => {
@@ -52,6 +54,8 @@ export const clearDiscoverySession = () => {
 	localStorage.removeItem("discovery_session_ended_at");
 	localStorage.removeItem("nextSessionTimer");
 	localStorage.removeItem("nextSessionTimer_targetTime");
+	localStorage.removeItem("fabulousFiveTimer");
+	localStorage.removeItem("fabulousFiveTimer_targetTime");
 	localStorage.setItem("currentSessionState", "ready");
 };
 

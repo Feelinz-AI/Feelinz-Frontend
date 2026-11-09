@@ -49,6 +49,7 @@ type AuthContextType = {
 	handleGoogleResponse: (response: any, returnTo: string) => Promise<void>;
 	clearUser: () => Promise<void>;
 	isLoadingAuth?: boolean;
+	isCheckingAuth?: boolean;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -67,7 +68,8 @@ export default function AuthProvider({
 		hasStoredToken ? undefined : null,
 	);
 	const [token, setToken] = useState<string | null>(() => getAccessToken());
-	const [isLoadingAuth, setIsLoadingAuth] = useState(hasStoredToken);
+	const [isLoadingAuth, setIsLoadingAuth] = useState(false);
+	const [isCheckingAuth, setIsCheckingAuth] = useState(hasStoredToken);
 	const { pathname } = useLocation();
 	const prevPathRef = useRef(pathname);
 
@@ -75,12 +77,12 @@ export default function AuthProvider({
 		if (!getAccessToken() && !getRefreshToken()) {
 			setUser(null);
 			setToken(null);
-			setIsLoadingAuth(false);
+			setIsCheckingAuth(false);
 			return;
 		}
 
 		if (showLoading) {
-			setIsLoadingAuth(true);
+			setIsCheckingAuth(true);
 		}
 
 		try {
@@ -106,7 +108,7 @@ export default function AuthProvider({
 			setAccessToken(null);
 		} finally {
 			if (showLoading) {
-				setIsLoadingAuth(false);
+				setIsCheckingAuth(false);
 			}
 		}
 	};
@@ -250,17 +252,27 @@ export default function AuthProvider({
 
 			if (!res?.data || res?.status !== 200)
 				throw new Error(res?.message || "User registration failed");
-			const user = res.data;
+			const user = res.data?.user;
+			const email = user?.email;
+			const userId = user?.id || "";
 
+			if (typeof window !== "undefined") {
+				sessionStorage.setItem(
+					"pending_verification",
+					JSON.stringify({ email, userId }),
+				);
+			}
+
+			setIsLoadingAuth(false);
 			navigate("/verify-otp", {
-				state: { email: user?.email, userId: user?.id },
+				state: { email, userId },
 			});
-		} catch (error: any) {
-			let message = error?.message || "Registration failed. Please try again.";
+		} catch (error: unknown) {
+			const err = error as { message?: string };
+			let message = err?.message || "Registration failed. Please try again.";
 
 			message = extractErrorMessage(error);
 			showToast("error", message);
-		} finally {
 			setIsLoadingAuth(false);
 		}
 	};
@@ -281,46 +293,61 @@ export default function AuthProvider({
 
 				if (!user) throw new Error("Error signing in");
 
-				setUserSession(
+				if (typeof window !== "undefined") {
+					sessionStorage.removeItem("pending_verification");
+					sessionStorage.removeItem("otp_timer_expiry");
+				}
+
+				await setUserSession(
 					{ ...user, active_chats: res?.data?.active_chats },
 					authToken,
 				);
+				setIsLoadingAuth(false);
 				navigate("/user-info", {
 					replace: true,
 				});
-			} catch (error: any) {
+			} catch (error: unknown) {
+				setIsLoadingAuth(false);
+				const err = error as { message?: string };
 				const errorMessage =
-					error?.message || "Failed to verify OTP. Please try again.";
+					err?.message || "Failed to verify OTP. Please try again.";
 
 				showToast("error", errorMessage);
-			} finally {
-				setIsLoadingAuth(false);
+				throw error;
 			}
 		},
-		[navigate],
+		[navigate, setUserSession],
 	);
 
-	const handleResendOtp = async (
-		email: string,
-		user_id: string,
-		options?: { signal?: AbortSignal },
-	) => {
-		if (!email || !user_id) return;
-		try {
-			const res = await authApi.resendOtp({ email, user_id }, options?.signal);
-			if (res?.status !== 200)
-				throw new Error(res?.message || "Failed to resend OTP");
+	const handleResendOtp = useCallback(
+		async (
+			email: string,
+			user_id: string,
+			options?: { signal?: AbortSignal },
+		) => {
+			if (!email || !user_id) return;
+			try {
+				const res = await authApi.resendOtp(
+					{ email, user_id },
+					options?.signal,
+				);
+				if (res?.status !== 200)
+					throw new Error(res?.message || "Failed to resend OTP");
 
-			const message = res?.message || "OTP resent successfully.";
-			showToast("success", message);
-		} catch (error: any) {
-			if (error.name === "AbortError" || error.name === "CanceledError") {
-				return;
+				const message = res?.message || "OTP resent successfully.";
+				showToast("success", message);
+			} catch (error: unknown) {
+				const err = error as { name?: string; message?: string };
+				if (err?.name === "AbortError" || err?.name === "CanceledError") {
+					return;
+				}
+				const errorMessage = err?.message || "Failed to resend OTP";
+				showToast("error", errorMessage);
+				throw error;
 			}
-			const errorMessage = error?.message || "Failed to resend OTP";
-			showToast("error", errorMessage);
-		}
-	};
+		},
+		[],
+	);
 
 	const handleForgotPassword = async (email: string) => {
 		if (!email) return;
@@ -501,6 +528,7 @@ export default function AuthProvider({
 				user,
 				token,
 				isLoadingAuth,
+				isCheckingAuth,
 				handleLogin,
 				handleRegister,
 				handleVerifyOtp,

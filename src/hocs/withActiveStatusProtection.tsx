@@ -76,7 +76,7 @@ const withActiveStatusProtection = <P extends object>(
 	WrappedComponent: React.ComponentType<P>,
 ) => {
 	const ProtectedComponent = (props: P) => {
-		const { user, isLoadingAuth } = useAuth();
+		const { user, isCheckingAuth } = useAuth();
 		const navigate = useNavigate();
 
 		const normalizedStatus = useMemo(
@@ -89,7 +89,7 @@ const withActiveStatusProtection = <P extends object>(
 			return statusMessages[normalizedStatus] || statusMessages.default;
 		}, [normalizedStatus]);
 
-		if (user === undefined || isLoadingAuth) {
+		if (user === undefined || isCheckingAuth) {
 			return (
 				<div className="loader-full">
 					<FallbackLoader />

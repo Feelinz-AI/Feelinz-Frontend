@@ -62,7 +62,7 @@ export default function DashboardLayout() {
 		<>
 			<div
 				className={cn(
-					"md:grid grid-cols-[280px_1fr] xl:grid-cols-[400px_1fr] overflow-hidden h-[100svh]",
+					"md:grid grid-cols-[280px_1fr] xl:grid-cols-[400px_1fr] overflow-hidden h-[100svh] max-w-[1800px] mx-auto",
 					// hideHeader ? "h-[100svh]" : "h-[calc(100svh-var(--header-height))]",
 				)}
 			>

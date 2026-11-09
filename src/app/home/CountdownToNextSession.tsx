@@ -1,5 +1,5 @@
 import CustomButton from "@/components/reuseables/CustomButton";
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAppDispatch } from "@/types";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
@@ -18,29 +18,35 @@ const CountdownToNextSession = () => {
 	const { createTimer, resetTimer } = useTimer();
 
 	const storedRemaining = getDiscoverySessionRemainingSeconds();
-	const initialTime = storedRemaining > 0 ? storedRemaining : 24 * 60 * 60;
+	// DEV/TESTING: 3 mins countdown instead of 24 hours (revert to 24 * 60 * 60 for production)
+	const initialTime = storedRemaining > 0 ? storedRemaining : 3 * 60;
+
+	const handleNextSessionExpire = useCallback(() => {
+		clearDiscoverySession();
+		dispatch(setCurrentHomeScreen("ready"));
+
+		checkSessionStatus()
+			.then((res) => {
+				const status = res?.data?.status;
+				if (status && status !== "ready") {
+					dispatch(setCurrentHomeScreen(status));
+				}
+			})
+			.catch(() => {});
+	}, [checkSessionStatus, dispatch]);
 
 	const { timeLeft, formatTime } = createTimer({
 		key: "nextSessionTimer",
 		initialTime,
 		formatType: "full",
+		onExpire: handleNextSessionExpire,
 	});
 
 	useEffect(() => {
 		if (timeLeft <= 0) {
-			clearDiscoverySession();
-			dispatch(setCurrentHomeScreen("ready"));
-
-			checkSessionStatus()
-				.then((res) => {
-					const status = res?.data?.status;
-					if (status && status !== "ready") {
-						dispatch(setCurrentHomeScreen(status));
-					}
-				})
-				.catch(() => {});
+			handleNextSessionExpire();
 		}
-	}, [timeLeft, checkSessionStatus, dispatch]);
+	}, [timeLeft, handleNextSessionExpire]);
 
 	useEffect(() => {
 		const checkSession = async () => {

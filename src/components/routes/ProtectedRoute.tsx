@@ -6,17 +6,17 @@ import { PropsWithChildren, useEffect, useRef } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 
 function ProtectedRoute({ children }: PropsWithChildren) {
-	const { user, isLoadingAuth } = useAuth();
+	const { user, isCheckingAuth } = useAuth();
 	const { pathname } = useLocation();
 	const hasRedirected = useRef(false);
 	const navigate = useNavigate();
 
 	const hasToken = Boolean(getAccessToken() || getRefreshToken());
-	const isCheckingAuth =
-		isLoadingAuth || user === undefined || (hasToken && user === null);
+	const checking =
+		Boolean(isCheckingAuth) || user === undefined || (hasToken && user === null);
 
 	useEffect(() => {
-		if (isCheckingAuth) return;
+		if (checking) return;
 		if (hasRedirected.current) return;
 
 		if (user && !user.is_verified) {
@@ -28,9 +28,9 @@ function ProtectedRoute({ children }: PropsWithChildren) {
 		return () => {
 			hasRedirected.current = false;
 		};
-	}, [user, pathname, isCheckingAuth, navigate]);
+	}, [user, pathname, checking, navigate]);
 
-	if (isCheckingAuth) {
+	if (checking) {
 		return <FallbackLoader />;
 	}
 

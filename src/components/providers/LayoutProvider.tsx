@@ -50,7 +50,7 @@ function LayoutProvider() {
 
 	return (
 		<>
-			<div className="wrapper font-inter max-w-[1800px] mx-auto">
+			<div className="wrapper font-inter">
 				<Suspense fallback={<FallbackLoader />}>
 					<Outlet />
 				</Suspense>

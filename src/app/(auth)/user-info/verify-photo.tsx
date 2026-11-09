@@ -8,6 +8,7 @@ import CustomButton from "@/components/reuseables/CustomButton";
 import BackArrow from "@/components/reuseables/BackArrow";
 import { useAuth } from "@/context/AuthContext";
 import Webcam from "react-webcam";
+import { getAccessToken } from "@/lib/axios";
 
 interface ImageSource {
 	source: string;
@@ -32,7 +33,11 @@ function PhotoUpload() {
 
 	const handleBackToLogin = async () => {
 		try {
-			await handleLogout();
+			if (getAccessToken()) {
+				await handleLogout();
+			} else {
+				navigate(-1);
+			}
 		} catch {
 			navigate("/signin");
 		}

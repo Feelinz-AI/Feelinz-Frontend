@@ -6,90 +6,73 @@ import {
 	InputOTPSeparator,
 	InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import CustomButton from "@/components/reuseables/CustomButton";
 
 const OTP_LENGTH = 6;
 const COUNTDOWN_DURATION = 180;
 
 function VerifyOTP() {
-	const {
-		handleVerifyOtp,
-		handleResendOtp,
-		isLoadingAuth,
-		handleLogout,
-		user,
-	} = useAuth();
+	const { handleVerifyOtp, handleResendOtp, isLoadingAuth, user } = useAuth();
 	const [otpValue, setOtpValue] = useState("");
 	const [error, setError] = useState<string | null>(null);
-	const [countdown, setCountdown] = useState(COUNTDOWN_DURATION);
 	const [isResending, setIsResending] = useState(false);
 
+	const navigate = useNavigate();
 	const { state } = useLocation();
 
-	const hasSentInitialOtp = useRef(false);
-	const countdownIntervalRef = useRef<NodeJS.Timeout | null>(null);
-	const abortControllerRef = useRef<AbortController | null>(null);
-
-	const userEmail = state?.email ?? user?.email ?? "";
-	const userId = state?.userId ?? user?.userId ?? "";
-
-	const cleanup = useCallback(() => {
-		// Cleanup function to clear intervals and abort requests
-		if (countdownIntervalRef.current) {
-			clearInterval(countdownIntervalRef.current);
-			countdownIntervalRef.current = null;
-		}
-		if (abortControllerRef.current) {
-			abortControllerRef.current.abort();
-			abortControllerRef.current = null;
+	const pendingVerification = useMemo(() => {
+		if (typeof window === "undefined") return null;
+		try {
+			const saved = sessionStorage.getItem("pending_verification");
+			return saved ? JSON.parse(saved) : null;
+		} catch {
+			return null;
 		}
 	}, []);
 
-	useEffect(() => {
-		const sendInitialOtp = async () => {
-			if (hasSentInitialOtp.current || !userEmail || !userId) return;
+	const userEmail =
+		state?.email ?? user?.email ?? pendingVerification?.email ?? "";
+	const userId =
+		state?.userId ?? user?.userId ?? pendingVerification?.userId ?? "";
 
-			abortControllerRef.current = new AbortController();
+	const abortControllerRef = useRef<AbortController | null>(null);
 
-			try {
-				setIsResending(true);
-				setError(null);
-				hasSentInitialOtp.current = true;
-
-				await handleResendOtp(userEmail, userId);
-				setCountdown(COUNTDOWN_DURATION); // Start countdown after sending
-			} catch (err: any) {
-				hasSentInitialOtp.current = false;
-				if (err.name === "AbortError" || err.name === "CanceledError") return;
-				const message = err?.message || "Failed to send OTP. Please try again.";
-				setError(message);
-			} finally {
-				setIsResending(false);
+	const [countdown, setCountdown] = useState<number>(() => {
+		if (typeof window !== "undefined") {
+			const storedExpiry = sessionStorage.getItem("otp_timer_expiry");
+			if (storedExpiry) {
+				const remaining = Math.round(
+					(Number(storedExpiry) - Date.now()) / 1000,
+				);
+				if (remaining > 0) return remaining;
 			}
-		};
-		sendInitialOtp();
+			const newExpiry = Date.now() + COUNTDOWN_DURATION * 1000;
+			sessionStorage.setItem("otp_timer_expiry", String(newExpiry));
+		}
+		return COUNTDOWN_DURATION;
+	});
 
-		return cleanup;
-	}, [userEmail, userId, handleResendOtp, cleanup]);
+	useEffect(() => {
+		if (!userEmail && !userId) {
+			navigate("/signup", { replace: true });
+		}
+	}, [userEmail, userId, navigate]);
 
-	// Handle countdown timer
 	useEffect(() => {
 		if (countdown <= 0) {
-			if (countdownIntervalRef.current) {
-				clearInterval(countdownIntervalRef.current);
-				countdownIntervalRef.current = null;
+			if (typeof window !== "undefined") {
+				sessionStorage.removeItem("otp_timer_expiry");
 			}
 			return;
 		}
 
-		countdownIntervalRef.current = setInterval(() => {
+		const timer = setInterval(() => {
 			setCountdown((prev) => {
 				if (prev <= 1) {
-					if (countdownIntervalRef.current) {
-						clearInterval(countdownIntervalRef.current);
-						countdownIntervalRef.current = null;
+					if (typeof window !== "undefined") {
+						sessionStorage.removeItem("otp_timer_expiry");
 					}
 					return 0;
 				}
@@ -97,19 +80,8 @@ function VerifyOTP() {
 			});
 		}, 1000);
 
-		return () => {
-			if (countdownIntervalRef.current) {
-				clearInterval(countdownIntervalRef.current);
-				countdownIntervalRef.current = null;
-			}
-		};
+		return () => clearInterval(timer);
 	}, [countdown]);
-
-	useEffect(() => {
-		if (otpValue?.length === OTP_LENGTH && userEmail && userId) {
-			handleVerifySubmit();
-		}
-	}, [otpValue?.length, userEmail, userId]);
 
 	const handleVerifySubmit = useCallback(async () => {
 		if (!userEmail || otpValue.length !== OTP_LENGTH) return;
@@ -117,10 +89,16 @@ function VerifyOTP() {
 		try {
 			setError(null);
 			await handleVerifyOtp(userId, Number(otpValue));
-		} catch (err) {
+		} catch {
 			setError("Invalid OTP code. Please try again.");
 		}
-	}, [handleVerifyOtp, otpValue, userEmail]);
+	}, [handleVerifyOtp, otpValue, userEmail, userId]);
+
+	useEffect(() => {
+		if (otpValue?.length === OTP_LENGTH && userEmail && userId) {
+			handleVerifySubmit();
+		}
+	}, [otpValue?.length, userEmail, userId, handleVerifySubmit]);
 
 	const handleResend = useCallback(async () => {
 		if (isResending || !userEmail || countdown > 0) return;
@@ -132,13 +110,24 @@ function VerifyOTP() {
 		setOtpValue("");
 
 		try {
-			await handleResendOtp(userEmail, userId);
+			await handleResendOtp(userEmail, userId, {
+				signal: abortControllerRef.current.signal,
+			});
+			const newExpiry = Date.now() + COUNTDOWN_DURATION * 1000;
+			if (typeof window !== "undefined") {
+				sessionStorage.setItem("otp_timer_expiry", String(newExpiry));
+			}
 			setCountdown(COUNTDOWN_DURATION);
-		} catch (err: any) {
-			if (err.name === "AbortError" || err.name === "CanceledError") {
+		} catch (err: unknown) {
+			const errorObj = err as { name?: string; message?: string };
+			if (
+				errorObj?.name === "AbortError" ||
+				errorObj?.name === "CanceledError"
+			) {
 				return;
 			}
-			const message = err?.message || "Failed to resend OTP. Please try again.";
+			const message =
+				errorObj?.message || "Failed to resend OTP. Please try again.";
 			setError(message);
 		} finally {
 			setIsResending(false);
@@ -146,10 +135,14 @@ function VerifyOTP() {
 	}, [handleResendOtp, isResending, userEmail, userId, countdown]);
 
 	useEffect(() => {
-		return cleanup;
-	}, [cleanup]);
+		return () => {
+			if (abortControllerRef.current) {
+				abortControllerRef.current.abort();
+				abortControllerRef.current = null;
+			}
+		};
+	}, []);
 
-	// Memoized computed values
 	const isCountdownActive = countdown > 0;
 	const formattedTime = `${Math.floor(countdown / 60)
 		.toString()
@@ -165,9 +158,9 @@ function VerifyOTP() {
 				<h3 className="text-2xl font-semibold text-center">Enter OTP</h3>
 				<p className="tracking-tighter text-center text-foreground-100 font-light">
 					We have sent an OTP to your{" "}
-					{user?.email ? (
+					{userEmail ? (
 						<span className="text-foreground-variant inline-block font-medium">
-							{user.email}
+							{userEmail}
 						</span>
 					) : (
 						<span className="">email address</span>
@@ -233,7 +226,7 @@ function VerifyOTP() {
 
 				<CustomButton
 					type="submit"
-					title={isLoadingAuth ? "Verifing..." : "Verify"}
+					title={isLoadingAuth ? "Verifying..." : "Verify"}
 					className={cn("mt-auto w-full")}
 					disabled={isSubmitDisabled}
 					onClick={handleVerifySubmit}
@@ -270,7 +263,7 @@ function VerifyOTP() {
 					title="Back to Login"
 					variant="outline"
 					className="w-full"
-					onClick={() => handleLogout()}
+					onClick={() => navigate("/signin")}
 				/>
 			</div>
 		</>
