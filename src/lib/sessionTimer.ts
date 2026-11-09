@@ -1,4 +1,5 @@
-const SESSION_CADENCE_MS = 24 * 60 * 60 * 1000;
+// DEV/TESTING: 3 mins cadence instead of 24 hours (revert to 24 * 60 * 60 * 1000 for production)
+export const SESSION_CADENCE_MS = 3 * 60 * 1000;
 
 export const timeStringToSeconds = (timeString?: string | null): number => {
 	if (!timeString) return 0;
@@ -44,7 +45,10 @@ export const markDiscoverySessionEnded = (endedAtMs: number = Date.now()) => {
 	localStorage.setItem("discovery_session_ended_at", endedAtMs.toString());
 	localStorage.setItem("nextSessionTimer_targetTime", targetMs.toString());
 	localStorage.setItem("nextSessionTimer", remaining.toString());
-	localStorage.setItem("currentSessionState", remaining > 0 ? "expired" : "ready");
+	localStorage.setItem(
+		"currentSessionState",
+		remaining > 0 ? "expired" : "ready",
+	);
 	localStorage.removeItem("fabulousFiveTimer");
 	localStorage.removeItem("fabulousFiveTimer_targetTime");
 };
@@ -58,4 +62,3 @@ export const clearDiscoverySession = () => {
 	localStorage.removeItem("fabulousFiveTimer_targetTime");
 	localStorage.setItem("currentSessionState", "ready");
 };
-

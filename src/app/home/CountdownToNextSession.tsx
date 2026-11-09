@@ -9,6 +9,7 @@ import {
 	clearDiscoverySession,
 	getDiscoverySessionRemainingSeconds,
 	markDiscoverySessionEnded,
+	SESSION_CADENCE_MS,
 	timeStringToSeconds,
 } from "@/lib/sessionTimer";
 
@@ -19,7 +20,8 @@ const CountdownToNextSession = () => {
 
 	const storedRemaining = getDiscoverySessionRemainingSeconds();
 	// DEV/TESTING: 3 mins countdown instead of 24 hours (revert to 24 * 60 * 60 for production)
-	const initialTime = storedRemaining > 0 ? storedRemaining : 3 * 60;
+	const initialTime =
+		storedRemaining > 0 ? storedRemaining : SESSION_CADENCE_MS;
 
 	const handleNextSessionExpire = useCallback(() => {
 		clearDiscoverySession();
