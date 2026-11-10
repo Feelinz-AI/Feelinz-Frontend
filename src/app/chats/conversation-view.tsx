@@ -156,9 +156,17 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 	}, [activeChat?.other_user, user?.gender]);
 
 	const viewProfileLabel =
-		otherUserGender === "male" ? "View his profile" : "View her profile";
+		otherUserGender === "male"
+			? "View his profile"
+			: otherUserGender === "female"
+				? "View her profile"
+				: "View profile";
 	const pendingConsentMessage =
-		otherUserGender === "male" ? "The rest is his" : "The rest is hers";
+		otherUserGender === "male"
+			? "The rest is his"
+			: otherUserGender === "female"
+				? "The rest is hers"
+				: "";
 
 	const handleViewProfile = () => {
 		if (!activeChat) return;

@@ -1,10 +1,12 @@
 import CustomButton from "@/components/reuseables/CustomButton";
-import { DEFAULT_COUNTER } from "@/constants/data";
 import { useAuth } from "@/context/AuthContext";
 import { useTimer } from "@/context/TimerContext";
 import { useCreateNewSession } from "@/server/actions/home/useHome";
 import { useAppDispatch } from "@/types";
-import { clearDiscoverySession } from "@/lib/sessionTimer";
+import {
+	clearDiscoverySession,
+	DEFAULT_DISCOVERY_SESSION,
+} from "@/lib/sessionTimer";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
 
 // Countdown to Zero (Initial State)
@@ -23,7 +25,7 @@ const ReadyState = () => {
 			if (res?.status === 200) {
 				dispatch(setCurrentHomeScreen("active"));
 				localStorage.setItem("currentSessionState", "active");
-				resetTimer("fabulousFiveTimer", DEFAULT_COUNTER); // Reset timer to 30 seconds
+				resetTimer("fabulousFiveTimer", DEFAULT_DISCOVERY_SESSION); // Reset timer to 30 seconds
 				return;
 			}
 		} catch (error) {
@@ -31,7 +33,7 @@ const ReadyState = () => {
 		}
 		dispatch(setCurrentHomeScreen("active"));
 		localStorage.setItem("currentSessionState", "active");
-		resetTimer("fabulousFiveTimer", DEFAULT_COUNTER);
+		resetTimer("fabulousFiveTimer", DEFAULT_DISCOVERY_SESSION);
 	};
 
 	return (

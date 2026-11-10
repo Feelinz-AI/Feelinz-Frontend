@@ -299,7 +299,7 @@ function ProfileContent() {
 				<div className="relative mx-3 md:ml-5 md:mr-5 flex-column gap-4">
 					<div className="row-flex-btwn relative">
 						<div
-							className="w-max pointer-events-auto -mt-12 md:-mt-14"
+							className="w-max pointer-events-auto -mt-12 md:-mt-14 cursor-pointer"
 							onClick={() => setViewParam("avatar")}
 						>
 							{profileImage ? (

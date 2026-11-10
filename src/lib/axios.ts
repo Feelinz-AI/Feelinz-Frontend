@@ -81,7 +81,6 @@ api.interceptors.request.use(
 	(config: InternalAxiosRequestConfig) => {
 		const token = getAccessToken();
 
-		console.log("TOKEN", token);
 		if (token && config.headers) {
 			config.headers.Authorization = `Bearer ${token}`;
 		}

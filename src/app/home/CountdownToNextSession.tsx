@@ -10,6 +10,7 @@ import {
 	getDiscoverySessionRemainingSeconds,
 	markDiscoverySessionEnded,
 	SESSION_CADENCE_MS,
+	SESSION_CADENCE_SECONDS,
 	timeStringToSeconds,
 } from "@/lib/sessionTimer";
 
@@ -19,9 +20,9 @@ const CountdownToNextSession = () => {
 	const { createTimer, resetTimer } = useTimer();
 
 	const storedRemaining = getDiscoverySessionRemainingSeconds();
-	// DEV/TESTING: 3 mins countdown instead of 24 hours (revert to 24 * 60 * 60 for production)
+	// DEV/TESTING: 3 mins (180s) countdown instead of 24 hours (revert to 24 * 60 * 60 for production)
 	const initialTime =
-		storedRemaining > 0 ? storedRemaining : SESSION_CADENCE_MS;
+	storedRemaining > 0 ? storedRemaining : SESSION_CADENCE_SECONDS;
 
 	const handleNextSessionExpire = useCallback(() => {
 		clearDiscoverySession();
@@ -63,10 +64,15 @@ const CountdownToNextSession = () => {
 				const timeFromBackend = res?.data?.countdown; // e.g., "22:51:02"
 
 				if (sessionStatus === "expired" && timeFromBackend) {
-					const seconds = timeStringToSeconds(timeFromBackend);
+					// const seconds = timeStringToSeconds(timeFromBackend);
+					// DEV/TESTING: Clamp backend countdown to SESSION_CADENCE_SECONDS so backend's 50h does not override 3min test timer
+					const maxCadenceSeconds = SESSION_CADENCE_SECONDS;
+					const rawSeconds = timeStringToSeconds(timeFromBackend);
+					const seconds = Math.min(rawSeconds, maxCadenceSeconds);
+
 					if (seconds > 0) {
 						markDiscoverySessionEnded(
-							Date.now() - (24 * 60 * 60 - seconds) * 1000,
+							Date.now() - (SESSION_CADENCE_MS - seconds * 1000),
 						);
 						resetTimer("nextSessionTimer", seconds);
 					}

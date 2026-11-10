@@ -2,6 +2,8 @@ import { PayloadAction, createSlice } from "@reduxjs/toolkit";
 import {
 	clearDiscoverySession,
 	getDiscoverySessionRemainingSeconds,
+	SESSION_CADENCE_MS,
+	SESSION_CADENCE_SECONDS,
 } from "@/lib/sessionTimer";
 
 export type HomeScreenType = "ready" | "active" | "expired" | "break";
@@ -40,10 +42,16 @@ const getInitialHomeScreen = (): HomeScreenType => {
 		if (activeTarget) {
 			const activeMs = parseInt(activeTarget, 10);
 			if (!Number.isNaN(activeMs) && Date.now() >= activeMs) {
-				const next24h = Date.now() + 24 * 60 * 60 * 1000;
-				localStorage.setItem("nextSessionTimer_targetTime", String(next24h));
+				const nextCadenceMs = Date.now() + SESSION_CADENCE_MS;
+				localStorage.setItem(
+					"nextSessionTimer_targetTime",
+					String(nextCadenceMs),
+				);
 				localStorage.setItem("discovery_session_ended_at", String(Date.now()));
-				localStorage.setItem("nextSessionTimer", String(24 * 60 * 60));
+				localStorage.setItem(
+					"nextSessionTimer",
+					String(SESSION_CADENCE_SECONDS),
+				);
 				localStorage.removeItem("fabulousFiveTimer");
 				localStorage.removeItem("fabulousFiveTimer_targetTime");
 				localStorage.setItem("currentSessionState", "expired");

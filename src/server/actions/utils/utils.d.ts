@@ -48,3 +48,11 @@ type SubscriptionParams = {
 	amount: number;
 	slug: SubscriptionSlugType;
 };
+
+interface BookmarkItemType {
+	id: string;
+	article_id: string;
+	user_id: string;
+	created_at: string;
+	article: ArticleType;
+}

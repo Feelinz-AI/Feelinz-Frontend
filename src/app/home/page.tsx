@@ -8,6 +8,8 @@ import {
 	clearDiscoverySession,
 	getDiscoverySessionRemainingSeconds,
 	markDiscoverySessionEnded,
+	SESSION_CADENCE_MS,
+	SESSION_CADENCE_SECONDS,
 	timeStringToSeconds,
 } from "@/lib/sessionTimer";
 
@@ -40,10 +42,14 @@ function Home() {
 
 		if (sessionStatus === "expired") {
 			if (countdown) {
-				const seconds = timeStringToSeconds(countdown);
+				// DEV/TESTING: Clamp backend countdown to SESSION_CADENCE_SECONDS so backend's 50h does not override 3min test timer
+				const maxCadenceSeconds = SESSION_CADENCE_SECONDS;
+				const rawSeconds = timeStringToSeconds(countdown);
+				const seconds = Math.min(rawSeconds, maxCadenceSeconds);
+
 				if (seconds > 0) {
 					markDiscoverySessionEnded(
-						Date.now() - (24 * 60 * 60 - seconds) * 1000,
+						Date.now() - (SESSION_CADENCE_MS - seconds * 1000),
 					);
 				}
 			}

@@ -26,6 +26,7 @@ import CustomFormField, {
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import { useFormik } from "formik";
 import * as yup from "yup";
+import { DISCOVERY_SESSION_NAME } from "@/constants/data";
 
 const MODAL_STATES = ["block", "report", "delete", "unblock"] as const;
 
@@ -245,7 +246,7 @@ const ChatHeader = ({
 							modalParam === "delete"
 								? `Are you sure you want to delete your chat with ${user_info.first_name}?`
 								: modalParam === "block"
-									? `Are you sure you want to block ${user_info.first_name}? They will not appear in your Terrific Three again.`
+									? `Are you sure you want to block ${user_info.first_name}? They will not appear in your ${DISCOVERY_SESSION_NAME} again.`
 									: ``
 						}
 						action={async () => {

@@ -1,6 +1,6 @@
 import { BookmarkOutline, Settings } from "./icons";
 
-export const DEFAULT_COUNTER = 30;
+export const DISCOVERY_SESSION_NAME = "Serendipitous Seven";
 
 export const morePopoverList = [
 	{
@@ -86,7 +86,9 @@ export const test_plan = {
 	updated_at: "2025-08-11T17:03:12.000000Z",
 };
 
+// ---------------------------------------------------
 // NOTIFICATIONS
+// ---------------------------------------------------
 export const mockNotifications: NotificationType[] = [
 	{
 		id: "notif-001",
@@ -304,7 +306,9 @@ export const deleteStoredNotification = (id: string) => {
 	saveStoredNotifications(updated);
 };
 
+// ---------------------------------------------------
 // USER CHATS
+// ---------------------------------------------------
 export const mockUserChats: UserChats[] = [
 	{
 		chat_id: "chat-disc-007",
@@ -673,16 +677,12 @@ export const mockChatMessages: Record<string, MessageResponseType[]> = {
 	],
 };
 
-export interface PublicViewItem {
-	id: string;
-	type: "liked" | "disliked" | string;
-	channelName: string;
-	title: string;
-	caption?: string;
-}
-
 export const mockDefaultMessages: MessageResponseType[] =
 	mockChatMessages["chat-disc-007"];
+
+// ---------------------------------------------------
+// USER
+// ---------------------------------------------------
 
 export const mockUser: UserType = {
 	id: "usr-auth-001",
@@ -768,6 +768,10 @@ export const mockUser: UserType = {
 	chat_id: "chat-disc-007",
 	chats: mockUserChats,
 };
+
+// ---------------------------------------------------
+// DISCOVERY PROFILES
+// ---------------------------------------------------
 
 export const mockDiscoveryProfiles: UserType[] = [
 	{
@@ -1348,6 +1352,9 @@ export const mockDiscoveryProfiles: UserType[] = [
 	},
 ];
 
+// ---------------------------------------------------
+// EXPLORE CHANNELS
+// ---------------------------------------------------
 export const mockChannels: Channel[] = [
 	{
 		id: 1,
@@ -1652,13 +1659,9 @@ export const mockPaginatedArticles: PaginatedResponse = {
 	},
 };
 
-export type BookmarkItemType = {
-	id: string;
-	article_id: string;
-	user_id: string;
-	created_at: string;
-	article: ArticleType;
-};
+// ---------------------------------------------------
+// BOOKMARKS
+// ---------------------------------------------------
 
 export const mockBookmarks: BookmarkItemType[] = mockArticles
 	.filter((art) => art.is_bookmarked)
@@ -1726,6 +1729,9 @@ export const removeStoredBookmark = (articleId: string) => {
 	saveStoredBookmarks(updated);
 };
 
+// ---------------------------------------------------
+// USER PROFILE
+// ---------------------------------------------------
 export const mockUserMedia: MediaType[] = [
 	{
 		id: "med-auth-001",
@@ -1863,6 +1869,10 @@ export const mockUserReactions: ReactionType[] = [
 		article: mockArticles[5],
 	},
 ];
+
+// ---------------------------------------------------
+// PUBLIC VIEW
+// ---------------------------------------------------
 
 export const defaultMockViews: PublicViewItem[] = mockUserReactions.map(
 	(reaction) => ({

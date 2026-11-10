@@ -38,9 +38,7 @@ export const useCheckSessionStatus = () => {
 			const message = error?.message || "Something went wrong";
 			showToast("error", message);
 		},
-		onSuccess: (data) => {
-			console.log("[Session Status data]", data);
-		},
+		onSuccess: (_data) => {},
 	});
 };
 

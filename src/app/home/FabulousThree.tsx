@@ -9,8 +9,9 @@ import { setCurrentHomeScreen } from "@/redux/features/appSlice";
 import { useNavigate } from "react-router-dom";
 import { useTimer } from "@/context/TimerContext";
 import {
+	DEFAULT_DISCOVERY_SESSION,
 	markDiscoverySessionEnded,
-	SESSION_CADENCE_MS,
+	SESSION_CADENCE_SECONDS,
 } from "@/lib/sessionTimer";
 import { FeaturedIcon, HeartFill, LikedIcon } from "@/constants/icons";
 import { Modal } from "@/components/ui/components/Modal";
@@ -21,7 +22,6 @@ import CustomIcon from "@/components/reuseables/CustomIcon";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import images from "@/constants/images";
 import {
-	DEFAULT_COUNTER,
 	getActiveChats,
 	getStoredNotifications,
 	mockDiscoveryProfiles,
@@ -82,14 +82,14 @@ const FabulousThree = () => {
 
 	const handleTimerExpire = useCallback(() => {
 		markDiscoverySessionEnded();
-		// DEV/TESTING: 3 mins countdown instead of 24 hours (revert to 24 * 60 * 60 for production)
-		resetTimer("nextSessionTimer", SESSION_CADENCE_MS);
+		// DEV/TESTING: 3 mins (180s) countdown instead of 24 hours (revert to 24 * 60 * 60 for production)
+		resetTimer("nextSessionTimer", SESSION_CADENCE_SECONDS);
 		dispatch(setCurrentHomeScreen("expired"));
 	}, [dispatch, resetTimer]);
 
 	const { timeLeft } = createTimer({
 		key: "fabulousFiveTimer",
-		initialTime: DEFAULT_COUNTER,
+		initialTime: DEFAULT_DISCOVERY_SESSION,
 		formatType: "seconds",
 		onExpire: handleTimerExpire,
 	});
@@ -276,11 +276,19 @@ const FabulousThree = () => {
 										),
 									);
 								const isAskDisabled = isAlreadyInChat || isTwoSlotsFull;
+
+								const buttonLabel =
+									profile.gender === "male"
+										? "Ask his Name"
+										: profile.gender === "female"
+											? "Ask her Name"
+											: "Ask Name";
+
 								const actionLabel = isAlreadyInChat
 									? "Already in Chat"
 									: isTwoSlotsFull
 										? "Two slots full"
-										: "Ask Her Name";
+										: buttonLabel;
 
 								const image =
 									profile.avatar ||

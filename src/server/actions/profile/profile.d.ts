@@ -66,3 +66,11 @@ interface ReactionType {
 
 	is_hidden?: boolean;
 }
+
+interface PublicViewItem {
+	id: string;
+	type: "liked" | "disliked" | string;
+	channelName: string;
+	title: string;
+	caption?: string;
+}

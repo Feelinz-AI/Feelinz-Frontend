@@ -1,5 +1,9 @@
-// DEV/TESTING: 3 mins cadence instead of 24 hours (revert to 24 * 60 * 60 * 1000 for production)
-export const SESSION_CADENCE_MS = 3 * 60 * 1000;
+// DEV/TESTING: 3 mins cadence in seconds (revert to 24 * 60 * 60 for production)
+export const SESSION_CADENCE_SECONDS = 3 * 60; // 3 mins
+// Cadence in milliseconds
+export const SESSION_CADENCE_MS = SESSION_CADENCE_SECONDS * 1000; // 3 mins
+
+export const DEFAULT_DISCOVERY_SESSION = 30; // 30 secs
 
 export const timeStringToSeconds = (timeString?: string | null): number => {
 	if (!timeString) return 0;
@@ -34,7 +38,23 @@ export const getDiscoverySessionRemainingSeconds = (): number => {
 
 	if (!targetMs) return 0;
 	const remainingMs = targetMs - Date.now();
-	return Math.max(0, Math.ceil(remainingMs / 1000));
+	const remaining = Math.max(0, Math.ceil(remainingMs / 1000));
+
+	// DEV/TESTING: If remaining in localStorage exceeds cadence (e.g. 50h), clamp to SESSION_CADENCE_SECONDS
+	if (remaining > SESSION_CADENCE_SECONDS) {
+		const clampedTarget = Date.now() + SESSION_CADENCE_MS;
+		localStorage.setItem(
+			"nextSessionTimer_targetTime",
+			clampedTarget.toString(),
+		);
+		localStorage.setItem(
+			"nextSessionTimer",
+			SESSION_CADENCE_SECONDS.toString(),
+		);
+		return SESSION_CADENCE_SECONDS;
+	}
+
+	return remaining;
 };
 
 export const markDiscoverySessionEnded = (endedAtMs: number = Date.now()) => {

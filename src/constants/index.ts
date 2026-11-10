@@ -19,6 +19,7 @@ export const authRoutes = {
 	UPDATE_USER_INFO: "/user-info",
 	VERIFY_PAYMENT: "/payment",
 	DASHBOARD: "/dashboard",
+	GOOGLE_CALLBACK: "/auth/google/callback",
 };
 
 export const footerTabs = [

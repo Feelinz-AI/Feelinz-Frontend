@@ -35,6 +35,19 @@ const register = async (
 	}
 };
 
+const authenticateGoogle = async (
+	google_token: string,
+): Promise<AxiosResponse["data"]> => {
+	try {
+		const response = await axiosBaseUrl.post("/auth/authenticate", {
+			google_token,
+		});
+		return response.data;
+	} catch (error) {
+		handleApiError(error);
+	}
+};
+
 const loginWithGoogle = async (): Promise<AxiosResponse["data"]> => {
 	try {
 		const response = await axiosBaseUrl.get("/login-with-google");
@@ -185,6 +198,7 @@ export const authApi = {
 	login,
 	register,
 	loginWithGoogle,
+	authenticateGoogle,
 	userInfoRegister,
 	verifyEmailOtp,
 	resendOtp,

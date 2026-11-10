@@ -7,6 +7,7 @@
 > implements application functionality.
 >
 > **Primary sources:**\
+>
 > - https://feelinz.site/\
 > - https://feelinz.site/#faq
 >
@@ -14,7 +15,7 @@
 > **Published relaunch date:** 6 November 2026\
 > **Audience restriction:** Adults aged 21 and over.
 
-------------------------------------------------------------------------
+---
 
 ## 1. Product overview
 
@@ -52,62 +53,66 @@ conversation only when there is mutual willingness to proceed.
 The landing page identifies or implies these problems with conventional
 dating experiences:
 
--   Endless browsing can encourage users to keep searching instead of
-    noticing the people in front of them.
--   Swipe-left mechanics turn non-selection into explicit rejection.
--   Large profile catalogues and photo galleries can encourage
-    collecting profiles rather than getting to know people.
--   Too much personal information is exposed too early.
--   Unrestricted messaging and too many simultaneous conversations can
-    dilute attention.
--   Dating apps may focus on introductions without helping users improve
-    communication or relationships.
+- Endless browsing can encourage users to keep searching instead of
+  noticing the people in front of them.
+- Swipe-left mechanics turn non-selection into explicit rejection.
+- Large profile catalogues and photo galleries can encourage
+  collecting profiles rather than getting to know people.
+- Too much personal information is exposed too early.
+- Unrestricted messaging and too many simultaneous conversations can
+  dilute attention.
+- Dating apps may focus on introductions without helping users improve
+  communication or relationships.
 
 ### Feelinz's approach
 
-  ---------------------------------------------------------------------
-  Product approach                   Intended outcome
-  ---------------------------------- ----------------------------------
-  Seven curated profiles per         A small, manageable set of
-  discovery session                  possibilities
+---
 
-  30-second discovery window         A deliberate first moment of
-                                     attention, not prolonged browsing
+Product approach Intended outcome
 
-  No swipe-left                      Users can move on without
-                                     explicitly rejecting someone
+---
 
-  Private Cute action                Interest can be expressed without
-                                     notifying the other person
+Seven curated profiles per A small, manageable set of
+discovery session possibilities
 
-  Ask Her Name / Hello flow          A structured introduction with a
-                                     recipient-controlled decision to
-                                     enter chat
+30-second discovery window A deliberate first moment of
+attention, not prolonged browsing
 
-  Two conversation slots             Limits simultaneous conversations
+No swipe-left Users can move on without
+explicitly rejecting someone
 
-  Minimal profile disclosure         Personal details are revealed
-                                     progressively
+Private Cute action Interest can be expressed without
+notifying the other person
 
-  Explore content                    Gives users useful relationship
-                                     and communication material between
-                                     discovery sessions
+Ask Her Name / Hello flow A structured introduction with a
+recipient-controlled decision to
+enter chat
 
-  Verification                       Supports trust, while explicitly
-                                     not guaranteeing safety
-  ---------------------------------------------------------------------
+Two conversation slots Limits simultaneous conversations
+
+Minimal profile disclosure Personal details are revealed
+progressively
+
+Explore content Gives users useful relationship
+and communication material between
+discovery sessions
+
+Verification Supports trust, while explicitly
+not guaranteeing safety
+
+---
 
 ## 3. Target audience and eligibility
 
--   Feelinz is for adults aged **21 and over**.
--   The product is presented as a dating experience for people seeking
-    more intentional introductions.
--   The FAQ describes different interaction permissions for men and
-    women. These are current product rules stated by the website and
-    should not be silently generalised or changed by an implementation
-    agent.
--   The experience is designed for mobile and desktop browsers, with PWA
-    support where the browser and device permit it.
+- Feelinz is for adults aged **21 and over**.
+- The product is presented as a dating experience for people seeking
+  more intentional introductions.
+- The FAQ describes different interaction permissions for men and
+  women. These are current product rules stated by the website and
+  should not be silently generalised or changed by an implementation
+  agent.
+- The experience is designed for mobile and desktop browsers, with PWA
+  support where the browser and device permit it.
 
 The landing page does not provide detailed demographic personas,
 geographic launch coverage, or a complete eligibility policy beyond the
@@ -166,10 +171,6 @@ event unless a separate, verified product requirement says otherwise. -
 Do not send a notification to the recipient when Cute is used. - Do not
 consume a conversation slot when Cute is used. - Preserve the user's
 ability to Cute multiple profiles or none.
-
-The landing page uses both "Cute" and "Like/Cute" terminology. Keep
-product labels consistent with the application's established UI and
-confirm any terminology change with the product owner.
 
 ### 4.3 Ask Her Name and Hellos --- initiating a conversation
 
@@ -231,20 +232,24 @@ Feelinz limits users to **two active conversations at a time**.
 
 The slot accounting differs by user role:
 
-  ---------------------------------------------------------------------
-  Situation                          Does it consume a slot?
-  ---------------------------------- ----------------------------------
-  Man's thread created through Ask   Yes, immediately
-  Her Name                           
+---
 
-  Woman's unaccepted request in      No
-  Notifications                      
+Situation Does it consume a slot?
 
-  Woman enters a request / chooses   Yes, when the conversation is
-  Chat                               entered
+---
 
-  Cute action                        No conversation is created
-  ---------------------------------------------------------------------
+Man's thread created through Ask Yes, immediately
+Her Name
+
+Woman's unaccepted request in No
+Notifications
+
+Woman enters a request / chooses Yes, when the conversation is
+Chat entered
+
+Cute action No conversation is created
+
+---
 
 **When a user already has two conversations** - A woman receives a clear
 warning before proceeding. - If she chooses Continue, her oldest active
@@ -343,16 +348,16 @@ or automatically ends.
 
 ### 4.10 Web and PWA experience
 
--   Feelinz is a web and Progressive Web App (PWA) experience.
--   It is designed to work in mobile and desktop browsers.
--   A native App Store or Play Store download is not required for the
-    planned relaunch.
--   On supported devices and browsers, users may add Feelinz to their
-    home screen or install it.
--   Installation and notification capabilities depend on the browser and
-    device.
--   The real application's installation guidance is expected at
-    relaunch.
+- Feelinz is a web and Progressive Web App (PWA) experience.
+- It is designed to work in mobile and desktop browsers.
+- A native App Store or Play Store download is not required for the
+  planned relaunch.
+- On supported devices and browsers, users may add Feelinz to their
+  home screen or install it.
+- Installation and notification capabilities depend on the browser and
+  device.
+- The real application's installation guidance is expected at
+  relaunch.
 
 Do not assume native iOS/Android application behaviour or universal
 browser support for PWA features.
@@ -491,60 +496,64 @@ product owner supplies an updated specification.
 
 ### Publicly documented preference fields
 
--   Location or city.
--   Age range.
--   Faith.
--   Zodiac.
+- Location or city.
+- Age range.
+- Faith.
+- Zodiac.
 
 ### Matching principles
 
--   Consider possibility of mutual interest.
--   Consider stated preferences.
--   Preserve room for surprise.
--   Do not present matching as a public score or ranking.
--   Zodiac should not automatically exclude every otherwise eligible
-    candidate.
+- Consider possibility of mutual interest.
+- Consider stated preferences.
+- Preserve room for surprise.
+- Do not present matching as a public score or ranking.
+- Zodiac should not automatically exclude every otherwise eligible
+  candidate.
 
 ### Not currently supported as preference fields
 
--   Height.
--   Body build.
+- Height.
+- Body build.
 
 ### Not documented
 
--   Exact matching algorithm.
--   Preference weighting.
--   How location radius is calculated.
--   Whether age range is inclusive at both ends.
--   How faith preferences interact with eligibility.
--   How the Serendipitous Seventh is selected technically.
--   Candidate pool refresh and fallback behaviour when fewer than seven
-    eligible profiles exist.
--   Repeat-profile cooldown rules.
+- Exact matching algorithm.
+- Preference weighting.
+- How location radius is calculated.
+- Whether age range is inclusive at both ends.
+- How faith preferences interact with eligibility.
+- How the Serendipitous Seventh is selected technically.
+- Candidate pool refresh and fallback behaviour when fewer than seven
+  eligible profiles exist.
+- Repeat-profile cooldown rules.
 
 ## 8. Pricing and monetisation
 
-  ---------------------------------------------------------------------
-  Item                               Published information
-  ---------------------------------- ----------------------------------
-  Core dating experience             Free
+---
 
-  Verification                       Mandatory
+Item Published information
 
-  Verification price                 ₦1,000
+---
 
-  Payment frequency                  One-time
+Core dating experience Free
 
-  Verification duration              Lifetime
+Verification Mandatory
 
-  Subscription                       None in intended launch model
+Verification price ₦1,000
 
-  Monthly dating fee                 None
+Payment frequency One-time
 
-  Re-verification / profile review   Certain profile changes return
-                                     account to review; no recurring
-                                     subscription is described
-  ---------------------------------------------------------------------
+Verification duration Lifetime
+
+Subscription None in intended launch model
+
+Monthly dating fee None
+
+Re-verification / profile review Certain profile changes return
+account to review; no recurring
+subscription is described
+
+---
 
 The website does not specify payment provider, payment methods, refunds,
 failed-payment handling, receipts, taxes, or payment-webhook behaviour.
@@ -553,11 +562,11 @@ failed-payment handling, receipts, taxes, or payment-webhook behaviour.
 
 ### Explicitly documented
 
--   Web application.
--   Progressive Web App (PWA).
--   Mobile and desktop browser support.
--   Browser/device-dependent installation and notification capabilities.
--   Optional exchange of external contact details between users.
+- Web application.
+- Progressive Web App (PWA).
+- Mobile and desktop browser support.
+- Browser/device-dependent installation and notification capabilities.
+- Optional exchange of external contact details between users.
 
 ### Not publicly documented
 
@@ -573,59 +582,63 @@ established architecture and dependencies.
 
 ## 10. Terminology
 
-  ---------------------------------------------------------------------
-  Term                               Meaning
-  ---------------------------------- ----------------------------------
-  Feelinz                            The dating product and web/PWA
-                                     experience
+---
 
-  Serendipitous Seven                Seven curated people presented in
-                                     a 30-second daily discovery
-                                     session
+Term Meaning
 
-  Serendipitous Seventh              The element of surprise: someone
-                                     the user might not have expected
+---
 
-  Cute                               Private expression of interest; no
-                                     notification, match, or chat
+Feelinz The dating product and web/PWA
+experience
 
-  Ask Her Name                       The current man-initiated action
-                                     that reveals a woman's first name
-                                     and opens a request/thread
+Serendipitous Seven Seven curated people presented in
+a 30-second daily discovery
+session
 
-  Hello                              The one opening message a man may
-                                     send after Ask Her Name
+Serendipitous Seventh The element of surprise: someone
+the user might not have expected
 
-  Request                            A pending introduction visible to
-                                     the woman in Notifications
+Cute Private expression of interest; no
+notification, match, or chat
 
-  Chat                               The accepted/entered conversation
-                                     state
+Ask Her Name The current man-initiated action
+that reveals a woman's first name
+and opens a request/thread
 
-  Conversation slot                  One of the maximum two active
-                                     conversation positions
+Hello The one opening message a man may
+send after Ask Her Name
 
-  Connected profile                  The more complete profile
-                                     available after the relevant
-                                     consent step
+Request A pending introduction visible to
+the woman in Notifications
 
-  Views                              A feed of Like/Dislike reactions
-                                     to Explore content
+Chat The accepted/entered conversation
+state
 
-  Explore                            Dating, relationship, and
-                                     communication content
+Conversation slot One of the maximum two active
+conversation positions
 
-  Take a Break                       Pauses appearance in future dating
-                                     discovery while retaining Explore
-                                     access
+Connected profile The more complete profile
+available after the relevant
+consent step
 
-  Verification                       A paid review process intended to
-                                     support trust; not a safety
-                                     guarantee
+Views A feed of Like/Dislike reactions
+to Explore content
 
-  PWA                                Progressive Web App, installable
-                                     through supported browsers/devices
-  ---------------------------------------------------------------------
+Explore Dating, relationship, and
+communication content
+
+Take a Break Pauses appearance in future dating
+discovery while retaining Explore
+access
+
+Verification A paid review process intended to
+support trust; not a safety
+guarantee
+
+PWA Progressive Web App, installable
+through supported browsers/devices
+
+---
 
 ## 11. Undocumented, ambiguous, or pending product decisions
 
@@ -634,98 +647,98 @@ implementation if the relevant work depends on them.
 
 ### Discovery and matching
 
--   Exact matching and ranking/selection algorithm.
--   Exact repeat-appearance rules and cooldowns.
--   Behaviour when fewer than seven eligible candidates exist.
--   Whether the 30-second timer begins at session creation, first
-    render, or another event.
--   What happens if the user closes the browser or loses connectivity
-    during discovery.
--   Whether discovery can be resumed after interruption.
--   Timezone and daylight-saving handling for the 24-hour cadence.
--   Whether a user can change preferences during an active session.
+- Exact matching and ranking/selection algorithm.
+- Exact repeat-appearance rules and cooldowns.
+- Behaviour when fewer than seven eligible candidates exist.
+- Whether the 30-second timer begins at session creation, first
+  render, or another event.
+- What happens if the user closes the browser or loses connectivity
+  during discovery.
+- Whether discovery can be resumed after interruption.
+- Timezone and daylight-saving handling for the 24-hour cadence.
+- Whether a user can change preferences during an active session.
 
 ### Cute
 
--   Whether a user can undo a Cute.
--   Whether Cute history is retained and for how long.
--   Whether Cute influences future candidate selection and, if so, how.
--   Whether users can Cute the same person again after a repeat
-    appearance.
+- Whether a user can undo a Cute.
+- Whether Cute history is retained and for how long.
+- Whether Cute influences future candidate selection and, if so, how.
+- Whether users can Cute the same person again after a repeat
+  appearance.
 
 ### Ask Her Name / conversations
 
--   Whether the one opening message can be edited or deleted.
--   Whether a request can be withdrawn by the sender.
--   Exact notification channels and delivery rules.
--   Whether a woman can decline, dismiss, or block directly from
-    Notifications and how each action differs.
--   What happens if either participant blocks/reports the other while a
-    request is pending.
--   Whether a conversation slot is freed immediately on expiry or after
-    a server-side cleanup delay.
--   Exact definition of "oldest" when automatically closing a woman's
-    conversation.
--   Whether the user is warned about which conversation will close.
--   Whether a conversation can be deleted locally before expiry.
--   Whether message read receipts, delivery states, typing indicators,
-    attachments, or voice notes exist.
+- Whether the one opening message can be edited or deleted.
+- Whether a request can be withdrawn by the sender.
+- Exact notification channels and delivery rules.
+- Whether a woman can decline, dismiss, or block directly from
+  Notifications and how each action differs.
+- What happens if either participant blocks/reports the other while a
+  request is pending.
+- Whether a conversation slot is freed immediately on expiry or after
+  a server-side cleanup delay.
+- Exact definition of "oldest" when automatically closing a woman's
+  conversation.
+- Whether the user is warned about which conversation will close.
+- Whether a conversation can be deleted locally before expiry.
+- Whether message read receipts, delivery states, typing indicators,
+  attachments, or voice notes exist.
 
 ### Privacy and profiles
 
--   Full connected-profile schema beyond name, photo, occupation, and
-    Views.
--   Whether profile age is revealed after acceptance.
--   Whether exact location is ever shared.
--   Profile visibility to users who are not in the discovery flow.
--   Data retention and deletion rules.
--   Screenshot protection or other profile-content safeguards.
+- Full connected-profile schema beyond name, photo, occupation, and
+  Views.
+- Whether profile age is revealed after acceptance.
+- Whether exact location is ever shared.
+- Profile visibility to users who are not in the discovery flow.
+- Data retention and deletion rules.
+- Screenshot protection or other profile-content safeguards.
 
 ### Explore and Views
 
--   Final list of 50+ channels.
--   Content moderation and publishing workflow.
--   Whether Explore supports comments, shares, follows, or other
-    engagement.
--   Whether Likes/Dislikes are reversible.
--   Whether a hidden reaction can be restored.
--   Whether Views can be disabled entirely.
--   Whether Explore content is personalised.
+- Final list of 50+ channels.
+- Content moderation and publishing workflow.
+- Whether Explore supports comments, shares, follows, or other
+  engagement.
+- Whether Likes/Dislikes are reversible.
+- Whether a hidden reaction can be restored.
+- Whether Views can be disabled entirely.
+- Whether Explore content is personalised.
 
 ### Verification and payments
 
--   Verification vendor and exact verification steps.
--   Accepted payment methods and payment provider.
--   Refund and chargeback policy.
--   Failed, pending, duplicated, or reversed payment handling.
--   Review turnaround time and appeal process.
--   Whether a profile change requires a new fee (the page says lifetime
-    verification and says review changes are not a subscription, but
-    does not specify all fee edge cases).
--   What happens to an account that fails verification.
+- Verification vendor and exact verification steps.
+- Accepted payment methods and payment provider.
+- Refund and chargeback policy.
+- Failed, pending, duplicated, or reversed payment handling.
+- Review turnaround time and appeal process.
+- Whether a profile change requires a new fee (the page says lifetime
+  verification and says review changes are not a subscription, but
+  does not specify all fee edge cases).
+- What happens to an account that fails verification.
 
 ### Take a Break
 
--   Treatment of existing chats and pending requests.
--   Whether the user can still send or receive messages while on break.
--   Whether a break has a set duration or is indefinite.
--   Whether users can reactivate discovery immediately.
+- Treatment of existing chats and pending requests.
+- Whether the user can still send or receive messages while on break.
+- Whether a break has a set duration or is indefinite.
+- Whether users can reactivate discovery immediately.
 
 ### Safety and moderation
 
--   Operational handling of Block and Report.
--   Report categories, escalation, response times, and enforcement.
--   Whether blocking removes historical messages or only prevents future
-    contact.
--   Emergency and safeguarding processes.
+- Operational handling of Block and Report.
+- Report categories, escalation, response times, and enforcement.
+- Whether blocking removes historical messages or only prevents future
+  contact.
+- Emergency and safeguarding processes.
 
 ### PWA and notifications
 
--   Supported browsers and minimum versions.
--   Exact install instructions.
--   Push notification permission flow.
--   Notification behaviour when permission is denied.
--   Offline and poor-network behaviour.
+- Supported browsers and minimum versions.
+- Exact install instructions.
+- Push notification permission flow.
+- Notification behaviour when permission is denied.
+- Offline and poor-network behaviour.
 
 ## 12. Demo versus production: important distinction
 
@@ -793,76 +806,78 @@ Before implementing or modifying a feature:
 
 ### Suggested test cases
 
--   Discovery contains seven candidates when seven eligible candidates
-    are available.
--   Discovery closes after 30 seconds.
--   The next session is unavailable until 24 hours after the previous
-    session ends.
--   Missed sessions do not accumulate.
--   A blocked profile is never shown again to the blocker.
--   Cute can be applied to multiple profiles and does not notify
-    recipients.
--   Cute does not create a chat or consume a slot.
--   A man cannot initiate more than one Ask Her Name per session.
--   A man cannot initiate if both conversation slots are occupied.
--   A man's Ask Her Name thread consumes a slot immediately.
--   A woman's pending request does not consume a slot.
--   A woman's acceptance consumes a slot.
--   A woman with two active chats receives the documented warning before
-    proceeding.
--   The oldest active conversation closes only if she chooses to
-    continue through the limit flow.
--   The opening message remains hidden until the woman enters Chat.
--   The connected profile remains unavailable before the consent step.
--   Request/chat expiry is calculated from the originating session's
-    opening time.
--   Acceptance and messages do not extend the expiry deadline.
--   Expired chats cannot be reopened.
--   Dismissing a request does not send a rejection notification.
--   Bookmarks never appear in Views.
--   A hidden reaction is not publicly displayed in Views.
--   Take a Break removes the profile from future discovery but does not
-    delete the account.
--   Profile photo or declared-gender changes trigger review.
--   Verification is required before discovery access, according to the
-    launch rules.
+- Discovery contains seven candidates when seven eligible candidates
+  are available.
+- Discovery closes after 30 seconds.
+- The next session is unavailable until 24 hours after the previous
+  session ends.
+- Missed sessions do not accumulate.
+- A blocked profile is never shown again to the blocker.
+- Cute can be applied to multiple profiles and does not notify
+  recipients.
+- Cute does not create a chat or consume a slot.
+- A man cannot initiate more than one Ask Her Name per session.
+- A man cannot initiate if both conversation slots are occupied.
+- A man's Ask Her Name thread consumes a slot immediately.
+- A woman's pending request does not consume a slot.
+- A woman's acceptance consumes a slot.
+- A woman with two active chats receives the documented warning before
+  proceeding.
+- The oldest active conversation closes only if she chooses to
+  continue through the limit flow.
+- The opening message remains hidden until the woman enters Chat.
+- The connected profile remains unavailable before the consent step.
+- Request/chat expiry is calculated from the originating session's
+  opening time.
+- Acceptance and messages do not extend the expiry deadline.
+- Expired chats cannot be reopened.
+- Dismissing a request does not send a rejection notification.
+- Bookmarks never appear in Views.
+- A hidden reaction is not publicly displayed in Views.
+- Take a Break removes the profile from future discovery but does not
+  delete the account.
+- Profile photo or declared-gender changes trigger review.
+- Verification is required before discovery access, according to the
+  launch rules.
 
 ## 14. Source coverage and research notes
 
 ### Pages inspected
 
--   [Feelinz landing page](https://feelinz.site/)
--   [Feelinz FAQ / How Feelinz Works](https://feelinz.site/#faq)
+- [Feelinz landing page](https://feelinz.site/)
+- [Feelinz FAQ / How Feelinz Works](https://feelinz.site/#faq)
 
 ### Landing-page sections reviewed
 
--   Hero and product positioning.
--   Serendipitous Seven.
--   Less Noise / More Attention.
--   Curiosity with Consent.
--   Explore.
--   Free to Feel / pricing.
--   Interactive demo description and disclaimers.
--   How Feelinz Works / FAQ.
--   Relaunch call to action and footer.
+- Hero and product positioning.
+- Serendipitous Seven.
+- Less Noise / More Attention.
+- Curiosity with Consent.
+- Explore.
+- Free to Feel / pricing.
+- Interactive demo description and disclaimers.
+- How Feelinz Works / FAQ.
+- Relaunch call to action and footer.
 
 ### FAQ coverage
 
 The page groups its FAQ into nine categories and advertises the
 following question counts:
 
-  FAQ category                               Advertised count
-  ---------------------------------------- ------------------
-  Your Serendipitous Seven                                  8
-  How your Serendipitous Seven is chosen                    3
-  Cute / private interest                                   5
-  Ask Her Name / Hellos                                     7
-  Privacy & consent                                         7
-  Conversations                                            11
-  Explore & Views                                           5
-  Verification / pricing / trust                            9
-  Using Feelinz                                             7
-  **Total**                                            **62**
+FAQ category Advertised count
+
+---
+
+Your Serendipitous Seven 8
+How your Serendipitous Seven is chosen 3
+Cute / private interest 5
+Ask Her Name / Hellos 7
+Privacy & consent 7
+Conversations 11
+Explore & Views 5
+Verification / pricing / trust 9
+Using Feelinz 7
+**Total** **62**
 
 All nine FAQ categories and their 62 advertised entries were present in
 the retrieved page text and reviewed for this document.
@@ -875,7 +890,7 @@ already deployed in production. Where the website itself says a rule is
 being finalised or a process is being prepared, that uncertainty is
 retained above.
 
-------------------------------------------------------------------------
+---
 
 **End of product context.**
 

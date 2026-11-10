@@ -46,7 +46,15 @@ type AuthContextType = {
 	handleVerificationPayment: (payload: SubscriptionParams) => Promise<void>;
 	handleLogout: () => Promise<void>;
 	handleDeleteAccount: () => Promise<void>;
-	handleGoogleResponse: (response: any, returnTo: string) => Promise<void>;
+	handleGoogleResponse: (
+		response: {
+			credential?: string;
+			id_token?: string;
+			google_token?: string;
+			code?: string;
+		},
+		returnTo: string,
+	) => Promise<void>;
 	clearUser: () => Promise<void>;
 	isLoadingAuth?: boolean;
 	isCheckingAuth?: boolean;
@@ -208,12 +216,29 @@ export default function AuthProvider({
 		}
 	};
 
-	const handleGoogleResponse = async (response: any, _returnTo: string) => {
+	const handleGoogleResponse = async (
+		response: {
+			credential?: string;
+			id_token?: string;
+			google_token?: string;
+			code?: string;
+		},
+		_returnTo: string,
+	) => {
 		setIsLoadingAuth(true);
 		try {
-			// Send the Google ID token to backend
+			const googleToken =
+				response?.credential ||
+				response?.id_token ||
+				response?.google_token ||
+				response?.code;
+
+			if (!googleToken) {
+				throw new Error("No Google token received");
+			}
+
 			const res = await axiosBaseUrl.post(`/auth/authenticate`, {
-				google_token: response.credential,
+				google_token: googleToken,
 			});
 			if (res.data?.status !== 200) {
 				throw new Error(res?.data?.message || "Authentication failed");
@@ -227,15 +252,22 @@ export default function AuthProvider({
 			if (user) {
 				setUserSession(user, authToken, false, refreshToken);
 
-				navigate("/explore", { replace: true });
-				// if (user?.first_name && user?.dob && user?.gender) {
-				// } else {
-				// 	sessionStorage.setItem("ssoRedirect", JSON.stringify(true));
-				// 	navigate(returnTo || "/user-info", { replace: true });
-				// }
+				const hasCompletedProfile = Boolean(
+					user?.first_name && user?.gender && user?.dob,
+				);
+
+				if (!hasCompletedProfile) {
+					sessionStorage.setItem("ssoRedirect", JSON.stringify(true));
+					navigate("/user-info", { replace: true });
+				} else {
+					navigate(_returnTo || "/explore", { replace: true });
+				}
 			}
-		} catch (error: any) {
-			const message = error?.message || "Failed to authenticate with Google";
+		} catch (error: unknown) {
+			const message =
+				error instanceof Error
+					? error.message
+					: "Failed to authenticate with Google";
 			showToast("error", message);
 
 			throw error;

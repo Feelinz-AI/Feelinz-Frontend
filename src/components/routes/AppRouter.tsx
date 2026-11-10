@@ -25,6 +25,7 @@ import Bookmarks from "@/app/bookmarks/page";
 import Settings from "@/app/settings/page";
 import UpdatePassword from "@/app/(auth)/forgot-password/update-password";
 import VerifyPin from "@/app/(auth)/forgot-password/verify-pin";
+import GoogleCallback from "@/app/(auth)/google-callback/page";
 import ProtectedRoute from "./ProtectedRoute";
 import withPaymentCallback from "@/hocs/withPaymentCallback";
 
@@ -38,6 +39,10 @@ const AppRouter = () => {
 				<Routes>
 					<Route element={<LayoutProvider />}>
 						<Route path="*" element={<NotFound />} />
+						<Route
+							path="/auth/google/callback"
+							element={<GoogleCallback />}
+						/>
 						<Route
 							path="/payment/*"
 							element={
