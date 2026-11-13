@@ -10,8 +10,8 @@ import {
 } from "@/constants/data";
 import { useGetUserReactions } from "@/server/actions/profile/useProfile";
 import { Modal } from "@/components/ui/components/Modal";
-import CustomIcon from "@/components/reuseables/CustomIcon";
 import { Close } from "@/constants/icons";
+import CustomIcon from "@/components/reuseables/CustomIcon";
 
 interface PublicProfileViewProps {
 	profile: Partial<UserType> | null;

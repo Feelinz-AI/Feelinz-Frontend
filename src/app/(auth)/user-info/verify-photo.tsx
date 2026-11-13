@@ -36,8 +36,9 @@ function PhotoUpload() {
 		if (isLoggingOut) return;
 		try {
 			if (getAccessToken()) {
-				setIsLoggingOut(true);
-				await handleLogout();
+				navigate("/explore", { replace: true });
+				// setIsLoggingOut(true);
+				// await handleLogout();
 			} else {
 				navigate(-1);
 			}

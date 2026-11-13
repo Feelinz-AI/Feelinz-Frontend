@@ -61,22 +61,22 @@ function ExploreContent() {
 		// let articles: ArticleType[] = [];
 		let articles: ArticleType[] = apiArticles;
 
-		if (apiArticles.length > 0) {
-			articles = apiArticles;
-		} else if (isError || (!isLoading && (!data || apiArticles.length === 0))) {
-			if (!debouncedSearch) {
-				articles = mockArticles;
-			} else {
-				const query = debouncedSearch.toLowerCase();
-				articles = mockArticles.filter(
-					(art) =>
-						art.title.toLowerCase().includes(query) ||
-						art.caption.toLowerCase().includes(query) ||
-						art.content.toLowerCase().includes(query) ||
-						art.channel.name.toLowerCase().includes(query),
-				);
-			}
-		}
+		// if (apiArticles.length > 0) {
+		// 	articles = apiArticles;
+		// } else if (isError || (!isLoading && (!data || apiArticles.length === 0))) {
+		// 	if (!debouncedSearch) {
+		// 		articles = mockArticles;
+		// 	} else {
+		// 		const query = debouncedSearch.toLowerCase();
+		// 		articles = mockArticles.filter(
+		// 			(art) =>
+		// 				art.title.toLowerCase().includes(query) ||
+		// 				art.caption.toLowerCase().includes(query) ||
+		// 				art.content.toLowerCase().includes(query) ||
+		// 				art.channel.name.toLowerCase().includes(query),
+		// 		);
+		// 	}
+		// }
 
 		if (channelParam && channelParam !== "all") {
 			articles = articles.filter(
