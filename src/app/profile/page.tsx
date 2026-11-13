@@ -247,6 +247,8 @@ function ProfileContent() {
 				isConnectedView={isConnectedView}
 				chatId={chat_id}
 				targetUserId={isConnectedView ? user_id : userInfo?.userId}
+				isIncomingRequest={Boolean(newChatRequest || state?.isIncomingRequest)}
+				notificationId={state?.notificationId}
 			/>
 		);
 	}

@@ -42,11 +42,11 @@ function MoreActions({
 	});
 
 	const onClickHandlers: { [index: number]: () => any } = {
-		// 0: () => setOpenModal("help"),
 		0: () => navigate("/bookmarks"),
+		// 0: () => setOpenModal("help"),
 		// 2: () => setOpenModal("invite"),
 		// 1: () => null,
-		1: () => navigate("/settings"),
+		// 1: () => navigate("/settings"),
 		// 2: () => navigate("/subscription"),
 	};
 

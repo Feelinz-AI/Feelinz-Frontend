@@ -179,6 +179,10 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 
 	return (
 		<div className="size-full flex flex-col bg-background overflow-hidden relative">
+			<div className="w-full bg-amber-100/80 text-foreground text-xs sm:text-sm px-4 py-2 text-center font-normal">
+				A conversation, on your terms.
+			</div>
+
 			<div className="flex-shrink-0 w-full bg-background border-b border-border/80 z-20 flex items-center pt-3 pb-4 px-4">
 				<BackArrow onHandleGoBack={() => navigate("/chat")} />
 
@@ -210,7 +214,8 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 			</div>
 
 			{!isPendingConsent && (
-				<div className="w-full bg-warning-bg/40 border-y border-warning-border/30 py-1.5 px-4 text-center text-xs sm:text-sm text-foreground font-normal">
+				<div className="w-full bg-amber-100/60 border-y border-warning-border/30 py-1.5 px-4 text-center text-xs sm:text-sm text-foreground font-normal">
+					{/* <div className="w-full bg-warning-bg/40 border-y border-warning-border/30 py-1.5 px-4 text-center text-xs sm:text-sm text-foreground font-normal"> */}
 					{formatRemainingChatCountdown(activeChat?.expires_at)}
 				</div>
 			)}

@@ -226,7 +226,7 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 
 				<div
 					className={cn(
-						"min-w-0 flex-1 bg-chat-background border border-input-100 rounded-xl py-2 px-3",
+						"min-w-0 flex-1 bg-chat-background border border-input-100 rounded-xl py-2 px-3 ",
 						"focus-within:border-gray-300 focus-within:ring-1 focus-within:ring-gray-300 transition-all shadow-xs",
 					)}
 				>
@@ -261,8 +261,8 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 					className={cn(
 						"disabled:cursor-not-allowed self-end rounded-full size-8 grid place-items-center transition shadow-xs",
 						isLocked || (!text.trim() && files.length === 0)
-							? "bg-amber-200/70 text-foreground/40 cursor-not-allowed"
-							: "bg-secondary text-foreground hover:opacity-95 active:scale-[0.99]",
+							? "bg-black/50 text-foreground/50 cursor-not-allowed"
+							: "bg-primary text-foreground hover:opacity-95 active:scale-[0.99]",
 					)}
 				>
 					<CustomIcon

@@ -4,7 +4,7 @@ import {
 	useKnowMore,
 } from "@/server/actions/home/useHome";
 import { useAppDispatch } from "@/types";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
 import { useNavigate } from "react-router-dom";
 import { useTimer } from "@/context/TimerContext";
@@ -25,23 +25,66 @@ import {
 	getActiveChats,
 	getStoredNotifications,
 	mockDiscoveryProfiles,
+	mockMaleDiscoveryProfiles,
 	saveActiveChats,
 	saveStoredNotifications,
 } from "@/constants/data";
-import useUser from "@/hooks/useUser";
 import { PickLoader } from "@/components/fallback/SkeletonLoader";
+import useUser from "@/hooks/useUser";
 
 const FabulousThree = () => {
 	const { userInfo } = useUser();
 	const dispatch = useAppDispatch();
 	const navigate = useNavigate();
-	const {
-		data: profiles = mockDiscoveryProfiles,
-		isLoading,
-		isError,
-		error,
-	} = useGetMatchingFive();
+
+	const isFemalePreference =
+		userInfo?.gender?.toLowerCase() === "female" ||
+		(
+			userInfo?.user_preference as { gender?: string }
+		)?.gender?.toLowerCase() === "male";
+
+	const { data: rawProfiles, isLoading, isError, error } = useGetMatchingFive();
+
+	const defaultProfiles = isFemalePreference
+		? mockMaleDiscoveryProfiles
+		: mockDiscoveryProfiles;
+
+	const profiles =
+		rawProfiles && rawProfiles.length > 0 ? rawProfiles : defaultProfiles;
+
+	const isFemaleUser =
+		isFemalePreference || profiles.some((p) => p.gender === "male");
 	const { data: fetchedChats } = useGetAllUserChats();
+
+	const [notifications, setNotifications] = useState<NotificationType[]>(() =>
+		getStoredNotifications(),
+	);
+
+	useEffect(() => {
+		const handleNotifsUpdate = () => {
+			setNotifications(getStoredNotifications());
+		};
+		window.addEventListener(
+			"feelinz_notifications_updated",
+			handleNotifsUpdate,
+		);
+		return () =>
+			window.removeEventListener(
+				"feelinz_notifications_updated",
+				handleNotifsUpdate,
+			);
+	}, []);
+
+	const pendingRequest = useMemo(() => {
+		return notifications.find(
+			(n) =>
+				(n.type === "new_chat_request" ||
+					n.data?.type === "new_chat_request") &&
+				(!n.data?.status || n.data?.status === "pending"),
+		);
+	}, [notifications]);
+
+	const hasPendingRequest = isFemaleUser && Boolean(pendingRequest);
 
 	const [userChats, setUserChats] = useState<UserChats[]>(() => {
 		if (fetchedChats && fetchedChats.length > 0) return fetchedChats;
@@ -247,7 +290,7 @@ const FabulousThree = () => {
 	return (
 		<div className="page-container !pt-2">
 			<div className="w-full flex-column gap-4 md:gap-6">
-				<div className="sticky top-0 z-20 bg-background py-2">
+				<div className="sticky top-0 z-20 bg-background py-2 flex flex-col gap-2.5">
 					<div className="row-flex-btwn rounded-xl bg-amber-100/80 px-4 py-3 sm:px-5 sm:py-3.5">
 						<p className="text-sm sm:text-base font-normal text-foreground tracking-normal">
 							Your Serendipitous Seven
@@ -256,6 +299,37 @@ const FabulousThree = () => {
 							{formattedTime}
 						</span>
 					</div>
+
+					{hasPendingRequest && (
+						<button
+							type="button"
+							onClick={() => {
+								if (
+									pendingRequest?.data?.sender_id &&
+									pendingRequest?.data?.chat_id
+								) {
+									navigate(
+										`/profile/${pendingRequest.data.sender_id}/${pendingRequest.data.chat_id}`,
+										{
+											state: {
+												isIncomingRequest: true,
+												newChatRequest: true,
+												notificationId: pendingRequest.id,
+												requesterName: pendingRequest.data.sender_name,
+											},
+										},
+									);
+								} else {
+									navigate("/notifications");
+								}
+							}}
+							className="w-full rounded-xl bg-amber-100/80 hover:bg-amber-200/80 transition px-4 py-3 sm:px-5 sm:py-3.5 text-center cursor-pointer active:scale-[0.99]"
+						>
+							<p className="text-sm sm:text-base font-semibold text-foreground tracking-normal">
+								A request is waiting
+							</p>
+						</button>
+					)}
 				</div>
 
 				{emptyState ? (
@@ -316,49 +390,74 @@ const FabulousThree = () => {
 											</div>
 										</div>
 
-										<div className="mt-3 grid grid-cols-2 gap-3">
-											<button
-												type="button"
-												onClick={() => handleHeartClick(profile.id)}
-												className={cn(
-													"row-flex gap-2 rounded-xl py-3 px-4 text-sm sm:text-base font-semibold text-foreground transition active:scale-[0.99]",
-													isHearted
-														? "bg-amber-200/90 ring-1 ring-accent"
-														: "bg-amber-100/80 hover:bg-amber-200/70",
-												)}
-											>
-												<CustomIcon
-													icon={isHearted ? HeartFill : LikedIcon}
-													iconSize="sm"
+										{isFemaleUser || profile.gender === "male" ? (
+											<div className="mt-3">
+												<button
+													type="button"
+													onClick={() => handleHeartClick(profile.id)}
 													className={cn(
-														"size-4 sm:size-5",
+														"row-flex gap-2 rounded-xl py-3 px-4 text-sm sm:text-base font-semibold text-foreground transition active:scale-[0.99] w-full",
 														isHearted
-															? "text-foreground fill-foreground"
-															: "text-foreground",
+															? "bg-amber-200/90 ring-1 ring-accent"
+															: "bg-amber-100/80 hover:bg-amber-200/70",
 													)}
-												/>
-												<span>Cute</span>
-											</button>
+												>
+													<CustomIcon
+														icon={isHearted ? HeartFill : LikedIcon}
+														iconSize="sm"
+														className={cn(
+															"size-4 sm:size-5",
+															isHearted
+																? "text-foreground fill-foreground"
+																: "text-foreground",
+														)}
+													/>
+													<span>Cute</span>
+												</button>
+											</div>
+										) : (
+											<div className="mt-3 grid grid-cols-2 gap-3">
+												<button
+													type="button"
+													onClick={() => handleHeartClick(profile.id)}
+													className={cn(
+														"row-flex gap-2 rounded-xl py-3 px-4 text-sm sm:text-base font-semibold text-foreground transition active:scale-[0.99]",
+														isHearted
+															? "bg-amber-200/90 ring-1 ring-accent"
+															: "bg-amber-100/80 hover:bg-amber-200/70",
+													)}
+												>
+													<CustomIcon
+														icon={isHearted ? HeartFill : LikedIcon}
+														iconSize="sm"
+														className={cn(
+															"size-4 sm:size-5",
+															isHearted
+																? "text-foreground fill-foreground"
+																: "text-foreground",
+														)}
+													/>
+													<span>Cute</span>
+												</button>
 
-											<button
-												type="button"
-												disabled={isAskDisabled}
-												onClick={() => {
-													if (isAskDisabled) return;
-													// 	setSelectedProfile(profile);
-													// handleCheck();
-													handleAskHerName(profile);
-												}}
-												className={cn(
-													"row-flex rounded-xl py-3 px-4 text-sm sm:text-base font-semibold transition",
-													isAskDisabled
-														? "bg-muted text-white cursor-not-allowed"
-														: "bg-secondary text-secondary-foreground hover:opacity-90 active:scale-[0.99]",
-												)}
-											>
-												{actionLabel}
-											</button>
-										</div>
+												<button
+													type="button"
+													disabled={isAskDisabled}
+													onClick={() => {
+														if (isAskDisabled) return;
+														handleAskHerName(profile);
+													}}
+													className={cn(
+														"row-flex rounded-xl py-3 px-4 text-sm sm:text-base font-semibold transition",
+														isAskDisabled
+															? "bg-muted text-white cursor-not-allowed"
+															: "bg-secondary text-secondary-foreground hover:opacity-90 active:scale-[0.99]",
+													)}
+												>
+													{actionLabel}
+												</button>
+											</div>
+										)}
 
 										<p className="mt-2.5 text-center text-xs sm:text-sm text-foreground-100">
 											{index + 1} of {profiles.length}

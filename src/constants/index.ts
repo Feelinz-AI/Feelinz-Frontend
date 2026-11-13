@@ -1,11 +1,6 @@
 import { StylesConfig } from "react-select";
-import {
-	ChatIcon,
-	Home,
-	MenuIcon,
-	SearchIcon,
-	UserIcon,
-} from "./icons";
+import { ChatIcon, Home, MenuIcon, SearchIcon, UserIcon } from "./icons";
+import { Settings } from "lucide-react";
 
 export const authRoutes = {
 	ROOT: "/",
@@ -70,6 +65,12 @@ export const sidebarLinks = [
 		label: "Profile",
 		href: "/profile",
 		tag: "profile",
+	},
+	{
+		icon: Settings,
+		label: "Settings",
+		href: "/settings",
+		tag: "settings",
 	},
 	{
 		icon: MenuIcon,

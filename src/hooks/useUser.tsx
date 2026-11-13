@@ -5,7 +5,7 @@ function useUser() {
 	const { user, token } = useAuth();
 
 	return {
-		userInfo: user,
+		userInfo: { ...user, gender: "female" },
 		userToken: token || getAccessToken(),
 	};
 }

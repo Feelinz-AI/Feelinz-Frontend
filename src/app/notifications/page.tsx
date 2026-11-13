@@ -1,6 +1,17 @@
 import useEmptyState from "@/hooks/useEmptyState";
 import BackArrow from "@/components/reuseables/BackArrow";
 import { NotificationSkeleton } from "@/components/fallback/SkeletonLoader";
+import { useGetAllNotifications } from "@/server/actions/utils/useUtils";
+import {
+	getStoredNotifications,
+	markAllNotificationsAsRead,
+	markNotificationAsRead,
+} from "@/constants/data";
+import { showToast } from "@/lib/utils";
+import { debounce } from "lodash";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useInView } from "react-intersection-observer";
+import { useNavigate } from "react-router-dom";
 import {
 	ExpiredIcon,
 	LoadMoreIcon,
@@ -9,20 +20,6 @@ import {
 	NewSessionIcon,
 	VerifiedBgIcon,
 } from "@/constants/icons";
-import { useGetAllNotifications } from "@/server/actions/utils/useUtils";
-import {
-	getActiveChats,
-	getStoredNotifications,
-	markAllNotificationsAsRead,
-	markNotificationAsRead,
-	saveActiveChats,
-	updateNotificationStatus,
-} from "@/constants/data";
-import { showToast } from "@/lib/utils";
-import { debounce } from "lodash";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useInView } from "react-intersection-observer";
-import { useNavigate } from "react-router-dom";
 
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
@@ -31,16 +28,26 @@ import utc from "dayjs/plugin/utc";
 dayjs.extend(relativeTime);
 dayjs.extend(utc);
 
-type PostType = keyof typeof PostTypeIcon;
+type PostType =
+	| "new_chat_request"
+	| "new_chat_request_accept"
+	| "new_channel_post"
+	| "new_message"
+	| "expired_chat"
+	| "new_session"
+	| "verify_account";
+
+// type PostType = keyof typeof PostTypeIcon;
 
 const PostTypeIcon = {
 	new_chat_request: LoveIcon,
 	new_chat_request_accept: LoveIcon,
-	new_channel_post: NewPostIcon,
+
 	new_message: NewPostIcon,
 	expired_chat: ExpiredIcon,
 	new_session: NewSessionIcon,
 	verify_account: VerifiedBgIcon,
+	new_channel_post: NewPostIcon,
 } as const;
 
 function Notifications() {
@@ -74,7 +81,11 @@ function Notifications() {
 	}, []);
 
 	const flattenedNotifications = useMemo(
-		() => data?.pages?.flatMap((page: any) => page?.notifications) || [],
+		() =>
+			data?.pages?.flatMap(
+				(page: { notifications?: NotificationType[] }) =>
+					page?.notifications || [],
+			) || [],
 		[data],
 	);
 
@@ -129,13 +140,18 @@ function Notifications() {
 			const postType = (post?.data?.type || post?.type) as PostType;
 			switch (postType) {
 				case "new_channel_post":
-					navigate(`/explore/${post?.data?.article_id || "art-exp-001"}`);
+					navigate(`/explore/${post?.data?.article_id || "art-exp-002"}`);
 					break;
 				case "new_chat_request":
 					navigate(
-						`/profile/${post?.data?.sender_id || "usr-disc-001"}/${post?.data?.chat_id || "chat-disc-001"}`,
+						`/profile/${post?.data?.sender_id || "usr-disc-008"}/${post?.data?.chat_id || "chat-disc-008"}`,
 						{
-							state: { newChatRequest: true },
+							state: {
+								isIncomingRequest: true,
+								newChatRequest: true,
+								notificationId: post?.id,
+								requesterName: post?.data?.sender_name,
+							},
 						},
 					);
 					break;
@@ -162,75 +178,6 @@ function Notifications() {
 		},
 		[navigate],
 	);
-
-	const handleAcceptRequest = useCallback(
-		(post: NotificationType) => {
-			markNotificationAsRead(post?.id);
-			const chatId = post?.data?.chat_id || `chat-disc-${Date.now()}`;
-			const activeChats = getActiveChats();
-			const activeCount = activeChats.filter(
-				(c) => c.status === "active",
-			).length;
-
-			if (activeCount >= 2) {
-				showToast(
-					"info",
-					"You have 2 active conversations. Please view the request to manage your slots.",
-				);
-				navigate(
-					`/profile/${post?.data?.sender_id || "usr-disc-001"}/${chatId}`,
-					{
-						state: { newChatRequest: true },
-					},
-				);
-				return;
-			}
-
-			const existingIndex = activeChats.findIndex((c) => c.chat_id === chatId);
-			if (existingIndex >= 0) {
-				const updated = [...activeChats];
-				updated[existingIndex] = {
-					...updated[existingIndex],
-					status: "active",
-					is_consented: true,
-				};
-				saveActiveChats(updated);
-			} else {
-				const newChat: UserChats = {
-					chat_id: chatId,
-					other_user: {
-						id: post?.data?.sender_id || "usr-disc-001",
-						name: post?.data?.sender_name || "Someone",
-						first_name: post?.data?.sender_name?.split(" ")[0] || "Someone",
-						occupation: post?.data?.sender_occupation || "Creative director",
-						location: "Lagos, Nigeria",
-						avatar:
-							post?.data?.sender_avatar ||
-							"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
-					},
-					last_message: post?.data?.content || "Hello! Let's connect.",
-					status: "active",
-					expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
-					is_consented: true,
-					created_at: new Date().toISOString(),
-				};
-				saveActiveChats([newChat, ...activeChats]);
-			}
-
-			updateNotificationStatus(post?.id, "accepted");
-			showToast(
-				"success",
-				`Accepted ${post?.data?.sender_name || "user"}'s chat request!`,
-			);
-			navigate(`/chat/${chatId}`);
-		},
-		[navigate],
-	);
-
-	const handleDismissRequest = useCallback((post: NotificationType) => {
-		updateNotificationStatus(post?.id, "rejected");
-		showToast("info", "Request dismissed.");
-	}, []);
 
 	return (
 		<section className="flex-column gap-6 md:gap-8 page-container max-w-2xl mx-auto">
@@ -276,21 +223,22 @@ function Notifications() {
 					<ul className="flex flex-col w-full divide-y divide-border">
 						{notificationsList.map((post) => {
 							const postType = (post?.data?.type || post?.type) as PostType;
-							const Icon = PostTypeIcon[postType] || NewPostIcon;
 							const isUnread = !post?.read_at;
-							const time = dayjs
-								.utc(post?.updated_at || post?.created_at)
-								.fromNow();
 							const avatar = post?.data?.sender_avatar;
-							const isPendingRequest =
-								postType === "new_chat_request" &&
-								(!post?.data?.status || post?.data?.status === "pending");
 							const isAcceptedRequest =
 								postType === "new_chat_request" &&
 								post?.data?.status === "accepted";
 							const isRejectedRequest =
 								postType === "new_chat_request" &&
 								post?.data?.status === "rejected";
+							const isPendingRequest =
+								postType === "new_chat_request" &&
+								(!post?.data?.status || post?.data?.status === "pending");
+
+							const Icon = PostTypeIcon[postType] || NewPostIcon;
+							const time = dayjs
+								.utc(post?.updated_at || post?.created_at)
+								.fromNow();
 
 							return (
 								<li
@@ -298,170 +246,102 @@ function Notifications() {
 									onClick={() => {
 										if (isUnread) markNotificationAsRead(post?.id);
 									}}
-									className="py-4.5 sm:py-5 flex items-start gap-3.5 transition hover:bg-neutral-50/50 dark:hover:bg-neutral-900/30 px-1 sm:px-2 rounded-lg"
+									className="py-5 sm:py-6 flex flex-col items-start text-left border-b border-border/80 last:border-b-0"
 								>
-									<div className="relative shrink-0 mt-0.5">
-										{avatar ? (
-											<img
-												src={avatar}
-												alt={post?.data?.sender_name || "User"}
-												className="size-10 rounded-full object-cover border border-border/50"
-											/>
-										) : (
-											<div className="size-10 rounded-full bg-secondary/10 flex items-center justify-center">
-												<Icon className="size-5 text-foreground" />
-											</div>
-										)}
-										{isUnread && (
-											<span
-												className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-accent ring-2 ring-background"
-												title="Unread"
-											/>
-										)}
-									</div>
+									<p className="text-base sm:text-lg text-foreground font-normal leading-snug">
+										{post?.data?.message || "You have a new update."}
+									</p>
 
-									<div className="flex-1 min-w-0">
-										<p className="text-sm sm:text-base text-foreground font-normal leading-snug">
-											{post?.data?.message || "You have a new update."}
-										</p>
-
-										{post?.data?.content && postType !== "new_message" && (
-											<p className="text-xs sm:text-sm text-foreground-100 mt-1 line-clamp-2">
-												{post?.data.content}
-											</p>
-										)}
-
-										<div className="mt-2.5 flex flex-wrap items-center gap-3">
-											{postType === "new_message" && (
+									<div className="mt-3">
+										{postType === "new_chat_request" &&
+											(isAcceptedRequest ? (
 												<button
 													type="button"
 													onClick={(e) => {
 														e.stopPropagation();
 														handleLinkAction(post);
 													}}
-													className="text-xs sm:text-sm font-semibold text-foreground underline underline-offset-4 hover:opacity-80 transition cursor-pointer"
+													className="text-sm font-semibold text-foreground underline underline-offset-4 hover:opacity-80 transition cursor-pointer"
 												>
 													Open Chat
 												</button>
-											)}
-
-											{postType === "new_channel_post" && (
+											) : (
 												<button
 													type="button"
 													onClick={(e) => {
 														e.stopPropagation();
 														handleLinkAction(post);
 													}}
-													className="text-xs sm:text-sm font-semibold text-foreground underline underline-offset-4 hover:opacity-80 transition cursor-pointer"
+													className="text-sm font-semibold text-foreground underline underline-offset-4 hover:opacity-80 transition cursor-pointer"
 												>
-													Read
+													Check him out
 												</button>
-											)}
+											))}
 
-											{postType === "new_chat_request" && (
-												<>
-													{isPendingRequest && (
-														<div className="flex flex-wrap items-center gap-2">
-															<button
-																type="button"
-																onClick={(e) => {
-																	e.stopPropagation();
-																	handleAcceptRequest(post);
-																}}
-																className="bg-primary text-foreground font-semibold px-3.5 py-1 rounded-full text-xs hover:opacity-90 active:scale-95 transition cursor-pointer"
-															>
-																Chat
-															</button>
-															<button
-																type="button"
-																onClick={(e) => {
-																	e.stopPropagation();
-																	handleDismissRequest(post);
-																}}
-																className="border border-border text-foreground-100 hover:text-foreground font-medium px-3 py-1 rounded-full text-xs transition cursor-pointer"
-															>
-																Dismiss
-															</button>
-															<button
-																type="button"
-																onClick={(e) => {
-																	e.stopPropagation();
-																	handleLinkAction(post);
-																}}
-																className="text-xs font-semibold text-foreground underline underline-offset-4 hover:opacity-80 transition cursor-pointer ml-1"
-															>
-																View Profile First
-															</button>
-														</div>
-													)}
-													{isAcceptedRequest && (
-														<div className="flex items-center gap-2">
-															<span className="text-[11px] font-medium text-emerald-700 bg-emerald-100 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-full">
-																Accepted
-															</span>
-															<button
-																type="button"
-																onClick={(e) => {
-																	e.stopPropagation();
-																	handleLinkAction(post);
-																}}
-																className="text-xs font-semibold text-foreground underline underline-offset-4 hover:opacity-80 transition cursor-pointer"
-															>
-																Open Chat
-															</button>
-														</div>
-													)}
-													{isRejectedRequest && (
-														<span className="text-xs text-foreground-100 italic">
-															Dismissed
-														</span>
-													)}
-												</>
-											)}
+										{postType === "new_message" && (
+											<button
+												type="button"
+												onClick={(e) => {
+													e.stopPropagation();
+													handleLinkAction(post);
+												}}
+												className="text-sm font-semibold text-foreground underline underline-offset-4 hover:opacity-80 transition cursor-pointer"
+											>
+												Open Chat
+											</button>
+										)}
 
-											{postType === "new_chat_request_accept" && (
-												<button
-													type="button"
-													onClick={(e) => {
-														e.stopPropagation();
-														handleLinkAction(post);
-													}}
-													className="text-xs sm:text-sm font-semibold text-foreground underline underline-offset-4 hover:opacity-80 transition cursor-pointer"
-												>
-													Open Chat
-												</button>
-											)}
+										{postType === "new_channel_post" && (
+											<button
+												type="button"
+												onClick={(e) => {
+													e.stopPropagation();
+													handleLinkAction(post);
+												}}
+												className="text-sm font-semibold text-foreground underline underline-offset-4 hover:opacity-80 transition cursor-pointer"
+											>
+												Read
+											</button>
+										)}
 
-											{postType === "new_session" && (
-												<button
-													type="button"
-													onClick={(e) => {
-														e.stopPropagation();
-														handleLinkAction(post);
-													}}
-													className="text-xs sm:text-sm font-semibold text-foreground underline underline-offset-4 hover:opacity-80 transition cursor-pointer"
-												>
-													Go Home
-												</button>
-											)}
+										{postType === "new_chat_request_accept" && (
+											<button
+												type="button"
+												onClick={(e) => {
+													e.stopPropagation();
+													handleLinkAction(post);
+												}}
+												className="text-sm font-semibold text-foreground underline underline-offset-4 hover:opacity-80 transition cursor-pointer"
+											>
+												Open Chat
+											</button>
+										)}
 
-											{postType === "verify_account" && (
-												<button
-													type="button"
-													onClick={(e) => {
-														e.stopPropagation();
-														handleLinkAction(post);
-													}}
-													className="text-xs sm:text-sm font-semibold text-foreground underline underline-offset-4 hover:opacity-80 transition cursor-pointer"
-												>
-													View Profile
-												</button>
-											)}
-										</div>
+										{postType === "new_session" && (
+											<button
+												type="button"
+												onClick={(e) => {
+													e.stopPropagation();
+													handleLinkAction(post);
+												}}
+												className="text-sm font-semibold text-foreground underline underline-offset-4 hover:opacity-80 transition cursor-pointer"
+											>
+												Open Session
+											</button>
+										)}
 
-										<p className="text-[11px] text-foreground-100 mt-2">
-											{time}
-										</p>
+										{postType === "verify_account" && (
+											<button
+												type="button"
+												onClick={(e) => {
+													e.stopPropagation();
+													handleLinkAction(post);
+												}}
+												className="text-sm font-semibold text-foreground underline underline-offset-4 hover:opacity-80 transition cursor-pointer"
+											>
+												View Profile
+											</button>
+										)}
 									</div>
 								</li>
 							);
