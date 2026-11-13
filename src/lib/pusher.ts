@@ -7,7 +7,7 @@ window.Pusher = Pusher;
 Pusher.logToConsole = true;
 
 const echo = new Echo({
-	broadcaster: "reverb",
+	broadcaster: import.meta.env.VITE_BROADCAST_DRIVER || "reverb",
 	key: import.meta.env.VITE_REVERB_APP_KEY,
 	wsHost: import.meta.env.VITE_REVERB_HOST,
 	wsPort: import.meta.env.VITE_REVERB_PORT,

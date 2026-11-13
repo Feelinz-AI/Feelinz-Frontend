@@ -23,7 +23,8 @@ export const useGetAllArticles = ({ searchValue }: { searchValue: string }) => {
 				page: pageParam as number,
 				query: searchValue,
 			}),
-		getNextPageParam: (lastPage: PaginatedResponse) => {
+		// getNextPageParam: (lastPage: PaginatedResponse<ArticleType[]>) => {
+		getNextPageParam: (lastPage: GetAllArticlesResponse) => {
 			const currentPage = lastPage.data.current_page;
 			const lastPageNumber = lastPage.data.last_page;
 
@@ -32,7 +33,7 @@ export const useGetAllArticles = ({ searchValue }: { searchValue: string }) => {
 			}
 			return undefined;
 		},
-		getPreviousPageParam: (firstPage: PaginatedResponse) => {
+		getPreviousPageParam: (firstPage: GetAllArticlesResponse) => {
 			const currentPage = firstPage.data.current_page;
 			if (currentPage > 1) {
 				// Prevent going below page 1
@@ -62,11 +63,10 @@ export const useGetAllChannels = () => {
 	return useQuery({
 		queryKey: exploreQueryKeys.channels(),
 		queryFn: () => exploreApi.getAllChannels(),
-		select: (data) => {
-			return (data?.data ?? data) as Channel[];
+		select: (data: GetAllChannelsResponse) => {
+			return data.data as Channel[];
 		},
 		staleTime: 5 * 60 * 1000,
-		retry: 2,
 	});
 };
 
@@ -87,16 +87,13 @@ const updateArticleInCache = (
 	articleId: string,
 	updater: (article: ArticleType) => ArticleType,
 ) => {
-	queryClient.setQueryData(
-		exploreQueryKeys.detail(articleId),
-		(old: any) => {
-			if (!old) return old;
-			if (old.data) {
-				return { ...old, data: updater(old.data) };
-			}
-			return updater(old);
-		},
-	);
+	queryClient.setQueryData(exploreQueryKeys.detail(articleId), (old: any) => {
+		if (!old) return old;
+		if (old.data) {
+			return { ...old, data: updater(old.data) };
+		}
+		return updater(old);
+	});
 
 	queryClient.setQueriesData(
 		{ queryKey: exploreQueryKeys.infiniteAll() },
@@ -318,7 +315,9 @@ export const useSubscribeToChannel = () => {
 			exploreApi.addChannelToFavorite({ channel_id }),
 		onMutate: async ({ channel_id }) => {
 			await queryClient.cancelQueries({ queryKey: exploreQueryKeys.all });
-			await queryClient.cancelQueries({ queryKey: exploreQueryKeys.channels() });
+			await queryClient.cancelQueries({
+				queryKey: exploreQueryKeys.channels(),
+			});
 
 			const previousChannels = queryClient.getQueryData(
 				exploreQueryKeys.channels(),

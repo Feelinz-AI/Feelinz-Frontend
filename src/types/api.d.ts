@@ -27,7 +27,6 @@ interface UserPreferenceType {
 	location?: string | null;
 	education: string | null;
 	zodiac: string | null;
-	location: string | null;
 	faith: string | null;
 	is_verified: number;
 	created_at: string;
@@ -66,12 +65,12 @@ interface UserType {
 
 	paid: boolean;
 	phone: string | null;
+	google_id: string | null;
 	avatar: string | null;
 	cover_pic: string | null;
 	selfie: string | null;
 	bio: string | null;
 	city: string | null;
-	location?: string | null;
 	height: string | null;
 	size: string | null;
 	education: string | null;
@@ -79,16 +78,17 @@ interface UserType {
 	social_type: string | null;
 	updated_at: string;
 	active_chats: number;
-	roles: Role[];
-	current_plan: any;
 	user_preference: UserPreferenceType;
 
-	userId: string | null;
-	full_name: string | null;
-	is_email_verified: boolean;
-	in_chat?: boolean;
-	chat_id?: string | null;
-	chats?: UserChats[];
+	// userId: string | null;
+	// full_name: string | null;
+	// is_email_verified: boolean;
+	// in_chat?: boolean;
+	// chat_id?: string | null;
+	// chats?: UserChats[];
+	// location?: string | null;
+	// roles: Role[];
+	// current_plan: any;
 
 	// "fee_status": "WAIVED",
 	// "registration_stage": "SET_PASSWORD",
@@ -105,3 +105,42 @@ interface UserInfoParams {
 	dob: string;
 	gender: string;
 }
+
+interface ApiResponse<T = any> {
+	message: string;
+	status: number;
+	data: T;
+}
+
+interface PaginationData<T = any> {
+	current_page: number;
+	data: T;
+	first_page_url: string | null;
+	from: number | null;
+	last_page: number;
+	last_page_url: string | null;
+	links: Array<{
+		url: string | null;
+		label: string;
+		active: boolean;
+	}>;
+	next_page_url: string | null;
+	path: string;
+	per_page: number;
+	prev_page_url: string | null;
+	to: number | null;
+	total: number;
+}
+
+interface PaginatedResponse<T = any> extends ApiResponse<PaginationData<T>> {}
+interface PagesType<T = any> {
+	pages: PaginatedResponse<T>[];
+	pageParams: number[];
+}
+
+// Define the full API response structure
+// interface PaginatedResponse {
+// 	message: string;
+// 	status: number;
+// 	data: PaginationData;
+// }

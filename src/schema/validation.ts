@@ -29,10 +29,15 @@ export const UserProfileSchema = yup.object().shape({
 			const isValidFormat = dayjs(value, "DD-MM-YYYY", true).isValid();
 			return isValidFormat;
 		})
-		.test("past-date", "Date of birth must be in the past", (value) => {
-			if (!value) return false;
-			return dayjs(value, "DD-MM-YYYY").isBefore(dayjs());
-		}),
+		.test(
+			"past-date",
+			"Date of birth must be in the past",
+			// "The dob field must be a date before today.",
+			(value) => {
+				if (!value) return false;
+				return dayjs(value, "DD-MM-YYYY", true).isBefore(dayjs(), "day");
+			},
+		),
 	// .test("min-age", "You must be at least 18 years old", (value) => {
 	// 	if (!value) return false;
 	// 	return dayjs().diff(dayjs(value, "D-M-YYYY"), "year") >= 18;

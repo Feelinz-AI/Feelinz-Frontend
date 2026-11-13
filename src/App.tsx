@@ -4,6 +4,7 @@ import AuthProvider from "./context/AuthContext";
 import AppRouter from "./components/routes/AppRouter";
 import GlobalProvider from "./components/providers/GlobalProvider";
 import UserLocationProvider from "./context/LocationContext";
+import ErrorBoundary from "./components/fallback/ErrorBoundary";
 
 import "@/styles/globals.css";
 import "@/styles/index.css";
@@ -27,7 +28,9 @@ function App() {
 	return (
 		<Router>
 			<NuqsAdapter>
-				<AppWrapper />
+				<ErrorBoundary fullScreen>
+					<AppWrapper />
+				</ErrorBoundary>
 			</NuqsAdapter>
 		</Router>
 	);

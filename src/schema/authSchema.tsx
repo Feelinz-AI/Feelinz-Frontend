@@ -12,7 +12,7 @@ export const SignUpSchema = yup.object().shape({
 		.required("Password is required")
 		.matches(
 			passwordRegex,
-			"Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character"
+			"Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character",
 		)
 		.min(8, "Password must be at least 8 characters"),
 	confirm_password: yup
@@ -39,7 +39,7 @@ export const ResetPasswordSchema = yup.object().shape({
 		.required("Password is required")
 		.matches(
 			passwordRegex,
-			"Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character"
+			"Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character",
 		)
 		.min(8, "Password must be at least 8 characters"),
 	password_confirmation: yup

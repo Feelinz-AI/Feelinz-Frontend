@@ -27,19 +27,24 @@ function PhotoUpload() {
 	const { state } = useLocation();
 	const [file, setFile] = useState<File | null>(null);
 	const [imgSrc, setImgSrc] = useState<ImageSource | null>(null);
+	const [isLoggingOut, setIsLoggingOut] = useState(false);
 	const [verifyPhotoType, setVerifyPhotoType] = useState<"selfie" | "profile">(
 		state?.type || "profile",
 	);
 
 	const handleBackToLogin = async () => {
+		if (isLoggingOut) return;
 		try {
 			if (getAccessToken()) {
+				setIsLoggingOut(true);
 				await handleLogout();
 			} else {
 				navigate(-1);
 			}
 		} catch {
 			navigate("/signin");
+		} finally {
+			setIsLoggingOut(false);
 		}
 	};
 
@@ -149,8 +154,13 @@ function PhotoUpload() {
 
 	return (
 		<>
-			<div className="w-full flex items-center justify-start -mb-2 hidden">
-				<BackArrow onHandleGoBack={handleBackToLogin} />
+			<div
+				className={cn(
+					"absolute left-4 top-2 w-full flex items-center gap-2 justify-start -mb-2",
+					isLoggingOut && "pointer-events-none opacity-60",
+				)}
+			>
+				<BackArrow disabled={isLoggingOut} onHandleGoBack={handleBackToLogin} />
 			</div>
 
 			<div
@@ -283,16 +293,19 @@ function PhotoUpload() {
 			<CustomButton
 				type="submit"
 				title={
-					isPending
-						? isUploadPhoto
-							? "Uploading..."
-							: "Verifying..."
-						: isUploadPhoto
-							? "Upload Photo"
-							: "Upload Selfie"
+					isLoggingOut
+						? "Logging out..."
+						: isPending
+							? isUploadPhoto
+								? "Uploading..."
+								: "Verifying..."
+							: isUploadPhoto
+								? "Upload Photo"
+								: "Upload Selfie"
 				}
+				isLoading={isLoggingOut}
 				className="w-full mt-4"
-				disabled={isPending || !file}
+				disabled={isPending || isLoggingOut || !file}
 				onClick={onSubmit}
 				aria-label="Submit Image"
 			/>

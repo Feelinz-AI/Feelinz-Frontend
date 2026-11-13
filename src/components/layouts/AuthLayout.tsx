@@ -1,4 +1,5 @@
 import CustomIcon from "@/components/reuseables/CustomIcon";
+import ErrorBoundary from "@/components/fallback/ErrorBoundary";
 import { Logo } from "@/constants/icons";
 import { cn } from "@/lib/utils";
 import { Outlet, useLocation } from "react-router-dom";
@@ -12,7 +13,7 @@ export default function AuthLayout() {
 		<div
 			className={cn(
 				"relative flex-column lg:grid  bg-background size-full overflow-x-hidden",
-				showOnboardingScreens && " grid-cols-2"
+				showOnboardingScreens && " grid-cols-2",
 			)}
 		>
 			{showOnboardingScreens && (
@@ -25,7 +26,7 @@ export default function AuthLayout() {
 
 			<div
 				className={cn(
-					"relative w-full max-lg:h-full grid place-items-center flex-column gap-4 p-6 lg:py-8 sm:gap-6 overflow-y-auto"
+					"relative w-full max-lg:h-full grid place-items-center flex-column gap-4 p-6 lg:py-8 sm:gap-6 overflow-y-auto",
 				)}
 			>
 				<div className="relative min-w-[280px] flex-1 grid place-items-center w-full max-w-[420px] lg:max-w-[410px]">
@@ -34,7 +35,9 @@ export default function AuthLayout() {
 							<CustomIcon icon={Logo} className="w-[100px] md:h-[34px]" />
 						)}
 						<div className="w-full flex-column min-h-[max(300px,_50vh)] gap-4 md:gap-5  items-center">
-							<Outlet />
+							<ErrorBoundary resetKeys={[pathname]}>
+								<Outlet />
+							</ErrorBoundary>
 						</div>
 					</div>
 				</div>

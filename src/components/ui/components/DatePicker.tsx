@@ -1,5 +1,5 @@
 import * as React from "react";
-import { format, getMonth, getYear, setMonth, setYear } from "date-fns";
+import { format, getMonth, getYear, isValid, setMonth, setYear } from "date-fns";
 import { Calendar as CalendarIcon } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -22,6 +22,9 @@ interface DatePickerProps {
 	endYear?: number;
 	placeholder?: string;
 }
+const toValidDate = (d: Date | null | undefined): Date | null =>
+	d && isValid(d) ? d : null;
+
 export function DatePicker({
 	value,
 	onChange,
@@ -29,10 +32,10 @@ export function DatePicker({
 	endYear = getYear(new Date()),
 	placeholder = "Select date",
 }: DatePickerProps) {
-	const [date, setDate] = React.useState<Date | null>(value || null);
+	const [date, setDate] = React.useState<Date | null>(() => toValidDate(value));
 
 	React.useEffect(() => {
-		setDate(value || null);
+		setDate(toValidDate(value));
 	}, [value]);
 
 	const months = [
@@ -54,22 +57,26 @@ export function DatePicker({
 		(_, i) => startYear + i,
 	);
 
-	const displayDate = date || new Date();
+	const displayDate = toValidDate(date) || new Date();
 
 	const handleMonthChange = (month: string) => {
 		const newDate = setMonth(displayDate, months.indexOf(month));
-		setDate(newDate);
-		onChange(newDate);
+		if (isValid(newDate)) {
+			setDate(newDate);
+			onChange(newDate);
+		}
 	};
 
 	const handleYearChange = (year: string) => {
 		const newDate = setYear(displayDate, parseInt(year));
-		setDate(newDate);
-		onChange(newDate);
+		if (isValid(newDate)) {
+			setDate(newDate);
+			onChange(newDate);
+		}
 	};
 
 	const handleSelect = (selectedDate: Date | undefined) => {
-		if (selectedDate) {
+		if (selectedDate && isValid(selectedDate)) {
 			setDate(selectedDate);
 			onChange(selectedDate);
 		}
@@ -82,7 +89,7 @@ export function DatePicker({
 					type="button"
 					className="select-trigger row-flex-btwn w-full gap-4 text-left font-normal cursor-pointer"
 				>
-					{date ? (
+					{date && isValid(date) ? (
 						<span>{format(date, "PPP")}</span>
 					) : (
 						<span className="mt-0.5 text-placeholder font-light">
@@ -131,12 +138,12 @@ export function DatePicker({
 
 				<Calendar
 					mode="single"
-					selected={date || undefined}
+					selected={toValidDate(date) || undefined}
 					onSelect={handleSelect}
 					initialFocus
 					month={displayDate}
 					onMonthChange={(newMonth) => {
-						if (date) {
+						if (date && isValid(newMonth)) {
 							setDate(newMonth);
 							onChange(newMonth);
 						}

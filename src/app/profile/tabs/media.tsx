@@ -19,6 +19,7 @@ import { authRoutes } from "@/constants";
 import { cn, showToast } from "@/lib/utils";
 import { Link, useParams } from "react-router-dom";
 
+import { mockUserMedia } from "@/constants/data";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import useEmptyState from "@/hooks/useEmptyState";
 import useUser from "@/hooks/useUser";
@@ -28,7 +29,6 @@ import advancedFormat from "dayjs/plugin/advancedFormat";
 import CustomButton from "@/components/reuseables/CustomButton";
 import useHandleImageUpload from "@/hooks/useHandleImageUpload";
 import images from "@/constants/images";
-import { mockUserMedia } from "@/constants/data";
 
 dayjs.extend(advancedFormat);
 
@@ -59,7 +59,7 @@ function Media({ isMyProfile }: Props) {
 		if (fetchedMedia.length > 0) {
 			userMedia.push(...fetchedMedia);
 		} else if (isMyProfile || !user_id) {
-			userMedia.push(...mockUserMedia);
+			// userMedia.push(...mockUserMedia);
 		}
 
 		const canAddMedia = userMedia.length < 5;
@@ -214,7 +214,7 @@ function Media({ isMyProfile }: Props) {
 							)}
 
 							{userMedia?.map((media: MediaType, idx: number) => {
-								const isUserMedia = media?.user_id === userInfo?.userId;
+								const isUserMedia = media?.user_id === userInfo?.id;
 
 								return (
 									<div

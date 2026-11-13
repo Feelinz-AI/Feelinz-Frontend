@@ -152,8 +152,7 @@ const userInfoRegister = async (
 	payload: UserInfoParams,
 ): Promise<AxiosResponse["data"]> => {
 	try {
-		// const response = await axiosInstance.put("/user", payload);
-		const response = await axiosInstance.put("/onboarding/profile", payload);
+		const response = await axiosInstance.put("/user", payload);
 
 		return response.data;
 	} catch (error) {

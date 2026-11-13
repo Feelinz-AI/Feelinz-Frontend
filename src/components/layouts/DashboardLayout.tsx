@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { isConversationRoute, isProfileRoute } from "@/lib/routes";
 import Footer from "./Footer";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
+import ErrorBoundary from "@/components/fallback/ErrorBoundary";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 
@@ -72,10 +73,12 @@ export default function DashboardLayout() {
 
 				<ScrollContext.Provider value={{ scrollRef }}>
 					<div ref={scrollRef} className="page-height">
-						<Suspense fallback={<FallbackLoader />}>
-							{!hideHeader && <Header />}
-							<Outlet />
-						</Suspense>
+						<ErrorBoundary resetKeys={[pathname]}>
+							<Suspense fallback={<FallbackLoader />}>
+								{!hideHeader && <Header />}
+								<Outlet />
+							</Suspense>
+						</ErrorBoundary>
 					</div>
 				</ScrollContext.Provider>
 

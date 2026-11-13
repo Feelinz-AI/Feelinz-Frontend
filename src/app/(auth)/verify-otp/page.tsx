@@ -34,10 +34,10 @@ function VerifyOTP() {
 
 	const userEmail =
 		state?.email ?? user?.email ?? pendingVerification?.email ?? "";
-	const userId =
-		state?.userId ?? user?.userId ?? pendingVerification?.userId ?? "";
+	const userId = state?.userId ?? user?.id ?? pendingVerification?.userId ?? "";
 
 	const abortControllerRef = useRef<AbortController | null>(null);
+	const hasAutoSentRef = useRef(false);
 
 	const [countdown, setCountdown] = useState<number>(() => {
 		if (typeof window !== "undefined") {
@@ -59,6 +59,60 @@ function VerifyOTP() {
 			navigate("/signup", { replace: true });
 		}
 	}, [userEmail, userId, navigate]);
+
+	useEffect(() => {
+		const needsOtp = pendingVerification
+			? Boolean(pendingVerification.needsOtp)
+			: Boolean(state?.fromLogin);
+		if (!needsOtp || !userEmail || !userId || hasAutoSentRef.current) return;
+
+		hasAutoSentRef.current = true;
+		const controller = new AbortController();
+		abortControllerRef.current = controller;
+
+		const sendInitialOtp = async () => {
+			setIsResending(true);
+			setError(null);
+			try {
+				await handleResendOtp(userEmail, userId, {
+					signal: controller.signal,
+				});
+				const newExpiry = Date.now() + COUNTDOWN_DURATION * 1000;
+				if (typeof window !== "undefined") {
+					sessionStorage.setItem("otp_timer_expiry", String(newExpiry));
+					sessionStorage.setItem(
+						"pending_verification",
+						JSON.stringify({ email: userEmail, userId }),
+					);
+				}
+				setCountdown(COUNTDOWN_DURATION);
+			} catch (err: unknown) {
+				const errorObj = err as { name?: string; message?: string };
+				if (
+					errorObj?.name === "AbortError" ||
+					errorObj?.name === "CanceledError"
+				) {
+					return;
+				}
+				setError(errorObj?.message || "Failed to send OTP. Please try again.");
+			} finally {
+				setIsResending(false);
+			}
+		};
+
+		sendInitialOtp();
+
+		return () => {
+			controller.abort();
+			hasAutoSentRef.current = false;
+		};
+	}, [
+		handleResendOtp,
+		pendingVerification,
+		state?.fromLogin,
+		userEmail,
+		userId,
+	]);
 
 	useEffect(() => {
 		if (countdown <= 0) {

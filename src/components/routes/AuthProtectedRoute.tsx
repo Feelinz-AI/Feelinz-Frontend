@@ -15,7 +15,9 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 
 	const hasToken = Boolean(getAccessToken() || getRefreshToken());
 	const checking =
-		Boolean(isCheckingAuth) || user === undefined || (hasToken && user === null);
+		Boolean(isCheckingAuth) ||
+		user === undefined ||
+		(hasToken && user === null);
 
 	const PROTECTED_ROUTES: RouteCondition[] = [
 		{
@@ -29,7 +31,7 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 		{ path: "/verify-pin", shouldRedirect: (user) => !!user },
 		{ path: "/recover-password", shouldRedirect: (user) => !!user },
 		{ path: "/update-password", shouldRedirect: (user) => !!user },
-		{ path: "/verify-otp", shouldRedirect: (user) => !!user.is_email_verified },
+		{ path: "/verify-otp", shouldRedirect: (user) => !!user.is_verified },
 	];
 
 	const AUTH_ROUTES_SET = useMemo(
@@ -51,18 +53,13 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 		AUTH_ROUTES_SET.has(pathname) &&
 		routeConfig?.shouldRedirect?.(user)
 	) {
-		const ssoRedirect =
-			typeof window !== "undefined"
-				? sessionStorage.getItem("ssoRedirect")
-				: null;
-		const shouldRedirectSSO = ssoRedirect ? JSON.parse(ssoRedirect) : false;
+		const hasCompletedProfile = Boolean(
+			user?.first_name && user?.gender && user?.dob,
+		);
 
-		if (shouldRedirectSSO && pathname !== "/user-info") {
-			sessionStorage.removeItem("ssoRedirect");
-			return <Navigate to="/user-info" replace />;
-		}
-
-		return <Navigate to="/explore" replace />;
+		return (
+			<Navigate to={hasCompletedProfile ? "/explore" : "/user-info"} replace />
+		);
 	}
 
 	return children;

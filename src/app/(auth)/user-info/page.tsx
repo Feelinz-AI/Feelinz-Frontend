@@ -10,21 +10,27 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/AuthContext";
 import { DatePicker } from "@/components/ui/components/DatePicker";
 import dayjs from "dayjs";
+import useUser from "@/hooks/useUser";
+import { parseDob } from "@/lib/date";
+
+type GenderType = "male" | "female" | "other" | undefined;
 
 interface ProfileFormValues {
 	firstName: string;
 	dob: string;
-	gender: "male" | "female" | "other" | undefined; // Allow null initially
+	gender: GenderType; // Allow null initially
 }
 
 function UserInfo() {
 	const navigate = useNavigate();
 	const { handleUpdateUserProfile, isLoadingAuth } = useAuth();
+	const { userInfo } = useUser();
 
 	const onSubmit = async (values: ProfileFormValues) => {
+		const parsedDob = parseDob(values.dob);
 		const data = {
 			first_name: values.firstName,
-			dob: values.dob,
+			dob: parsedDob ? parsedDob.format("DD-MM-YYYY") : values.dob,
 			gender: values.gender as string,
 		};
 
@@ -41,9 +47,9 @@ function UserInfo() {
 		setFieldValue,
 	} = useFormik<ProfileFormValues>({
 		initialValues: {
-			firstName: "",
-			dob: "",
-			gender: undefined,
+			firstName: userInfo?.first_name || "",
+			dob: parseDob(userInfo?.dob)?.format("DD-MM-YYYY") ?? "",
+			gender: (userInfo?.gender as GenderType) || undefined,
 		},
 		validationSchema: UserProfileSchema,
 		onSubmit,
@@ -78,10 +84,11 @@ function UserInfo() {
 									<div className="flex-column gap-0.5">
 										<Label className="labelStyles">Date of Birth</Label>
 										<DatePicker
-											value={values.dob ? dayjs(values.dob).toDate() : null}
-											onChange={(date: any) => {
-												const formattedDate = dayjs(date).format("DD-MM-YYYY");
-												setFieldValue("dob", formattedDate);
+											value={parseDob(values.dob)?.toDate() ?? null}
+											onChange={(date: Date) => {
+												const parsed = dayjs(date);
+												if (!parsed.isValid()) return;
+												setFieldValue("dob", parsed.format("DD-MM-YYYY"));
 											}}
 										/>
 									</div>

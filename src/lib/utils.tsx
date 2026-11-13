@@ -8,6 +8,7 @@ import {
 import { clsx, type ClassValue } from "clsx";
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
+import { extractErrorMessage } from "./errorUtils";
 
 export function cn(...inputs: ClassValue[]) {
 	return twMerge(clsx(inputs));
@@ -68,14 +69,16 @@ export function showToast(type: ToastType, message: string, desc?: string) {
 		</div>,
 		{
 			className: `sonner-toast sonner-toast-${type}`, // Add type-specific class
-		}
+		},
 	);
 }
 
-export const handleApiError = (error: any, message?: string) => {
+export const handleApiError = (error: any) => {
+	const message = extractErrorMessage(error, error?.message);
+
 	console.error(`API Error - ${message}:`, error);
 	if (error.response) {
-		// Server returned a responnse not in the 200 range
+		// Server returned a response not in the 200 range
 		console.error("Error Response data:", error.response.data);
 		console.error("Response status:", error.response.status);
 		throw error.response.data;

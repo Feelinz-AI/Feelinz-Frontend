@@ -18,6 +18,7 @@ import {
 } from "@/lib/axios";
 import { showToast } from "@/lib/utils";
 import { extractErrorMessage } from "@/lib/errorUtils";
+import { getFullName } from "@/lib";
 
 type AuthContextType = {
 	user?: UserType | null;
@@ -102,10 +103,7 @@ export default function AuthProvider({
 			const currentAccessToken = getAccessToken() || "";
 			const currentUser = await setUserSession(res.data, currentAccessToken);
 
-			if (
-				!currentUser.is_email_verified &&
-				!window.location.search.includes("sso")
-			) {
+			if (!currentUser.is_verified && !window.location.search.includes("sso")) {
 				navigate("/verify-otp");
 			} else if (window.location.pathname === "/verify-otp") {
 				navigate("/explore");
@@ -148,12 +146,12 @@ export default function AuthProvider({
 		): Promise<UserType> => {
 			const currentUser = {
 				...user,
-				is_verified: true,
-				status: "active",
-				userId: user.id,
-				full_name: `${user.first_name || "Unknown"} ${user.last_name}`,
+				// is_verified: 1,
+				// status: "active",
+				// gender: "female",
 				// is_email_verified: ssoAuth || Boolean(user.is_verified),
-				is_email_verified: true,
+				userId: user.id,
+				full_name: getFullName(user),
 			};
 
 			setUser(currentUser);
@@ -185,8 +183,8 @@ export default function AuthProvider({
 
 			const user = res.data?.user;
 			const authToken = res.data?.token;
-			const refreshToken = res.data?.refresh_token || res.data?.refreshToken;
-			const message = "Logged In successfully";
+			// const refreshToken = res.data?.refresh_token || res.data?.refreshToken;
+			const message = res?.message || "Logged In successfully";
 
 			if (!user) throw new Error("Error signing in");
 
@@ -194,10 +192,46 @@ export default function AuthProvider({
 				{ ...user, active_chats: res?.data?.active_chats },
 				authToken,
 				false,
-				refreshToken,
+				// refreshToken,
 			);
 
 			showToast("success", message);
+
+			if (!user.is_verified) {
+				if (typeof window !== "undefined") {
+					sessionStorage.setItem(
+						"pending_verification",
+						JSON.stringify({
+							email: user?.email,
+							userId: user?.id || "",
+							needsOtp: true,
+						}),
+					);
+				}
+				navigate("/verify-otp", {
+					replace: true,
+					state: {
+						email: user?.email,
+						userId: user?.id || "",
+						fromLogin: true,
+					},
+				});
+				return;
+			}
+
+			const hasCompletedProfile = Boolean(
+				user?.first_name && user?.gender && user?.dob,
+			);
+
+			// navigate(
+			// 	hasCompletedProfile
+			// 		? returnTo && returnTo !== "/"
+			// 			? returnTo
+			// 			: "/explore"
+			// 		: "/user-info",
+			// 	{ replace: true },
+			// );
+
 			navigate(returnTo && returnTo !== "/" ? returnTo : "/explore", {
 				replace: true,
 			});
@@ -257,7 +291,6 @@ export default function AuthProvider({
 				);
 
 				if (!hasCompletedProfile) {
-					sessionStorage.setItem("ssoRedirect", JSON.stringify(true));
 					navigate("/user-info", { replace: true });
 				} else {
 					navigate(_returnTo || "/explore", { replace: true });
@@ -284,7 +317,7 @@ export default function AuthProvider({
 
 			if (!res?.data || res?.status !== 200)
 				throw new Error(res?.message || "User registration failed");
-			const user = res.data?.user;
+			const user = res.data?.user || res.data;
 			const email = user?.email;
 			const userId = user?.id || "";
 

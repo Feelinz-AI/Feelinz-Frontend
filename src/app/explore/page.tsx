@@ -5,21 +5,13 @@ import {
 	useGetAllChannels,
 } from "@/server/actions/explore/useExplore";
 import { useInView } from "react-intersection-observer";
-import {
-	Suspense,
-	useCallback,
-	useContext,
-	useEffect,
-	useMemo,
-} from "react";
+import { Suspense, useCallback, useContext, useEffect, useMemo } from "react";
 import { parseAsString, useQueryState } from "nuqs";
 import { useDebounce } from "@/hooks/useDebounce";
 import { setPosts } from "@/redux/features/postSlice";
 import { DocumentIcon, LoadMoreIcon } from "@/constants/icons";
 import { debounce } from "lodash";
 import { ScrollContext } from "@/components/layouts/DashboardLayout";
-import Search from "@/components/reuseables/Search";
-import Post from "../_components/Post";
 import { mockArticles, mockChannels } from "@/constants/data";
 import {
 	Select,
@@ -30,6 +22,8 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import Search from "@/components/reuseables/Search";
+import Post from "../_components/Post";
 
 function ExploreContent() {
 	const dispatch = useAppDispatch();
@@ -62,9 +56,10 @@ function ExploreContent() {
 	const flattenedArticles = useMemo(() => {
 		const apiArticles =
 			data?.pages.flatMap(
-				(page: PaginatedResponse) => page?.data?.data ?? [],
+				(page: GetAllArticlesResponse) => page?.data?.data ?? [],
 			) ?? [];
-		let articles: ArticleType[] = [];
+		// let articles: ArticleType[] = [];
+		let articles: ArticleType[] = apiArticles;
 
 		if (apiArticles.length > 0) {
 			articles = apiArticles;
@@ -93,24 +88,25 @@ function ExploreContent() {
 	}, [data, isError, isLoading, debouncedSearch, channelParam]);
 
 	const availableChannels = useMemo(() => {
-		const channelsMap = new Map<string, { id: number; name: string }>();
+		// const channelsMap = new Map<string, { id: number; name: string }>();
 		const baseChannels =
 			Array.isArray(channelsData) && channelsData.length > 0
 				? channelsData
-				: mockChannels;
+				: [];
 
-		baseChannels.forEach((ch) =>
-			channelsMap.set(String(ch.id), { id: ch.id, name: ch.name }),
-		);
-		mockArticles.forEach((art) => {
-			if (art.channel?.id) {
-				channelsMap.set(String(art.channel.id), {
-					id: art.channel.id,
-					name: art.channel.name,
-				});
-			}
-		});
-		return Array.from(channelsMap.values());
+		// baseChannels.forEach((ch) =>
+		// 	channelsMap.set(String(ch.id), { id: ch.id, name: ch.name }),
+		// );
+		// mockArticles.forEach((art) => {
+		// 	if (art.channel?.id) {
+		// 		channelsMap.set(String(art.channel.id), {
+		// 			id: art.channel.id,
+		// 			name: art.channel.name,
+		// 		});
+		// 	}
+		// });
+		// return Array.from(channelsMap.values());
+		return baseChannels;
 	}, [channelsData]);
 
 	useEffect(() => {
@@ -192,7 +188,7 @@ function ExploreContent() {
 								setChannelParam(val === "all" ? null : val)
 							}
 						>
-							<SelectTrigger className="w-full h-11 rounded-xl border border-input-100 bg-background px-4 py-2 text-sm text-foreground shadow-xs transition hover:border-foreground-100 focus:ring-1 focus:ring-primary/20">
+							<SelectTrigger className="w-full h-11 rounded-xl border border-input-100 bg-background px-4 py-2 text-sm text-foreground shadow-xs transition hover:border-foreground-100 focus:ring-1 focus:ring-gray-600">
 								<SelectValue placeholder="All channels" />
 							</SelectTrigger>
 							<SelectContent className="rounded-xl border border-border bg-background shadow-lg max-h-60 overflow-y-auto">
@@ -294,7 +290,7 @@ function ExploreContent() {
 									setSearchParam(null);
 									setChannelParam(null);
 								}}
-								className="rounded-full px-5 py-2 text-xs sm:text-sm font-medium border-border hover:bg-background-100 transition active:scale-95"
+								className="rounded-full px-5"
 							>
 								{channelParam && channelParam !== "all"
 									? "View all channels"
@@ -305,7 +301,7 @@ function ExploreContent() {
 								type="button"
 								variant="outline"
 								onClick={() => refetch()}
-								className="rounded-full px-5 py-2 text-xs sm:text-sm font-medium border-border hover:bg-background-100 transition active:scale-95"
+								className="rounded-full px-5"
 							>
 								Refresh
 							</Button>
