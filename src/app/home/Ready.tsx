@@ -22,18 +22,14 @@ const ReadyState = () => {
 		try {
 			const res = await createNewSession();
 
-			if (res?.status === 200) {
-				dispatch(setCurrentHomeScreen("active"));
-				localStorage.setItem("currentSessionState", "active");
+			if (res) {
 				resetTimer("fabulousFiveTimer", DEFAULT_DISCOVERY_SESSION); // Reset timer to 30 seconds
-				return;
+				localStorage.setItem("currentSessionState", "active");
+				dispatch(setCurrentHomeScreen("active"));
 			}
 		} catch (error) {
 			console.error("Failed to create session:", error);
 		}
-		dispatch(setCurrentHomeScreen("active"));
-		localStorage.setItem("currentSessionState", "active");
-		resetTimer("fabulousFiveTimer", DEFAULT_DISCOVERY_SESSION);
 	};
 
 	return (

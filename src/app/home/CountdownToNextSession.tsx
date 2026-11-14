@@ -20,7 +20,8 @@ import {
 const CountdownToNextSession = () => {
 	const dispatch = useAppDispatch();
 	const { mutateAsync: checkSessionStatus } = useCheckSessionStatus();
-	const { data: sessionData } = useSessionStatusQuery(true);
+	const { data: sessionData, dataUpdatedAt: sessionDataUpdatedAt } =
+		useSessionStatusQuery(true);
 	const { createTimer, resetTimer } = useTimer();
 
 	const storedRemaining = getDiscoverySessionRemainingSeconds();
@@ -58,6 +59,17 @@ const CountdownToNextSession = () => {
 	useEffect(() => {
 		if (!sessionData) return;
 
+		const endedAtStr = localStorage.getItem("discovery_session_ended_at");
+		const endedAtMs = endedAtStr ? parseInt(endedAtStr, 10) : 0;
+		if (
+			endedAtMs &&
+			!Number.isNaN(endedAtMs) &&
+			sessionDataUpdatedAt > 0 &&
+			sessionDataUpdatedAt < endedAtMs
+		) {
+			return;
+		}
+
 		const sessionStatus = sessionData?.status;
 		const timeFromBackend = sessionData?.countdown;
 
@@ -75,17 +87,19 @@ const CountdownToNextSession = () => {
 			const seconds = Math.min(rawSeconds, maxCadenceSeconds);
 
 			if (seconds > 0) {
-				markDiscoverySessionEnded(
-					Date.now() - (SESSION_CADENCE_MS - seconds * 1000),
-				);
-				resetTimer("nextSessionTimer", seconds);
+				if (Math.abs(seconds - timeLeft) > 2) {
+					markDiscoverySessionEnded(
+						Date.now() - (SESSION_CADENCE_MS - seconds * 1000),
+					);
+					resetTimer("nextSessionTimer", seconds);
+				}
 			} else {
 				clearDiscoverySession();
 				resetTimer("nextSessionTimer", 0);
 				dispatch(setCurrentHomeScreen("ready"));
 			}
 		}
-	}, [sessionData, resetTimer, dispatch]);
+	}, [sessionData, sessionDataUpdatedAt, timeLeft, resetTimer, dispatch]);
 
 	return (
 		<>

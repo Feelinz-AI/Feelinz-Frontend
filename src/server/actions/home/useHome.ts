@@ -23,7 +23,7 @@ export const useSessionStatusQuery = (enabled: boolean = true) => {
 			const res = await matchApi.checkSessionStatus();
 			return res?.data;
 		},
-		refetchInterval: 60000,
+		refetchInterval: 60000, // 1 minute
 		refetchOnWindowFocus: true,
 		enabled,
 		staleTime: 30000,
@@ -57,6 +57,9 @@ export const useCreateNewSession = () => {
 			const message = data.data?.message || "Matching session started.";
 			showToast("success", message);
 			queryClient.invalidateQueries({ queryKey: homeQueryKeys.matchingFive() });
+			queryClient.invalidateQueries({
+				queryKey: homeQueryKeys.sessionStatus(),
+			});
 		},
 	});
 };

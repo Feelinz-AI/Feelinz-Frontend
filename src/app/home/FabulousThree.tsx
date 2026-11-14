@@ -1,10 +1,12 @@
 import {
+	homeQueryKeys,
 	useGetMatchingFive,
 	useHeartUser,
 	useKnowMore,
 } from "@/server/actions/home/useHome";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAppDispatch } from "@/types";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
 import { useNavigate } from "react-router-dom";
 import { useTimer } from "@/context/TimerContext";
@@ -37,6 +39,9 @@ const FabulousThree = () => {
 	const { userInfo } = useUser();
 	const dispatch = useAppDispatch();
 	const navigate = useNavigate();
+
+	const queryClient = useQueryClient();
+	const hasExpiredRef = useRef(false);
 
 	const isFemalePreference =
 		userInfo?.gender?.toLowerCase() === "female" ||
@@ -137,11 +142,14 @@ const FabulousThree = () => {
 	const { createTimer, resetTimer } = useTimer();
 
 	const handleTimerExpire = useCallback(() => {
+		if (hasExpiredRef.current) return;
+		hasExpiredRef.current = true;
 		markDiscoverySessionEnded();
 		// DEV/TESTING: 3 mins (180s) countdown instead of 24 hours (revert to 24 * 60 * 60 for production)
 		resetTimer("nextSessionTimer", SESSION_CADENCE_SECONDS);
 		dispatch(setCurrentHomeScreen("expired"));
-	}, [dispatch, resetTimer]);
+		queryClient.invalidateQueries({ queryKey: homeQueryKeys.sessionStatus() });
+	}, [dispatch, resetTimer, queryClient]);
 
 	const { timeLeft } = createTimer({
 		key: "fabulousFiveTimer",

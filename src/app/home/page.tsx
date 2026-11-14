@@ -1,5 +1,9 @@
 import { useEffect, useRef } from "react";
-import { useSessionStatusQuery } from "@/server/actions/home/useHome";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+	homeQueryKeys,
+	useSessionStatusQuery,
+} from "@/server/actions/home/useHome";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
 import { useAppDispatch, useAppSelector } from "@/types";
 import { TimerProvider } from "@/context/TimerContext";
@@ -23,12 +27,12 @@ import withActiveStatusProtection from "@/hocs/withActiveStatusProtection";
 function Home() {
 	const { currentHomeScreen } = useAppSelector((state) => state.appState);
 	const dispatch = useAppDispatch();
+	const queryClient = useQueryClient();
 	const currentHomeScreenRef = useRef(currentHomeScreen);
 	currentHomeScreenRef.current = currentHomeScreen;
 
-	const { data: sessionData } = useSessionStatusQuery(
-		currentHomeScreen !== "break",
-	);
+	const { data: sessionData, dataUpdatedAt: sessionDataUpdatedAt } =
+		useSessionStatusQuery(currentHomeScreen !== "break");
 
 	useEffect(() => {
 		localStorage.setItem("currentSessionState", currentHomeScreen);
@@ -36,6 +40,17 @@ function Home() {
 
 	useEffect(() => {
 		if (!sessionData || currentHomeScreenRef.current === "break") return;
+
+		const endedAtStr = localStorage.getItem("discovery_session_ended_at");
+		const endedAtMs = endedAtStr ? parseInt(endedAtStr, 10) : 0;
+		if (
+			endedAtMs &&
+			!Number.isNaN(endedAtMs) &&
+			sessionDataUpdatedAt > 0 &&
+			sessionDataUpdatedAt < endedAtMs
+		) {
+			return;
+		}
 
 		const sessionStatus = sessionData?.status;
 		const countdown = sessionData?.countdown;
@@ -52,7 +67,7 @@ function Home() {
 						Date.now() - (SESSION_CADENCE_MS - seconds * 1000),
 					);
 					dispatch(setCurrentHomeScreen("expired"));
-				} else {
+				} else if (currentHomeScreenRef.current !== "active") {
 					clearDiscoverySession();
 					dispatch(setCurrentHomeScreen("ready"));
 				}
@@ -60,8 +75,10 @@ function Home() {
 				dispatch(setCurrentHomeScreen("expired"));
 			}
 		} else if (sessionStatus === "ready") {
-			clearDiscoverySession();
-			dispatch(setCurrentHomeScreen("ready"));
+			if (currentHomeScreenRef.current !== "active") {
+				clearDiscoverySession();
+				dispatch(setCurrentHomeScreen("ready"));
+			}
 		} else if (sessionStatus === "active") {
 			const remaining = getDiscoverySessionRemainingSeconds();
 			const activeTarget = localStorage.getItem("fabulousFiveTimer_targetTime");
@@ -72,11 +89,14 @@ function Home() {
 			if (remaining > 0 || isWindowPassed) {
 				markDiscoverySessionEnded();
 				dispatch(setCurrentHomeScreen("expired"));
+				queryClient.invalidateQueries({
+					queryKey: homeQueryKeys.sessionStatus(),
+				});
 			} else if (currentHomeScreenRef.current !== "expired") {
 				dispatch(setCurrentHomeScreen("active"));
 			}
 		}
-	}, [sessionData, dispatch]);
+	}, [sessionData, sessionDataUpdatedAt, dispatch, queryClient]);
 
 	useEffect(() => {
 		if (currentHomeScreenRef.current === "break") return;
@@ -104,6 +124,9 @@ function Home() {
 				if (!Number.isNaN(activeMs) && Date.now() >= activeMs) {
 					markDiscoverySessionEnded();
 					dispatch(setCurrentHomeScreen("expired"));
+					queryClient.invalidateQueries({
+						queryKey: homeQueryKeys.sessionStatus(),
+					});
 					return;
 				}
 			}
@@ -113,7 +136,7 @@ function Home() {
 		} else {
 			dispatch(setCurrentHomeScreen("ready"));
 		}
-	}, [dispatch]);
+	}, [dispatch, queryClient]);
 
 	// if (isCheckingSession && isLoadingRef.current)
 	// 	return (
