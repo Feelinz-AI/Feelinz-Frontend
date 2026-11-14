@@ -1,0 +1,151 @@
+import { useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import echo from "@/lib/pusher";
+import useUser from "@/hooks/useUser";
+import { useGetAllUserChats } from "@/server/actions/chat/useChat";
+import { useGetAllNotifications } from "@/server/actions/utils/useUtils";
+import { chatQueryKeys, utilsQueryKeys } from "@/server/actions/queryKeys";
+
+interface RealtimeChatEvent {
+	chat_id?: string;
+	sender_id?: string;
+	type?: string;
+	data?: {
+		type?: string;
+		chat_id?: string;
+	};
+}
+
+const CHAT_NOTIFICATION_TYPES = new Set([
+	"new_message",
+	"new_chat_request",
+	"new_chat_request_accept",
+]);
+
+export function useRealtimeNotifications() {
+	const { userInfo } = useUser();
+	const { pathname } = useLocation();
+	const queryClient = useQueryClient();
+	const [hasRealtimeChatEvent, setHasRealtimeChatEvent] = useState(false);
+
+	const { data: chats = [] } = useGetAllUserChats();
+	const { data: notificationsData } = useGetAllNotifications();
+
+	const notifications = useMemo(
+		() =>
+			notificationsData?.pages?.flatMap(
+				(page: { notifications?: NotificationType[] }) =>
+					page?.notifications || [],
+			) || [],
+		[notificationsData],
+	);
+
+	const unreadNotificationsCount = useMemo(
+		() => notifications.filter((n) => !n?.read_at).length,
+		[notifications],
+	);
+
+	const hasUnreadChatFromServer = useMemo(() => {
+		const hasUnreadCount = chats.some(
+			(chat) => Number((chat as { unread_count?: number })?.unread_count || 0) > 0,
+		);
+		if (hasUnreadCount) return true;
+
+		return notifications.some((n) => {
+			if (n?.read_at) return false;
+			const type = n?.data?.type || n?.type || "";
+			return CHAT_NOTIFICATION_TYPES.has(type);
+		});
+	}, [chats, notifications]);
+
+	useEffect(() => {
+		if (pathname.startsWith("/chat")) {
+			setHasRealtimeChatEvent(false);
+		}
+	}, [pathname]);
+
+	const chatIdsKey = useMemo(
+		() =>
+			chats
+				.map((c) => c.chat_id)
+				.filter(Boolean)
+				.join(","),
+		[chats],
+	);
+
+	useEffect(() => {
+		const userId = userInfo?.id;
+		if (!userId) return;
+
+		const joinedChannels: string[] = [];
+
+		const handleIncomingEvent = (event: RealtimeChatEvent) => {
+			const incomingChatId = event?.chat_id || event?.data?.chat_id;
+			const eventType = event?.type || event?.data?.type;
+			const isFromSelf = Boolean(event?.sender_id && event.sender_id === userId);
+			const isViewingSameChat =
+				Boolean(incomingChatId) && pathname === `/chat/${incomingChatId}`;
+
+			if (
+				!isFromSelf &&
+				!isViewingSameChat &&
+				(!eventType || CHAT_NOTIFICATION_TYPES.has(eventType))
+			) {
+				setHasRealtimeChatEvent(true);
+			}
+
+			queryClient.invalidateQueries({ queryKey: chatQueryKeys.all });
+			if (incomingChatId) {
+				queryClient.invalidateQueries({
+					queryKey: chatQueryKeys.messages(incomingChatId),
+				});
+			}
+			queryClient.invalidateQueries({
+				queryKey: utilsQueryKeys.notifications.all(),
+			});
+			queryClient.invalidateQueries({
+				queryKey: utilsQueryKeys.notifications.infinite(),
+			});
+		};
+
+		try {
+			const userChannelName = `App.Models.User.${userId}`;
+			const userChannel = echo.private(userChannelName);
+			joinedChannels.push(userChannelName);
+
+			userChannel.notification((notification: RealtimeChatEvent) => {
+				handleIncomingEvent(notification);
+			});
+			userChannel.listen("ChatMessageSent", handleIncomingEvent);
+
+			const chatIds = chatIdsKey ? chatIdsKey.split(",") : [];
+			for (const chatId of chatIds) {
+				const chatChannelName = `chat.${chatId}`;
+				const chatChannel = echo.private(chatChannelName);
+				joinedChannels.push(chatChannelName);
+				chatChannel.listen("ChatMessageSent", handleIncomingEvent);
+			}
+		} catch (error) {
+			void error;
+		}
+
+		return () => {
+			for (const channelName of joinedChannels) {
+				try {
+					echo.leave(channelName);
+				} catch (error) {
+					void error;
+				}
+			}
+		};
+	}, [userInfo?.id, chatIdsKey, pathname, queryClient]);
+
+	return {
+		hasNewChat: hasUnreadChatFromServer || hasRealtimeChatEvent,
+		unreadNotificationsCount,
+	};
+}
+
+export default useRealtimeNotifications;
+

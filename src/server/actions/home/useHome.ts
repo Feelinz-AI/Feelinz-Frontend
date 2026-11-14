@@ -7,17 +7,17 @@ import { chatQueryKeys, homeQueryKeys } from "@/server/actions/queryKeys";
 export { homeQueryKeys };
 
 export const useGetMatchingFive = () => {
-	return useQuery({
+	return useQuery<GetDiscoveryProfilesResponse, Error, DiscoveryProfile[]>({
 		queryKey: homeQueryKeys.matchingFive(),
 		queryFn: () => matchApi.getMatchingFive(),
 		select(data) {
-			return data.data as UserType[];
+			return data.data;
 		},
 	});
 };
 
 export const useSessionStatusQuery = (enabled: boolean = true) => {
-	return useQuery({
+	return useQuery<GetCheckSessionResponse, Error, CheckSessionType | null>({
 		queryKey: homeQueryKeys.sessionStatus(),
 		queryFn: async () => {
 			const res = await matchApi.checkSessionStatus();
@@ -32,13 +32,14 @@ export const useSessionStatusQuery = (enabled: boolean = true) => {
 
 export const useCheckSessionStatus = () => {
 	return useMutation({
+		mutationKey: homeQueryKeys.sessionStatus(),
 		mutationFn: () => matchApi.checkSessionStatus(),
 		onError: (error: any) => {
 			console.error("[Session Status Error]", error);
 			const message = error?.message || "Something went wrong";
 			showToast("error", message);
 		},
-		onSuccess: (_data) => {},
+		onSuccess: (_data: GetCheckSessionResponse) => {},
 	});
 };
 
@@ -52,9 +53,8 @@ export const useCreateNewSession = () => {
 			const message = error?.message || "Something went wrong";
 			showToast("error", message);
 		},
-		onSuccess: (data) => {
-			console.log("[Create Session data]", data);
-			const message = data?.data?.message || "Matching session started";
+		onSuccess: (data: CreateNewSessionResponse) => {
+			const message = data.data?.message || "Matching session started.";
 			showToast("success", message);
 			queryClient.invalidateQueries({ queryKey: homeQueryKeys.matchingFive() });
 		},
@@ -72,7 +72,7 @@ export const useKnowMore = () => {
 			const message = extractErrorMessage(error, "Failed to start chat");
 			showToast("info", message);
 		},
-		onSuccess: () => {
+		onSuccess: (_data: KnowMoreRequestResponse) => {
 			queryClient.invalidateQueries({
 				queryKey: chatQueryKeys.lists(),
 			});
@@ -94,7 +94,7 @@ export const useHeartUser = () => {
 			const message = error?.message || "Something went wrong";
 			showToast("info", message);
 		},
-		onSuccess: (data) => {
+		onSuccess: (data: HeartUserResponse) => {
 			console.log("[Heart User data]", data);
 		},
 	});

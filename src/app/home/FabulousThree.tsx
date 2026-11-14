@@ -124,7 +124,8 @@ const FabulousThree = () => {
 	const isTwoSlotsFull = activeChatsCount >= 2;
 	// const activeChatsCount = userInfo?.active_chats ?? userChats.length;
 
-	const { mutateAsync: knowMoreMutation } = useKnowMore();
+	const { mutateAsync: knowMoreMutation, isPending: isKnowMorePending } =
+		useKnowMore();
 	const { mutateAsync: heartUserMutation } = useHeartUser();
 	// const { mutateAsync: retrieveRandomChat } = useRetrieveRandomChat();
 
@@ -190,16 +191,21 @@ const FabulousThree = () => {
 	);
 
 	const handleAskHerName = useCallback(
-		(profile: UserType) => {
+		async (profile: DiscoveryProfile) => {
 			if (isTwoSlotsFull) return;
 
 			try {
-				knowMoreMutation({ profile_id: profile.id }).catch(() => {});
+				const res = await knowMoreMutation({ profile_id: profile.id });
+				const chatId = (res as any)?.id || res?.data?.id;
+
+				if (chatId) {
+					setOpenProfileModal(false);
+					navigate(`/chat/${chatId}`);
+				}
 			} catch (error) {
 				void error;
 			}
 
-			// const chat_id = res?.data?.id;
 			// if (chat_id) {
 			// 	setOpenProfileModal(false);
 			// 	setSelectedProfile(null);
@@ -207,9 +213,9 @@ const FabulousThree = () => {
 			// 	resetTimer("nextSessionTimer", 24 * 60 * 60);
 			// 	navigate(`/chat/${chat_id}`, { replace: true });
 
-			const chatId =
-				// profile.chat_id || `chat-disc-${profile.id.replace("usr-disc-", "")}`;
-				profile?.chat_id || "";
+			// const chatId =
+			// profile.chat_id || `chat-disc-${profile.id.replace("usr-disc-", "")}`;
+			// profile?.chat_id || "";
 			// const displayName =
 			// 	profile.first_name ||
 			// 	(profile as { name?: string }).name?.split(" ")[0] ||
@@ -272,9 +278,9 @@ const FabulousThree = () => {
 			// 	}
 			// }
 
-			chatId && navigate(`/chat/${chatId}`);
+			// chatId && navigate(`/chat/${chatId}`);
 		},
-		[isTwoSlotsFull, knowMoreMutation, userInfo, navigate],
+		[isTwoSlotsFull, knowMoreMutation, navigate],
 	);
 
 	const { emptyState } = useEmptyState({
@@ -350,7 +356,7 @@ const FabulousThree = () => {
 				) : (
 					<div className="flex-column pb-9">
 						<ul className="flex-column gap-7">
-							{profiles?.map((profile: UserType, index: number) => {
+							{profiles?.map((profile, index: number) => {
 								const isHearted = heartedProfiles.includes(profile.id);
 								const isAlreadyInChat =
 									// Boolean(profile.in_chat) ||
@@ -378,17 +384,14 @@ const FabulousThree = () => {
 										: buttonLabel;
 
 								const image =
-									profile.avatar ||
-									profile.cover_pic ||
-									images.fallback_post_image ||
-									undefined;
+									profile.selfie || images.fallback_post_image || undefined;
 
 								return (
 									<li key={profile.id} className="flex-column">
 										<div className="relative overflow-hidden rounded-xl bg-background-100 shadow-card">
 											<img
 												src={image}
-												alt={profile.occupation || "User's profile"}
+												alt={""}
 												className="w-full h-[420px] sm:h-[460px] md:h-[480px] object-center object-cover"
 											/>
 
@@ -455,7 +458,7 @@ const FabulousThree = () => {
 
 												<button
 													type="button"
-													disabled={isAskDisabled}
+													disabled={isAskDisabled || isKnowMorePending}
 													onClick={() => {
 														if (isAskDisabled) return;
 														handleAskHerName(profile);

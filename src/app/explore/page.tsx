@@ -59,8 +59,14 @@ function ExploreContent() {
 			data?.pages.flatMap(
 				(page: GetAllArticlesResponse) => page?.data?.data ?? [],
 			) ?? [];
-		// let articles: ArticleType[] = [];
-		let articles: ArticleType[] = apiArticles;
+
+		const seenIds = new Set<string | number>();
+		let articles: ArticleType[] = [];
+		for (const article of apiArticles) {
+			if (article?.id == null || seenIds.has(article.id)) continue;
+			seenIds.add(article.id);
+			articles.push(article);
+		}
 
 		// if (apiArticles.length > 0) {
 		// 	articles = apiArticles;

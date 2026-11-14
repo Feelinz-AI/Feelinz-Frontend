@@ -4,10 +4,12 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { footerTabs } from "@/constants";
 import { setSelectedTab } from "@/redux/features/appSlice";
 import { useEffect, useRef } from "react";
+import useRealtimeNotifications from "@/hooks/useRealtimeNotifications";
 
 const Footer = ({ isVisible }: { isVisible: boolean }) => {
 	const navigate = useNavigate();
 	const dispatch = useAppDispatch();
+	const { hasNewChat } = useRealtimeNotifications();
 
 	const { pathname } = useLocation();
 
@@ -49,7 +51,7 @@ const Footer = ({ isVisible }: { isVisible: boolean }) => {
 					const isActive = isChatProfile
 						? value === "chat"
 						: isHomeTab || selectedTab.includes(value);
-					const isNewChat = value === "chat" && true;
+					const isNewChat = value === "chat" && hasNewChat;
 					const strokeWidth = isActive && value === "explore";
 
 					return (

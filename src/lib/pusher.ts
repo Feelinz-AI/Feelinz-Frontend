@@ -1,10 +1,10 @@
 import Echo from "laravel-echo";
 import Pusher from "pusher-js";
-import { getAccessToken } from "./axios";
+import { API_BASE_URL, getAccessToken } from "./axios";
 
 window.Pusher = Pusher;
 
-Pusher.logToConsole = true;
+Pusher.logToConsole = import.meta.env.DEV;
 
 const echo = new Echo({
 	broadcaster: import.meta.env.VITE_BROADCAST_DRIVER || "reverb",
@@ -14,7 +14,7 @@ const echo = new Echo({
 	wssPort: import.meta.env.VITE_REVERB_PORT,
 	forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? "https") === "https",
 	enabledTransports: ["ws", "wss"],
-	authEndpoint: `${import.meta.env.API_BASE_URL}/api/broadcasting/auth`,
+	authEndpoint: `${API_BASE_URL}/api/broadcasting/auth`,
 	authorizer: (channel: any) => {
 		return {
 			authorize: (
@@ -22,7 +22,7 @@ const echo = new Echo({
 				callback: (error: any, data: any) => void,
 			) => {
 				const token = getAccessToken();
-				fetch(`${import.meta.env.API_BASE_URL}/api/broadcasting/auth`, {
+				fetch(`${API_BASE_URL}/api/broadcasting/auth`, {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",

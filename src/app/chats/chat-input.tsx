@@ -261,7 +261,7 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 						"disabled:cursor-not-allowed self-end rounded-full size-8 grid place-items-center transition shadow-xs",
 						isLocked || (!text.trim() && files.length === 0)
 							? "bg-black/50 text-foreground/50 cursor-not-allowed"
-							: "bg-primary text-foreground hover:opacity-95 active:scale-[0.99]",
+							: "bg-black text-foreground hover:opacity-95 active:scale-[0.99]",
 					)}
 				>
 					<CustomIcon

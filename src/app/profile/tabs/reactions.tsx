@@ -98,7 +98,7 @@ function Reactions({ isMyProfile }: { isMyProfile: boolean }) {
 		error,
 		noResultTitle: "No reactions yet",
 		noResultSubText: isMyProfile
-			? "Check back later for updates."
+			? "As you react to posts, your activity will be displayed here."
 			: "Check back later for updates.",
 	});
 

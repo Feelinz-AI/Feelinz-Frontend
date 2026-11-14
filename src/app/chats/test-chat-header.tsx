@@ -4,11 +4,7 @@ import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { cn, showToast } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 import { Modal } from "@/components/ui/components/Modal";
-import {
-	useBlockUser,
-	useDeleteChat,
-	useReportUser,
-} from "@/server/actions/chat/useChat";
+import { useBlockUser, useDeleteChat } from "@/server/actions/chat/useChat";
 import { setSelectedChat } from "@/redux/features/chatSlice";
 import { useAppDispatch } from "@/types";
 import { calculateTimeLeft } from "@/lib";
@@ -18,15 +14,10 @@ import InfoModal from "../_components/info-modal";
 import usePopoverActions from "@/hooks/usePopoverActions";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import images from "@/constants/images";
-import FormWrapper from "@/components/forms/FormWrapper";
-import CustomSubmit from "@/components/reuseables/CustomSubmit";
-import CustomFormField, {
-	FormFieldType,
-} from "@/components/forms/CustomFormField";
-import CustomIcon from "@/components/reuseables/CustomIcon";
-import { useFormik } from "formik";
-import * as yup from "yup";
+
 import { DISCOVERY_SESSION_NAME } from "@/constants/data";
+import CustomIcon from "@/components/reuseables/CustomIcon";
+import { ReportForm } from "./form-report-user";
 
 const MODAL_STATES = ["block", "report", "delete", "unblock"] as const;
 
@@ -272,74 +263,3 @@ const ChatHeader = ({
 };
 
 export default ChatHeader;
-
-export const ReportForm = ({
-	activeChat,
-	closeModal,
-}: {
-	activeChat: UserChats;
-	closeModal: () => void;
-}) => {
-	const { mutateAsync: reportUser, isPending: isReporting } = useReportUser();
-
-	const onSubmit = async (values: { reason: string }) => {
-		try {
-			await reportUser({ chat_id: activeChat.chat_id, reason: values.reason });
-
-			closeModal();
-		} catch (error) {
-			console.error("Error", error);
-		}
-	};
-
-	const { values, errors, touched, handleBlur, handleSubmit, handleChange } =
-		useFormik({
-			initialValues: {
-				reason: "",
-			},
-			validationSchema: yup.object().shape({
-				reason: yup.string().required("Reason is required"),
-			}),
-			onSubmit,
-		});
-
-	return (
-		<div className="flex-column gap-1.5">
-			<h3 className="text-base font-semibold">
-				Report {activeChat?.other_user?.first_name}
-			</h3>
-			<p className="pr-2 text-foreground-100 leading-5 text-sm">
-				Reporting this user will prevent them from appearing in your Terrific
-				Three.
-			</p>
-
-			<FormWrapper
-				containerStyles="max-w-full"
-				footerSection={
-					<CustomSubmit
-						actionText="Send"
-						cancelText="Cancel"
-						isLoading={isReporting}
-						handleSubmit={handleSubmit}
-						handleClose={closeModal}
-					/>
-				}
-			>
-				<CustomFormField
-					fieldType={FormFieldType.TEXTAREA}
-					name="reason"
-					label="Reason"
-					labelStyles="labelStyles"
-					onBlur={handleBlur}
-					errors={errors}
-					touched={touched}
-					onChange={handleChange}
-					field={{
-						value: values.reason,
-						placeholder: "Write your reason here",
-					}}
-				/>
-			</FormWrapper>
-		</div>
-	);
-};

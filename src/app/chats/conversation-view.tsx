@@ -6,9 +6,10 @@ import { Modal } from "@/components/ui/components/Modal";
 import { useBlockUser, useDeleteChat } from "@/server/actions/chat/useChat";
 import { useAppDispatch, useAppSelector } from "@/types";
 import { setChatLog } from "@/redux/features/chatSlice";
-import { ReportForm } from "./test-chat-header";
 // import { mockDiscoveryProfiles } from "@/constants/data";
 import { formatRemainingChatCountdown, getFullName } from "@/lib";
+import { DISCOVERY_SESSION_NAME } from "@/constants/data";
+import { ReportForm } from "./form-report-user";
 import echo from "@/lib/pusher";
 import Chat from "./chat";
 import ChatInput from "./chat-input";
@@ -16,6 +17,7 @@ import InfoModal from "../_components/info-modal";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import BackArrow from "@/components/reuseables/BackArrow";
 import useUser from "@/hooks/useUser";
+import useIntervalTick from "@/hooks/useIntervalTick";
 
 interface ConversationViewProps {
 	activeChat: UserChats;
@@ -39,13 +41,10 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 	const { mutateAsync: deleteChat } = useDeleteChat();
 	const { mutateAsync: blockUser } = useBlockUser();
 
-	const [, setTick] = useState(0);
-	useEffect(() => {
-		const interval = setInterval(() => setTick((t) => t + 1), 1000);
-		return () => clearInterval(interval);
-	}, []);
+	useIntervalTick();
 
 	const messagesEndRef = useRef<HTMLDivElement>(null);
+	const prevChatIdRef = useRef<string | null>(null);
 
 	const otherUserName = useMemo(() => {
 		return getFullName(activeChat?.other_user, "User");
@@ -76,7 +75,12 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 
 	useEffect(() => {
 		if (!activeChat) return;
-		dispatch(setChatLog(formattedMessages));
+		const isChatChanged = prevChatIdRef.current !== activeChat.chat_id;
+		prevChatIdRef.current = activeChat.chat_id;
+
+		if (isChatChanged || formattedMessages.length > 0) {
+			dispatch(setChatLog(formattedMessages));
+		}
 	}, [activeChat, formattedMessages, dispatch]);
 
 	const currentChatLog = useMemo(() => {
@@ -172,6 +176,10 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 		}
 	};
 
+	const hasSentOpeningMessage =
+		isPendingConsent && currentChatLog.some((m) => m.outgoing);
+	const isLocked = hasSentOpeningMessage;
+
 	return (
 		<div className="size-full flex flex-col bg-background overflow-hidden relative">
 			<div className="w-full bg-amber-100/80 text-foreground text-xs sm:text-sm px-4 py-2 text-center font-normal">
@@ -220,7 +228,7 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 					{currentChatLog.map((chat) => (
 						<Chat key={chat.id} chat={chat} />
 					))}
-					{isPendingConsent && currentChatLog.some((m) => m.outgoing) && (
+					{isLocked && (
 						<div className="py-6 text-center text-sm font-medium text-foreground leading-relaxed">
 							<p>One message sent.</p>
 							<p>{pendingConsentMessage}</p>
@@ -299,7 +307,7 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 							activeActionModal === "delete"
 								? `Are you sure you want to end your conversation with ${otherUserName}?`
 								: activeActionModal === "block"
-									? `Are you sure you want to block ${otherUserName}? They will not appear in your Serendipitous Seven again.`
+									? `Are you sure you want to block ${otherUserName}? They will not appear in your ${DISCOVERY_SESSION_NAME} again.`
 									: ""
 						}
 						action={async () => {

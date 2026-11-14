@@ -1,4 +1,4 @@
-import { AxiosResponse } from "axios";
+import axios, { AxiosResponse } from "axios";
 import { handleApiError } from "@/lib/utils";
 import api from "@/server/axios";
 
@@ -23,6 +23,9 @@ const getUserChatMessages = async ({
 
 		return response.data;
 	} catch (error) {
+		if (axios.isAxiosError(error) && error.response?.status === 404) {
+			return { data: { data: [] } };
+		}
 		handleApiError(error);
 	}
 };

@@ -16,10 +16,12 @@ import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import MoreActions from "@/app/_components/more-actions";
 import CustomAvatars from "@/components/reuseables/CustomAvatars";
+import useRealtimeNotifications from "@/hooks/useRealtimeNotifications";
 
 function Sidebar() {
 	const { handleLogout, isLoadingAuth } = useAuth();
 	const { userInfo } = useUser();
+	const { hasNewChat } = useRealtimeNotifications();
 	const [showLogoutModal, setShowLogoutModal] = useState(false);
 	return (
 		<>
@@ -29,7 +31,7 @@ function Sidebar() {
 
 			<nav className="flex-1 flex-column mx-auto mb-6 w-full gap-10 px-[min(3rem,_10%)] mt-[max(4.4rem,env(safe-area-inset-top))] text-base">
 				{sidebarLinks.map((link, idx) => (
-					<NavLinks key={idx} {...link} idx={idx} />
+					<NavLinks key={idx} {...link} idx={idx} hasNewChat={hasNewChat} />
 				))}
 			</nav>
 
@@ -96,15 +98,23 @@ export default Sidebar;
 
 type NavLinkProps = SidebarLinksProp & {
 	idx?: number;
+	hasNewChat?: boolean;
 };
 
-function NavLinks({ href, label, icon: Icon, idx, tag }: NavLinkProps) {
+function NavLinks({
+	href,
+	label,
+	icon: Icon,
+	idx,
+	tag,
+	hasNewChat = false,
+}: NavLinkProps) {
 	const { pathname } = useLocation();
 	const isActive =
 		pathname === href ||
 		(pathname.includes(tag!) && pathname.startsWith(`${href}/`));
 	const isSelectDropdown = tag === "more";
-	const isNewChat = tag === "chat" && true;
+	const isNewChat = tag === "chat" && hasNewChat;
 
 	return isSelectDropdown ? (
 		<MoreActions isActive={isActive} />

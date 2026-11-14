@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import images from "@/constants/images";
 import { formatRemainingChatCountdown } from "@/lib";
+import useIntervalTick from "@/hooks/useIntervalTick";
 
 interface ChatListingProps {
 	chats: UserChats[];
@@ -9,12 +9,7 @@ interface ChatListingProps {
 }
 
 function ChatListing({ chats, onSelectChat }: ChatListingProps) {
-	const [, setTick] = useState(0);
-
-	useEffect(() => {
-		const interval = setInterval(() => setTick((t) => t + 1), 1000);
-		return () => clearInterval(interval);
-	}, []);
+	useIntervalTick({ enabled: chats.length > 0 });
 
 	const maxSlots = 2;
 	const occupiedSlots = Math.min(chats.length, maxSlots);
@@ -51,7 +46,7 @@ function ChatListing({ chats, onSelectChat }: ChatListingProps) {
 									<div className="size-16 sm:size-18 rounded-xl overflow-hidden flex-shrink-0 bg-background-100 border border-border/70 shadow-sm">
 										<img
 											src={chat.other_user.avatar || images.default_avatar}
-											alt={displayName}
+											alt={""}
 											className="size-full object-cover"
 										/>
 									</div>
