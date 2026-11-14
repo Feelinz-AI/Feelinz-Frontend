@@ -4,7 +4,7 @@ import { toggleBookmarkPost } from "@/redux/features/postSlice";
 import { useBookmarkArticle } from "@/server/actions/explore/useExplore";
 import { useAppDispatch } from "@/types";
 import { useState } from "react";
-import { addStoredBookmark, removeStoredBookmark } from "@/constants/data";
+// import { addStoredBookmark, removeStoredBookmark } from "@/constants/data";
 
 interface Props {
 	isBookmarked: boolean | null;
@@ -18,15 +18,15 @@ function useBookmarkToggle({ isBookmarked, article, setIsBookmarked }: Props) {
 
 	const handleBookmark = async (
 		action: "add" | "remove",
-		callback?: () => void
+		callback?: () => void,
 	) => {
 		setIsBookmarked(action === "add");
 
-		if (action === "add") {
-			addStoredBookmark(article as any);
-		} else {
-			removeStoredBookmark(String(article.id));
-		}
+		// if (action === "add") {
+		// 	addStoredBookmark(article as any);
+		// } else {
+		// 	removeStoredBookmark(String(article.id));
+		// }
 
 		try {
 			dispatch(toggleBookmarkPost(article.id));
@@ -36,7 +36,7 @@ function useBookmarkToggle({ isBookmarked, article, setIsBookmarked }: Props) {
 			});
 
 			callback?.();
-		} catch (error: any) {
+		} catch (error: unknown) {
 			console.error("Error updating bookmark:", error);
 		}
 	};

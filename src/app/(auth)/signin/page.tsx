@@ -11,10 +11,12 @@ import { Envelope, LockIcon } from "@/constants/icons";
 import { SignInSchema } from "@/schema/authSchema";
 import GoogleAuth from "../GoogleAuth";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
+import useUser from "@/hooks/useUser";
 
 function SignIn() {
 	const location = useLocation();
-	const { handleLogin, isLoadingAuth, user } = useAuth();
+	const { handleLogin, isLoadingAuth } = useAuth();
+	const { userInfo } = useUser();
 
 	const onSubmit = async (values: InferType<typeof SignInSchema>) => {
 		const returnTo = location.state?.returnTo || "/explore";
@@ -46,7 +48,7 @@ function SignIn() {
 		onSubmit,
 	});
 
-	if (user && user.is_verified) {
+	if (userInfo && userInfo.is_verified) {
 		return (
 			<div className="w-full flex justify-center py-12">
 				<FallbackLoader />

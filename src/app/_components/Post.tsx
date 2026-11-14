@@ -51,7 +51,7 @@ function Post({ post }: { post: ArticleType | any }) {
 
 		if (rawArticle.reactions?.length) {
 			const userReactionObject = rawArticle.reactions?.find(
-				(reaction) => reaction.user_id === userInfo?.userId,
+				(reaction) => reaction.user_id === userInfo?.id,
 			);
 			if (!userReactionObject) {
 				setReaction(null);
@@ -65,7 +65,7 @@ function Post({ post }: { post: ArticleType | any }) {
 						: null;
 			setReaction(userReaction);
 		}
-	}, [rawArticle, userInfo?.userId]);
+	}, [rawArticle, userInfo?.id]);
 
 	const article = useMemo(() => {
 		return {

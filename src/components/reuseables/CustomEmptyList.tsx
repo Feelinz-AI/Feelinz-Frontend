@@ -6,7 +6,7 @@ const emptyListVariants = cva("", {
 	variants: {
 		variant: {
 			default:
-				"md:min-h-[50vh] max-w-xl mx-auto gap-4 grid place-items-center min-h-[220px] w-full p-3",
+				"min-h-[min(300px,50vh)] h-full max-w-xl mx-auto gap-4 grid place-items-center w-full p-3",
 		},
 	},
 	defaultVariants: {
@@ -61,7 +61,7 @@ const CustomEmptyList: FC<EmptyListProps> = ({
 						className={cn(
 							"flex-column gap-1.5",
 							// iconVariant === "show-icon" && "-mt-[2rem]",
-							footerSection && "mb-6"
+							footerSection && "mb-6",
 						)}
 					>
 						<h3 className={cn("text-center font-semibold", titleStyles)}>

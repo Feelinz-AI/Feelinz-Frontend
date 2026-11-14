@@ -8,7 +8,7 @@ import { Modal } from "@/components/ui/components/Modal";
 import { useMemo, useState } from "react";
 import { useReactToArticle } from "@/server/actions/explore/useExplore";
 import { BtnLoader } from "@/components/fallback/FallbackLoader";
-import { toggleHideReaction } from "@/constants/data";
+// import { toggleHideReaction } from "@/constants/data";
 import { cn } from "@/lib/utils";
 
 interface ReactionActionsProps {
@@ -64,14 +64,15 @@ const ReactionActions = ({
 	const handleToggleVisibility = async () => {
 		if (onToggleHide) {
 			onToggleHide();
-		} else {
-			toggleHideReaction(reaction.id);
 		}
+		// else {
+		// 	toggleHideReaction(reaction.id);
+		// }
 
 		try {
 			await makeReactionInvisible({ reaction_id: reaction.id });
 		} catch {
-			// Mock fallback handled by toggleHideReaction
+			// Handled by hook
 		}
 		setOpenModal(false);
 	};

@@ -16,19 +16,20 @@ import {
 import { FeaturedIcon, HeartFill, LikedIcon } from "@/constants/icons";
 import { Modal } from "@/components/ui/components/Modal";
 import { useGetAllUserChats } from "@/server/actions/chat/useChat";
+import { useGetAllNotifications } from "@/server/actions/utils/useUtils";
 import { cn } from "@/lib/utils";
 import useEmptyState from "@/hooks/useEmptyState";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import images from "@/constants/images";
-import {
-	getActiveChats,
-	getStoredNotifications,
-	mockDiscoveryProfiles,
-	mockMaleDiscoveryProfiles,
-	saveActiveChats,
-	saveStoredNotifications,
-} from "@/constants/data";
+// import {
+// 	getActiveChats,
+// 	getStoredNotifications,
+// 	mockDiscoveryProfiles,
+// 	mockMaleDiscoveryProfiles,
+// 	saveActiveChats,
+// 	saveStoredNotifications,
+// } from "@/constants/data";
 import { PickLoader } from "@/components/fallback/SkeletonLoader";
 import useUser from "@/hooks/useUser";
 
@@ -45,39 +46,50 @@ const FabulousThree = () => {
 
 	const { data: rawProfiles, isLoading, isError, error } = useGetMatchingFive();
 
-	const defaultProfiles = isFemalePreference
-		? mockMaleDiscoveryProfiles
-		: mockDiscoveryProfiles;
+	// const defaultProfiles = isFemalePreference
+	// 	? mockMaleDiscoveryProfiles
+	// 	: mockDiscoveryProfiles;
 
-	const profiles =
-		rawProfiles && rawProfiles.length > 0 ? rawProfiles : defaultProfiles;
+	const profiles = rawProfiles && rawProfiles.length > 0 ? rawProfiles : [];
 
 	const isFemaleUser =
 		isFemalePreference || profiles.some((p) => p.gender === "male");
-	const { data: fetchedChats } = useGetAllUserChats();
 
-	const [notifications, setNotifications] = useState<NotificationType[]>(() =>
-		getStoredNotifications(),
+	const { data: fetchedChats } = useGetAllUserChats();
+	const userChats = useMemo(() => fetchedChats || [], [fetchedChats]);
+
+	const { data: notificationsData } = useGetAllNotifications();
+	const notifications = useMemo(
+		() =>
+			notificationsData?.pages?.flatMap(
+				(page: { notifications?: NotificationType[] }) =>
+					page?.notifications || [],
+			) || [],
+		[notificationsData],
 	);
 
-	useEffect(() => {
-		const handleNotifsUpdate = () => {
-			setNotifications(getStoredNotifications());
-		};
-		window.addEventListener(
-			"feelinz_notifications_updated",
-			handleNotifsUpdate,
-		);
-		return () =>
-			window.removeEventListener(
-				"feelinz_notifications_updated",
-				handleNotifsUpdate,
-			);
-	}, []);
+	// const [notifications, setNotifications] = useState<NotificationType[]>(() =>
+	// 	getStoredNotifications(),
+	// );
+
+	// useEffect(() => {
+	// 	const handleNotifsUpdate = () => {
+	// 		setNotifications(getStoredNotifications());
+	// 	};
+	// 	window.addEventListener(
+	// 		"feelinz_notifications_updated",
+	// 		handleNotifsUpdate,
+	// 	);
+	// 	return () =>
+	// 		window.removeEventListener(
+	// 			"feelinz_notifications_updated",
+	// 			handleNotifsUpdate,
+	// 		);
+	// }, []);
 
 	const pendingRequest = useMemo(() => {
 		return notifications.find(
-			(n) =>
+			(n: any) =>
 				(n.type === "new_chat_request" ||
 					n.data?.type === "new_chat_request") &&
 				(!n.data?.status || n.data?.status === "pending"),
@@ -86,25 +98,25 @@ const FabulousThree = () => {
 
 	const hasPendingRequest = isFemaleUser && Boolean(pendingRequest);
 
-	const [userChats, setUserChats] = useState<UserChats[]>(() => {
-		if (fetchedChats && fetchedChats.length > 0) return fetchedChats;
-		return getActiveChats();
-	});
+	// const [userChats, setUserChats] = useState<UserChats[]>(() => {
+	// 	if (fetchedChats && fetchedChats.length > 0) return fetchedChats;
+	// 	return getActiveChats();
+	// });
 
-	useEffect(() => {
-		if (fetchedChats && fetchedChats.length > 0) {
-			setUserChats(fetchedChats);
-		}
-	}, [fetchedChats]);
+	// useEffect(() => {
+	// 	if (fetchedChats && fetchedChats.length > 0) {
+	// 		setUserChats(fetchedChats);
+	// 	}
+	// }, [fetchedChats]);
 
-	useEffect(() => {
-		const handleChatsUpdate = () => {
-			setUserChats(getActiveChats());
-		};
-		window.addEventListener("feelinz_chats_updated", handleChatsUpdate);
-		return () =>
-			window.removeEventListener("feelinz_chats_updated", handleChatsUpdate);
-	}, []);
+	// useEffect(() => {
+	// 	const handleChatsUpdate = () => {
+	// 		setUserChats(getActiveChats());
+	// 	};
+	// 	window.addEventListener("feelinz_chats_updated", handleChatsUpdate);
+	// 	return () =>
+	// 		window.removeEventListener("feelinz_chats_updated", handleChatsUpdate);
+	// }, []);
 
 	const activeChatsCount = userChats.filter(
 		(chat) => chat.status !== "expired",
@@ -196,70 +208,71 @@ const FabulousThree = () => {
 			// 	navigate(`/chat/${chat_id}`, { replace: true });
 
 			const chatId =
-				profile.chat_id || `chat-disc-${profile.id.replace("usr-disc-", "")}`;
-			const displayName =
-				profile.first_name ||
-				(profile as { name?: string }).name?.split(" ")[0] ||
-				"Amara";
+				// profile.chat_id || `chat-disc-${profile.id.replace("usr-disc-", "")}`;
+				profile?.chat_id || "";
+			// const displayName =
+			// 	profile.first_name ||
+			// 	(profile as { name?: string }).name?.split(" ")[0] ||
+			// 	"Amara";
 
-			const existingChats = getActiveChats();
-			const alreadyExists = existingChats.some(
-				(c) => c.chat_id === chatId || c.other_user.id === profile.id,
-			);
+			// const existingChats = getActiveChats();
+			// const alreadyExists = existingChats.some(
+			// 	(c) => c.chat_id === chatId || c.other_user.id === profile.id,
+			// );
 
-			if (!alreadyExists) {
-				const newChat: UserChats = {
-					chat_id: chatId,
-					status: "pending",
-					is_consented: false,
-					last_message: "",
-					created_at: new Date().toISOString(),
-					expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
-					other_user: {
-						id: profile.id,
-						name: displayName,
-						first_name: displayName,
-						occupation: profile.occupation || "",
-						location:
-							(profile as { location?: string }).location || "Lagos, Nigeria",
-						avatar: profile.avatar || profile.selfie || "",
-					},
-				};
-				saveActiveChats([newChat, ...existingChats]);
+			// if (!alreadyExists) {
+			// 	const newChat: UserChats = {
+			// 		chat_id: chatId,
+			// 		status: "pending",
+			// 		is_consented: false,
+			// 		last_message: "",
+			// 		created_at: new Date().toISOString(),
+			// 		expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
+			// 		other_user: {
+			// 			id: profile.id,
+			// 			name: displayName,
+			// 			first_name: displayName,
+			// 			occupation: profile.occupation || "",
+			// 			location:
+			// 				(profile as { location?: string }).location || "Lagos, Nigeria",
+			// 			avatar: profile.avatar || profile.selfie || "",
+			// 		},
+			// 	};
+			// 	saveActiveChats([newChat, ...existingChats]);
 
-				const senderName =
-					userInfo?.first_name ||
-					(userInfo as { name?: string })?.name ||
-					"Tobi";
-				const notifications = getStoredNotifications();
-				const newNotif: NotificationType = {
-					id: `notif-${Date.now()}`,
-					type: "new_chat_request",
-					notifiable_type: "App\\Models\\User",
-					notifiable_id: profile.id,
-					data: {
-						type: "new_chat_request",
-						chat_id: chatId,
-						sender_id: userInfo?.id || "usr-auth-001",
-						sender_name: senderName,
-						message: `${senderName} sent you a message.`,
-						content: "",
-						article_id: "",
-					},
-					read_at: null,
-					created_at: new Date().toISOString(),
-					updated_at: new Date().toISOString(),
-				};
-				saveStoredNotifications([newNotif, ...notifications]);
-			}
+			// 	const senderName =
+			// 		userInfo?.first_name ||
+			// 		(userInfo as { name?: string })?.name ||
+			// 		"Tobi";
+			// 	const notifications = getStoredNotifications();
+			// 	const newNotif: NotificationType = {
+			// 		id: `notif-${Date.now()}`,
+			// 		type: "new_chat_request",
+			// 		notifiable_type: "App\\Models\\User",
+			// 		notifiable_id: profile.id,
+			// 		data: {
+			// 			type: "new_chat_request",
+			// 			chat_id: chatId,
+			// 			sender_id: userInfo?.id || "usr-auth-001",
+			// 			sender_name: senderName,
+			// 			message: `${senderName} sent you a message.`,
+			// 			content: "",
+			// 			article_id: "",
+			// 		},
+			// 		read_at: null,
+			// 		created_at: new Date().toISOString(),
+			// 		updated_at: new Date().toISOString(),
+			// 	};
+			// 	saveStoredNotifications([newNotif, ...notifications]);
+			// }
 
-			if (typeof window !== "undefined") {
-				if (!localStorage.getItem(`feelinz_msgs_${chatId}`)) {
-					localStorage.setItem(`feelinz_msgs_${chatId}`, JSON.stringify([]));
-				}
-			}
+			// if (typeof window !== "undefined") {
+			// 	if (!localStorage.getItem(`feelinz_msgs_${chatId}`)) {
+			// 		localStorage.setItem(`feelinz_msgs_${chatId}`, JSON.stringify([]));
+			// 	}
+			// }
 
-			navigate(`/chat/${chatId}`);
+			chatId && navigate(`/chat/${chatId}`);
 		},
 		[isTwoSlotsFull, knowMoreMutation, userInfo, navigate],
 	);
@@ -340,8 +353,8 @@ const FabulousThree = () => {
 							{profiles?.map((profile: UserType, index: number) => {
 								const isHearted = heartedProfiles.includes(profile.id);
 								const isAlreadyInChat =
-									Boolean(profile.in_chat) ||
-									Boolean(profile.chat_id) ||
+									// Boolean(profile.in_chat) ||
+									// Boolean(profile.chat_id) ||
 									Boolean(
 										userChats.some(
 											(chat) =>

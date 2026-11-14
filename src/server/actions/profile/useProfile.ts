@@ -37,7 +37,7 @@ export const useGetThirdUserProfile = (userId: string) => {
 
 export const useGetUserMedia = (targetUserId: string) => {
 	const { userInfo } = useUser();
-	const isOwnProfile = !targetUserId || targetUserId === userInfo?.userId;
+	const isOwnProfile = !targetUserId || targetUserId === userInfo?.id;
 
 	if (targetUserId && !isOwnProfile && !targetUserId.trim()) {
 		throw new Error("Invalid user ID provided");
@@ -53,14 +53,13 @@ export const useGetUserMedia = (targetUserId: string) => {
 				});
 			}
 		},
-		retry: 2, // Retry failed requests twice
-		enabled: !!userInfo?.userId,
+		enabled: !!userInfo?.id,
 	});
 };
 
 export const useGetUserReactions = (targetUserId?: string) => {
 	const { userInfo } = useUser();
-	const isOwnProfile = !targetUserId || targetUserId === userInfo?.userId;
+	const isOwnProfile = !targetUserId || targetUserId === userInfo?.id;
 
 	if (targetUserId && !isOwnProfile && !targetUserId.trim()) {
 		throw new Error("Invalid user ID provided");
@@ -97,7 +96,7 @@ export const useGetUserReactions = (targetUserId?: string) => {
 		},
 		initialPageParam: 1,
 		placeholderData: keepPreviousData,
-		enabled: !!userInfo?.userId,
+		enabled: !!userInfo?.id,
 	});
 };
 

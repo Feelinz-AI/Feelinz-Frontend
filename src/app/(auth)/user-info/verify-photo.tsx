@@ -6,9 +6,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { MAX_FILE_SIZE, MAX_FILE_SIZE_MB } from "@/constants";
 import CustomButton from "@/components/reuseables/CustomButton";
 import BackArrow from "@/components/reuseables/BackArrow";
-import { useAuth } from "@/context/AuthContext";
 import Webcam from "react-webcam";
-import { getAccessToken } from "@/lib/axios";
+import useUser from "@/hooks/useUser";
 
 interface ImageSource {
 	source: string;
@@ -23,7 +22,7 @@ const videoConstraints = {
 
 function PhotoUpload() {
 	const navigate = useNavigate();
-	const { handleLogout } = useAuth();
+	const { userToken } = useUser();
 	const { state } = useLocation();
 	const [file, setFile] = useState<File | null>(null);
 	const [imgSrc, setImgSrc] = useState<ImageSource | null>(null);
@@ -35,7 +34,7 @@ function PhotoUpload() {
 	const handleBackToLogin = async () => {
 		if (isLoggingOut) return;
 		try {
-			if (getAccessToken()) {
+			if (userToken) {
 				navigate("/explore", { replace: true });
 				// setIsLoggingOut(true);
 				// await handleLogout();

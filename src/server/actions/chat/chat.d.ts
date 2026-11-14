@@ -23,24 +23,22 @@ interface ChatParamsMutation {
 	chat_id: string;
 }
 
-////
 interface UserChats {
 	chat_id: string;
 	other_user: {
 		id: string;
 		name: string;
+		first_name: string;
 		occupation: string;
 		location: string;
 		avatar: string;
-		first_name: string;
 	};
 	last_message: string | null;
 	status: string;
-	expires_at: string | null;
 
-	//
-	is_consented: boolean;
 	created_at: string;
+	expires_at: string | null;
+	is_consented?: boolean;
 }
 
 interface MessageResponseType {
@@ -73,3 +71,8 @@ interface MessageResponseType {
 	created_at: string;
 	updated_at: string;
 }
+
+interface GetUserChatsResponse extends ApiResponse<UserChats[]> {}
+interface GetUserChatMessagesResponse extends ApiResponse<{
+	data: MessageResponseType[];
+}> {}

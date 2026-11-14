@@ -13,6 +13,7 @@ import { DocumentIcon, LoadMoreIcon } from "@/constants/icons";
 import { debounce } from "lodash";
 import { ScrollContext } from "@/components/layouts/DashboardLayout";
 import { mockArticles, mockChannels } from "@/constants/data";
+// import { mockArticles, mockChannels } from "@/constants/data";
 import {
 	Select,
 	SelectContent,
@@ -85,18 +86,18 @@ function ExploreContent() {
 		}
 
 		return articles;
-	}, [data, isError, isLoading, debouncedSearch, channelParam]);
+	}, [data, channelParam]);
 
 	const availableChannels = useMemo(() => {
-		// const channelsMap = new Map<string, { id: number; name: string }>();
+		const channelsMap = new Map<string, { id: number; name: string }>();
 		const baseChannels =
 			Array.isArray(channelsData) && channelsData.length > 0
 				? channelsData
 				: [];
 
-		// baseChannels.forEach((ch) =>
-		// 	channelsMap.set(String(ch.id), { id: ch.id, name: ch.name }),
-		// );
+		baseChannels.forEach((ch) =>
+			channelsMap.set(String(ch.id), { id: ch.id, name: ch.name }),
+		);
 		// mockArticles.forEach((art) => {
 		// 	if (art.channel?.id) {
 		// 		channelsMap.set(String(art.channel.id), {
@@ -105,8 +106,7 @@ function ExploreContent() {
 		// 		});
 		// 	}
 		// });
-		// return Array.from(channelsMap.values());
-		return baseChannels;
+		return Array.from(channelsMap.values());
 	}, [channelsData]);
 
 	useEffect(() => {

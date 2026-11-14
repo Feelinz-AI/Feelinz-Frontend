@@ -96,7 +96,7 @@
 		@apply bg-background text-foreground text-shadow-sm;
 	}
 	h1 {
-		@apply text-primaryFont font-extrabold;
+		@apply text-primaryFont font-extrabold font-sans;
 	}
 	h2 {
 		@apply text-secondaryFont font-medium md:text-2xl;

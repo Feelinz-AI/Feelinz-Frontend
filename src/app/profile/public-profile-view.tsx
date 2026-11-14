@@ -86,7 +86,8 @@ export default function PublicProfileView({
 						: ""),
 			}));
 		} else {
-			rawViews = defaultMockViews;
+			// rawViews = defaultMockViews;
+			rawViews = [];
 		}
 
 		return rawViews.filter((view) => !hiddenIds.includes(view.id));

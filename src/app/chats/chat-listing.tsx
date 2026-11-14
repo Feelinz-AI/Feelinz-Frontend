@@ -57,16 +57,15 @@ function ChatListing({ chats, onSelectChat }: ChatListingProps) {
 									</div>
 
 									<div className="flex-1 min-w-0 pt-0.5">
-										<h2 className="font-bold text-base sm:text-lg text-foreground leading-tight truncate">
+										<h2 className="text-base sm:text-lg text-foreground leading-tight truncate">
 											{displayName}
 										</h2>
 
 										<p className="text-sm text-foreground-100 leading-normal line-clamp-2 mt-1 font-normal break-words">
-											{chat.last_message ||
-												"Hello! What has been the best part of your day?"}
+											{chat.last_message}
 										</p>
 
-										<p className="text-xs text-foreground-100 mt-1.5 font-normal">
+										<p className="text-xs sm:text-sm text-foreground-100 mt-1.5 font-normal">
 											{isPending ? (
 												<span className="text-foreground-100">
 													The rest is hers.

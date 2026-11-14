@@ -6,18 +6,20 @@ import { SidebarLinksProp } from "@/types";
 import { Logo, LogOut } from "@/constants/icons";
 import { useAuth } from "@/context/AuthContext";
 import { BtnLoader } from "@/components/fallback/FallbackLoader";
+import { Modal } from "@/components/ui/components/Modal";
+import { useState } from "react";
+import { getFullName } from "@/lib";
+import InfoModal from "@/app/_components/info-modal";
+import useUser from "@/hooks/useUser";
 import images from "@/constants/images";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import MoreActions from "@/app/_components/more-actions";
 import CustomAvatars from "@/components/reuseables/CustomAvatars";
-import { Modal } from "@/components/ui/components/Modal";
-import { useState } from "react";
-import InfoModal from "@/app/_components/info-modal";
-import { getFullName } from "@/lib";
 
 function Sidebar() {
-	const { handleLogout, isLoadingAuth, user } = useAuth();
+	const { handleLogout, isLoadingAuth } = useAuth();
+	const { userInfo } = useUser();
 	const [showLogoutModal, setShowLogoutModal] = useState(false);
 	return (
 		<>
@@ -31,18 +33,18 @@ function Sidebar() {
 				))}
 			</nav>
 
-			{user && (
+			{userInfo && (
 				<div className="mt-auto mb-4 mx-4">
 					<div className="row-flex-start gap-4 transition-all">
 						<Link to={`/profile/`}>
-							{user?.cover_pic ? (
+							{userInfo?.cover_pic ? (
 								<AvatarWrapper
-									src={user?.avatar || images.default_avatar}
+									src={userInfo?.avatar || images.default_avatar}
 									containerClassName="size-9"
 								/>
 							) : (
 								<CustomAvatars
-									seed={getFullName(user)}
+									seed={getFullName(userInfo)}
 									variant="initials"
 									className="size-9"
 								/>
@@ -52,12 +54,12 @@ function Sidebar() {
 						<div className="row-flex-btwn flex-1">
 							<div className="hidden md:block">
 								<h3 className="font-semibold text-base truncate">
-									{user?.first_name || "Unknown"}
+									{getFullName(userInfo)}
 								</h3>
-								{user?.first_name && (
+								{userInfo?.first_name && (
 									<p className="text-foreground-100 font-medium text-sm truncate">
-										{user?.current_plan?.name || "Free Plan"}
-										{/* @{user?.first_name} */}
+										{/* {userInfo?.current_plan?.name || "Free Plan"} */}
+										{/* @{userInfo?.first_name} */}
 									</p>
 								)}
 							</div>

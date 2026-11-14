@@ -18,7 +18,7 @@ const TakeABreak = () => {
 	};
 
 	return (
-		<div className="page-container h-[73vh] md:h-[80vh] !py-6">
+		<div className="page-container h-[calc(100svh-(var(--header-height)+100px))] !py-6">
 			<div className="size-full grid place-items-center">
 				<div className="flex-column items-center text-center w-full max-w-[380px] sm:max-w-[420px] px-2">
 					<h1 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
@@ -60,4 +60,3 @@ const TakeABreak = () => {
 };
 
 export default TakeABreak;
-

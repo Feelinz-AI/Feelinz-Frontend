@@ -9,8 +9,13 @@ import FallbackLoader from "@/components/fallback/FallbackLoader";
 const queryClient = new QueryClient({
 	defaultOptions: {
 		queries: {
-			staleTime: 2 * 60 * 1000, // 2 minutes
-			retry: 2,
+			retry: 1,
+			refetchOnWindowFocus: false,
+			refetchOnMount: true,
+			refetchOnReconnect: true,
+			retryDelay: 300,
+			staleTime: 1000 * 60 * 5, // 5 minutes
+			gcTime: 1000 * 60 * 10, // 10 minutes
 		},
 	},
 });

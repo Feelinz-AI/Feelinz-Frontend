@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
 import { useAppSelector } from "@/types";
 import { Logo, NotificationIcon } from "@/constants/icons";
-import { getUnreadNotificationsCount } from "@/constants/data";
-import { useEffect, useRef, useState } from "react";
+// import { getUnreadNotificationsCount } from "@/constants/data";
+import { useEffect, useMemo, useRef } from "react";
 import { Ellipsis } from "lucide-react";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import MoreActions from "@/app/_components/more-actions";
+import { useGetAllNotifications } from "@/server/actions/utils/useUtils";
 
 interface HeaderProps {
 	headerTitle?: string;
@@ -15,24 +16,36 @@ interface HeaderProps {
 function Header({ headerTitle }: HeaderProps) {
 	const { selectedTab } = useAppSelector((state) => state.appState);
 	const headerRef = useRef<HTMLDivElement | null>(null);
-	const [unreadCount, setUnreadCount] = useState<number>(() =>
-		getUnreadNotificationsCount(),
-	);
 
-	useEffect(() => {
-		const handleNotificationUpdate = () => {
-			setUnreadCount(getUnreadNotificationsCount());
-		};
-		window.addEventListener(
-			"feelinz_notifications_updated",
-			handleNotificationUpdate,
-		);
-		return () =>
-			window.removeEventListener(
-				"feelinz_notifications_updated",
-				handleNotificationUpdate,
-			);
-	}, []);
+	const { data: notificationsData } = useGetAllNotifications();
+
+	const unreadCount = useMemo(() => {
+		const flattened =
+			notificationsData?.pages?.flatMap(
+				(page: { notifications?: NotificationType[] }) =>
+					page?.notifications || [],
+			) || [];
+		return flattened.filter((n: NotificationType) => !n?.read_at).length;
+	}, [notificationsData]);
+
+	// const [unreadCount, setUnreadCount] = useState<number>(() =>
+	// 	getUnreadNotificationsCount(),
+	// );
+
+	// useEffect(() => {
+	// 	const handleNotificationUpdate = () => {
+	// 		setUnreadCount(getUnreadNotificationsCount());
+	// 	};
+	// 	window.addEventListener(
+	// 		"feelinz_notifications_updated",
+	// 		handleNotificationUpdate,
+	// 	);
+	// 	return () =>
+	// 		window.removeEventListener(
+	// 			"feelinz_notifications_updated",
+	// 			handleNotificationUpdate,
+	// 		);
+	// }, []);
 
 	const isNewNotification = unreadCount > 0;
 

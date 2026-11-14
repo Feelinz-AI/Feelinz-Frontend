@@ -24,7 +24,6 @@ const config = {
 					"200": "var(--input-200)",
 					DEFAULT: "var(--input)",
 				},
-
 				gray: {
 					"50": "var(--gray-50)",
 					"100": "var(--gray-100)",
@@ -38,7 +37,6 @@ const config = {
 					"900": "var(--gray-900)",
 					DEFAULT: "var(--gray)",
 				},
-
 				amber: {
 					"50": "var(--amber-50)",
 					"100": "var(--amber-100)",
@@ -52,7 +50,6 @@ const config = {
 					"900": "var(--amber-900)",
 					DEFAULT: "var(--amber)",
 				},
-
 				border: {
 					"100": "var(--border-100)",
 					DEFAULT: "var(--border)",

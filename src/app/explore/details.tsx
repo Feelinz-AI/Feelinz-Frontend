@@ -15,6 +15,7 @@ import { useAppSelector } from "@/types";
 import { useGetArticleById } from "@/server/actions/explore/useExplore";
 import { useParams } from "react-router-dom";
 import { PostDetailsSkeleton } from "@/components/fallback/SkeletonLoader";
+// import { mockArticles } from "@/constants/data";
 import dayjs from "dayjs";
 import BackArrow from "@/components/reuseables/BackArrow";
 import CustomIcon from "@/components/reuseables/CustomIcon";
@@ -25,7 +26,6 @@ import useReactToggle from "@/hooks/useReactToggle";
 import useSubscribeToggle from "@/hooks/useSubscribeToggle";
 import useUser from "@/hooks/useUser";
 import MDEditor from "@uiw/react-md-editor";
-import { mockArticles } from "@/constants/data";
 
 function PostDetails() {
 	const { id: article_id } = useParams();
@@ -40,10 +40,12 @@ function PostDetails() {
 	const [reaction, setReaction] = useState<ArticleReactionType>(null);
 
 	const post = useMemo(() => {
-		const targetArticle =
-			data ||
-			mockArticles.find((art) => art.id === article_id) ||
-			mockArticles[0];
+		// const targetArticle =
+		// 	data ||
+		// 	mockArticles.find((art) => art.id === article_id) ||
+		// 	mockArticles[0];
+
+		const targetArticle = data;
 		if (!targetArticle) return null;
 		return {
 			id: String(targetArticle.id),
@@ -63,7 +65,7 @@ function PostDetails() {
 				: "",
 			reactions: targetArticle.reactions,
 		};
-	}, [data, article_id]);
+	}, [data]);
 
 	const { handleBookmarkToggle, element: bookmarkElement } = useBookmarkToggle({
 		isBookmarked,
@@ -91,7 +93,8 @@ function PostDetails() {
 
 			if (post.reactions?.length) {
 				const userReactionObject = post.reactions.find(
-					(r: any) => r.user_id === userInfo?.userId,
+					(r: { user_id?: string; type?: string }) =>
+						r.user_id === userInfo?.id,
 				);
 				if (!userReactionObject) {
 					setReaction(null);
@@ -109,7 +112,7 @@ function PostDetails() {
 				setReaction(null);
 			}
 		}
-	}, [post, userInfo?.userId]);
+	}, [post, userInfo?.id]);
 
 	// @ts-ignore
 	const paragraphs = useMemo(() => {
@@ -127,9 +130,9 @@ function PostDetails() {
 		);
 	}
 
-	if (isError && !post) {
+	if (isError || !post) {
 		return (
-			<div className="max-w-2xl mx-auto py-8 text-center h-[722vh] md:h-[80vh] grid place-items-center">
+			<div className="max-w-2xl mx-auto py-8 text-center min-h-[50vh] md:h-[80vh] grid place-items-center">
 				<div>
 					<h2 className="text-xl font-semibold">Unable to Load Article</h2>
 					<p className="mt-2 text-gray-600">
@@ -222,7 +225,9 @@ function PostDetails() {
 								iconBgVariant={"show-bg"}
 								iconBgColor={"grey"}
 								iconSize={"sm"}
-								action={() => handleReaction(reaction === "like" ? null : "like")}
+								action={() =>
+									handleReaction(reaction === "like" ? null : "like")
+								}
 							/>
 							<CustomIcon
 								icon={reaction === "dislike" ? DislikeFill : Dislike}

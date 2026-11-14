@@ -1,8 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+	useMutation,
+	useQuery,
+	useQueryClient,
+	UseQueryOptions,
+} from "@tanstack/react-query";
 import { showToast } from "@/lib/utils";
 import { chatApi } from ".";
 import { extractErrorMessage } from "@/lib/errorUtils";
 import { chatQueryKeys } from "@/server/actions/queryKeys";
+import { getFullName } from "@/lib";
 
 export { chatQueryKeys };
 
@@ -11,33 +17,32 @@ export const useGetAllUserChats = () => {
 	return useQuery({
 		queryKey: chatQueryKeys.lists(),
 		queryFn: () => chatApi.getUserChats(),
-		select: (data) => {
-			const response: UserChats[] =
-				data.data?.map((chat: any) => {
-					return {
-						...chat,
-						other_user: {
-							...chat.other_user,
-							first_name: chat.other_user.name || "No Name",
-						},
-					};
-				}) || [];
-			// Return first 3 items if length >= 4, otherwise return all
-			return response.length >= 4 ? response.slice(0, 3) : response;
+		select: (data: GetUserChatsResponse) => {
+			return data.data?.map((chat) => {
+				return {
+					...chat,
+					other_user: {
+						...chat.other_user,
+						first_name: getFullName(chat.other_user, "No Name"),
+					},
+				};
+			}) as UserChats[];
 		},
-		refetchOnMount: true,
 	});
 };
 
-export const useGetUserChatMessages = (chat_id: string) => {
+export const useGetUserChatMessages = (
+	chat_id: string,
+	options?: UseQueryOptions<GetUserChatMessagesResponse>,
+) => {
 	return useQuery({
+		...options,
 		queryKey: chatQueryKeys.messages(chat_id),
 		queryFn: () => chatApi.getUserChatMessages({ chat_id }),
 		enabled: !!chat_id,
 		select: (data) => {
 			return data.data?.data as MessageResponseType[];
 		},
-		retry: 1,
 		refetchOnMount: false,
 	});
 };

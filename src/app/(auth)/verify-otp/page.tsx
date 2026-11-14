@@ -9,12 +9,14 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import CustomButton from "@/components/reuseables/CustomButton";
+import useUser from "@/hooks/useUser";
 
 const OTP_LENGTH = 6;
 const COUNTDOWN_DURATION = 180;
 
 function VerifyOTP() {
-	const { handleVerifyOtp, handleResendOtp, isLoadingAuth, user } = useAuth();
+	const { handleVerifyOtp, handleResendOtp, isLoadingAuth } = useAuth();
+	const { userInfo } = useUser();
 	const [otpValue, setOtpValue] = useState("");
 	const [error, setError] = useState<string | null>(null);
 	const [isResending, setIsResending] = useState(false);
@@ -33,8 +35,9 @@ function VerifyOTP() {
 	}, []);
 
 	const userEmail =
-		state?.email ?? user?.email ?? pendingVerification?.email ?? "";
-	const userId = state?.userId ?? user?.id ?? pendingVerification?.userId ?? "";
+		state?.email ?? userInfo?.email ?? pendingVerification?.email ?? "";
+	const userId =
+		state?.userId ?? userInfo?.id ?? pendingVerification?.userId ?? "";
 
 	const abortControllerRef = useRef<AbortController | null>(null);
 	const hasAutoSentRef = useRef(false);

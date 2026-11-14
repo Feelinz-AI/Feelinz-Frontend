@@ -22,7 +22,7 @@ const CountdownToNextSession = () => {
 	const storedRemaining = getDiscoverySessionRemainingSeconds();
 	// DEV/TESTING: 3 mins (180s) countdown instead of 24 hours (revert to 24 * 60 * 60 for production)
 	const initialTime =
-	storedRemaining > 0 ? storedRemaining : SESSION_CADENCE_SECONDS;
+		storedRemaining > 0 ? storedRemaining : SESSION_CADENCE_SECONDS;
 
 	const handleNextSessionExpire = useCallback(() => {
 		clearDiscoverySession();
@@ -93,7 +93,7 @@ const CountdownToNextSession = () => {
 
 	return (
 		<>
-			<div className="page-container h-[70vh] md:h-[80vh] !py-6">
+			<div className="page-container  h-[calc(100svh-(var(--header-height)+100px))] !py-6">
 				<div className="w-full grid h-full place-items-center">
 					<div className="flex-column items-center gap-6 max-sm:px-1.5">
 						<p>New Session opens in</p>

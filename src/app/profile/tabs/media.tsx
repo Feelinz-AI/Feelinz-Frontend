@@ -19,7 +19,7 @@ import { authRoutes } from "@/constants";
 import { cn, showToast } from "@/lib/utils";
 import { Link, useParams } from "react-router-dom";
 
-import { mockUserMedia } from "@/constants/data";
+// import { mockUserMedia } from "@/constants/data";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import useEmptyState from "@/hooks/useEmptyState";
 import useUser from "@/hooks/useUser";
@@ -54,13 +54,13 @@ function Media({ isMyProfile }: Props) {
 		const fetchedMedia: MediaType[] = Array.isArray(data?.data)
 			? data.data
 			: [];
-		const userMedia: MediaType[] = [];
+		const userMedia: MediaType[] = fetchedMedia;
 
-		if (fetchedMedia.length > 0) {
-			userMedia.push(...fetchedMedia);
-		} else if (isMyProfile || !user_id) {
-			// userMedia.push(...mockUserMedia);
-		}
+		// if (fetchedMedia.length > 0) {
+		// 	userMedia.push(...fetchedMedia);
+		// } else if (isMyProfile || !user_id) {
+		// 	// userMedia.push(...mockUserMedia);
+		// }
 
 		const canAddMedia = userMedia.length < 5;
 
@@ -68,7 +68,7 @@ function Media({ isMyProfile }: Props) {
 			userMedia,
 			canAddMedia,
 		};
-	}, [data?.data, isMyProfile, user_id]);
+	}, [data?.data]);
 
 	const { handleUploadImage } = useHandleImageUpload({
 		apiCallback: async (file) => {

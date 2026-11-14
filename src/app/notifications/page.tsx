@@ -2,14 +2,14 @@ import useEmptyState from "@/hooks/useEmptyState";
 import BackArrow from "@/components/reuseables/BackArrow";
 import { NotificationSkeleton } from "@/components/fallback/SkeletonLoader";
 import { useGetAllNotifications } from "@/server/actions/utils/useUtils";
-import {
-	getStoredNotifications,
-	markAllNotificationsAsRead,
-	markNotificationAsRead,
-} from "@/constants/data";
-import { showToast } from "@/lib/utils";
+// import {
+// 	getStoredNotifications,
+// 	markAllNotificationsAsRead,
+// 	markNotificationAsRead,
+// } from "@/constants/data";
+// import { showToast } from "@/lib/utils";
 import { debounce } from "lodash";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useInView } from "react-intersection-observer";
 import { useNavigate } from "react-router-dom";
 import {
@@ -67,18 +67,18 @@ function Notifications() {
 		error,
 	} = useGetAllNotifications();
 
-	const [storedNotifs, setStoredNotifs] = useState<NotificationType[]>(() =>
-		getStoredNotifications(),
-	);
+	// const [storedNotifs, setStoredNotifs] = useState<NotificationType[]>(() =>
+	// 	getStoredNotifications(),
+	// );
 
-	useEffect(() => {
-		const handleUpdate = () => {
-			setStoredNotifs(getStoredNotifications());
-		};
-		window.addEventListener("feelinz_notifications_updated", handleUpdate);
-		return () =>
-			window.removeEventListener("feelinz_notifications_updated", handleUpdate);
-	}, []);
+	// useEffect(() => {
+	// 	const handleUpdate = () => {
+	// 		setStoredNotifs(getStoredNotifications());
+	// 	};
+	// 	window.addEventListener("feelinz_notifications_updated", handleUpdate);
+	// 	return () =>
+	// 		window.removeEventListener("feelinz_notifications_updated", handleUpdate);
+	// }, []);
 
 	const flattenedNotifications = useMemo(
 		() =>
@@ -89,15 +89,16 @@ function Notifications() {
 		[data],
 	);
 
-	const isUsingFallback =
-		isError || (!isLoading && flattenedNotifications.length === 0);
+	// const isUsingFallback =
+	// 	isError || (!isLoading && flattenedNotifications.length === 0);
 
-	const notificationsList: NotificationType[] = useMemo(() => {
-		if (isUsingFallback) {
-			return storedNotifs;
-		}
-		return flattenedNotifications;
-	}, [isUsingFallback, storedNotifs, flattenedNotifications]);
+	// const notificationsList: NotificationType[] = useMemo(() => {
+	// 	if (isUsingFallback) {
+	// 		return storedNotifs;
+	// 	}
+	// 	return flattenedNotifications;
+	// }, [isUsingFallback, storedNotifs, flattenedNotifications]);
+	const notificationsList: NotificationType[] = flattenedNotifications;
 
 	const debouncedFetchNextPage = useMemo(
 		() => debounce(fetchNextPage, 300),
@@ -105,20 +106,15 @@ function Notifications() {
 	);
 
 	useEffect(() => {
-		if (inView && hasNextPage && !isFetchingNextPage && !isUsingFallback) {
+		if (inView && hasNextPage && !isFetchingNextPage) {
 			debouncedFetchNextPage();
 		}
-	}, [
-		inView,
-		hasNextPage,
-		isFetchingNextPage,
-		debouncedFetchNextPage,
-		isUsingFallback,
-	]);
+	}, [inView, hasNextPage, isFetchingNextPage, debouncedFetchNextPage]);
 
 	const { emptyState } = useEmptyState({
 		data: notificationsList,
-		isError: isUsingFallback ? false : isError,
+		// isError: isUsingFallback ? false : isError,
+		isError,
 		error,
 		noResultTitle: "No Notifications",
 		noResultSubText: "You have no notifications",
@@ -129,31 +125,35 @@ function Notifications() {
 		[notificationsList],
 	);
 
-	const handleMarkAllAsRead = useCallback(() => {
-		markAllNotificationsAsRead();
-		showToast("success", "All notifications marked as read");
-	}, []);
+	// const handleMarkAllAsRead = useCallback(() => {
+	// 	markAllNotificationsAsRead();
+	// 	showToast("success", "All notifications marked as read");
+	// }, []);
 
 	const handleLinkAction = useCallback(
 		(post: NotificationType) => {
-			markNotificationAsRead(post?.id);
+			// markNotificationAsRead(post?.id);
 			const postType = (post?.data?.type || post?.type) as PostType;
 			switch (postType) {
 				case "new_channel_post":
-					navigate(`/explore/${post?.data?.article_id || "art-exp-002"}`);
+					if (post?.data?.article_id) {
+						navigate(`/explore/${post.data.article_id}`);
+					}
 					break;
 				case "new_chat_request":
-					navigate(
-						`/profile/${post?.data?.sender_id || "usr-disc-008"}/${post?.data?.chat_id || "chat-disc-008"}`,
-						{
-							state: {
-								isIncomingRequest: true,
-								newChatRequest: true,
-								notificationId: post?.id,
-								requesterName: post?.data?.sender_name,
+					if (post?.data?.sender_id) {
+						navigate(
+							`/profile/${post.data.sender_id}${post?.data?.chat_id ? `/${post.data.chat_id}` : ""}`,
+							{
+								state: {
+									isIncomingRequest: true,
+									newChatRequest: true,
+									notificationId: post?.id,
+									requesterName: post?.data?.sender_name,
+								},
 							},
-						},
-					);
+						);
+					}
 					break;
 				case "new_chat_request_accept":
 				case "new_message":
@@ -195,7 +195,7 @@ function Notifications() {
 				</p>
 			</div>
 
-			{isLoading && !isUsingFallback ? (
+			{isLoading ? (
 				<div className="flex-column gap-3 mt-4">
 					{Array.from({ length: 3 }).map((_, idx) => (
 						<NotificationSkeleton key={idx} />
@@ -210,20 +210,20 @@ function Notifications() {
 							<span>
 								{unreadCount} unread {unreadCount === 1 ? "update" : "updates"}
 							</span>
-							<button
+							{/* <button
 								type="button"
 								onClick={handleMarkAllAsRead}
 								className="font-medium text-foreground underline underline-offset-2 hover:opacity-80 transition cursor-pointer"
 							>
 								Mark all as read
-							</button>
+							</button> */}
 						</div>
 					)}
 
 					<ul className="flex flex-col w-full divide-y divide-border">
 						{notificationsList.map((post) => {
 							const postType = (post?.data?.type || post?.type) as PostType;
-							const isUnread = !post?.read_at;
+							// const isUnread = !post?.read_at;
 							const avatar = post?.data?.sender_avatar;
 							const isAcceptedRequest =
 								postType === "new_chat_request" &&
@@ -243,9 +243,9 @@ function Notifications() {
 							return (
 								<li
 									key={post?.id}
-									onClick={() => {
-										if (isUnread) markNotificationAsRead(post?.id);
-									}}
+									// onClick={() => {
+									// 	if (isUnread) markNotificationAsRead(post?.id);
+									// }}
 									className="py-5 sm:py-6 flex flex-col items-start text-left border-b border-border/80 last:border-b-0"
 								>
 									<p className="text-base sm:text-lg text-foreground font-normal leading-snug">
@@ -348,15 +348,15 @@ function Notifications() {
 						})}
 					</ul>
 
-					{!isUsingFallback && (
-						<div ref={ref}>
-							{isFetchingNextPage && (
-								<div className="w-full py-3 flex justify-center">
-									<LoadMoreIcon className="size-6 animate-spin" />
-								</div>
-							)}
-						</div>
-					)}
+					{/* {!isUsingFallback && ( */}
+					<div ref={ref}>
+						{isFetchingNextPage && (
+							<div className="w-full py-3 flex justify-center">
+								<LoadMoreIcon className="size-6 animate-spin" />
+							</div>
+						)}
+					</div>
+					{/* )} */}
 				</div>
 			)}
 		</section>

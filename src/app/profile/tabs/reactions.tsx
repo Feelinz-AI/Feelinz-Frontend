@@ -15,7 +15,7 @@ import useUser from "@/hooks/useUser";
 import ReactionActions from "./ReactionActions";
 import {
 	getHiddenReactionIds,
-	mockUserReactions,
+	// mockUserReactions,
 	toggleHideReaction,
 } from "@/constants/data";
 import { showToast } from "@/lib/utils";
@@ -83,12 +83,14 @@ function Reactions({ isMyProfile }: { isMyProfile: boolean }) {
 			(page: { data?: { data?: ReactionType[] } }) => page?.data?.data || [],
 		) || [];
 
-	const flattenedReactions =
-		apiReactions.length > 0
-			? apiReactions
-			: isMyProfile || !user_id
-				? mockUserReactions
-				: [];
+	// const flattenedReactions =
+	// 	apiReactions.length > 0
+	// 		? apiReactions
+	// 		: isMyProfile || !user_id
+	// 			? mockUserReactions
+	// 			: [];
+
+	const flattenedReactions = apiReactions;
 
 	const { emptyState } = useEmptyState({
 		data: flattenedReactions,
@@ -122,7 +124,7 @@ function Reactions({ isMyProfile }: { isMyProfile: boolean }) {
 			<ul className="flex-column gap-5">
 				{flattenedReactions.map((reaction: ReactionType) => {
 					const isUserReaction =
-						isMyProfile || !user_id || reaction.user_id === userInfo?.userId;
+						isMyProfile || !user_id || reaction.user_id === userInfo?.id;
 					const isHidden =
 						hiddenIds.includes(reaction.id) || Boolean(reaction.is_hidden);
 

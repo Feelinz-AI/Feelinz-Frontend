@@ -26,7 +26,6 @@ import Picker from "@emoji-mart/react";
 import useHandleClickOutside from "@/hooks/useHandleClickOutside";
 
 function ChatInput({ activeChat }: { activeChat: UserChats }) {
-	const { user } = useAuth();
 	const { chatLog } = useAppSelector((state) => state.chat);
 	const { screenSize } = useAppSelector((state) => state.appState);
 	const [files, setFiles] = useState<File[]>([]);
@@ -90,36 +89,36 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 		const updatedChatLog = [...chatLog, newMessage];
 		dispatch(setChatLog(updatedChatLog));
 
-		const stored = getStoredChatMessages(activeChat.chat_id);
-		const newApiMsg: MessageResponseType = {
-			id: Date.now(),
-			chat_id: activeChat.chat_id,
-			message: msg,
-			sender_id: user?.userId || "usr-auth-001",
-			type: "text",
-			sender: {
-				id: user?.userId || "usr-auth-001",
-				first_name: user?.first_name || "Tobi",
-			},
-			chat: {
-				id: activeChat.chat_id,
-				user_one: user?.userId || "usr-auth-001",
-				user_two: activeChat.other_user.id,
-				status: activeChat.status,
-				expires_at: activeChat.expires_at,
-				created_at: activeChat.created_at,
-				updated_at: new Date().toISOString(),
-			},
-			created_at: new Date().toISOString(),
-			updated_at: new Date().toISOString(),
-		};
-		saveStoredChatMessages(activeChat.chat_id, [...stored, newApiMsg]);
+		// const stored = getStoredChatMessages(activeChat.chat_id);
+		// const newApiMsg: MessageResponseType = {
+		// 	id: Date.now(),
+		// 	chat_id: activeChat.chat_id,
+		// 	message: msg,
+		// 	sender_id: user?.id || "usr-auth-001",
+		// 	type: "text",
+		// 	sender: {
+		// 		id: user?.id || "usr-auth-001",
+		// 		first_name: user?.first_name || "Tobi",
+		// 	},
+		// 	chat: {
+		// 		id: activeChat.chat_id,
+		// 		user_one: user?.id || "usr-auth-001",
+		// 		user_two: activeChat.other_user.id,
+		// 		status: activeChat.status,
+		// 		expires_at: activeChat.expires_at,
+		// 		created_at: activeChat.created_at,
+		// 		updated_at: new Date().toISOString(),
+		// 	},
+		// 	created_at: new Date().toISOString(),
+		// 	updated_at: new Date().toISOString(),
+		// };
+		// saveStoredChatMessages(activeChat.chat_id, [...stored, newApiMsg]);
 
-		const currentActiveChats = getActiveChats();
-		const updatedChats = currentActiveChats.map((c) =>
-			c.chat_id === activeChat.chat_id ? { ...c, last_message: msg } : c,
-		);
-		saveActiveChats(updatedChats);
+		// const currentActiveChats = getActiveChats();
+		// const updatedChats = currentActiveChats.map((c) =>
+		// 	c.chat_id === activeChat.chat_id ? { ...c, last_message: msg } : c,
+		// );
+		// saveActiveChats(updatedChats);
 
 		setText("");
 		setFiles([]);

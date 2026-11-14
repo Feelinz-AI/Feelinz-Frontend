@@ -38,7 +38,6 @@ export const useGetAllBookmarks = () => {
 		initialPageParam: 1,
 		// placeholderData: keepPreviousData, // Maintain previous data while fetching new pages
 		staleTime: 5 * 60 * 1000, // Cache for 5 minutes
-		retry: 2, // Retry failed requests twice
 	});
 };
 
@@ -77,7 +76,6 @@ export const useGetUserPreference = () => {
 		select: (data) => {
 			return data.data as UserPreferenceType;
 		},
-		retry: 1,
 	});
 };
 
@@ -91,7 +89,6 @@ export const useGetUserSubscription = () => {
 				freemium: boolean;
 			};
 		},
-		retry: 1,
 	});
 };
 
@@ -103,7 +100,6 @@ export const useGetAllPlans = () => {
 		select: (data) => {
 			return data?.data as PlanType[];
 		},
-		retry: 1,
 	});
 };
 

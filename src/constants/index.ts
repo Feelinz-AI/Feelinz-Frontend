@@ -19,9 +19,9 @@ export const authRoutes = {
 
 export const footerTabs = [
 	{
-		icon: UserIcon as any,
-		value: "profile",
-		href: "/profile",
+		icon: Home,
+		value: "home",
+		href: "/home",
 	},
 	{
 		icon: SearchIcon as any,
@@ -29,14 +29,14 @@ export const footerTabs = [
 		href: "/explore",
 	},
 	{
-		icon: Home,
-		value: "home",
-		href: "/home",
-	},
-	{
 		icon: ChatIcon,
 		value: "chat",
 		href: "/chat",
+	},
+	{
+		icon: UserIcon as any,
+		value: "profile",
+		href: "/profile",
 	},
 ];
 

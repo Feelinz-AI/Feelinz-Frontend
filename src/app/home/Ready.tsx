@@ -1,5 +1,4 @@
 import CustomButton from "@/components/reuseables/CustomButton";
-import { useAuth } from "@/context/AuthContext";
 import { useTimer } from "@/context/TimerContext";
 import { useCreateNewSession } from "@/server/actions/home/useHome";
 import { useAppDispatch } from "@/types";
@@ -8,11 +7,12 @@ import {
 	DEFAULT_DISCOVERY_SESSION,
 } from "@/lib/sessionTimer";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
+import useUser from "@/hooks/useUser";
 
 // Countdown to Zero (Initial State)
 const ReadyState = () => {
 	const dispatch = useAppDispatch();
-	const { user } = useAuth();
+	const { userInfo } = useUser();
 
 	const { mutateAsync: createNewSession, isPending } = useCreateNewSession();
 	const { resetTimer } = useTimer();
@@ -38,7 +38,7 @@ const ReadyState = () => {
 
 	return (
 		<>
-			<div className="page-container h-[73vh] md:h-[80vh] !py-6">
+			<div className="page-container h-[calc(100svh-(var(--header-height)+100px))] !py-6">
 				<div className="size-full grid place-items-center">
 					<div className="flex-column items-center gap-6 max-sm:px-1.5">
 						<h3 className="text-center font-semibold max-w-[30ch]">
@@ -50,9 +50,9 @@ const ReadyState = () => {
 						<p className="leading-5 max-w-[50ch] text-center px-1">
 							Based on your partner preferences, our algorithm has carefully
 							selected 7 amazing{" "}
-							{user?.gender === "male"
+							{userInfo?.gender === "male"
 								? "ladies"
-								: user?.gender === "female"
+								: userInfo?.gender === "female"
 									? "guys"
 									: "people"}{" "}
 							for you to bump into today... make mama proud

@@ -14,6 +14,7 @@ import { Modal } from "@/components/ui/components/Modal";
 import BackArrow from "@/components/reuseables/BackArrow";
 import FormWrapper from "@/components/forms/FormWrapper";
 import InfoModal from "../_components/info-modal";
+import useUser from "@/hooks/useUser";
 
 function Settings() {
 	return (
@@ -138,7 +139,8 @@ function PasswordUpdate() {
 const MODAL_STATES = ["delete-account", "logout"] as const;
 export type ModalStateType = (typeof MODAL_STATES)[number];
 const NotificationsUpdate = () => {
-	const { handleLogout, isLoadingAuth, handleDeleteAccount, user } = useAuth();
+	const { handleLogout, isLoadingAuth, handleDeleteAccount } = useAuth();
+	const { userInfo } = useUser();
 	const [isDeleting, setIsDeleting] = useState(false);
 	const [modalParam, setModalParam] = useQueryState(
 		"modal",
@@ -157,7 +159,7 @@ const NotificationsUpdate = () => {
 			<div className="flex-column gap-4 w-full">
 				<p className="flex flex-row gap-2">
 					<span className="font-semibold">Email:</span>
-					<span className="break-all">{user?.email || "N/A"}</span>
+					<span className="break-all">{userInfo?.email || "N/A"}</span>
 				</p>
 
 				<p

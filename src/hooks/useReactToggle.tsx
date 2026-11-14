@@ -1,7 +1,7 @@
-import { useAuth } from "@/context/AuthContext";
 import { toggleReactToPost } from "@/redux/features/postSlice";
 import { useReactToArticle } from "@/server/actions/explore/useExplore";
 import { useAppDispatch } from "@/types";
+import useUser from "./useUser";
 
 interface Article {
 	id: string;
@@ -16,11 +16,11 @@ interface Props {
 function useReactToggle({ reaction, article, setReaction }: Props) {
 	const { mutateAsync: toggleReactToArticle } = useReactToArticle();
 	const dispatch = useAppDispatch();
-	const { user } = useAuth();
+	const { userInfo } = useUser();
 
 	const handleReaction = async (
 		action: "like" | "dislike" | null,
-		callback?: () => void
+		callback?: () => void,
 	) => {
 		const previousReaction = reaction;
 
@@ -31,12 +31,12 @@ function useReactToggle({ reaction, article, setReaction }: Props) {
 				toggleReactToPost({
 					post_id: article.id,
 					reaction: action,
-					user_id: user?.id || "",
-				})
+					user_id: userInfo?.id || "",
+				}),
 			);
 			await toggleReactToArticle({
 				article_id: article.id,
-				user_id: user?.id || "",
+				user_id: userInfo?.id || "",
 				reaction_type: action === null ? "clear" : action,
 			});
 
@@ -47,8 +47,8 @@ function useReactToggle({ reaction, article, setReaction }: Props) {
 				toggleReactToPost({
 					post_id: article.id,
 					reaction: previousReaction,
-					user_id: user?.id || "",
-				})
+					user_id: userInfo?.id || "",
+				}),
 			);
 			setReaction(previousReaction);
 		}

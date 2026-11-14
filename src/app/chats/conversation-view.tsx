@@ -6,16 +6,16 @@ import { Modal } from "@/components/ui/components/Modal";
 import { useBlockUser, useDeleteChat } from "@/server/actions/chat/useChat";
 import { useAppDispatch, useAppSelector } from "@/types";
 import { setChatLog } from "@/redux/features/chatSlice";
-import { useAuth } from "@/context/AuthContext";
-import { ReportForm } from "./chat-header";
-import { mockDiscoveryProfiles } from "@/constants/data";
-import { formatRemainingChatCountdown } from "@/lib";
+import { ReportForm } from "./test-chat-header";
+// import { mockDiscoveryProfiles } from "@/constants/data";
+import { formatRemainingChatCountdown, getFullName } from "@/lib";
 import echo from "@/lib/pusher";
 import Chat from "./chat";
 import ChatInput from "./chat-input";
 import InfoModal from "../_components/info-modal";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import BackArrow from "@/components/reuseables/BackArrow";
+import useUser from "@/hooks/useUser";
 
 interface ConversationViewProps {
 	activeChat: UserChats;
@@ -28,7 +28,7 @@ interface ConversationViewProps {
 function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 	const navigate = useNavigate();
 	const dispatch = useAppDispatch();
-	const { user } = useAuth();
+	const { userInfo } = useUser();
 	const { chatLog } = useAppSelector((state) => state.chat);
 
 	const [showOptionsModal, setShowOptionsModal] = useState(false);
@@ -48,12 +48,7 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 	const messagesEndRef = useRef<HTMLDivElement>(null);
 
 	const otherUserName = useMemo(() => {
-		return (
-			activeChat?.other_user?.first_name ||
-			activeChat?.other_user?.name?.split(" ")[0] ||
-			activeChat?.other_user?.name ||
-			"User"
-		);
+		return getFullName(activeChat?.other_user, "User");
 	}, [activeChat]);
 
 	const formattedMessages: MessageType[] = useMemo(() => {
@@ -67,17 +62,17 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 				timestamp: chat?.updated_at || chat?.created_at,
 				incoming:
 					(chat as unknown as { sender?: { id: string } }).sender?.id !==
-						user?.userId && chat.sender_id !== user?.userId,
+						userInfo?.id && chat.sender_id !== userInfo?.id,
 				outgoing:
 					(chat as unknown as { sender?: { id: string } }).sender?.id ===
-						user?.userId || chat.sender_id === user?.userId,
+						userInfo?.id || chat.sender_id === userInfo?.id,
 			}))
 			.sort(
 				(a, b) =>
 					new Date(a.timestamp || 0).getTime() -
 					new Date(b.timestamp || 0).getTime(),
 			);
-	}, [chatMessages, user?.userId]);
+	}, [chatMessages, userInfo?.id]);
 
 	useEffect(() => {
 		if (!activeChat) return;
@@ -95,7 +90,7 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 	}, [chatLog, activeChat?.chat_id, formattedMessages]);
 
 	useEffect(() => {
-		if (!activeChat || !user) return;
+		if (!activeChat || !userInfo) return;
 		const channelName = `chat.${activeChat.chat_id}`;
 		try {
 			const channel = echo.private(channelName);
@@ -115,12 +110,12 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 						id: String(event.id),
 						chat_id: event.chat_id,
 						message: event.content || event.message || "",
-						incoming: event.sender_id !== user.userId,
-						outgoing: event.sender_id === user.userId,
+						incoming: event.sender_id !== userInfo.id,
+						outgoing: event.sender_id === userInfo.id,
 						timestamp: event.created_at,
 					};
 
-					if (event.sender_id !== user.userId) {
+					if (event.sender_id !== userInfo.id) {
 						dispatch(setChatLog([...chatLog, newMessage]));
 					}
 				},
@@ -128,7 +123,7 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 		} catch (error) {
 			void error;
 		}
-	}, [activeChat, user, chatLog, dispatch]);
+	}, [activeChat, userInfo, chatLog, dispatch]);
 
 	useEffect(() => {
 		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -142,18 +137,18 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 			?.gender;
 		if (directGender) return directGender.toLowerCase();
 
-		const foundProfile = mockDiscoveryProfiles.find(
-			(p) =>
-				p.id === activeChat?.other_user?.id ||
-				p.userId === activeChat?.other_user?.id,
-		);
-		if (foundProfile?.gender) return foundProfile.gender.toLowerCase();
+		// const foundProfile = mockDiscoveryProfiles.find(
+		// 	(p) =>
+		// 		p.id === activeChat?.other_user?.id ||
+		// 		p.id === activeChat?.other_user?.id,
+		// );
+		// if (foundProfile?.gender) return foundProfile.gender.toLowerCase();
 
-		if (user?.gender) {
-			return user.gender.toLowerCase() === "female" ? "male" : "female";
+		if (userInfo?.gender) {
+			return userInfo.gender.toLowerCase() === "female" ? "male" : "female";
 		}
 		return "female";
-	}, [activeChat?.other_user, user?.gender]);
+	}, [activeChat?.other_user, userInfo?.gender]);
 
 	const viewProfileLabel =
 		otherUserGender === "male"

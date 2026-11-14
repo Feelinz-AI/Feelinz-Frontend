@@ -44,7 +44,6 @@ export const useGetAllArticles = ({ searchValue }: { searchValue: string }) => {
 		initialPageParam: 1,
 		// placeholderData: keepPreviousData, // Maintain previous data while fetching new pages
 		staleTime: 5 * 60 * 1000, // Cache for 5 minutes
-		retry: 2, // Retry failed requests twice
 	});
 };
 

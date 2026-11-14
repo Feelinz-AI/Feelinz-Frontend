@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useAppSelector, useAppDispatch } from "@/types";
-import { useAuth } from "@/context/AuthContext";
 import { setChatLog } from "@/redux/features/chatSlice";
 
 import { showToast } from "@/lib/utils";
 import Chat from "./chat";
 import echo from "@/lib/pusher";
+import useUser from "@/hooks/useUser";
+import { getFullName } from "@/lib";
 
 // Message templates
 const getOutgoingMessage = (name: string) =>
@@ -24,10 +25,10 @@ function ChatBody({
 	activeChatIndex: number;
 }) {
 	const { chatLog } = useAppSelector((state) => state.chat);
-	const { user, token } = useAuth();
+	const { userInfo, userToken } = useUser();
 	const activeChat = useMemo(
 		() => chats[activeChatIndex],
-		[activeChatIndex, chats]
+		[activeChatIndex, chats],
 	);
 
 	const dispatch = useAppDispatch();
@@ -35,25 +36,25 @@ function ChatBody({
 	const channelRef = useRef<any>(null);
 
 	const systemMessage = useMemo(() => {
-		if (!activeChat || !user) {
+		if (!activeChat || !userInfo) {
 			return null;
 		}
 
-		const otherUserName = activeChat.other_user.name || "Someone";
-		const isChatInitiator = activeChat.other_user.id !== user.userId;
+		const otherUserName = getFullName(activeChat.other_user, "Someone");
+		const isChatInitiator = activeChat.other_user.id !== userInfo.id;
 
 		return isChatInitiator
 			? getOutgoingMessage(otherUserName)
 			: getIncomingMessage(otherUserName);
-	}, [activeChat, user]);
+	}, [activeChat, userInfo]);
 
 	// Real-time messaging with Reverb
 	useEffect(() => {
-		if (!activeChat || !user || !token) {
-			if (!token) {
+		if (!activeChat || !userInfo || !userToken) {
+			if (!userToken) {
 				showToast(
 					"error",
-					"Authentication token missing. Please log in again."
+					"Authentication userToken missing. Please log in again.",
 				);
 			}
 			return;
@@ -86,14 +87,14 @@ function ChatBody({
 					id: event.id,
 					chat_id: event.chat_id,
 					message: event.content,
-					incoming: event.sender_id !== user.userId,
-					outgoing: event.sender_id === user.userId,
+					incoming: event.sender_id !== userInfo.id,
+					outgoing: event.sender_id === userInfo.id,
 					timestamp: event.created_at,
 					// attachments: event?.attachments || [],
 				};
 
 				// Only add message if consented or outgoing - if (activeChat?.is_consented)
-				event.sender_id !== user.userId &&
+				event.sender_id !== userInfo.id &&
 					dispatch(setChatLog([...chatLog, newMessage]));
 			});
 
@@ -112,7 +113,7 @@ function ChatBody({
 				echo.leave(channelName);
 			}
 		};
-	}, [activeChat, user]);
+	}, [activeChat, userInfo]);
 
 	// Initialize chat log and intro message
 	useEffect(() => {
@@ -125,7 +126,7 @@ function ChatBody({
 					outgoing: false,
 					timestamp: activeChat.created_at,
 					status: "pending",
-			  }
+				}
 			: null;
 
 		const formattedMessages =
@@ -137,13 +138,13 @@ function ChatBody({
 							chat_id: chat?.chat_id,
 							message: chat?.message,
 							timestamp: chat?.updated_at,
-							incoming: chat.sender.id !== user?.userId,
-							outgoing: chat.sender.id === user?.userId,
+							incoming: chat.sender.id !== userInfo?.id,
+							outgoing: chat.sender.id === userInfo?.id,
 						}))
 						.sort(
 							(a: any, b: any) =>
 								new Date(a.timestamp).getTime() -
-								new Date(b.timestamp).getTime()
+								new Date(b.timestamp).getTime(),
 						)
 				: [];
 
@@ -151,7 +152,7 @@ function ChatBody({
 		const messageIds = new Set(chatLog.map((msg) => msg.id));
 		// @ts-ignore
 		const uniqueMessages = formattedMessages.filter(
-			(msg) => !messageIds.has(msg.id)
+			(msg) => !messageIds.has(msg.id),
 		);
 
 		const newChatLog = introMessage
@@ -165,9 +166,9 @@ function ChatBody({
 		// }
 
 		dispatch(setChatLog(newChatLog));
-	}, [activeChat, chatMessages, user?.userId, dispatch]);
+	}, [activeChat, chatMessages, userInfo?.id, dispatch]);
 
-	// Only scroll to the bottom if the user is already near the bottom or if a new message is added by the current user.
+	// Only scroll to the bottom if the userInfo is already near the bottom or if a new message is added by the current userInfo.
 
 	// useEffect(() => {
 	// 	if (elemRef.current) {
@@ -191,8 +192,6 @@ function ChatBody({
 			});
 		}
 	}, [chatLog]);
-
-	console.log("CHAT LOG", chatLog, chatMessages);
 
 	return (
 		<>

@@ -11,9 +11,11 @@ import { SignUpSchema } from "@/schema/authSchema";
 import GoogleAuth from "../GoogleAuth";
 import CustomButton from "@/components/reuseables/CustomButton";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
+import useUser from "@/hooks/useUser";
 
 function SignUp() {
-	const { isLoadingAuth, handleRegister, user } = useAuth();
+	const { isLoadingAuth, handleRegister } = useAuth();
+	const { userInfo } = useUser();
 
 	const onSubmit = async (values: InferType<typeof SignUpSchema>) => {
 		const data = {
@@ -47,7 +49,7 @@ function SignUp() {
 		onSubmit,
 	});
 
-	if (user && user.is_verified) {
+	if (userInfo && userInfo.is_verified) {
 		return (
 			<div className="w-full flex justify-center py-12">
 				<FallbackLoader />
@@ -118,7 +120,7 @@ function SignUp() {
 								"group",
 								errors?.["hasAgreedToTerms"] &&
 									touched?.["hasAgreedToTerms"] &&
-									"is-error flex-column gap-1"
+									"is-error flex-column gap-1",
 							)}
 						>
 							<div className="mt-3.5 row-flex-btwn gap-4 ml-px text-xs">
