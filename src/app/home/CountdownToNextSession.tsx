@@ -3,7 +3,10 @@ import { useCallback, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAppDispatch } from "@/types";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
-import { useCheckSessionStatus } from "@/server/actions/home/useHome";
+import {
+	useCheckSessionStatus,
+	useSessionStatusQuery,
+} from "@/server/actions/home/useHome";
 import { useTimer } from "@/context/TimerContext";
 import {
 	clearDiscoverySession,
@@ -17,6 +20,7 @@ import {
 const CountdownToNextSession = () => {
 	const dispatch = useAppDispatch();
 	const { mutateAsync: checkSessionStatus } = useCheckSessionStatus();
+	const { data: sessionData } = useSessionStatusQuery(true);
 	const { createTimer, resetTimer } = useTimer();
 
 	const storedRemaining = getDiscoverySessionRemainingSeconds();
@@ -52,44 +56,36 @@ const CountdownToNextSession = () => {
 	}, [timeLeft, handleNextSessionExpire]);
 
 	useEffect(() => {
-		const checkSession = async () => {
-			try {
-				const res = await checkSessionStatus();
+		if (!sessionData) return;
 
-				if (res?.status !== 200) {
-					throw new Error(res?.message || "Something went wrong");
-				}
+		const sessionStatus = sessionData?.status;
+		const timeFromBackend = sessionData?.countdown;
 
-				const sessionStatus = res?.data?.status;
-				const timeFromBackend = res?.data?.countdown; // e.g., "22:51:02"
+		if (sessionStatus === "ready") {
+			clearDiscoverySession();
+			resetTimer("nextSessionTimer", 0);
+			dispatch(setCurrentHomeScreen("ready"));
+			return;
+		}
 
-				if (sessionStatus === "expired" && timeFromBackend) {
-					// const seconds = timeStringToSeconds(timeFromBackend);
-					// DEV/TESTING: Clamp backend countdown to SESSION_CADENCE_SECONDS so backend's 50h does not override 3min test timer
-					const maxCadenceSeconds = SESSION_CADENCE_SECONDS;
-					const rawSeconds = timeStringToSeconds(timeFromBackend);
-					const seconds = Math.min(rawSeconds, maxCadenceSeconds);
+		if (sessionStatus === "expired" && timeFromBackend) {
+			// DEV/TESTING: Clamp backend countdown to SESSION_CADENCE_SECONDS so backend's 50h does not override 3min test timer
+			const maxCadenceSeconds = SESSION_CADENCE_SECONDS;
+			const rawSeconds = timeStringToSeconds(timeFromBackend);
+			const seconds = Math.min(rawSeconds, maxCadenceSeconds);
 
-					if (seconds > 0) {
-						markDiscoverySessionEnded(
-							Date.now() - (SESSION_CADENCE_MS - seconds * 1000),
-						);
-						resetTimer("nextSessionTimer", seconds);
-					}
-				} else if (sessionStatus === "ready") {
-					const localRemaining = getDiscoverySessionRemainingSeconds();
-					if (localRemaining <= 0) {
-						clearDiscoverySession();
-						dispatch(setCurrentHomeScreen("ready"));
-					}
-				}
-			} catch (error) {
-				console.error("Session check failed, preserving local timer:", error);
+			if (seconds > 0) {
+				markDiscoverySessionEnded(
+					Date.now() - (SESSION_CADENCE_MS - seconds * 1000),
+				);
+				resetTimer("nextSessionTimer", seconds);
+			} else {
+				clearDiscoverySession();
+				resetTimer("nextSessionTimer", 0);
+				dispatch(setCurrentHomeScreen("ready"));
 			}
-		};
-
-		checkSession();
-	}, [checkSessionStatus, resetTimer, dispatch]);
+		}
+	}, [sessionData, resetTimer, dispatch]);
 
 	return (
 		<>

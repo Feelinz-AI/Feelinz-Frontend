@@ -25,6 +25,7 @@ function ChatPage() {
 	const {
 		data: apiChats = [],
 		isLoading: isFetchingChats,
+		isFetching: isRefetchingChats,
 		isError,
 		error,
 	} = useGetAllUserChats();
@@ -173,7 +174,8 @@ function ChatPage() {
 
 	return (
 		<div className={cn("size-full bg-background overflow-hidden flex-column")}>
-			{isFetchingChatMsgs && hasUserChatMessagesFetched.current ? (
+			{(isFetchingChatMsgs && hasUserChatMessagesFetched.current) ||
+			(isRefetchingChats && !activeChat) ? (
 				<ChatSkeletonLoader />
 			) : (isError && chats.length === 0) ||
 			  chats.length === 0 ||

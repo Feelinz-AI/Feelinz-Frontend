@@ -51,15 +51,17 @@ function Home() {
 					markDiscoverySessionEnded(
 						Date.now() - (SESSION_CADENCE_MS - seconds * 1000),
 					);
+					dispatch(setCurrentHomeScreen("expired"));
+				} else {
+					clearDiscoverySession();
+					dispatch(setCurrentHomeScreen("ready"));
 				}
+			} else {
+				dispatch(setCurrentHomeScreen("expired"));
 			}
-			dispatch(setCurrentHomeScreen("expired"));
 		} else if (sessionStatus === "ready") {
-			const remaining = getDiscoverySessionRemainingSeconds();
-			if (remaining <= 0) {
-				clearDiscoverySession();
-				dispatch(setCurrentHomeScreen("ready"));
-			}
+			clearDiscoverySession();
+			dispatch(setCurrentHomeScreen("ready"));
 		} else if (sessionStatus === "active") {
 			const remaining = getDiscoverySessionRemainingSeconds();
 			const activeTarget = localStorage.getItem("fabulousFiveTimer_targetTime");

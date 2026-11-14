@@ -38,8 +38,9 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 		"delete" | "block" | "report" | null
 	>(null);
 
-	const { mutateAsync: deleteChat } = useDeleteChat();
-	const { mutateAsync: blockUser } = useBlockUser();
+	const { mutateAsync: deleteChat, isPending: isDeletingChat } = useDeleteChat();
+	const { mutateAsync: blockUser, isPending: isBlockingUser } = useBlockUser();
+	const isActionLoading = isDeletingChat || isBlockingUser;
 
 	useIntervalTick();
 
@@ -303,6 +304,7 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 					/>
 				) : (
 					<InfoModal
+						isLoading={isActionLoading}
 						description={
 							activeActionModal === "delete"
 								? `Are you sure you want to end your conversation with ${otherUserName}?`
@@ -314,20 +316,26 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 							const data = {
 								chat_id: activeChat.chat_id,
 							};
-							if (activeActionModal === "delete") {
-								await deleteChat(data);
-								navigate("/chat");
-							} else if (activeActionModal === "block") {
-								await blockUser(data);
-								navigate("/chat");
+							try {
+								if (activeActionModal === "delete") {
+									await deleteChat(data);
+									navigate("/chat");
+								} else if (activeActionModal === "block") {
+									await blockUser(data);
+									navigate("/chat");
+								}
+								setActiveActionModal(null);
+							} catch (error) {
+								void error;
 							}
-							setActiveActionModal(null);
 						}}
 						actionText={
 							activeActionModal === "delete" ? "End conversation" : "Block"
 						}
 						cancelText="Cancel"
-						closeModal={() => setActiveActionModal(null)}
+						closeModal={() => {
+							if (!isActionLoading) setActiveActionModal(null);
+						}}
 					/>
 				)}
 			</Modal>
