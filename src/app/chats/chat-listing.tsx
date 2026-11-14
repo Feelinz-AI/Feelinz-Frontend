@@ -43,7 +43,7 @@ function ChatListing({ chats, onSelectChat }: ChatListingProps) {
 								className="pb-6 border-b border-border/80 last:border-none"
 							>
 								<div className="flex items-start gap-4">
-									<div className="size-16 sm:size-18 rounded-xl overflow-hidden flex-shrink-0 bg-background-100 border border-border/70 shadow-sm">
+									<div className="size-16 sm:size-18 rounded-xl overflow-hidden flex-shrink-0 bg-background-100 shadow-sm">
 										<img
 											src={chat.other_user.avatar || images.default_avatar}
 											alt={""}
