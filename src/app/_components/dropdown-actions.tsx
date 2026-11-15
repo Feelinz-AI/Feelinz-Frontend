@@ -33,6 +33,7 @@ const MODAL_TYPES = ["take-break", "preference", "confirm"] as const;
 export type DropdownModalType = (typeof MODAL_TYPES)[number];
 
 function UserPreference() {
+	const { currentHomeScreen } = useAppSelector((state) => state.appState);
 	const { data: userPreference } = useGetUserPreference();
 	const [modalParam, setModalParam] = useQueryState(
 		"modal",
@@ -42,7 +43,9 @@ function UserPreference() {
 	return (
 		<>
 			<div className="flex-column items-center gap-3.5 w-full">
-				<h2 className="text-center">Serendipitous Seven</h2>
+				{currentHomeScreen === "active" && (
+					<h2 className="text-center">Serendipitous Seven</h2>
+				)}
 
 				<div className="row-flex gap-14 sm:gap-20">
 					<button

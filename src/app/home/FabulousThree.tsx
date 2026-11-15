@@ -391,8 +391,7 @@ const FabulousThree = () => {
 										? "Two slots full"
 										: buttonLabel;
 
-								const image =
-									profile.selfie || images.fallback_post_image || undefined;
+								const image = profile.selfie || undefined;
 
 								return (
 									<li key={profile.id} className="flex-column">
@@ -416,53 +415,19 @@ const FabulousThree = () => {
 
 										{isFemaleUser || profile.gender === "male" ? (
 											<div className="mt-3">
-												<button
-													type="button"
-													onClick={() => handleHeartClick(profile.id)}
-													className={cn(
-														"row-flex gap-2 rounded-xl py-3 px-4 text-sm sm:text-base font-semibold text-foreground transition active:scale-[0.99] w-full",
-														isHearted
-															? "bg-amber-200/90 ring-1 ring-accent"
-															: "bg-amber-100/80 hover:bg-amber-200/70",
-													)}
-												>
-													<CustomIcon
-														icon={isHearted ? HeartFill : LikedIcon}
-														iconSize="sm"
-														className={cn(
-															"size-4 sm:size-5",
-															isHearted
-																? "text-foreground fill-foreground"
-																: "text-foreground",
-														)}
-													/>
-													<span>Cute</span>
-												</button>
+												<CuteButton
+													isHearted={isHearted}
+													handleHeartClick={handleHeartClick}
+													profile={profile}
+												/>
 											</div>
 										) : (
 											<div className="mt-3 grid grid-cols-2 gap-3">
-												<button
-													type="button"
-													onClick={() => handleHeartClick(profile.id)}
-													className={cn(
-														"row-flex gap-2 rounded-xl py-3 px-4 text-sm sm:text-base font-semibold text-foreground transition active:scale-[0.99]",
-														isHearted
-															? "bg-amber-200/90 ring-1 ring-accent"
-															: "bg-amber-100/80 hover:bg-amber-200/70",
-													)}
-												>
-													<CustomIcon
-														icon={isHearted ? HeartFill : LikedIcon}
-														iconSize="sm"
-														className={cn(
-															"size-4 sm:size-5",
-															isHearted
-																? "text-foreground fill-foreground"
-																: "text-foreground",
-														)}
-													/>
-													<span>Cute</span>
-												</button>
+												<CuteButton
+													isHearted={isHearted}
+													handleHeartClick={handleHeartClick}
+													profile={profile}
+												/>
 
 												<button
 													type="button"
@@ -533,3 +498,36 @@ const FabulousThree = () => {
 };
 
 export default FabulousThree;
+
+const CuteButton = ({
+	isHearted,
+	handleHeartClick,
+	profile,
+}: {
+	isHearted: boolean;
+	handleHeartClick: (id: string) => void;
+	profile: DiscoveryProfile;
+}) => {
+	return (
+		<button
+			type="button"
+			onClick={() => handleHeartClick(profile.id)}
+			className={cn(
+				"row-flex gap-2 rounded-xl py-3 px-4 text-sm sm:text-base font-semibold transition active:scale-[0.99]",
+				isHearted
+					? "bg-amber-200 ring-1 text-white ring-accent"
+					: "bg-amber-100/80 text-foreground hover:bg-amber-200/70",
+			)}
+		>
+			<CustomIcon
+				icon={isHearted ? HeartFill : LikedIcon}
+				iconSize="sm"
+				className={cn(
+					"size-4 sm:size-5",
+					isHearted ? "text-white fill-white" : "text-foreground",
+				)}
+			/>
+			<span>Cute</span>
+		</button>
+	);
+};

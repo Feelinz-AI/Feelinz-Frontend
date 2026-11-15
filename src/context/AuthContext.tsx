@@ -84,8 +84,9 @@ export default function AuthProvider({
 
 	const fetchUser = async (showLoading: boolean = false) => {
 		if (!getAccessToken() && !getRefreshToken()) {
-			setUser(null);
-			setToken(null);
+			// setUser(null);
+			// setToken(null);
+			clearUser();
 			setIsCheckingAuth(false);
 			return;
 		}
@@ -240,10 +241,7 @@ export default function AuthProvider({
 			let message = "Error signing in";
 			message = extractErrorMessage(error);
 
-			setToken(null);
-			setUser(null);
-			setAccessToken(null);
-			setRefreshToken(null);
+			clearUser();
 			showToast("error", message);
 		} finally {
 			setIsLoadingAuth(false);

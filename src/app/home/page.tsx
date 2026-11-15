@@ -25,9 +25,9 @@ import TakeABreak from "./TakeABreak";
 import withActiveStatusProtection from "@/hocs/withActiveStatusProtection";
 
 function Home() {
-	const { currentHomeScreen } = useAppSelector((state) => state.appState);
 	const dispatch = useAppDispatch();
 	const queryClient = useQueryClient();
+	const { currentHomeScreen } = useAppSelector((state) => state.appState);
 	const currentHomeScreenRef = useRef(currentHomeScreen);
 	currentHomeScreenRef.current = currentHomeScreen;
 
@@ -149,7 +149,7 @@ function Home() {
 			<TimerProvider>
 				<div
 					className={cn("pt-6 md:pt-10 px-3 pb-3", {
-						hidden: currentHomeScreen !== "active",
+						// hidden: currentHomeScreen !== "active",
 					})}
 				>
 					<UserPreference />

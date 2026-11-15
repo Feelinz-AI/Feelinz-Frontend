@@ -39,10 +39,7 @@ const AppRouter = () => {
 				<Routes>
 					<Route element={<LayoutProvider />}>
 						<Route path="*" element={<NotFound />} />
-						<Route
-							path="/auth/google/callback"
-							element={<GoogleCallback />}
-						/>
+						<Route path="/auth/google/callback" element={<GoogleCallback />} />
 						<Route
 							path="/payment/*"
 							element={
@@ -59,7 +56,7 @@ const AppRouter = () => {
 								</AuthProtectedRoute>
 							}
 						>
-							<Route index element={<Navigate to="/signup" replace />} />
+							<Route index element={<Navigate to="/signin" replace />} />
 							<Route path="/signin" element={<SignIn />} />
 							<Route path="/signup" element={<SignUp />} />
 							<Route path="/verify-otp" element={<VerifyOTP />} />

@@ -157,7 +157,7 @@ function ProfileContent() {
 	}, [tabParam, isMyProfile, defaultTab]);
 
 	const [profileImage, setProfileImage] = useState<string | null>(
-		userProfile?.avatar || images.fallback_profile,
+		userProfile?.avatar || images.default_avatar,
 	);
 	const [bannerImage, setBannerImage] = useState<string | null>(
 		userProfile?.cover_pic || null,

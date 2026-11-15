@@ -1,5 +1,5 @@
 import CustomButton from "@/components/reuseables/CustomButton";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useAppDispatch } from "@/types";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
@@ -49,6 +49,8 @@ const CountdownToNextSession = () => {
 		formatType: "full",
 		onExpire: handleNextSessionExpire,
 	});
+	const timeLeftRef = useRef(timeLeft);
+	timeLeftRef.current = timeLeft;
 
 	useEffect(() => {
 		if (timeLeft <= 0) {
@@ -84,10 +86,17 @@ const CountdownToNextSession = () => {
 			// DEV/TESTING: Clamp backend countdown to SESSION_CADENCE_SECONDS so backend's 50h does not override 3min test timer
 			const maxCadenceSeconds = SESSION_CADENCE_SECONDS;
 			const rawSeconds = timeStringToSeconds(timeFromBackend);
-			const seconds = Math.min(rawSeconds, maxCadenceSeconds);
+			const elapsedSeconds =
+				sessionDataUpdatedAt > 0
+					? Math.max(0, Math.floor((Date.now() - sessionDataUpdatedAt) / 1000))
+					: 0;
+			const seconds = Math.max(
+				0,
+				Math.min(rawSeconds, maxCadenceSeconds) - elapsedSeconds,
+			);
 
 			if (seconds > 0) {
-				if (Math.abs(seconds - timeLeft) > 2) {
+				if (Math.abs(seconds - timeLeftRef.current) > 2) {
 					markDiscoverySessionEnded(
 						Date.now() - (SESSION_CADENCE_MS - seconds * 1000),
 					);
@@ -99,7 +108,7 @@ const CountdownToNextSession = () => {
 				dispatch(setCurrentHomeScreen("ready"));
 			}
 		}
-	}, [sessionData, sessionDataUpdatedAt, timeLeft, resetTimer, dispatch]);
+	}, [sessionData, sessionDataUpdatedAt, resetTimer, dispatch]);
 
 	return (
 		<>

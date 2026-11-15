@@ -23,6 +23,7 @@ function Sidebar() {
 	const { userInfo } = useUser();
 	const { hasNewChat } = useRealtimeNotifications();
 	const [showLogoutModal, setShowLogoutModal] = useState(false);
+
 	return (
 		<>
 			<Link to="/home" className="block w-full pt-3 px-8">
@@ -39,7 +40,7 @@ function Sidebar() {
 				<div className="mt-auto mb-4 mx-4">
 					<div className="row-flex-start gap-4 transition-all">
 						<Link to={`/profile/`}>
-							{userInfo?.cover_pic ? (
+							{userInfo?.avatar ? (
 								<AvatarWrapper
 									src={userInfo?.avatar || images.default_avatar}
 									containerClassName="size-9"
