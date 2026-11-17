@@ -1,0 +1,22 @@
+User-agent: *
+Allow: /
+Allow: /signin
+Allow: /signup
+Disallow: /home
+Disallow: /explore
+Disallow: /chat
+Disallow: /profile
+Disallow: /settings
+Disallow: /notifications
+Disallow: /friends
+Disallow: /bookmarks
+Disallow: /user-info
+Disallow: /verify-photo
+Disallow: /verify-otp
+Disallow: /verify-pin
+Disallow: /recover-password
+Disallow: /update-password
+Disallow: /payment
+Disallow: /auth/
+
+Sitemap: https://feelinz.vercel.app/sitemap.xml

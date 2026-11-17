@@ -15,9 +15,8 @@ function AuthProtectedRoute({ children }: PropsWithChildren) {
 
 	const hasToken = Boolean(getAccessToken() || getRefreshToken());
 	const checking =
-		Boolean(isCheckingAuth) ||
-		user === undefined ||
-		(hasToken && user === null);
+		hasToken &&
+		(Boolean(isCheckingAuth) || user === undefined || user === null);
 
 	const PROTECTED_ROUTES: RouteCondition[] = [
 		{
