@@ -48,7 +48,11 @@ export const useGetAllArticles = ({ searchValue }: { searchValue: string }) => {
 };
 
 export const useGetArticleById = (article_id: string) => {
-	return useQuery({
+	return useQuery<
+		GetArticleByIdResponse,
+		Error,
+		GetArticleByIdResponse["data"]
+	>({
 		queryKey: exploreQueryKeys.detail(article_id),
 		queryFn: () => exploreApi.getArticleById({ article_id }),
 		enabled: !!article_id,
@@ -59,11 +63,15 @@ export const useGetArticleById = (article_id: string) => {
 };
 
 export const useGetAllChannels = () => {
-	return useQuery({
+	return useQuery<
+		GetAllChannelsResponse,
+		Error,
+		GetAllChannelsResponse["data"]
+	>({
 		queryKey: exploreQueryKeys.channels(),
 		queryFn: () => exploreApi.getAllChannels(),
-		select: (data: GetAllChannelsResponse) => {
-			return data.data as Channel[];
+		select: (data) => {
+			return data.data;
 		},
 		staleTime: 5 * 60 * 1000,
 	});

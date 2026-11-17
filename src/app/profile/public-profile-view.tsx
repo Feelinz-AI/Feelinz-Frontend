@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import images from "@/constants/images";
 import {
-	defaultMockViews,
+	// defaultMockViews,
 	getActiveChats,
 	getHiddenReactionIds,
 	saveActiveChats,

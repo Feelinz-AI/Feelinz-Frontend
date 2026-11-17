@@ -12,7 +12,6 @@ import { setPosts } from "@/redux/features/postSlice";
 import { DocumentIcon, LoadMoreIcon } from "@/constants/icons";
 import { debounce } from "lodash";
 import { ScrollContext } from "@/components/layouts/DashboardLayout";
-import { mockArticles, mockChannels } from "@/constants/data";
 // import { mockArticles, mockChannels } from "@/constants/data";
 import {
 	Select,
@@ -49,7 +48,6 @@ function ExploreContent() {
 		hasNextPage,
 		isFetchingNextPage,
 		isLoading,
-		isError,
 		refetch,
 	} = useGetAllArticles({ searchValue: debouncedSearch });
 	const { data: channelsData } = useGetAllChannels();

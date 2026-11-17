@@ -13,20 +13,20 @@ import { useCallback, useEffect, useMemo } from "react";
 import { useInView } from "react-intersection-observer";
 import { useNavigate } from "react-router-dom";
 import {
-	ExpiredIcon,
+	// ExpiredIcon,
 	LoadMoreIcon,
-	LoveIcon,
-	NewPostIcon,
-	NewSessionIcon,
-	VerifiedBgIcon,
+	// LoveIcon,
+	// NewPostIcon,
+	// NewSessionIcon,
+	// VerifiedBgIcon,
 } from "@/constants/icons";
 
-import dayjs from "dayjs";
-import relativeTime from "dayjs/plugin/relativeTime";
-import utc from "dayjs/plugin/utc";
-
-dayjs.extend(relativeTime);
-dayjs.extend(utc);
+// import dayjs from "dayjs";
+// import relativeTime from "dayjs/plugin/relativeTime";
+// import utc from "dayjs/plugin/utc";
+//
+// dayjs.extend(relativeTime);
+// dayjs.extend(utc);
 
 type PostType =
 	| "new_chat_request"
@@ -39,16 +39,16 @@ type PostType =
 
 // type PostType = keyof typeof PostTypeIcon;
 
-const PostTypeIcon = {
-	new_chat_request: LoveIcon,
-	new_chat_request_accept: LoveIcon,
-
-	new_message: NewPostIcon,
-	expired_chat: ExpiredIcon,
-	new_session: NewSessionIcon,
-	verify_account: VerifiedBgIcon,
-	new_channel_post: NewPostIcon,
-} as const;
+	// const PostTypeIcon = {
+	// 	new_chat_request: LoveIcon,
+	// 	new_chat_request_accept: LoveIcon,
+	//
+	// 	new_message: NewPostIcon,
+	// 	expired_chat: ExpiredIcon,
+	// 	new_session: NewSessionIcon,
+	// 	verify_account: VerifiedBgIcon,
+	// 	new_channel_post: NewPostIcon,
+	// } as const;
 
 function Notifications() {
 	const { ref, inView } = useInView({
@@ -224,21 +224,21 @@ function Notifications() {
 						{notificationsList.map((post) => {
 							const postType = (post?.data?.type || post?.type) as PostType;
 							// const isUnread = !post?.read_at;
-							const avatar = post?.data?.sender_avatar;
+							// const avatar = post?.data?.sender_avatar;
 							const isAcceptedRequest =
 								postType === "new_chat_request" &&
 								post?.data?.status === "accepted";
-							const isRejectedRequest =
-								postType === "new_chat_request" &&
-								post?.data?.status === "rejected";
-							const isPendingRequest =
-								postType === "new_chat_request" &&
-								(!post?.data?.status || post?.data?.status === "pending");
+							// const isRejectedRequest =
+							// 	postType === "new_chat_request" &&
+							// 	post?.data?.status === "rejected";
+							// const isPendingRequest =
+							// 	postType === "new_chat_request" &&
+							// 	(!post?.data?.status || post?.data?.status === "pending");
 
-							const Icon = PostTypeIcon[postType] || NewPostIcon;
-							const time = dayjs
-								.utc(post?.updated_at || post?.created_at)
-								.fromNow();
+							// const Icon = PostTypeIcon[postType] || NewPostIcon;
+							// const time = dayjs
+							// 	.utc(post?.updated_at || post?.created_at)
+							// 	.fromNow();
 
 							return (
 								<li

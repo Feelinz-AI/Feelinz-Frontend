@@ -39,7 +39,7 @@ function PostDetails() {
 		useState<boolean>(false);
 	const [reaction, setReaction] = useState<ArticleReactionType>(null);
 
-	const post = useMemo(() => {
+	const post: ArticleType | null = useMemo(() => {
 		// const targetArticle =
 		// 	data ||
 		// 	mockArticles.find((art) => art.id === article_id) ||
@@ -49,20 +49,25 @@ function PostDetails() {
 		if (!targetArticle) return null;
 		return {
 			id: String(targetArticle.id),
+			channel_id: targetArticle.channel_id,
 			channel: {
 				id: targetArticle.channel?.id,
 				image: targetArticle.channel?.image || images.default_channel,
 				is_favorited: targetArticle.channel?.is_favorited ?? false,
 				name: targetArticle.channel?.name || "",
+				created_at: targetArticle.channel?.created_at || "",
+				updated_at: targetArticle.channel?.updated_at || "",
 			},
 			caption: targetArticle.caption,
 			content: targetArticle.content,
-			banner: targetArticle.image,
+			image: targetArticle.image,
 			is_bookmarked: targetArticle?.is_bookmarked ?? false,
 			title: targetArticle.title,
 			published_at: targetArticle.created_at
 				? dayjs(targetArticle.created_at).format("MMM DD, YYYY")
 				: "",
+			created_at: targetArticle.created_at,
+			updated_at: targetArticle.updated_at,
 			reactions: targetArticle.reactions,
 		};
 	}, [data]);
@@ -88,8 +93,8 @@ function PostDetails() {
 
 	useEffect(() => {
 		if (post) {
-			setIsBookmarked(post.is_bookmarked);
-			setIsSubscribedToChannel(post.channel?.is_favorited);
+			setIsBookmarked(post.is_bookmarked ?? false);
+			setIsSubscribedToChannel(post.channel?.is_favorited ?? false);
 
 			if (post.reactions?.length) {
 				const userReactionObject = post.reactions.find(
@@ -158,7 +163,7 @@ function PostDetails() {
 				<div className="relative h-[60vh] max-h-[420px] flex overflow-hidden">
 					<div
 						className="flex w-full flex-grow bg-cover bg-no-repeat bg-center bg-background-skeleton"
-						style={{ backgroundImage: `url('${post.banner}')` }}
+						style={{ backgroundImage: `url('${post.image || ""}')` }}
 					/>
 
 					<div className="absolute top-3 inset-x-2.5 sm:top-5 sm:inset-x-4 row-flex-btwn gap-4">
@@ -182,7 +187,7 @@ function PostDetails() {
 				{/* CONTENT */}
 				<div className="max-w-2xl mx-auto sm:mt-3 mb-5">
 					<div className="grid grid-cols-[max-content_1fr_max-content] items-center gap-3.5 py-3 px-4 border-b border-border">
-						<AvatarWrapper src={post.channel?.image} />
+						<AvatarWrapper src={post.channel?.image || undefined} />
 						<h3 className="flex-1">{post.channel?.name}</h3>
 
 						<div className="row-flex gap-2 md:gap-3">

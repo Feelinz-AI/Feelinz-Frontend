@@ -23,7 +23,6 @@ import { cn } from "@/lib/utils";
 import useEmptyState from "@/hooks/useEmptyState";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
-import images from "@/constants/images";
 // import {
 // 	getActiveChats,
 // 	getStoredNotifications,

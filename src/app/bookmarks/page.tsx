@@ -1,6 +1,6 @@
 import { PostSkeleton } from "@/components/fallback/SkeletonLoader";
 import { debounce } from "lodash";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useInView } from "react-intersection-observer";
 import { useGetAllBookmarks } from "@/server/actions/utils/useUtils";
 import { LoadMoreIcon } from "@/constants/icons";

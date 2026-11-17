@@ -220,9 +220,9 @@ export default function AuthProvider({
 				return;
 			}
 
-			const hasCompletedProfile = Boolean(
-				user?.first_name && user?.gender && user?.dob,
-			);
+			// const hasCompletedProfile = Boolean(
+			// 	user?.first_name && user?.gender && user?.dob,
+			// );
 
 			// navigate(
 			// 	hasCompletedProfile

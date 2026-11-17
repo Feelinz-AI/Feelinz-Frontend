@@ -47,9 +47,8 @@ function TestProfile() {
 	const isMyProfile = useMemo(
 		() =>
 			userProfile?.id != null &&
-			userInfo?.userId != null &&
-			userProfile.id === userInfo.userId,
-		[userProfile, userInfo]
+		userInfo?.id != null && userProfile.id === userInfo.id,
+		[userProfile, userInfo],
 	);
 
 	const { state, search } = useLocation();
@@ -74,10 +73,10 @@ function TestProfile() {
 	const [showCropperModal, setShowCropperModal] = useState(false);
 	const [uploadedImage, setUploadedImage] = useState<string | null>(null);
 	const [profileImage, setProfileImage] = useState<string | null>(
-		userProfile?.avatar || userProfile?.selfie || images.fallback_profile
+		userProfile?.avatar || userProfile?.selfie || images.fallback_profile,
 	);
 	const [bannerImage, setBannerImage] = useState<string | null>(
-		userProfile?.cover_pic!
+		userProfile?.cover_pic!,
 	);
 	const [targetImage, setTargetImage] = useState<
 		"profileImage" | "bannerImage" | null
@@ -118,7 +117,7 @@ function TestProfile() {
 		apiCallback: useCallback(
 			async (
 				file: File,
-				target?: "profileImage" | "bannerImage" | null
+				target?: "profileImage" | "bannerImage" | null,
 			): Promise<void> => {
 				const type = target === "profileImage" ? "Profile" : "Cover";
 				await uploadImage({
@@ -126,14 +125,14 @@ function TestProfile() {
 					type,
 				});
 			},
-			[]
+			[],
 		),
 		setShowCropperModal,
 	});
 
 	const handleFileChange = (
 		event: ChangeEvent<HTMLInputElement>,
-		target: "profileImage" | "bannerImage" | null
+		target: "profileImage" | "bannerImage" | null,
 	) => {
 		const selectedFile = event.target.files?.[0];
 
@@ -215,7 +214,7 @@ function TestProfile() {
 									src={profileImage}
 									containerClassName={cn(
 										"relative size-24 md:size-[140px] border",
-										!isMyProfile ? "cursor-auto" : "cursor-pointer"
+										!isMyProfile ? "cursor-auto" : "cursor-pointer",
 									)}
 								/>
 							) : (
@@ -267,7 +266,7 @@ function TestProfile() {
 					<TabsList
 						className={cn(
 							"grid w-full sm:max-w-max mx-auto",
-							isMyProfile ? "grid-cols-3" : "grid-cols-2"
+							isMyProfile ? "grid-cols-3" : "grid-cols-2",
 						)}
 					>
 						{isMyProfile && <TabsTrigger value="bio">Bio </TabsTrigger>}

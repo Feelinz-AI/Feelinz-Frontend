@@ -42,7 +42,7 @@ export function useRealtimeNotifications() {
 	);
 
 	const unreadNotificationsCount = useMemo(
-		() => notifications.filter((n) => !n?.read_at).length,
+		() => notifications.filter((n: NotificationType) => !n?.read_at).length,
 		[notifications],
 	);
 
@@ -52,7 +52,7 @@ export function useRealtimeNotifications() {
 		);
 		if (hasUnreadCount) return true;
 
-		return notifications.some((n) => {
+		return notifications.some((n: NotificationType) => {
 			if (n?.read_at) return false;
 			const type = n?.data?.type || n?.type || "";
 			return CHAT_NOTIFICATION_TYPES.has(type);

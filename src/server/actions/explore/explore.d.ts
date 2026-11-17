@@ -42,3 +42,4 @@ interface ArticleType {
 
 interface GetAllChannelsResponse extends ApiResponse<Channel[]> {}
 interface GetAllArticlesResponse extends PaginatedResponse<ArticleType[]> {}
+interface GetArticleByIdResponse extends ApiResponse<ArticleType> {}

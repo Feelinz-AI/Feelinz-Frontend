@@ -64,7 +64,7 @@ function BookmarkPost({
 		setIsSubscribedToChannel(articleData.channel?.is_favorited ?? false);
 		if (articleData.reactions?.length) {
 			const userReactionObject = articleData.reactions.find(
-				(r: any) => r.user_id === userInfo?.userId,
+				(r: any) => r.user_id === userInfo?.id,
 			);
 			if (!userReactionObject) {
 				setReaction(null);
@@ -79,7 +79,7 @@ function BookmarkPost({
 						: null;
 			setReaction(userReaction);
 		}
-	}, [articleData, userInfo?.userId]);
+	}, [articleData, userInfo?.id]);
 
 	const article = useMemo(() => {
 		return {
