@@ -39,16 +39,16 @@ type PostType =
 
 // type PostType = keyof typeof PostTypeIcon;
 
-	// const PostTypeIcon = {
-	// 	new_chat_request: LoveIcon,
-	// 	new_chat_request_accept: LoveIcon,
-	//
-	// 	new_message: NewPostIcon,
-	// 	expired_chat: ExpiredIcon,
-	// 	new_session: NewSessionIcon,
-	// 	verify_account: VerifiedBgIcon,
-	// 	new_channel_post: NewPostIcon,
-	// } as const;
+// const PostTypeIcon = {
+// 	new_chat_request: LoveIcon,
+// 	new_chat_request_accept: LoveIcon,
+//
+// 	new_message: NewPostIcon,
+// 	expired_chat: ExpiredIcon,
+// 	new_session: NewSessionIcon,
+// 	verify_account: VerifiedBgIcon,
+// 	new_channel_post: NewPostIcon,
+// } as const;
 
 function Notifications() {
 	const { ref, inView } = useInView({
@@ -135,11 +135,13 @@ function Notifications() {
 			// markNotificationAsRead(post?.id);
 			const postType = (post?.data?.type || post?.type) as PostType;
 			switch (postType) {
-				case "new_channel_post":
-					if (post?.data?.article_id) {
-						navigate(`/explore/${post.data.article_id}`);
+				case "new_channel_post": {
+					const articleId = (post?.data as { article_id?: string })?.article_id;
+					if (articleId) {
+						navigate(`/explore/${articleId}`);
 					}
 					break;
+				}
 				case "new_chat_request":
 					if (post?.data?.sender_id) {
 						navigate(
@@ -225,9 +227,7 @@ function Notifications() {
 							const postType = (post?.data?.type || post?.type) as PostType;
 							// const isUnread = !post?.read_at;
 							// const avatar = post?.data?.sender_avatar;
-							const isAcceptedRequest =
-								postType === "new_chat_request" &&
-								post?.data?.status === "accepted";
+							const isAcceptedRequest = postType === "new_chat_request_accept";
 							// const isRejectedRequest =
 							// 	postType === "new_chat_request" &&
 							// 	post?.data?.status === "rejected";
@@ -253,7 +253,7 @@ function Notifications() {
 									</p>
 
 									<div className="mt-3">
-										{postType === "new_chat_request" &&
+										{postType.includes("new_chat") &&
 											(isAcceptedRequest ? (
 												<button
 													type="button"
@@ -301,19 +301,6 @@ function Notifications() {
 												className="text-sm font-semibold text-foreground underline underline-offset-4 hover:opacity-80 transition cursor-pointer"
 											>
 												Read
-											</button>
-										)}
-
-										{postType === "new_chat_request_accept" && (
-											<button
-												type="button"
-												onClick={(e) => {
-													e.stopPropagation();
-													handleLinkAction(post);
-												}}
-												className="text-sm font-semibold text-foreground underline underline-offset-4 hover:opacity-80 transition cursor-pointer"
-											>
-												Open Chat
 											</button>
 										)}
 

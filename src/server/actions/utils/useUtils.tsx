@@ -1,4 +1,5 @@
 import {
+	InfiniteData,
 	useInfiniteQuery,
 	useMutation,
 	useQuery,
@@ -42,13 +43,19 @@ export const useGetAllBookmarks = () => {
 };
 
 export const useGetAllNotifications = () => {
-	return useInfiniteQuery<any, Error, any>({
+	return useInfiniteQuery<
+		GetAllNotificationsResponse,
+		Error,
+		InfiniteData<GetAllNotificationsResponse, number>,
+		ReturnType<typeof utilsQueryKeys.notifications.infinite>,
+		number
+	>({
 		queryKey: utilsQueryKeys.notifications.infinite(),
 		queryFn: ({ pageParam = 1 }) =>
 			utilsApi.getAllNotifications({
-				page: pageParam as number,
+				page: pageParam,
 			}),
-		getNextPageParam: (lastPage: PaginatedResponse) => {
+		getNextPageParam: (lastPage) => {
 			const currentPage = lastPage?.data?.current_page;
 			const lastPageNumber = lastPage?.data?.last_page;
 
@@ -57,7 +64,7 @@ export const useGetAllNotifications = () => {
 			}
 			return undefined;
 		},
-		getPreviousPageParam: (firstPage: PaginatedResponse) => {
+		getPreviousPageParam: (firstPage) => {
 			const currentPage = firstPage?.data?.current_page;
 			if (currentPage > 1) {
 				// Prevent going below page 1

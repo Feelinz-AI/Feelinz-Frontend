@@ -17,15 +17,15 @@ interface ChangePasswordParams {
 }
 
 interface NotificationData {
-	article_id: string;
 	chat_id: string;
 	sender_id: string;
 	sender_name: string;
 	message: string;
-	content: string;
 	type: string;
 
 	// TODO: These are the new fields
+	article_id: string;
+	content: string;
 	sender_avatar?: string;
 	sender_occupation?: string;
 	status?: "pending" | "accepted" | "rejected" | string;
@@ -55,4 +55,9 @@ interface BookmarkItemType {
 	user_id: string;
 	created_at: string;
 	article: ArticleType;
+}
+
+interface GetAllNotificationsResponse
+	extends PaginatedResponse<NotificationType[]> {
+	notifications?: NotificationType[];
 }

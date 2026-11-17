@@ -151,7 +151,7 @@
 		@apply w-full h-[250px] grid place-items-center relative;
 	}
 	.loader-full {
-		@apply w-full grid place-items-center relative h-[calc(100svh-var(--header-height))];
+		@apply w-full grid place-items-center relative h-[calc(100svh-(var(--header-height)+20px))];
 	}
 	.loader-screen {
 		@apply w-full h-svh overflow-hidden grid place-items-center relative;

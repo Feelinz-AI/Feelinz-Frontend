@@ -33,9 +33,14 @@ interface UserChats {
 		location: string;
 		avatar: string;
 	};
-	last_message: string | null;
-	status: string;
-
+	last_message: {
+		id: number;
+		message: string;
+		sender_id: string;
+		type: string;
+		created_at: string;
+	} | null;
+	status: string; // pending, accepted, rejected
 	created_at: string;
 	expires_at: string | null;
 	is_consented?: boolean;

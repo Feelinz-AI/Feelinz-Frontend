@@ -56,9 +56,12 @@ function ChatListing({ chats, onSelectChat }: ChatListingProps) {
 											{displayName}
 										</h2>
 
-										<p className="text-sm text-foreground-100 leading-normal line-clamp-2 mt-1 font-normal break-words">
-											{chat.last_message}
-										</p>
+										{chat.last_message?.message &&
+											chat.last_message?.type === "text" && (
+												<p className="text-sm text-foreground-100 leading-normal line-clamp-2 mt-1 font-normal break-words">
+													{chat.last_message?.message}
+												</p>
+											)}
 
 										<p className="text-xs sm:text-sm text-foreground-100 mt-1.5 font-normal">
 											{isPending ? (

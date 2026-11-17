@@ -145,35 +145,14 @@ export default function PublicProfileView({
 			(c) => c.chat_id === targetChatId,
 		);
 
-		let finalChats: UserChats[];
-		if (existingIndex >= 0) {
-			finalChats = baseChats.map((c, i) =>
-				i === existingIndex
-					? { ...c, status: "active" as const, is_consented: true }
-					: c,
-			);
-		} else {
-			const newChat: UserChats = {
-				chat_id: targetChatId,
-				status: "active",
-				is_consented: true,
-				last_message:
-					"Hello! What is one small thing that made you smile today?",
-				created_at: new Date().toISOString(),
-				expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
-				other_user: {
-					id: profile?.id || targetUserId || "usr-disc-008",
-					name: displayName,
-					first_name: displayName,
-					occupation: displayOccupation,
-					location:
-						(profile as { location?: string })?.location || "Lagos, Nigeria",
-					avatar: displayPhoto,
-				},
-			};
-			finalChats = [newChat, ...baseChats];
-		}
-
+		const finalChats: UserChats[] =
+			existingIndex >= 0
+				? baseChats.map((c, i) =>
+						i === existingIndex
+							? { ...c, status: "active" as const, is_consented: true }
+							: c,
+					)
+				: baseChats;
 		saveActiveChats(finalChats);
 
 		const activeNotifId = notificationId || location.state?.notificationId;

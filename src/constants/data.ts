@@ -103,10 +103,10 @@ export const mockNotifications: NotificationType[] = [
 			message: "Claude would like to know your name.",
 			content: "Hello! What is one small thing that made you smile today?",
 			article_id: "",
-			sender_avatar:
-				"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
-			sender_occupation: "Architect",
-			status: "pending",
+			// sender_avatar:
+				// "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+			// sender_occupation: "Architect",
+			// status: "pending",
 		},
 		read_at: null,
 		created_at: new Date(Date.now() - 35 * 60 * 1000).toISOString(),
@@ -125,10 +125,10 @@ export const mockNotifications: NotificationType[] = [
 			message: "Daniel sent you a message.",
 			content: "Are you free for coffee this weekend in Maitama?",
 			article_id: "",
-			sender_avatar:
-				"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80",
-			sender_occupation: "Software Engineer",
-			status: "active",
+			// sender_avatar:
+				// "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80",
+			// sender_occupation: "Software Engineer",
+			// status: "active",
 		},
 		read_at: null,
 		created_at: new Date(Date.now() - 25 * 60 * 1000).toISOString(),
@@ -167,10 +167,10 @@ export const mockNotifications: NotificationType[] = [
 			content:
 				"Hello Tobi! Noticed your architectural work and human-scale design approach.",
 			article_id: "",
-			sender_avatar:
-				"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
-			sender_occupation: "Architect",
-			status: "pending",
+			// sender_avatar:
+				// "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+			// sender_occupation: "Architect",
+			// status: "pending",
 		},
 		read_at: null,
 		created_at: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
@@ -190,10 +190,10 @@ export const mockNotifications: NotificationType[] = [
 			content:
 				"You can now message each other. Your 48-hour window has started.",
 			article_id: "",
-			sender_avatar:
-				"https://images.unsplash.com/photo-1534751516642-a1af1ef26a56?auto=format&fit=crop&w=800&q=80",
-			sender_occupation: "Creative director",
-			status: "accepted",
+			// sender_avatar:
+				// "https://images.unsplash.com/photo-1534751516642-a1af1ef26a56?auto=format&fit=crop&w=800&q=80",
+			// sender_occupation: "Creative director",
+			// status: "accepted",
 		},
 		read_at: new Date(Date.now() - 18 * 60 * 60 * 1000).toISOString(),
 		created_at: new Date(Date.now() - 18 * 60 * 60 * 1000).toISOString(),
@@ -343,7 +343,13 @@ export const mockUserChats: UserChats[] = [
 			avatar:
 				"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80",
 		},
-		last_message: "Are you free for coffee this weekend in Maitama?",
+		last_message: {
+			id: 1,
+			message: "Are you free for coffee this weekend in Maitama?",
+			sender_id: "usr-disc-009",
+			type: "text",
+			created_at: new Date(Date.now() - 14 * 60 * 60 * 1000).toISOString(),
+		},
 		status: "active",
 		expires_at: new Date(Date.now() + 34 * 60 * 60 * 1000).toISOString(),
 		is_consented: true,
@@ -360,8 +366,14 @@ export const mockUserChats: UserChats[] = [
 			avatar:
 				"https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=800&q=80",
 		},
-		last_message:
-			"I took some new perspective shots near the National Mosque today.",
+		last_message: {
+			id: 2,
+			message:
+				"I took some new perspective shots near the National Mosque today.",
+			sender_id: "usr-disc-010",
+			type: "text",
+			created_at: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
+		},
 		status: "active",
 		expires_at: new Date(Date.now() + 44 * 60 * 60 * 1000).toISOString(),
 		is_consented: true,

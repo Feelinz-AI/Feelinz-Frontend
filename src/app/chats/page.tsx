@@ -18,8 +18,8 @@ import withActiveStatusProtection from "@/hocs/withActiveStatusProtection";
 import BackArrow from "@/components/reuseables/BackArrow";
 
 function ChatPage() {
-	const navigate = useNavigate();
 	const { chat_id } = useParams();
+	const navigate = useNavigate();
 	const dispatch = useAppDispatch();
 
 	const {

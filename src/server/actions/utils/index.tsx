@@ -62,9 +62,9 @@ const getAllNotifications = async ({
 	page,
 }: {
 	page: number;
-}): Promise<PaginatedResponse> => {
+}): Promise<GetAllNotificationsResponse> => {
 	try {
-		const response: AxiosResponse<PaginatedResponse> = await api.get(
+		const response: AxiosResponse<GetAllNotificationsResponse> = await api.get(
 			"/user/notifications",
 			{
 				params: { page },
