@@ -190,6 +190,7 @@ function ChatPage() {
 					activeChat={activeChat}
 					chats={chats}
 					chatMessages={chatMessages}
+					isMessagesLoading={isFetchingChatMsgs}
 					activeChatIndex={activeChatIndex}
 					setActiveChatIndex={(index: number) => setActiveChatIndex(index)}
 				/>

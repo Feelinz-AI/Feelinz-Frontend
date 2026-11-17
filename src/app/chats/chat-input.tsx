@@ -1,41 +1,73 @@
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { getFullName } from "@/lib";
 import { useAppDispatch, useAppSelector } from "@/types";
 import { Emoji, Send } from "@/constants/icons";
 import {
 	ChangeEvent,
 	FormEvent,
 	KeyboardEvent,
+	useCallback,
 	useEffect,
+	useMemo,
 	useRef,
 	useState,
 } from "react";
 import { setChatLog } from "@/redux/features/chatSlice";
 import { useSendMessage } from "@/server/actions/chat/useChat";
-import { useAuth } from "@/context/AuthContext";
-import {
-	getActiveChats,
-	getStoredChatMessages,
-	saveActiveChats,
-	saveStoredChatMessages,
-} from "@/constants/data";
+import useUser from "@/hooks/useUser";
 import PreviewMedia from "./previews";
 import data from "@emoji-mart/data";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import Picker from "@emoji-mart/react";
 import useHandleClickOutside from "@/hooks/useHandleClickOutside";
 
-function ChatInput({ activeChat }: { activeChat: UserChats }) {
+interface ChatInputProps {
+	activeChat: UserChats;
+	isMessagesLoading?: boolean;
+}
+
+function ChatInput({ activeChat, isMessagesLoading = false }: ChatInputProps) {
 	const { chatLog } = useAppSelector((state) => state.chat);
 	const { screenSize } = useAppSelector((state) => state.appState);
+	const { userInfo } = useUser();
 	const [files, setFiles] = useState<File[]>([]);
 	const [text, setText] = useState("");
 	const [showEmoji, setShowEmoji] = useState(false);
 
+	const activeChatMessages = useMemo(
+		() => chatLog.filter((m) => m.chat_id === activeChat?.chat_id),
+		[chatLog, activeChat?.chat_id],
+	);
+
 	const isPending =
 		activeChat?.status === "pending" || activeChat?.is_consented === false;
-	const hasSentOpeningMessage = isPending && chatLog.some((m) => m.outgoing);
+	const hasIncomingMessage = activeChatMessages.some((m) => m.incoming);
+	const hasOutgoingMessage = activeChatMessages.some((m) => m.outgoing);
+	const hasSentOpeningMessage = isPending && hasOutgoingMessage;
+	const userGender = userInfo?.gender?.toLowerCase();
+	const isMale = userGender === "male";
+	const isFemale = userGender === "female";
+	const isMaleAutoIntro = isMale && isPending && !hasSentOpeningMessage;
 	const isLocked = hasSentOpeningMessage;
+	const isInputDisabled = isLocked || isMaleAutoIntro;
+
+	const otherFirstName =
+		(
+			activeChat?.other_user?.first_name ||
+			getFullName(activeChat?.other_user, "")
+		)
+			.trim()
+			.split(/\s+/)[0] || "there";
+	const myFirstName =
+		(userInfo?.first_name || getFullName(userInfo, ""))
+			.trim()
+			.split(/\s+/)[0] || "";
+
+	const maleStockMessage = myFirstName
+		? `Hi ${otherFirstName}, my name is ${myFirstName}, nice to meet you.`
+		: `Hi ${otherFirstName}, nice to meet you.`;
+	const femaleReplyMessage = `Hi ${otherFirstName}, nice to meet you, too`;
 
 	const { mutateAsync: sendMessageMutation, isPending: isSending } =
 		useSendMessage();
@@ -47,6 +79,9 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 
 	const dispatch = useAppDispatch();
 	const textareaRef = useRef<HTMLTextAreaElement>(null!);
+	const autoSentChatIdsRef = useRef<Set<string>>(new Set());
+	const prefilledReplyChatIdsRef = useRef<Set<string>>(new Set());
+	const prevChatIdRef = useRef<string | null>(null);
 
 	useEffect(() => {
 		if (text === "" && textareaRef.current) {
@@ -54,12 +89,101 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 		}
 	}, [text]);
 
+	useEffect(() => {
+		if (!activeChat?.chat_id) return;
+		if (prevChatIdRef.current !== activeChat.chat_id) {
+			prevChatIdRef.current = activeChat.chat_id;
+			setText("");
+		}
+	}, [activeChat?.chat_id]);
+
+	const sendAndAppendMessage = useCallback(
+		async (msg: string) => {
+			const newMessage: MessageType = {
+				type: "msg",
+				id: `msg-${Date.now()}`,
+				chat_id: activeChat.chat_id,
+				message: msg,
+				outgoing: true,
+				incoming: false,
+				timestamp: new Date().toISOString(),
+			};
+
+			dispatch(setChatLog([...chatLog, newMessage]));
+			setText("");
+			setFiles([]);
+
+			try {
+				await sendMessageMutation({
+					chat_id: activeChat.chat_id,
+					message: msg,
+				});
+			} catch (error: unknown) {
+				console.log("Send message mutation fallback:", error);
+				const errorMsg = (error as Error)?.message;
+
+				const responseError = {
+					type: "error",
+					outgoing: "true",
+					timestamp: Date.now(),
+					error: true,
+				};
+
+				console.log(`Error:`, error, errorMsg);
+				const errorArray = [...chatLog, responseError];
+				dispatch(setChatLog(errorArray));
+			}
+		},
+		[activeChat?.chat_id, chatLog, dispatch, sendMessageMutation],
+	);
+
+	useEffect(() => {
+		if (!activeChat?.chat_id || isMessagesLoading) return;
+
+		if (
+			isMale &&
+			isPending &&
+			!hasOutgoingMessage &&
+			!activeChat?.last_message &&
+			!autoSentChatIdsRef.current.has(activeChat.chat_id)
+		) {
+			autoSentChatIdsRef.current.add(activeChat.chat_id);
+			setText(maleStockMessage);
+			void sendAndAppendMessage(maleStockMessage);
+			return;
+		}
+
+		if (
+			isFemale &&
+			!isPending &&
+			hasIncomingMessage &&
+			!hasOutgoingMessage &&
+			!prefilledReplyChatIdsRef.current.has(activeChat.chat_id)
+		) {
+			prefilledReplyChatIdsRef.current.add(activeChat.chat_id);
+			setText(femaleReplyMessage);
+		}
+	}, [
+		activeChat?.chat_id,
+		activeChat?.last_message,
+		femaleReplyMessage,
+		hasIncomingMessage,
+		hasOutgoingMessage,
+		isFemale,
+		isMale,
+		isMessagesLoading,
+		isPending,
+		maleStockMessage,
+		sendAndAppendMessage,
+	]);
+
 	const handleRemoveFile = (file: File) => {
 		const index = files.findIndex((f) => f.name === file.name);
 		setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
 	};
 
 	const handleEmojiSelect = (emoji: { unified: string }) => {
+		if (isInputDisabled) return;
 		const symbol = emoji.unified.split("_");
 		const codeArray: number[] = symbol.map((sym: string) => parseInt(sym, 16));
 
@@ -71,79 +195,11 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 		e: FormEvent<HTMLFormElement> | KeyboardEvent<HTMLTextAreaElement>,
 	) => {
 		e.preventDefault();
-		if (isLocked) return;
+		if (isInputDisabled) return;
 		const msg = text.trim();
 		if (!msg && files.length === 0) return;
 
-		const newMessage: MessageType = {
-			type: "msg",
-			id: `msg-${Date.now()}`,
-			chat_id: activeChat.chat_id,
-			message: msg,
-			outgoing: true,
-			incoming: false,
-			timestamp: new Date().toISOString(),
-			// ...(files.length > 0 && { attachments: files }),
-		};
-
-		const updatedChatLog = [...chatLog, newMessage];
-		dispatch(setChatLog(updatedChatLog));
-
-		// const stored = getStoredChatMessages(activeChat.chat_id);
-		// const newApiMsg: MessageResponseType = {
-		// 	id: Date.now(),
-		// 	chat_id: activeChat.chat_id,
-		// 	message: msg,
-		// 	sender_id: user?.id || "usr-auth-001",
-		// 	type: "text",
-		// 	sender: {
-		// 		id: user?.id || "usr-auth-001",
-		// 		first_name: user?.first_name || "Tobi",
-		// 	},
-		// 	chat: {
-		// 		id: activeChat.chat_id,
-		// 		user_one: user?.id || "usr-auth-001",
-		// 		user_two: activeChat.other_user.id,
-		// 		status: activeChat.status,
-		// 		expires_at: activeChat.expires_at,
-		// 		created_at: activeChat.created_at,
-		// 		updated_at: new Date().toISOString(),
-		// 	},
-		// 	created_at: new Date().toISOString(),
-		// 	updated_at: new Date().toISOString(),
-		// };
-		// saveStoredChatMessages(activeChat.chat_id, [...stored, newApiMsg]);
-
-		// const currentActiveChats = getActiveChats();
-		// const updatedChats = currentActiveChats.map((c) =>
-		// 	c.chat_id === activeChat.chat_id ? { ...c, last_message: msg } : c,
-		// );
-		// saveActiveChats(updatedChats);
-
-		setText("");
-		setFiles([]);
-
-		try {
-			await sendMessageMutation({
-				chat_id: activeChat.chat_id,
-				message: msg,
-				// attachments: files.map((file) => URL.createObjectURL(file)),
-			});
-		} catch (error: unknown) {
-			console.log("Send message mutation fallback:", error);
-			const errorMsg = (error as Error)?.message;
-
-			const responseError = {
-				type: "error",
-				outgoing: "true",
-				timestamp: Date.now(),
-				error: true,
-			};
-
-			console.log(`Error:`, error, errorMsg);
-			const errorArray = [...chatLog, responseError];
-			dispatch(setChatLog(errorArray));
-		}
+		await sendAndAppendMessage(msg);
 	};
 
 	const adjustTextAreaHeight = () => {
@@ -166,7 +222,7 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 	};
 
 	const handleInputChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
-		if (isLocked) return;
+		if (isInputDisabled) return;
 		setText(e.target.value);
 		adjustTextAreaHeight();
 	};
@@ -197,16 +253,15 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 						iconBgVariant={"show-bg"}
 						iconSize={"sm"}
 						iconBgColor={"grey"}
-						action={() => setShowEmoji(!showEmoji)}
+						action={() => {
+							if (!isInputDisabled) setShowEmoji(!showEmoji);
+						}}
 					/>
 
 					{showEmoji && (
 						<div
 							ref={contentRef}
-							className={cn(
-								"showPicker absolute overflow-auto left-0 z-50 shadow-xl rounded-xl",
-								false ? "bottom-[130%]" : "bottom-[120%]",
-							)}
+							className="showPicker absolute overflow-auto left-0 bottom-[120%] z-50 shadow-xl rounded-xl"
 						>
 							<Picker
 								ref={contentRef}
@@ -233,7 +288,8 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 						ref={textareaRef}
 						typeof="text"
 						value={text}
-						disabled={isLocked}
+						disabled={isInputDisabled}
+						readOnly={isMaleAutoIntro}
 						onChange={handleInputChange}
 						onKeyDown={handleKeyDown}
 						placeholder={
@@ -252,14 +308,14 @@ function ChatInput({ activeChat }: { activeChat: UserChats }) {
 					type="submit"
 					title="Send"
 					disabled={
-						isLocked ||
+						isInputDisabled ||
 						!activeChat ||
 						(!text.trim() && files.length === 0) ||
 						isSending
 					}
 					className={cn(
 						"disabled:cursor-not-allowed self-end rounded-full size-8 grid place-items-center transition shadow-xs",
-						isLocked || (!text.trim() && files.length === 0)
+						isInputDisabled || (!text.trim() && files.length === 0)
 							? "bg-black/50 text-foreground/50 cursor-not-allowed"
 							: "bg-black text-foreground hover:opacity-95 active:scale-[0.99]",
 					)}

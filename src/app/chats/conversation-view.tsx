@@ -23,11 +23,16 @@ interface ConversationViewProps {
 	activeChat: UserChats;
 	chats?: UserChats[];
 	chatMessages: MessageResponseType[];
+	isMessagesLoading?: boolean;
 	activeChatIndex?: number;
 	setActiveChatIndex?: (index: number) => void;
 }
 
-function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
+function ConversationView({
+	activeChat,
+	chatMessages,
+	isMessagesLoading = false,
+}: ConversationViewProps) {
 	const navigate = useNavigate();
 	const dispatch = useAppDispatch();
 	const { userInfo } = useUser();
@@ -239,7 +244,10 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 				</div>
 			</div>
 
-			<ChatInput activeChat={activeChat} />
+			<ChatInput
+				activeChat={activeChat}
+				isMessagesLoading={isMessagesLoading}
+			/>
 
 			<Modal
 				openModal={showOptionsModal}

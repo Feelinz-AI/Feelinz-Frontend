@@ -149,7 +149,7 @@ function Home() {
 			<TimerProvider>
 				<div
 					className={cn("pt-6 md:pt-10 px-3 pb-3", {
-						// hidden: currentHomeScreen !== "active",
+						hidden: currentHomeScreen === "break",
 					})}
 				>
 					<UserPreference />
