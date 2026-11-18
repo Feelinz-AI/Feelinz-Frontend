@@ -20,7 +20,7 @@ export const exploreQueryKeys = {
 
 export const profileQueryKeys = {
 	all: ["profile"] as const,
-	userProfile: () => ["userProfile"] as const,
+	userProfile: () => [...profileQueryKeys.all, "userProfile"] as const,
 	thirdUserProfile: (userId: string) => ["thirdUserProfile", userId] as const,
 	media: {
 		all: () => ["userMedia"] as const,
@@ -49,7 +49,7 @@ export const chatQueryKeys = {
 export const homeQueryKeys = {
 	all: ["home"] as const,
 	matchingFive: () => ["getMatchingFive"] as const,
-	sessionStatus: () => ["home", "sessionStatus"] as const,
+	sessionStatus: () => [...homeQueryKeys.all, "sessionStatus"] as const,
 };
 
 export const utilsQueryKeys = {
@@ -58,9 +58,9 @@ export const utilsQueryKeys = {
 		all: () => ["userBookmarks"] as const,
 		infinite: () => ["userBookmarks", "infinite"] as const,
 	},
-	preference: () => ["userPreference"] as const,
-	subscription: () => ["userSubscription"] as const,
-	plans: () => ["allPlans"] as const,
+	preference: () => [...profileQueryKeys.all, "userPreference"] as const,
+	subscription: () => [...profileQueryKeys.all, "userSubscription"] as const,
+	plans: () => [...profileQueryKeys.all, "allPlans"] as const,
 };
 
 export const notificationsQueryKeys = {

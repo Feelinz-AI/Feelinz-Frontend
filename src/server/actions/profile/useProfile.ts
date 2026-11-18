@@ -14,13 +14,14 @@ import { profileQueryKeys } from "@/server/actions/queryKeys";
 
 export { profileQueryKeys };
 
-export const useGetUserProfile = () => {
+export const useGetUserProfile = (enabled: boolean = true) => {
 	return useQuery({
 		queryKey: profileQueryKeys.userProfile(),
 		queryFn: () => profileApi.getUserProfile(),
 		select(data) {
 			return data.data as UserType;
 		},
+		enabled,
 	});
 };
 

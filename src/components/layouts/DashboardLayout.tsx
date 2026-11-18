@@ -20,7 +20,7 @@ export default function DashboardLayout() {
 	const { pathname } = useLocation();
 
 	const [isVisible, setIsVisible] = useState(true);
-	const [lastScrollY, setLastScrollY] = useState(0);
+	const lastScrollYRef = useRef(0);
 	const isConversationPage = isConversationRoute(pathname);
 	const isProfilePage = isProfileRoute(pathname);
 
@@ -33,7 +33,7 @@ export default function DashboardLayout() {
 
 				if (currentScrollY === 0) {
 					setIsVisible(true);
-				} else if (currentScrollY > lastScrollY) {
+				} else if (currentScrollY > lastScrollYRef.current) {
 					// Scrolling down
 					setIsVisible(false);
 				} else {
@@ -41,7 +41,7 @@ export default function DashboardLayout() {
 					setIsVisible(true);
 				}
 
-				setLastScrollY(currentScrollY);
+				lastScrollYRef.current = currentScrollY;
 			}
 		};
 
@@ -57,7 +57,7 @@ export default function DashboardLayout() {
 				scrollContainer.removeEventListener("scroll", handleScroll);
 			}
 		};
-	}, [isVisible, lastScrollY, scrollRef]);
+	}, []);
 
 	return (
 		<>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import echo from "@/lib/pusher";
@@ -26,13 +26,21 @@ const CHAT_NOTIFICATION_TYPES = new Set([
 	"new_chat_request_accept",
 ]);
 
+const EMPTY_CHATS: UserChats[] = [];
+const channelRefCounts = new Map<string, number>();
+
 export function useRealtimeNotifications() {
 	const { userInfo } = useUser();
 	const { pathname } = useLocation();
+	const pathnameRef = useRef(pathname);
+	pathnameRef.current = pathname;
 	const queryClient = useQueryClient();
 	const [hasRealtimeChatEvent, setHasRealtimeChatEvent] = useState(false);
 
-	const { data: chats = [] } = useGetAllUserChats();
+	const canAccessChats = Boolean(
+		userInfo?.id && userInfo?.status === "active",
+	);
+	const { data: chats = EMPTY_CHATS } = useGetAllUserChats(canAccessChats);
 	const { data: notificationsData } = useGetAllNotifications();
 
 	const notifications = useMemo(
@@ -91,7 +99,8 @@ export function useRealtimeNotifications() {
 				event?.sender_id && event.sender_id === userId,
 			);
 			const isViewingSameChat =
-				Boolean(incomingChatId) && pathname === `/chat/${incomingChatId}`;
+				Boolean(incomingChatId) &&
+				pathnameRef.current === `/chat/${incomingChatId}`;
 
 			if (
 				!isFromSelf &&
@@ -115,10 +124,16 @@ export function useRealtimeNotifications() {
 			});
 		};
 
+		const joinChannel = (channelName: string) => {
+			const currentCount = channelRefCounts.get(channelName) ?? 0;
+			channelRefCounts.set(channelName, currentCount + 1);
+			joinedChannels.push(channelName);
+			return echo.private(channelName);
+		};
+
 		try {
 			const userChannelName = `App.Models.User.${userId}`;
-			const userChannel = echo.private(userChannelName);
-			joinedChannels.push(userChannelName);
+			const userChannel = joinChannel(userChannelName);
 
 			userChannel.notification((notification: RealtimeChatEvent) => {
 				handleIncomingEvent(notification);
@@ -128,8 +143,7 @@ export function useRealtimeNotifications() {
 			const chatIds = chatIdsKey ? chatIdsKey.split(",") : [];
 			for (const chatId of chatIds) {
 				const chatChannelName = `chat.${chatId}`;
-				const chatChannel = echo.private(chatChannelName);
-				joinedChannels.push(chatChannelName);
+				const chatChannel = joinChannel(chatChannelName);
 				chatChannel.listen("ChatMessageSent", handleIncomingEvent);
 			}
 		} catch (error) {
@@ -138,14 +152,20 @@ export function useRealtimeNotifications() {
 
 		return () => {
 			for (const channelName of joinedChannels) {
-				try {
-					echo.leave(channelName);
-				} catch (error) {
-					void error;
+				const nextCount = (channelRefCounts.get(channelName) ?? 1) - 1;
+				if (nextCount <= 0) {
+					channelRefCounts.delete(channelName);
+					try {
+						echo.leave(channelName);
+					} catch (error) {
+						void error;
+					}
+				} else {
+					channelRefCounts.set(channelName, nextCount);
 				}
 			}
 		};
-	}, [userInfo?.id, chatIdsKey, pathname, queryClient]);
+	}, [userInfo?.id, chatIdsKey, queryClient]);
 
 	return {
 		hasNewChat: hasUnreadChatFromServer || hasRealtimeChatEvent,

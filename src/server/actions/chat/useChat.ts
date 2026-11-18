@@ -13,10 +13,11 @@ import { getFullName } from "@/lib";
 export { chatQueryKeys };
 
 // QUERIES ----------------------------------------------------------------
-export const useGetAllUserChats = () => {
+export const useGetAllUserChats = (enabled: boolean = true) => {
 	return useQuery({
 		queryKey: chatQueryKeys.lists(),
 		queryFn: () => chatApi.getUserChats(),
+		enabled,
 		select: (data: GetUserChatsResponse) => {
 			return data.data?.map((chat) => {
 				return {

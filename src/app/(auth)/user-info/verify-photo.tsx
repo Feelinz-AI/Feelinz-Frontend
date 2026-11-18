@@ -24,18 +24,23 @@ function PhotoUpload() {
 	const navigate = useNavigate();
 	const { userToken } = useUser();
 	const { state } = useLocation();
+
+	const photoType = state?.type || "profile";
+	const navigateRoute =
+		state?.from === "profile" ? `/profile?tab=media` : "/explore";
+
 	const [file, setFile] = useState<File | null>(null);
 	const [imgSrc, setImgSrc] = useState<ImageSource | null>(null);
 	const [isLoggingOut, setIsLoggingOut] = useState(false);
 	const [verifyPhotoType, setVerifyPhotoType] = useState<"selfie" | "profile">(
-		state?.type || "profile",
+		photoType,
 	);
 
 	const handleBackToLogin = async () => {
 		if (isLoggingOut) return;
 		try {
 			if (userToken) {
-				navigate("/explore", { replace: true });
+				navigate(navigateRoute, { replace: true });
 				// setIsLoggingOut(true);
 				// await handleLogout();
 			} else {
@@ -117,7 +122,9 @@ function PhotoUpload() {
 				setVerifyPhotoType("selfie");
 				retake();
 			} else {
-				navigate("/explore", { replace: true });
+				navigate(navigateRoute, {
+					replace: true,
+				});
 			}
 		} catch (error: unknown) {
 			console.log(error);

@@ -177,9 +177,9 @@ function Media({ isMyProfile }: Props) {
 							<Link
 								to={authRoutes.VERIFY_PHOTO}
 								className="text-center text-base underline underline-offset-4 transition-all cursor-pointer font-medium"
-								state={{ type: "selfie" }}
+								state={{ type: "selfie", from: "profile" }}
 							>
-								Upload selfie picture
+								{userInfo?.selfie ? "Change" : "Upload"} selfie picture
 							</Link>
 
 							<span className="italic text-center break-words text-xs">

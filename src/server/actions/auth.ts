@@ -59,16 +59,6 @@ const loginWithGoogle = async (): Promise<AxiosResponse["data"]> => {
 	}
 };
 
-const getAuthUser = async (): Promise<AxiosResponse["data"]> => {
-	try {
-		const response = await axiosInstance.get("/user");
-
-		return response.data;
-	} catch (error) {
-		handleApiError(error);
-	}
-};
-
 const verifyEmailOtp = async (params: {
 	user_id: string;
 	token: number;
@@ -193,7 +183,6 @@ const deleteAccount = async (): Promise<AxiosResponse["data"]> => {
 };
 
 export const authApi = {
-	getAuthUser,
 	login,
 	register,
 	loginWithGoogle,

@@ -1,14 +1,17 @@
 import {
 	createContext,
+	Dispatch,
 	PropsWithChildren,
+	SetStateAction,
+	useCallback,
 	useContext,
 	useEffect,
 	useRef,
 	useState,
 } from "react";
-import { authApi } from "@/server/actions/auth";
+import { useQueryClient } from "@tanstack/react-query";
 import { NavigateFunction, useLocation } from "react-router-dom";
-import { useCallback } from "react";
+import { profileQueryKeys } from "@/server/actions/queryKeys";
 import {
 	axiosBaseUrl,
 	getAccessToken,
@@ -19,9 +22,12 @@ import {
 import { showToast } from "@/lib/utils";
 import { extractErrorMessage } from "@/lib/errorUtils";
 import { getFullName } from "@/lib";
+import { authApi } from "@/server/actions/auth";
+import { profileApi } from "@/server/actions/profile";
 
 type AuthContextType = {
 	user?: UserType | null;
+	setUser: Dispatch<SetStateAction<UserType | null | undefined>>;
 	token?: string | null;
 	handleLogin: (
 		email: string,
@@ -73,6 +79,7 @@ export default function AuthProvider({
 	navigate,
 	...props
 }: AuthProviderType) {
+	const queryClient = useQueryClient();
 	const [user, setUser] = useState<UserType | null | undefined>(
 		hasStoredToken ? undefined : null,
 	);
@@ -96,7 +103,7 @@ export default function AuthProvider({
 		}
 
 		try {
-			const res = await authApi.getAuthUser();
+			const res = await profileApi.getUserProfile();
 
 			if (res?.status !== 200)
 				throw new Error(res?.message || "Error getting authenticated user");
@@ -161,10 +168,13 @@ export default function AuthProvider({
 			if (refreshToken) {
 				setRefreshToken(refreshToken);
 			}
+			queryClient.setQueryData(profileQueryKeys.userProfile(), {
+				data: currentUser,
+			});
 
 			return currentUser;
 		},
-		[],
+		[queryClient],
 	);
 
 	const handleLogin = async (
@@ -546,6 +556,7 @@ export default function AuthProvider({
 			setUser(null);
 			setAccessToken(null);
 			setRefreshToken(null);
+			queryClient.removeQueries({ queryKey: profileQueryKeys.userProfile() });
 		} catch (error: any) {}
 	};
 
@@ -590,6 +601,7 @@ export default function AuthProvider({
 		<AuthContext.Provider
 			value={{
 				user,
+				setUser,
 				token,
 				isLoadingAuth,
 				isCheckingAuth,
