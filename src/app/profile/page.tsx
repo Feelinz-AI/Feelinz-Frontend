@@ -289,10 +289,7 @@ function ProfileContent() {
 						onClick={() => setViewParam("banner")}
 						className="flex w-full flex-grow bg-background-100 bg-origin-content bg-center bg-cover bg-no-repeat"
 						style={{
-							backgroundImage: `url('${
-								// bannerImage || images.default_cover_image
-								bannerImage
-							}')`,
+							backgroundImage: `url('${bannerImage}')`,
 						}}
 					/>
 
