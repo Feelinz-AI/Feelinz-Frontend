@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { matchApi } from ".";
 import { showToast } from "@/lib/utils";
@@ -5,6 +6,11 @@ import { extractErrorMessage } from "@/lib/errorUtils";
 import { chatQueryKeys, homeQueryKeys } from "@/server/actions/queryKeys";
 
 export { homeQueryKeys };
+
+const fetchSessionStatus = async (): Promise<CheckSessionType | null> => {
+	const res: GetCheckSessionResponse = await matchApi.checkSessionStatus();
+	return res?.data ?? null;
+};
 
 export const useGetMatchingFive = () => {
 	return useQuery<GetDiscoveryProfilesResponse, Error, DiscoveryProfile[]>({
@@ -17,17 +23,26 @@ export const useGetMatchingFive = () => {
 };
 
 export const useSessionStatusQuery = (enabled: boolean = true) => {
-	return useQuery<GetCheckSessionResponse, Error, CheckSessionType | null>({
+	return useQuery<CheckSessionType | null, Error, CheckSessionType | null>({
 		queryKey: homeQueryKeys.sessionStatus(),
-		queryFn: async () => {
-			const res = await matchApi.checkSessionStatus();
-			return res?.data;
-		},
+		queryFn: fetchSessionStatus,
 		refetchInterval: 60000, // 1 minute
 		refetchOnWindowFocus: true,
 		enabled,
-		staleTime: 30000,
+		staleTime: 30000, // 30 seconds
 	});
+};
+
+export const usePrefetchSessionStatus = () => {
+	const queryClient = useQueryClient();
+
+	return useCallback(() => {
+		void queryClient.prefetchQuery({
+			queryKey: homeQueryKeys.sessionStatus(),
+			queryFn: fetchSessionStatus,
+			staleTime: 5000, // 5 seconds
+		});
+	}, [queryClient]);
 };
 
 export const useCheckSessionStatus = () => {

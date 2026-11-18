@@ -5,11 +5,13 @@ import { footerTabs } from "@/constants";
 import { setSelectedTab } from "@/redux/features/appSlice";
 import { useEffect, useRef } from "react";
 import useRealtimeNotifications from "@/hooks/useRealtimeNotifications";
+import { usePrefetchSessionStatus } from "@/server/actions/home/useHome";
 
 const Footer = ({ isVisible }: { isVisible: boolean }) => {
 	const navigate = useNavigate();
 	const dispatch = useAppDispatch();
 	const { hasNewChat } = useRealtimeNotifications();
+	const prefetchSessionStatus = usePrefetchSessionStatus();
 
 	const { pathname } = useLocation();
 
@@ -60,6 +62,21 @@ const Footer = ({ isVisible }: { isVisible: boolean }) => {
 								"relative row-flex",
 								isActive ? "text-foreground" : "cursor-pointer",
 							)}
+							onMouseEnter={
+								value === "home" || href === "/home"
+									? prefetchSessionStatus
+									: undefined
+							}
+							onFocus={
+								value === "home" || href === "/home"
+									? prefetchSessionStatus
+									: undefined
+							}
+							onTouchStart={
+								value === "home" || href === "/home"
+									? prefetchSessionStatus
+									: undefined
+							}
 							onClick={() => {
 								dispatch(setSelectedTab(value));
 								navigate(href);

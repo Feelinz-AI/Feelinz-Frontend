@@ -17,22 +17,39 @@ import CustomIcon from "@/components/reuseables/CustomIcon";
 import MoreActions from "@/app/_components/more-actions";
 import CustomAvatars from "@/components/reuseables/CustomAvatars";
 import useRealtimeNotifications from "@/hooks/useRealtimeNotifications";
+import { usePrefetchSessionStatus } from "@/server/actions/home/useHome";
 
 function Sidebar() {
 	const { handleLogout, isLoadingAuth } = useAuth();
 	const { userInfo } = useUser();
 	const { hasNewChat } = useRealtimeNotifications();
+	const prefetchSessionStatus = usePrefetchSessionStatus();
 	const [showLogoutModal, setShowLogoutModal] = useState(false);
 
 	return (
 		<>
-			<Link to="/home" className="block w-full pt-3 px-8">
+			<Link
+				to="/home"
+				onMouseEnter={prefetchSessionStatus}
+				onFocus={prefetchSessionStatus}
+				className="block w-full pt-3 px-8"
+			>
 				<Logo className="w-16" />
 			</Link>
 
 			<nav className="flex-1 flex-column mx-auto mb-6 w-full gap-10 px-[min(3rem,_10%)] mt-[max(4.4rem,env(safe-area-inset-top))] text-base">
 				{sidebarLinks.map((link, idx) => (
-					<NavLinks key={idx} {...link} idx={idx} hasNewChat={hasNewChat} />
+					<NavLinks
+						key={idx}
+						{...link}
+						idx={idx}
+						hasNewChat={hasNewChat}
+						onPrefetchHome={
+							link.href === "/home" || link.tag === "home"
+								? prefetchSessionStatus
+								: undefined
+						}
+					/>
 				))}
 			</nav>
 
@@ -100,6 +117,7 @@ export default Sidebar;
 type NavLinkProps = SidebarLinksProp & {
 	idx?: number;
 	hasNewChat?: boolean;
+	onPrefetchHome?: () => void;
 };
 
 function NavLinks({
@@ -109,6 +127,7 @@ function NavLinks({
 	idx,
 	tag,
 	hasNewChat = false,
+	onPrefetchHome,
 }: NavLinkProps) {
 	const { pathname } = useLocation();
 	const isActive =
@@ -123,6 +142,8 @@ function NavLinks({
 		<Link
 			to={href!}
 			title={tag}
+			onMouseEnter={onPrefetchHome}
+			onFocus={onPrefetchHome}
 			{...animateFn(linksAni, idx)}
 			className={cn(
 				"row-flex-start gap-3 transition-all group text-grey",
@@ -144,7 +165,7 @@ function NavLinks({
 				</div>
 			)}
 
-			<p className="mt-0.5">{label}</p>
+			<p className="mt-0.5 w-fit">{label}</p>
 		</Link>
 	);
 }
