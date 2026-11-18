@@ -74,14 +74,15 @@ export async function buildGoogleAuthUrl(returnTo?: string): Promise<string> {
 	const params = new URLSearchParams({
 		client_id: clientId,
 		redirect_uri: redirectUri,
-		response_type: "code id_token",
+		// response_type: "code id_token",
+		response_type: "code",
 		scope: "openid email profile",
 		state,
 		nonce,
 		code_challenge: codeChallenge,
 		code_challenge_method: "S256",
 		prompt: "select_account",
-		access_type: "offline",
+		// access_type: "offline",
 	});
 
 	return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
@@ -129,4 +130,3 @@ export async function exchangeGoogleCodeForTokens({
 
 	return data;
 }
-
