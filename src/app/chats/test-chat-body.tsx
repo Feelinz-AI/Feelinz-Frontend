@@ -83,7 +83,7 @@ function ChatBody({
 			channel.listen("ChatMessageSent", (event: any) => {
 				console.log("Received MessageSent event:", event);
 				const newMessage: MessageType = {
-					type: "msg",
+					type: "text",
 					id: event.id,
 					chat_id: event.chat_id,
 					message: event.content,

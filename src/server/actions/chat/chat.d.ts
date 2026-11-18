@@ -53,7 +53,7 @@ interface MessageResponseType {
 	id: string;
 	chat_id: string;
 	message: string;
-	type: "text";
+	type: "text" | string;
 	sender: {
 		id: string;
 		first_name: string | null;
