@@ -259,40 +259,41 @@ export default function AuthProvider({
 	) => {
 		setIsLoadingAuth(true);
 		try {
-			const googleToken =
-				response?.credential ||
-				response?.id_token ||
-				response?.google_token ||
-				response?.code;
+			const googleToken = response?.credential;
+			// response?.id_token ||
+			// response?.google_token ||
+			// response?.code;
 
 			if (!googleToken) {
 				throw new Error("No Google token received");
 			}
 
-			const res = await axiosBaseUrl.post(`/auth/authenticate`, {
+			const { data: res } = await axiosBaseUrl.post(`/auth/authenticate`, {
 				google_token: googleToken,
 			});
-			if (res.data?.status !== 200) {
-				throw new Error(res?.data?.message || "Authentication failed");
+			if (res?.status !== 200) {
+				throw new Error(res?.message || "Authentication failed");
 			}
 
-			const user = res.data?.data?.user;
-			const authToken = res.data?.data?.token;
-			const refreshToken =
-				res.data?.data?.refresh_token || res.data?.data?.refreshToken;
+			const data = res.data;
+			const user = data?.user;
+			const authToken = data?.token;
+			const refreshToken = data?.refresh_token || data?.refreshToken;
 
 			if (user) {
 				setUserSession(user, authToken, false, refreshToken);
 
-				const hasCompletedProfile = Boolean(
-					user?.first_name && user?.gender && user?.dob,
-				);
+				// const hasCompletedProfile = Boolean(
+				// 	user?.first_name && user?.gender && user?.dob,
+				// );
 
-				if (!hasCompletedProfile) {
-					navigate("/user-info", { replace: true });
-				} else {
-					navigate(_returnTo || "/explore", { replace: true });
-				}
+				// if (user.status !== "completed") {
+				// 	navigate("/user-info", { replace: true });
+				// } else {
+				// 	navigate(_returnTo || "/explore", { replace: true });
+				// }
+
+				navigate(_returnTo || "/explore", { replace: true });
 			}
 		} catch (error: unknown) {
 			const message =

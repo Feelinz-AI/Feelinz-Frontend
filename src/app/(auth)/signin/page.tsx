@@ -9,7 +9,7 @@ import CustomFormField, {
 } from "@/components/forms/CustomFormField";
 import { Envelope, LockIcon } from "@/constants/icons";
 import { SignInSchema } from "@/schema/authSchema";
-import GoogleAuth from "../GoogleAuth";
+import GoogleAuth from "../_sections/GoogleAuth";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 import useUser from "@/hooks/useUser";
 

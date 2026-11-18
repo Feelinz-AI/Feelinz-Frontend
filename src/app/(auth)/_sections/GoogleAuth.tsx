@@ -3,8 +3,8 @@ import { useLocation } from "react-router-dom";
 import { LoaderCircle } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { showToast } from "@/lib/utils";
-import CustomIcon from "@/components/reuseables/CustomIcon";
 import { Google } from "@/constants/icons";
+import CustomIcon from "@/components/reuseables/CustomIcon";
 
 const GIS_SCRIPT_SRC = "https://accounts.google.com/gsi/client";
 

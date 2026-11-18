@@ -8,7 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Link } from "react-router-dom";
 import { Checkbox } from "@/components/ui/checkbox";
 import { SignUpSchema } from "@/schema/authSchema";
-import GoogleAuth from "../GoogleAuth";
+import GoogleAuth from "../_sections/GoogleAuth";
 import CustomButton from "@/components/reuseables/CustomButton";
 import FallbackLoader from "@/components/fallback/FallbackLoader";
 import useUser from "@/hooks/useUser";
