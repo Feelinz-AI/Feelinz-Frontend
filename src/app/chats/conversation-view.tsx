@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import dayjs from "dayjs";
 import { showToast } from "@/lib/utils";
 import { Close } from "@/constants/icons";
 import { Modal } from "@/components/ui/components/Modal";
@@ -191,6 +192,42 @@ function ConversationView({
 		isPendingConsent && currentChatLog.some((m) => m.outgoing);
 	const isLocked = hasSentOpeningMessage;
 
+	const groupedMessages = useMemo(() => {
+		const groups: {
+			dateKey: string;
+			label: string;
+			messages: MessageType[];
+		}[] = [];
+		const today = dayjs().startOf("day");
+
+		for (const msg of currentChatLog) {
+			const parsed = msg.timestamp ? dayjs(msg.timestamp) : null;
+			const msgDay =
+				parsed && parsed.isValid() ? parsed.startOf("day") : today;
+			const dateKey = msgDay.format("YYYY-MM-DD");
+
+			let label: string;
+			if (msgDay.isSame(today, "day")) {
+				label = "Today";
+			} else if (msgDay.isSame(today.subtract(1, "day"), "day")) {
+				label = "Yesterday";
+			} else if (today.diff(msgDay, "day") < 7) {
+				label = msgDay.format("dddd");
+			} else {
+				label = msgDay.format("MMM D, YYYY");
+			}
+
+			const lastGroup = groups[groups.length - 1];
+			if (lastGroup && lastGroup.dateKey === dateKey) {
+				lastGroup.messages.push(msg);
+			} else {
+				groups.push({ dateKey, label, messages: [msg] });
+			}
+		}
+
+		return groups;
+	}, [currentChatLog]);
+
 	return (
 		<div className="size-full flex flex-col bg-background overflow-hidden relative">
 			<div className="w-full bg-amber-100/80 text-foreground text-xs sm:text-sm px-4 py-2 text-center font-normal">
@@ -236,8 +273,17 @@ function ConversationView({
 
 			<div className="flex-1 w-full overflow-y-auto px-4 py-4 sm:py-6">
 				<div className="max-w-2xl mx-auto w-full flex flex-col">
-					{currentChatLog.map((chat) => (
-						<Chat key={chat.id} chat={chat} />
+					{groupedMessages.map((group) => (
+						<div key={group.dateKey} className="flex flex-col">
+							<div className="sticky top-0 z-10 my-3 flex justify-center">
+								<span className="rounded-full bg-background-100 px-3 py-1 text-xs font-medium text-foreground-100 shadow-xs">
+									{group.label}
+								</span>
+							</div>
+							{group.messages.map((chat) => (
+								<Chat key={chat.id} chat={chat} />
+							))}
+						</div>
 					))}
 					{isLocked && (
 						<div className="py-6 text-center text-sm font-medium text-foreground leading-relaxed">

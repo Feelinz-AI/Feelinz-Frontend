@@ -436,7 +436,7 @@ const FabulousThree = () => {
 														handleAskHerName(profile);
 													}}
 													className={cn(
-														"row-flex rounded-xl py-3 px-4 text-sm sm:text-base font-semibold transition",
+														"row-flex rounded-xl py-3 px-4 text-sm sm:text-base font-semibold transition disabled:opacity-60",
 														isAskDisabled
 															? "bg-muted text-white cursor-not-allowed"
 															: "bg-secondary text-secondary-foreground hover:opacity-90 active:scale-[0.99]",

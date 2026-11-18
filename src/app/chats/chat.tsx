@@ -7,7 +7,7 @@ import dayjs from "dayjs";
 
 function Chat({ chat }: { chat: MessageType }) {
 	const you = chat?.outgoing;
-	const isLoading = chat?.loading;
+	const isLoading = false;
 
 	const elemRef = useRef<HTMLDivElement>(null);
 

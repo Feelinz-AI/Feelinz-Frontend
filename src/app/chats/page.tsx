@@ -47,7 +47,15 @@ function ChatPage() {
 	// 	if (apiChats && apiChats.length > 0) return apiChats;
 	// 	return storedChats;
 	// }, [apiChats, storedChats]);
-	const chats = useMemo(() => apiChats || [], [apiChats]);
+	const chats = useMemo(
+		() =>
+			(apiChats || []).sort(
+				(a, b) =>
+					new Date(b.created_at || 0).getTime() -
+					new Date(a.created_at || 0).getTime(),
+			),
+		[apiChats],
+	);
 
 	const computedChatIndex = useMemo(() => {
 		if (chat_id && chats.length > 0) {
