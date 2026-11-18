@@ -18,7 +18,7 @@ import {
 import { FeaturedIcon, HeartFill, LikedIcon } from "@/constants/icons";
 import { Modal } from "@/components/ui/components/Modal";
 import { useGetAllUserChats } from "@/server/actions/chat/useChat";
-import { useGetAllNotifications } from "@/server/actions/utils/useUtils";
+import { useGetAllNotifications } from "@/server/actions/notifications/useNotification";
 import { cn } from "@/lib/utils";
 import useEmptyState from "@/hooks/useEmptyState";
 import CustomIcon from "@/components/reuseables/CustomIcon";

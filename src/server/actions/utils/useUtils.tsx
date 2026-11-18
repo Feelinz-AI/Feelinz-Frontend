@@ -1,5 +1,4 @@
 import {
-	InfiniteData,
 	useInfiniteQuery,
 	useMutation,
 	useQuery,
@@ -39,40 +38,6 @@ export const useGetAllBookmarks = () => {
 		initialPageParam: 1,
 		// placeholderData: keepPreviousData, // Maintain previous data while fetching new pages
 		staleTime: 5 * 60 * 1000, // Cache for 5 minutes
-	});
-};
-
-export const useGetAllNotifications = () => {
-	return useInfiniteQuery<
-		GetAllNotificationsResponse,
-		Error,
-		InfiniteData<GetAllNotificationsResponse, number>,
-		ReturnType<typeof utilsQueryKeys.notifications.infinite>,
-		number
-	>({
-		queryKey: utilsQueryKeys.notifications.infinite(),
-		queryFn: ({ pageParam = 1 }) =>
-			utilsApi.getAllNotifications({
-				page: pageParam,
-			}),
-		getNextPageParam: (lastPage) => {
-			const currentPage = lastPage?.data?.current_page;
-			const lastPageNumber = lastPage?.data?.last_page;
-
-			if (currentPage < lastPageNumber) {
-				return currentPage + 1;
-			}
-			return undefined;
-		},
-		getPreviousPageParam: (firstPage) => {
-			const currentPage = firstPage?.data?.current_page;
-			if (currentPage > 1) {
-				// Prevent going below page 1
-				return currentPage - 1;
-			}
-			return undefined;
-		},
-		initialPageParam: 1,
 	});
 };
 

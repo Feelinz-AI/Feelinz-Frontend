@@ -1,7 +1,6 @@
 import useEmptyState from "@/hooks/useEmptyState";
 import BackArrow from "@/components/reuseables/BackArrow";
 import { NotificationSkeleton } from "@/components/fallback/SkeletonLoader";
-import { useGetAllNotifications } from "@/server/actions/utils/useUtils";
 // import {
 // 	getStoredNotifications,
 // 	markAllNotificationsAsRead,
@@ -20,6 +19,11 @@ import {
 	// NewSessionIcon,
 	// VerifiedBgIcon,
 } from "@/constants/icons";
+import {
+	useGetAllNotifications,
+	useMarkAllNotificationsAsRead,
+	useMarkNotificationAsRead,
+} from "@/server/actions/notifications/useNotification";
 
 // import dayjs from "dayjs";
 // import relativeTime from "dayjs/plugin/relativeTime";
@@ -120,19 +124,30 @@ function Notifications() {
 		noResultSubText: "You have no notifications",
 	});
 
+	const { mutate: markNotificationAsRead } = useMarkNotificationAsRead();
+	const {
+		mutate: markAllNotificationsAsRead,
+		isPending: isMarkingAllAsRead,
+	} = useMarkAllNotificationsAsRead();
+
 	const unreadCount = useMemo(
 		() => notificationsList.filter((n) => !n?.read_at).length,
 		[notificationsList],
 	);
 
-	// const handleMarkAllAsRead = useCallback(() => {
-	// 	markAllNotificationsAsRead();
-	// 	showToast("success", "All notifications marked as read");
-	// }, []);
+	const handleMarkAllAsRead = useCallback(() => {
+		const unreadIds = notificationsList
+			.filter((n) => !n?.read_at && n?.id != null)
+			.map((n) => n.id);
+		if (unreadIds.length === 0) return;
+		markAllNotificationsAsRead({ notification_ids: unreadIds });
+	}, [markAllNotificationsAsRead, notificationsList]);
 
 	const handleLinkAction = useCallback(
 		(post: NotificationType) => {
-			// markNotificationAsRead(post?.id);
+			if (!post?.read_at && post?.id) {
+				markNotificationAsRead(post.id);
+			}
 			const postType = (post?.data?.type || post?.type) as PostType;
 			switch (postType) {
 				case "new_channel_post": {
@@ -178,7 +193,7 @@ function Notifications() {
 					break;
 			}
 		},
-		[navigate],
+		[markNotificationAsRead, navigate],
 	);
 
 	return (
@@ -212,20 +227,21 @@ function Notifications() {
 							<span>
 								{unreadCount} unread {unreadCount === 1 ? "update" : "updates"}
 							</span>
-							{/* <button
+							<button
 								type="button"
 								onClick={handleMarkAllAsRead}
-								className="font-medium text-foreground underline underline-offset-2 hover:opacity-80 transition cursor-pointer"
+								disabled={isMarkingAllAsRead}
+								className="font-medium text-foreground underline underline-offset-2 hover:opacity-80 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
 							>
 								Mark all as read
-							</button> */}
+							</button>
 						</div>
 					)}
 
 					<ul className="flex flex-col w-full divide-y divide-border">
 						{notificationsList.map((post) => {
 							const postType = (post?.data?.type || post?.type) as PostType;
-							// const isUnread = !post?.read_at;
+							const isUnread = !post?.read_at;
 							// const avatar = post?.data?.sender_avatar;
 							const isAcceptedRequest = postType === "new_chat_request_accept";
 							// const isRejectedRequest =
@@ -243,9 +259,9 @@ function Notifications() {
 							return (
 								<li
 									key={post?.id}
-									// onClick={() => {
-									// 	if (isUnread) markNotificationAsRead(post?.id);
-									// }}
+									onClick={() => {
+										if (isUnread && post?.id) markNotificationAsRead(post.id);
+									}}
 									className="py-5 sm:py-6 flex flex-col items-start text-left border-b border-border/80 last:border-b-0"
 								>
 									<p className="text-base sm:text-lg text-foreground font-normal leading-snug">

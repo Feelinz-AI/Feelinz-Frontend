@@ -16,32 +16,6 @@ interface ChangePasswordParams {
 	password_confirmation: string;
 }
 
-interface NotificationData {
-	chat_id: string;
-	sender_id: string;
-	sender_name: string;
-	message: string;
-	type: string;
-
-	// TODO: These are the new fields
-	article_id: string;
-	content: string;
-	sender_avatar?: string;
-	sender_occupation?: string;
-	status?: "pending" | "accepted" | "rejected" | string;
-}
-
-interface NotificationType {
-	id: string;
-	type: string;
-	notifiable_type: string;
-	notifiable_id: string;
-	data: NotificationData;
-	read_at: string | null;
-	created_at: string;
-	updated_at: string;
-}
-
 type SubscriptionSlugType = "freemium" | "3-months" | "6-months" | "1-year";
 type SubscriptionParams = {
 	email: string;
@@ -57,7 +31,8 @@ interface BookmarkItemType {
 	article: ArticleType;
 }
 
-interface GetAllNotificationsResponse
-	extends PaginatedResponse<NotificationType[]> {
+interface GetAllNotificationsResponse extends PaginatedResponse<
+	NotificationType[]
+> {
 	notifications?: NotificationType[];
 }

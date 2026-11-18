@@ -4,8 +4,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import echo from "@/lib/pusher";
 import useUser from "@/hooks/useUser";
 import { useGetAllUserChats } from "@/server/actions/chat/useChat";
-import { useGetAllNotifications } from "@/server/actions/utils/useUtils";
-import { chatQueryKeys, utilsQueryKeys } from "@/server/actions/queryKeys";
+import { useGetAllNotifications } from "@/server/actions/notifications/useNotification";
+import {
+	chatQueryKeys,
+	notificationsQueryKeys,
+} from "@/server/actions/queryKeys";
 
 interface RealtimeChatEvent {
 	chat_id?: string;
@@ -48,7 +51,8 @@ export function useRealtimeNotifications() {
 
 	const hasUnreadChatFromServer = useMemo(() => {
 		const hasUnreadCount = chats.some(
-			(chat) => Number((chat as { unread_count?: number })?.unread_count || 0) > 0,
+			(chat) =>
+				Number((chat as { unread_count?: number })?.unread_count || 0) > 0,
 		);
 		if (hasUnreadCount) return true;
 
@@ -83,7 +87,9 @@ export function useRealtimeNotifications() {
 		const handleIncomingEvent = (event: RealtimeChatEvent) => {
 			const incomingChatId = event?.chat_id || event?.data?.chat_id;
 			const eventType = event?.type || event?.data?.type;
-			const isFromSelf = Boolean(event?.sender_id && event.sender_id === userId);
+			const isFromSelf = Boolean(
+				event?.sender_id && event.sender_id === userId,
+			);
 			const isViewingSameChat =
 				Boolean(incomingChatId) && pathname === `/chat/${incomingChatId}`;
 
@@ -102,10 +108,10 @@ export function useRealtimeNotifications() {
 				});
 			}
 			queryClient.invalidateQueries({
-				queryKey: utilsQueryKeys.notifications.all(),
+				queryKey: notificationsQueryKeys.all(),
 			});
 			queryClient.invalidateQueries({
-				queryKey: utilsQueryKeys.notifications.infinite(),
+				queryKey: notificationsQueryKeys.infinite(),
 			});
 		};
 
@@ -148,4 +154,3 @@ export function useRealtimeNotifications() {
 }
 
 export default useRealtimeNotifications;
-

@@ -12,7 +12,8 @@ export const exploreQueryKeys = {
 		[...exploreQueryKeys.all, "infinite", searchValue] as const,
 	infiniteAll: () => [...exploreQueryKeys.all, "infinite"] as const,
 	details: () => [...exploreQueryKeys.all, "detail"] as const,
-	detail: (article_id: string) => [...exploreQueryKeys.all, article_id] as const,
+	detail: (article_id: string) =>
+		[...exploreQueryKeys.all, article_id] as const,
 	channels: () => ["channels"] as const,
 	channel: (id: string | number) => ["channels", id] as const,
 };
@@ -24,13 +25,17 @@ export const profileQueryKeys = {
 	media: {
 		all: () => ["userMedia"] as const,
 		user: (targetUserId?: string) =>
-			targetUserId ? (["userMedia", targetUserId] as const) : (["userMedia"] as const),
+			targetUserId
+				? (["userMedia", targetUserId] as const)
+				: (["userMedia"] as const),
 		detail: (media_id: string) => ["userMedia", media_id] as const,
 	},
 	reactions: {
 		all: () => ["userReactions"] as const,
 		user: (targetUserId?: string) =>
-			targetUserId ? (["userReactions", targetUserId] as const) : (["userReactions"] as const),
+			targetUserId
+				? (["userReactions", targetUserId] as const)
+				: (["userReactions"] as const),
 	},
 };
 
@@ -53,11 +58,12 @@ export const utilsQueryKeys = {
 		all: () => ["userBookmarks"] as const,
 		infinite: () => ["userBookmarks", "infinite"] as const,
 	},
-	notifications: {
-		all: () => ["userNotifications"] as const,
-		infinite: () => ["userNotifications", "infinite"] as const,
-	},
 	preference: () => ["userPreference"] as const,
 	subscription: () => ["userSubscription"] as const,
 	plans: () => ["allPlans"] as const,
+};
+
+export const notificationsQueryKeys = {
+	all: () => ["userNotifications"] as const,
+	infinite: () => ["userNotifications", "infinite"] as const,
 };

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Ellipsis } from "lucide-react";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import MoreActions from "@/app/_components/more-actions";
-import { useGetAllNotifications } from "@/server/actions/utils/useUtils";
+import { useGetAllNotifications } from "@/server/actions/notifications/useNotification";
 
 interface HeaderProps {
 	headerTitle?: string;
