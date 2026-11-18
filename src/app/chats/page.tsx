@@ -56,6 +56,7 @@ function ChatPage() {
 		}
 		const retrieved = localStorage.getItem("activeChatIndex");
 		return retrieved ? parseInt(retrieved, 10) : 0;
+		// return -1;
 	}, [chat_id, chats]);
 
 	const [activeChatIndex, setActiveChatIndex] =
@@ -67,9 +68,8 @@ function ChatPage() {
 	// }, [computedChatIndex]);
 
 	const activeChat = useMemo(() => {
-		if (chat_id && chats.length > 0) {
-			const found = chats.find((c) => c.chat_id === chat_id);
-			if (found) return found;
+		if (chat_id) {
+			return chats.find((c) => c.chat_id === chat_id) || null;
 		}
 		return chats[activeChatIndex] || null;
 	}, [chat_id, chats, activeChatIndex]);
@@ -142,13 +142,16 @@ function ChatPage() {
 		}
 	}, [activeChatIndex, chats, dispatch]);
 
+	const isChatUnavailable = Boolean(chat_id && !activeChat);
+
 	const { emptyState } = useEmptyState({
-		data: chats,
+		data: isChatUnavailable ? [] : chats,
 		isError: isError && chats.length === 0,
 		error,
-		noResultTitle: "No Chats",
-		noResultSubText:
-			"You haven't started any chats yet. Start a chat to get started.",
+		noResultTitle: isChatUnavailable ? "Chat Not Found" : "No Chats",
+		noResultSubText: isChatUnavailable
+			? "This conversation is no longer available or has expired."
+			: "You haven't started any chats yet. Start a chat to get started.",
 	});
 
 	if (isFetchingChats && chats.length === 0) {
@@ -172,6 +175,8 @@ function ChatPage() {
 		);
 	}
 
+	console.log("test", isError, chats, activeChat, activeChatIndex);
+
 	return (
 		<div className={cn("size-full bg-background overflow-hidden flex-column")}>
 			{(isFetchingChatMsgs && hasUserChatMessagesFetched.current) ||
@@ -180,7 +185,8 @@ function ChatPage() {
 			) : (isError && chats.length === 0) ||
 			  chats.length === 0 ||
 			  !activeChat ? (
-				<div className="h-[calc(100svh-(--header-height))]">
+				// <div className="h-[calc(100svh-(--header-height))]">
+				<div className="flex-column gap-6 md:gap-8 page-container max-w-2xl lg:max-w-3xl mx-auto w-full">
 					<BackArrow onHandleGoBack={() => navigate("/chat")} />
 
 					{emptyState}

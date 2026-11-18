@@ -1,18 +1,3 @@
-interface MessageType {
-	type: "msg" | "error" | "intro-msg";
-	id: string;
-	chat_id: string;
-	message: string;
-	attachments?: string[];
-	incoming?: boolean;
-	outgoing?: boolean;
-	timestamp?: string;
-	status?: "pending" | "sent";
-
-	error?: boolean;
-	loading?: boolean;
-}
-
 interface SendMessageParams {
 	chat_id: string;
 	message: string;
@@ -46,23 +31,23 @@ interface UserChats {
 	is_consented?: boolean;
 }
 
-interface MessageResponseType {
-	chat_id: string;
-	message: string;
-	sender_id: string;
-	updated_at: string;
-	created_at: string;
-	id: number;
-	chat: {
-		id: string;
-		user_one: string;
-		user_two: string;
-		status: string;
-		expires_at: string | null;
-		created_at: string;
-		updated_at: string;
-	};
-}
+// interface MessageResponseTypeForStore  {
+// 	chat_id: string;
+// 	message: string;
+// 	sender_id: string;
+// 	updated_at: string;
+// 	created_at: string;
+// 	id: number;
+// 	chat: {
+// 		id: string;
+// 		user_one: string;
+// 		user_two: string;
+// 		status: string;
+// 		expires_at: string | null;
+// 		created_at: string;
+// 		updated_at: string;
+// 	};
+// }
 
 interface MessageResponseType {
 	id: string;
@@ -75,6 +60,16 @@ interface MessageResponseType {
 	};
 	created_at: string;
 	updated_at: string;
+}
+
+interface MessageType extends Pick<
+	MessageResponseType,
+	"id" | "chat_id" | "message" | "type"
+> {
+	attachments?: string[];
+	incoming: boolean;
+	outgoing: boolean;
+	timestamp: string;
 }
 
 interface GetUserChatsResponse extends ApiResponse<UserChats[]> {}

@@ -25,9 +25,14 @@ import useHandleClickOutside from "@/hooks/useHandleClickOutside";
 interface ChatInputProps {
 	activeChat: UserChats;
 	isMessagesLoading?: boolean;
+	chatMessages?: MessageResponseType[];
 }
 
-function ChatInput({ activeChat, isMessagesLoading = false }: ChatInputProps) {
+function ChatInput({
+	activeChat,
+	isMessagesLoading = false,
+	chatMessages,
+}: ChatInputProps) {
 	const { chatLog } = useAppSelector((state) => state.chat);
 	const { screenSize } = useAppSelector((state) => state.appState);
 	const { userInfo } = useUser();
@@ -35,15 +40,38 @@ function ChatInput({ activeChat, isMessagesLoading = false }: ChatInputProps) {
 	const [text, setText] = useState("");
 	const [showEmoji, setShowEmoji] = useState(false);
 
+	const isPending =
+		activeChat?.status === "pending" || activeChat?.is_consented === false;
+
 	const activeChatMessages = useMemo(
 		() => chatLog.filter((m) => m.chat_id === activeChat?.chat_id),
 		[chatLog, activeChat?.chat_id],
 	);
 
-	const isPending =
-		activeChat?.status === "pending" || activeChat?.is_consented === false;
-	const hasIncomingMessage = activeChatMessages.some((m) => m.incoming);
-	const hasOutgoingMessage = activeChatMessages.some((m) => m.outgoing);
+	const activeApiMessages = useMemo(
+		() =>
+			(chatMessages || []).filter(
+				(m) => !m.chat_id || m.chat_id === activeChat?.chat_id,
+			),
+		[chatMessages, activeChat?.chat_id],
+	);
+
+	const isApiMessageOutgoing = useCallback(
+		(m: MessageResponseType) => {
+			if (!userInfo?.id) return false;
+			return m?.sender?.id === userInfo.id;
+		},
+		[userInfo?.id],
+	);
+
+	const hasIncomingMessage =
+		activeChatMessages.some((m) => m.incoming) ||
+		(Boolean(userInfo?.id) &&
+			activeApiMessages.some((m) => !isApiMessageOutgoing(m)));
+	const hasOutgoingMessage =
+		activeChatMessages.some((m) => m.outgoing) ||
+		activeApiMessages.some(isApiMessageOutgoing);
+
 	const hasSentOpeningMessage = isPending && hasOutgoingMessage;
 	const userGender = userInfo?.gender?.toLowerCase();
 	const isMale = userGender === "male";
@@ -100,7 +128,7 @@ function ChatInput({ activeChat, isMessagesLoading = false }: ChatInputProps) {
 	const sendAndAppendMessage = useCallback(
 		async (msg: string) => {
 			const newMessage: MessageType = {
-				type: "msg",
+				type: "text",
 				id: `msg-${Date.now()}`,
 				chat_id: activeChat.chat_id,
 				message: msg,
@@ -138,7 +166,7 @@ function ChatInput({ activeChat, isMessagesLoading = false }: ChatInputProps) {
 	);
 
 	useEffect(() => {
-		if (!activeChat?.chat_id || isMessagesLoading) return;
+		if (!activeChat?.chat_id || isMessagesLoading || !userInfo?.id) return;
 
 		if (
 			isMale &&
@@ -175,6 +203,7 @@ function ChatInput({ activeChat, isMessagesLoading = false }: ChatInputProps) {
 		isPending,
 		maleStockMessage,
 		sendAndAppendMessage,
+		userInfo?.id,
 	]);
 
 	const handleRemoveFile = (file: File) => {

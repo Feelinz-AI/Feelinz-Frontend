@@ -43,7 +43,8 @@ function ConversationView({
 		"delete" | "block" | "report" | null
 	>(null);
 
-	const { mutateAsync: deleteChat, isPending: isDeletingChat } = useDeleteChat();
+	const { mutateAsync: deleteChat, isPending: isDeletingChat } =
+		useDeleteChat();
 	const { mutateAsync: blockUser, isPending: isBlockingUser } = useBlockUser();
 	const isActionLoading = isDeletingChat || isBlockingUser;
 
@@ -59,25 +60,28 @@ function ConversationView({
 	const formattedMessages: MessageType[] = useMemo(() => {
 		if (!Array.isArray(chatMessages) || chatMessages.length === 0) return [];
 		return (chatMessages as MessageResponseType[])
-			.map((chat) => ({
-				type: "msg" as const,
-				id: String(chat?.id),
-				chat_id: chat?.chat_id,
-				message: chat?.message,
-				timestamp: chat?.updated_at || chat?.created_at,
-				incoming:
-					(chat as unknown as { sender?: { id: string } }).sender?.id !==
-						userInfo?.id && chat.sender_id !== userInfo?.id,
-				outgoing:
-					(chat as unknown as { sender?: { id: string } }).sender?.id ===
-						userInfo?.id || chat.sender_id === userInfo?.id,
-			}))
+			.map((chat) => {
+				const senderId = chat.sender?.id;
+				return {
+					id: String(chat?.id),
+					chat_id: chat?.chat_id,
+
+					type: "text" as const,
+					message: chat?.message,
+
+					incoming: senderId !== userInfo?.id,
+					outgoing: senderId === userInfo?.id,
+					timestamp: chat?.created_at || chat?.updated_at,
+				};
+			})
 			.sort(
 				(a, b) =>
 					new Date(a.timestamp || 0).getTime() -
 					new Date(b.timestamp || 0).getTime(),
 			);
 	}, [chatMessages, userInfo?.id]);
+
+	console.log("formattedMessages", formattedMessages, chatMessages);
 
 	useEffect(() => {
 		if (!activeChat) return;
@@ -116,13 +120,14 @@ function ConversationView({
 					created_at?: string;
 				}) => {
 					const newMessage: MessageType = {
-						type: "msg",
 						id: String(event.id),
 						chat_id: event.chat_id,
 						message: event.content || event.message || "",
+						type: "text",
+
 						incoming: event.sender_id !== userInfo.id,
 						outgoing: event.sender_id === userInfo.id,
-						timestamp: event.created_at,
+						timestamp: event.created_at || "",
 					};
 
 					if (event.sender_id !== userInfo.id) {
@@ -247,6 +252,7 @@ function ConversationView({
 			<ChatInput
 				activeChat={activeChat}
 				isMessagesLoading={isMessagesLoading}
+				chatMessages={chatMessages}
 			/>
 
 			<Modal

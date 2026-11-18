@@ -32,14 +32,14 @@ export const useGetAllUserChats = () => {
 };
 
 export const useGetUserChatMessages = (
-	chat_id: string,
+	chat_id?: string,
 	options?: UseQueryOptions<GetUserChatMessagesResponse>,
 ) => {
 	return useQuery({
 		...options,
-		queryKey: chatQueryKeys.messages(chat_id),
-		queryFn: () => chatApi.getUserChatMessages({ chat_id }),
-		enabled: !!chat_id,
+		queryKey: chatQueryKeys.messages(chat_id || ""),
+		queryFn: () => chatApi.getUserChatMessages({ chat_id: chat_id || "" }),
+		enabled: Boolean(chat_id),
 		select: (data) => {
 			return data.data?.data as MessageResponseType[];
 		},
