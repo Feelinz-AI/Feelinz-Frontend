@@ -21,10 +21,11 @@ poke.js
 
 AGENTS.md
 CLAUDE.md
-
 /docs
-
 .agents
+.claude/
+/context
+skills-lock.json
 
 
 
