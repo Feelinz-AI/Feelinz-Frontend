@@ -37,11 +37,16 @@ export const UserProfileSchema = yup.object().shape({
 				if (!value) return false;
 				return dayjs(value, "DD-MM-YYYY", true).isBefore(dayjs(), "day");
 			},
-		),
-	// .test("min-age", "You must be at least 18 years old", (value) => {
-	// 	if (!value) return false;
-	// 	return dayjs().diff(dayjs(value, "D-M-YYYY"), "year") >= 18;
-	// }),
+		)
+		.test("min-age", "You must be at least 18 years old", (value) => {
+			if (!value) return false;
+
+			// return dayjs().diff(dayjs(value, "D-M-YYYY"), "year") >= 18;
+			const parsed = dayjs(value, "DD-MM-YYYY", true);
+			if (!parsed.isValid()) return false;
+			const maxDob = dayjs().startOf("day").subtract(18, "year");
+			return !parsed.isAfter(maxDob, "day");
+		}),
 	gender: yup
 		.string()
 		.oneOf(

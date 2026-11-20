@@ -85,6 +85,7 @@ function UserInfo() {
 										<Label className="labelStyles">Date of Birth</Label>
 										<DatePicker
 											value={parseDob(values.dob)?.toDate() ?? null}
+											endYear={dayjs().subtract(18, "year").year()}
 											onChange={(date: Date) => {
 												const parsed = dayjs(date);
 												if (!parsed.isValid()) return;
