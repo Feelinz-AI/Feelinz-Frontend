@@ -19,6 +19,14 @@ dist-ssr
 poke.js
 
 
+AGENTS.md
+CLAUDE.md
+
+/docs
+
+.agents
+
+
 
 # Editor directories and files
 .vscode/*
@@ -30,3 +38,4 @@ poke.js
 *.njsproj
 *.sln
 *.sw?
+
